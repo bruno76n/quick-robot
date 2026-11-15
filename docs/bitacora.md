@@ -92,6 +92,34 @@ Pedido: llevar el filamento **por rollo** (`docs/mejoras/ronda-4.md`, maquetas e
 
 ---
 
+## 2026-11-14 · Primera sesión en la Mac tras las rondas 2 a 4
+
+Pedido: traer las rondas 2–4 al equipo, revisar qué dejaron pendiente los informes y generar la actualización de la app.
+
+- **Puesta al día:** `git pull` trajo las rondas 2, 3 y 4 a `main` (`e025172`); `pnpm install` (el candado ya estaba al día, entró `@axe-core/playwright`).
+- **Todo en verde en la Mac**, por primera vez con las tres rondas juntas:
+
+  | Comando | Resultado |
+  |---|---|
+  | `pnpm typecheck` | 7 paquetes |
+  | `pnpm test` | 764 pasan, 7 omitidas · 93.97 % de instrucciones |
+  | `pnpm test:tz` | 196 pasan |
+  | `pnpm lint` | 0 errores, 39 avisos (`max-lines-per-function` en pruebas), 0 violaciones de dependencias |
+  | `pnpm security` | pasa (`pnpm audit`: 1 baja y 9 moderadas, por debajo del umbral alto/crítico) |
+  | `pnpm e2e` | 130 pasan, 5 omitidas (4.8 min) |
+  | `pnpm size` | 223.9 KB de 350 |
+
+- **Revisión de los 12 informes de las rondas:** nada bloqueado; 28 decisiones marcadas «para revisión» en `decisiones.md`, de las cuales **7 son de dinero o inventario** y son las que conviene confirmar con datos reales (están en Pendientes, abajo).
+- **Actualización de la app:** el Electron no tiene actualización automática (`electron-builder.yml`), así que cada versión se compila y se instala a mano. Se subió la versión del cascarón de **0.4.0 a 0.5.0** para que el instalador anterior quede como punto de regreso, y se generó `apps/desktop/out/Quick Robot-0.5.0-arm64.dmg` (124 MB, sin firmar). En esta Mac solo sale arm64.
+- **Al instalar:** copia desde Ajustes › Descargar copia, ⌘Q, arrastrar y reemplazar. Los datos viven en `~/Library/Application Support/Quick Robot/` y no se tocan al cambiar la app; el primer arranque aplica las migraciones 0007 y 0008 y antes copia la carpeta a `data/backups/before-update-<fecha>`.
+- **Fuera del repositorio:** se configuró la barra de estado del complemento caveman en `~/.claude/settings.json`.
+
+### Estado al cerrar
+- `main` con las rondas 2–4 y con esta sesión; árbol limpio.
+- La actualización 0.5.0 queda compilada, a la espera de que Bruno la instale y la use una semana.
+
+---
+
 ## Cómo seguir en la Mac
 
 ### 1. Preparar el equipo (una vez)
@@ -122,8 +150,10 @@ pnpm perf       # presupuestos de 15 §2 con 25 000 ventas; anotar los números 
 ### 3. Generar e instalar la app
 ```bash
 pnpm desktop:dist
-open "apps/desktop/out/Quick Robot-0.4.0-arm64.dmg"     # Intel: ...-x64.dmg
+open "apps/desktop/out/Quick Robot-0.5.0-arm64.dmg"     # Intel: ...-x64.dmg
 ```
+Cada actualización lleva una versión nueva en `apps/desktop/package.json` (no hay actualización automática): así el `.dmg` anterior se queda como punto de regreso.
+
 - Arrastra la app a Aplicaciones. Como no está firmada, la primera vez haz clic derecho → **Abrir** → **Abrir**.
 - Si macOS no deja abrirla: `xattr -dr com.apple.quarantine "/Applications/Quick Robot.app"`.
 - Anota cuánto tarda en abrir la primera vez y la segunda (presupuesto: 3 s y 1.5 s).
@@ -153,7 +183,7 @@ Es la última condición de la fase 4. Anota aquí, con fecha, lo que no se sien
 
 ## Pendientes
 - **Seguridad:** desde el **2026-11-16**, subir `hono` (≥ 4.13.16) y `@hono/node-server` (≥ 1.19.18) en `packages/server` y `apps/desktop`; correr `pnpm security`, `pnpm test` y `pnpm e2e` (`decisiones.md`, 2026-11-14). Electron ya está en 42.11.18 y sin excepción.
-- **En la Mac:** generar e instalar la app, pasar los datos del mockup y usarla una semana (última condición de la fase 4); medir `pnpm perf` y la apertura de la app. Aquí quedaron entre 1× y 2× del presupuesto:
+- **En la Mac:** el `.dmg` 0.5.0 ya está compilado (2026-11-14). Falta instalarlo, pasar los datos del mockup y usarlo una semana (última condición de la fase 4); medir `pnpm perf` y la apertura de la app. En la nube quedaron entre 1× y 2× del presupuesto:
 
   | Qué | Medido aquí | Presupuesto |
   |---|---|---|
@@ -167,6 +197,11 @@ Es la última condición de la fase 4. Anota aquí, con fecha, lo que no se sien
 
   Si en la Mac siguen arriba de 1×, lo siguiente es una tabla de sumas por día.
 - **Revisar la ronda 3** (`mejoras/informe-ronda3-d.md` › Qué debe revisar la persona): pantallas y palabras nuevas con datos reales; lo que la maqueta muestra y el sistema no tiene (lo más útil: fecha de aceptación del pedido y aviso de filamento en el tablero); decisiones "para revisión" (grises y verde más oscuros por contraste, contadores del menú, pasos del pedido sin fecha de Aceptado).
+- **Revisar la ronda 4 con datos reales** (`mejoras/informe-ronda4-d.md` › Qué debe revisar la persona), lo más importante:
+  - El costo de 3 o 4 piezas antes y después del cambio de regla (PLA Blanco 0.3784 → 0.38).
+  - Un rollo de $0 **sin** la marca «Sin costo» no pide precio de referencia: si es el único rollo con precio de ese filamento, el filamento queda costando 0.
+  - Los números que recibieron los rollos reales (orden de compra) antes de rotular los contenedores.
+  - Rollos elegidos que no alcanzan: lo que falta sale de los demás y luego de lo que les quede a los elegidos.
 - **Para revisar** (de fases anteriores, en `decisiones.md`):
   - En "Últimas compras" de Compras, el primer movimiento de cada insumo cuenta como existencia inicial.
   - La búsqueda de ventas y pedidos distingue acentos.
@@ -180,4 +215,4 @@ Es la última condición de la fase 4. Anota aquí, con fecha, lo que no se sien
 ## Registro de uso en la Mac
 | Fecha | Qué pasó | Acción |
 |---|---|---|
-| | | |
+| 2026-11-14 | Rondas 2–4 traídas a la Mac; todo en verde (764 pruebas, 130 e2e); `.dmg` 0.5.0 compilado | Instalar 0.5.0 y usarlo una semana; confirmar las 7 decisiones de dinero e inventario |
