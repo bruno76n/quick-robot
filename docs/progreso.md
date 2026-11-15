@@ -35,7 +35,7 @@ Estados: `no iniciada` · `en curso` · `igual al mockup` · `verificada con dat
 | 1 | terminada | `docs/informe-fase-1.md` |
 | 2 | terminada | `docs/informe-fase-2.md` |
 | 3 | terminada | `docs/informe-fase-3.md` |
-| 4 | terminada en lo que no requiere la Mac (falta: .dmg en tu Mac y una semana de uso con tus datos) | `docs/informe-fase-4.md` |
+| 4 | terminada (`.dmg` 0.5.0 compilado en la Mac el 2026-11-14 con las rondas 2–4; falta una semana de uso con tus datos) | `docs/informe-fase-4.md` |
 | 5 | planeación pendiente (`16`, `17`, `legal/`) | `docs/informe-fase-5.md` |
 
 ## Ronda 2 (`mejoras/ronda-2.md`)
