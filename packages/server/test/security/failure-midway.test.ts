@@ -19,7 +19,7 @@ import {
   acceptOrder, cancelOrder, createOrder, deleteOrder, deleteOrderPayment, deliverOrder, markOrderReady, reassignPrinters, recordOrderPayment, restoreOrder,
   startProduction, updateOrderUc,
 } from '../../src/usecases/sell/orders';
-import { deletePrintRun, finishQueueEntry, logPrintRun } from '../../src/usecases/sell/production';
+import { deletePrintRun, finishQueueEntry, linkPrintRun, logPrintRun } from '../../src/usecases/sell/production';
 import { createExpense, deleteExpense, restoreExpense, updateExpenseUc } from '../../src/usecases/sell/reports';
 import { createSale, deleteSale, deleteSalePayment, recordSalePayment, restoreSale, returnSale, updateSaleUc } from '../../src/usecases/sell/sales';
 import { adjustStock, enableStockTracking } from '../../src/usecases/sell/stock';
@@ -214,6 +214,31 @@ WRITE_ROUTES['PUT /api/v1/orders/:id (items drop a batch)'] = {
 };
 WRITE_ROUTES['PATCH /api/v1/supplies/:id (used in)'] = { setup: orderSupply, run: (d, c, t) => updateSupply(d, c, t, { name: uniq('Otra'), unit: 'u', costCents: 100, minimum: 0, note: '', usedIn: 'piece' }) };
 WRITE_ROUTES['POST /api/v1/supplies/:id/movements (adjustment with reason)'] = { setup: orderSupply, run: (d, c, t) => recordSupplyMovement(d, c, t, { kind: 'adjustment', mode: 'count', value: 3, on: '2026-11-01', reason: 'unregistered_use' }) };
+// Ronda 6: failed prints with a real cost, charged to an order.
+const failedRun = (orderId?: string) => async (c: Ctx) => (await logPrintRun(d0(), c, {
+  on: '2026-11-01', productId: await stockPiece(c), qty: 1, printerId: pr(), result: 'fail', hours: 1, reason: 'order', ...(orderId ? { orderId } : {}),
+  filaments: [{ filamentId: first(s.a.filament), grams: 5 }],
+})).data.id;
+WRITE_ROUTES['POST /api/v1/print-runs (failed, charged to an order)'] = {
+  setup: (c) => orderOf(c, 'accepted'),
+  run: (d, c, t) => logPrintRun(d, c, { on: '2026-11-01', productId: first(s.a.product), qty: 1, printerId: pr(), result: 'fail', hours: 1, reason: 'order', orderId: t, filaments: [{ filamentId: first(s.a.filament), grams: 5 }] }),
+};
+WRITE_ROUTES['POST /api/v1/print-runs/:id/order'] = {
+  setup: async (c) => `${await failedRun()(c)}|${await orderOf(c, 'accepted')}`,
+  run: (d, c, t) => { const [run, order] = split(t); return linkPrintRun(d, c, run, { orderId: order }); },
+};
+WRITE_ROUTES['POST /api/v1/print-runs/:id/order (let go)'] = {
+  setup: async (c) => { const order = await orderOf(c, 'accepted'); return `${await failedRun(order)(c)}`; },
+  run: (d, c, t) => linkPrintRun(d, c, t, { orderId: null }),
+};
+WRITE_ROUTES['DELETE /api/v1/print-runs/:id (failed, charged to an order)'] = {
+  setup: async (c) => failedRun(await orderOf(c, 'accepted'))(c),
+  run: (d, c, t) => deletePrintRun(d, c, t),
+};
+WRITE_ROUTES['POST /api/v1/orders/:id/deliver (with failures)'] = {
+  setup: async (c) => { const o = await orderOf(c, 'ready', true); await failedRun(o)(c); return o; },
+  run: (d, c, t) => deliverOrder(d, c, t, { on: '2026-11-02' }),
+};
 // The cases that replace or clear the whole business run last (the ones above use its seeded data).
 for (const key of ['POST /api/v1/workspace/import', 'POST /api/v1/workspace/clear', 'POST /api/v1/backups', 'POST /api/v1/backups/:id/restore']) {
   const kase = WRITE_ROUTES[key]!;

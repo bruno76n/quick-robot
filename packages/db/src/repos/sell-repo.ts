@@ -261,6 +261,37 @@ export async function getPrintRun(ex: Executor, ctx: Ctx, id: string, opts: { fo
   return r;
 }
 
+export async function updatePrintRun(ex: Executor, ctx: Ctx, id: string, patch: { orderId?: string | null; reason?: string }) {
+  const [r] = await ex.update(printRun).set({ ...patch, updatedAt: new Date() }).where(and(inWorkspace(printRun.workspaceId, ctx), eq(printRun.id, id))).returning();
+  return r;
+}
+
+export interface FailureRunRow { id: string; orderId: string | null; on: string; lossCents: number }
+/** Failed prints charged to these orders (only the ones with a real cost: failures before ronda 6 have none). */
+export async function failureRunsOfOrders(ex: Executor, ctx: Ctx, orderIds: readonly string[]): Promise<FailureRunRow[]> {
+  if (!orderIds.length) return [];
+  const rows = await ex.select({ id: printRun.id, orderId: printRun.orderId, on: printRun.on, lossCents: printRun.lossCents }).from(printRun)
+    .where(and(inWorkspace(printRun.workspaceId, ctx), eq(printRun.result, 'fail'), isNotNull(printRun.lossCents), inArray(printRun.orderId, [...orderIds])))
+    .orderBy(asc(printRun.on), asc(printRun.createdAt), asc(printRun.id));
+  return rows.map((r) => ({ id: r.id, orderId: r.orderId, on: r.on, lossCents: r.lossCents ?? 0 }));
+}
+
+export interface FailureInRange { id: string; lossCents: number; orderStatus: string | null }
+/** Failed prints of a period with the state of the order they are charged to (null = no order, or the order was deleted). */
+export async function failureRunsInRange(ex: Executor, ctx: Ctx, from: string, to: string): Promise<FailureInRange[]> {
+  const rows = await ex.select({ id: printRun.id, lossCents: printRun.lossCents, status: order.status, orderDeleted: order.deletedAt }).from(printRun)
+    .leftJoin(order, and(eq(order.workspaceId, printRun.workspaceId), eq(order.id, printRun.orderId)))
+    .where(and(inWorkspace(printRun.workspaceId, ctx), eq(printRun.result, 'fail'), isNotNull(printRun.lossCents), gte(printRun.on, from), lte(printRun.on, to)));
+  return rows.map((r) => ({ id: r.id, lossCents: r.lossCents ?? 0, orderStatus: r.status && !r.orderDeleted ? r.status : null }));
+}
+
+/** Failure reserve charged in the sales of a period (returned sales do not count). */
+export async function failureReserveInRange(ex: Executor, ctx: Ctx, from: string, to: string): Promise<number> {
+  const [r] = await ex.select({ n: sql<string>`coalesce(sum(${sale.failureReserveCents}), 0)` }).from(sale)
+    .where(and(inWorkspace(sale.workspaceId, ctx), isNull(sale.deletedAt), isNull(sale.return), gte(sale.on, from), lte(sale.on, to)));
+  return Number(r?.n ?? 0);
+}
+
 export async function listPrintRunFilaments(ex: Executor, ctx: Ctx, runIds: readonly string[]): Promise<PrintRunFilamentRow[]> {
   if (!runIds.length) return [];
   return ex.select().from(printRunFilament).where(and(inWorkspace(printRunFilament.workspaceId, ctx), inArray(printRunFilament.printRunId, [...runIds])));
@@ -346,7 +377,7 @@ export async function saleFacts(ex: Executor, ctx: Ctx, f: SaleFilter & { q?: st
   const sums = await saleSums(ex, ctx, f.limit !== undefined || f.ids || f.owedOnly || f.from || f.customerId || f.orderId ? rows.map((r) => r.id) : undefined);
   return rows.map((s) => {
     const x = sums.get(s.id) ?? { gross: 0, cost: 0, list: 0, pieces: 0, text: '', paid: 0 };
-    return { id: s.id, on: s.on, channelId: s.channelId, customerId: s.customerId, orderId: s.orderId, note: s.note, tracksPayments: s.tracksPayments, return: s.return, grossCents: x.gross, costCents: x.cost + s.orderSuppliesCostCents, listCents: x.list, pieces: x.pieces, paidCents: x.paid, itemsText: x.text };
+    return { id: s.id, on: s.on, channelId: s.channelId, customerId: s.customerId, orderId: s.orderId, note: s.note, tracksPayments: s.tracksPayments, return: s.return, grossCents: x.gross, costCents: x.cost + s.orderSuppliesCostCents + s.failureCostCents, listCents: x.list, pieces: x.pieces, paidCents: x.paid, itemsText: x.text };
   });
 }
 
@@ -372,12 +403,12 @@ export async function saleTotals(ex: Executor, ctx: Ctx, f: SaleFilter & { q?: s
   const base = ex.select({
     key: by ? sql<string | null>`${key}` : sql<string | null>`min(null::text)`, lastOn: sql<string | null>`max(${sale.on})`, count: sql<string>`count(*)`, gross: sql<string>`sum(${gross})`, income: sql<string>`sum(${income})`,
     commission: sql<string>`sum(${income} * ${salesChannel.commissionPct} / 100)`,
-    cost: sql<string>`sum(case when (${sale.return}->>'restock')::boolean then 0 else coalesce(${it.cost}, 0) + ${sale.orderSuppliesCostCents} end)`,
+    cost: sql<string>`sum(case when (${sale.return}->>'restock')::boolean then 0 else coalesce(${it.cost}, 0) + ${sale.orderSuppliesCostCents} + ${sale.failureCostCents} end)`,
     owed: sql<string>`sum(case when ${sale.tracksPayments} and ${sale.return} is null then greatest(0, ${gross} - coalesce(${pa.paid}, 0)) else 0 end)`,
     pieces: sql<string>`sum(case when ${sale.return} is null then coalesce(${it.pieces}, 0) else 0 end)`,
     list: sql<string>`sum(case when ${sale.return} is null then coalesce(${it.list}, 0) else 0 end)`,
     discount: sql<string>`sum(case when ${sale.return} is null then coalesce(${it.discount}, 0) else 0 end)`,
-    keptCost: sql<string>`sum(case when ${sale.return} is null then coalesce(${it.cost}, 0) + ${sale.orderSuppliesCostCents} else 0 end)`, keptCount: sql<string>`count(*) filter (where ${sale.return} is null)`,
+    keptCost: sql<string>`sum(case when ${sale.return} is null then coalesce(${it.cost}, 0) + ${sale.orderSuppliesCostCents} + ${sale.failureCostCents} else 0 end)`, keptCount: sql<string>`count(*) filter (where ${sale.return} is null)`,
   }).from(sale)
     .leftJoin(it, eq(it.parentId, sale.id)).leftJoin(pa, eq(pa.parentId, sale.id))
     .leftJoin(salesChannel, and(eq(salesChannel.workspaceId, sale.workspaceId), eq(salesChannel.id, sale.channelId)))

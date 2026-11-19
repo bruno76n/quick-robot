@@ -143,6 +143,8 @@ Un renglón por código de `12 §2`. Entre llaves, los parámetros de `details`.
 | `COUNT_UNCHANGED` | El conteo coincide con el total actual. |
 | `PRINTER_HAS_QUEUE` | No se puede eliminar: {name} tiene {jobs} {jobs\|trabajo\|trabajos} en cola. Primero terminarlos o reasignarlos. |
 | `PRINT_RUN_LOCKED` · `order_history` | Este registro se creó solo al terminar un pedido. Se conserva como historial. |
+| `PRINT_RUN_LOCKED` · `order_delivered` | Este fallo ya cuenta en el costo de un pedido entregado. Se conserva como historial. |
+| `PRINT_RUN_NOT_FAILED` | Solo una impresión fallida se puede ligar a un pedido. |
 | `PRINT_RUN_LOCKED` · `pieces_unavailable` | Esta impresión sumó {pieces} {pieces\|pieza\|piezas} a Existencias y ya no hay {pieces\|esa pieza disponible\|tantas disponibles}: se vendieron o están apartadas. Primero debe corregirse Existencias. |
 
 ### Negocio y datos

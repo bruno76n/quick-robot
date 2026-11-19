@@ -6,8 +6,8 @@ import {
   type LineItemData, type OrderStatus, type OrderStockView, type SaleData, type SetPart,
 } from '@app/core';
 import {
-  getCollection, getFilament, listCollections, listLineItems, listOrderSupplies, listOrders, listPayments, listProducts, physicalStock,
-  type Ctx, type Executor, type LineItemRow, type OrderRow, type OrderSupplyRow, type PaymentRow, type PrintBatchRow, type ProductFull, type SaleFact, type SaleRow,
+  failureRunsOfOrders, getCollection, getFilament, getSettings, listCollections, listLineItems, listOrderSupplies, listOrders, listPayments, listProducts, physicalStock,
+  type Ctx, type Executor, type FailureRunRow, type LineItemRow, type OrderRow, type OrderSupplyRow, type PaymentRow, type PrintBatchRow, type ProductFull, type SaleFact, type SaleRow,
 } from '@app/db';
 import { batchCostOf, type CostingContext, costOf, displayNames, loadCostingContext, priceOf, setPartsOf, supplyIdsOf } from '../../views/costing';
 import { notFound } from '../../http';
@@ -221,15 +221,22 @@ export const commissionOf = (channels: readonly { id: string; commissionPct: num
 export function saleData(s: SaleRow, items: readonly LineItemRow[], payments: readonly PaymentRow[], commissionPct: number): SaleData & { on: string; channelId: string } {
   return {
     id: s.id, on: s.on, channelId: s.channelId, items: items.map(lineItemData), commissionPct,
-    payments: s.tracksPayments ? payments.map((p) => p.amountCents / 100) : null, suppliesCost: s.orderSuppliesCostCents / 100,
+    payments: s.tracksPayments ? payments.map((p) => p.amountCents / 100) : null, suppliesCost: s.orderSuppliesCostCents / 100, failureCost: s.failureCostCents / 100,
     returned: s.return ? { on: s.return.on, restock: s.return.restock, refund: s.return.refundCents / 100, note: s.return.note } : null,
   };
 }
 
 export const suppliesOf = (rows: readonly OrderSupplyRow[]) => rows.map((s) => ({ quantity: s.quantity, unitCost: s.unitCostCents / 100 }));
 
-export function orderData(o: OrderRow, items: readonly LineItemRow[], payments: readonly PaymentRow[], commissionPct: number, supplies: readonly OrderSupplyRow[] = []) {
-  return { status: o.status as OrderStatus, items: items.map(lineItemData), commissionPct, payments: payments.map((p) => p.amountCents / 100), createdOn: o.createdOn, dueOn: o.dueOn, supplies: suppliesOf(supplies) };
+/** Failed prints charged to an order and the workshop's failures %: the order's cost grows by what passes its reserve (ronda 6 §2.3). */
+export interface OrderFailures { rows: readonly FailureRunRow[]; pct: number }
+export const noFailures: OrderFailures = { rows: [], pct: 0 };
+
+export function orderData(o: OrderRow, items: readonly LineItemRow[], payments: readonly PaymentRow[], commissionPct: number, supplies: readonly OrderSupplyRow[] = [], failures: OrderFailures = noFailures) {
+  return {
+    status: o.status as OrderStatus, items: items.map(lineItemData), commissionPct, payments: payments.map((p) => p.amountCents / 100), createdOn: o.createdOn, dueOn: o.dueOn,
+    supplies: suppliesOf(supplies), failureLosses: failures.rows.map((r) => r.lossCents / 100), failurePct: failures.pct,
+  };
 }
 
 /** Items and payments of many sales or orders in two queries. */
@@ -237,7 +244,12 @@ export async function childrenOf(ex: Executor, ctx: Ctx, kind: 'sale' | 'order',
   const items = groupBy(await listLineItems(ex, ctx, kind, ids), (r) => r.parentId);
   const payments = groupBy(await listPayments(ex, ctx, kind, ids), (r) => r.parentId);
   const supplies = groupBy(kind === 'order' ? await listOrderSupplies(ex, ctx, ids) : [], (r) => r.orderId);
-  return { items: (id: string) => items.get(id) ?? [], payments: (id: string) => payments.get(id) ?? [], supplies: (id: string) => supplies.get(id) ?? [] };
+  const failureRows = groupBy(kind === 'order' ? await failureRunsOfOrders(ex, ctx, ids) : [], (r) => r.orderId);
+  const pct = kind === 'order' ? (await getSettings(ex, ctx))?.failurePct ?? 0 : 0;
+  return {
+    items: (id: string) => items.get(id) ?? [], payments: (id: string) => payments.get(id) ?? [], supplies: (id: string) => supplies.get(id) ?? [],
+    failures: (id: string): OrderFailures => ({ rows: failureRows.get(id) ?? [], pct }),
+  };
 }
 
 /** Short text of the items: "2 × Llavero, 1 × Set". */

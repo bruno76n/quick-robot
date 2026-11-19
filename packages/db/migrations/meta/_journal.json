@@ -71,6 +71,13 @@
       "when": 1795119718788,
       "tag": "0009_print_batches_order_supplies",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795125361582,
+      "tag": "0010_print_run_failures",
+      "breakpoints": true
     }
   ]
 }

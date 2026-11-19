@@ -162,6 +162,26 @@ function normalizeRonda5(tables: Record<string, Record<string, unknown>[]>) {
   }
 }
 
+/**
+ * Ronda 6 columns (docs/05, migration 0010). Older backups import as they are (no loss on any print, no failure columns in sales).
+ * What is there must be valid, or the file is refused before anything is written: loss ≥ 0, failure columns of a sale ≥ 0 and
+ * an order of a print that is not in the file.
+ */
+function normalizeRonda6(tables: Record<string, Record<string, unknown>[]>) {
+  const orders = new Set((tables.order ?? []).map((r) => r.id));
+  for (const [i, r] of (tables.print_run ?? []).entries()) {
+    const v = r.lossCents;
+    if (v !== undefined && v !== null && !(isInt(v) && (v as number) >= 0)) throw invalid(`value:print_run.lossCents#${i}`);
+    if (r.orderId !== undefined && r.orderId !== null && !orders.has(r.orderId)) throw invalid(`print-run-order#${i}`);
+  }
+  for (const column of ['failureReserveCents', 'failureCostCents']) {
+    for (const [i, r] of (tables.sale ?? []).entries()) {
+      const v = r[column];
+      if (v !== undefined && v !== null && !(isInt(v) && (v as number) >= 0)) throw invalid(`value:sale.${column}#${i}`);
+    }
+  }
+}
+
 export interface ImportResult { format: 'workspace' | 'mockup-v7'; counts: Record<string, number>; differences: string[]; notes: string[]; backupId: string | null }
 
 function parse(bytes: Uint8Array): unknown {
@@ -180,6 +200,7 @@ export async function importWorkspace(deps: Deps, ctx: Ctx, bytes: Uint8Array, o
     if (valid.product) normalizeImportedProducts(valid.product);
     normalizeRonda4(valid);
     normalizeRonda5(valid);
+    normalizeRonda6(valid);
     // New ids for every row, with every reference remapped (columns and ids inside JSON: parts, fromStock, stockReserved):
     // the file can be restored in place or loaded into another business of the same database.
     const ids = new Map<string, string>();

@@ -1,8 +1,8 @@
 // Ventas (docs/04 §6, docs/06 §4, docs/12 §6).
 import { BusinessError, type PaymentInput, type ReturnSaleInput, type SaleInput, type SalePatch } from '@app/contract';
-import { itemTotal, saleCommission, saleCost, saleGross, saleIncome, saleOwed, salePaid, saleProfit } from '@app/core';
+import { failureReserve, itemTotal, saleCommission, saleCost, saleGross, saleIncome, saleOwed, salePaid, saleProfit } from '@app/core';
 import {
-  deletePayment, getChannel, getCustomer, getSale, insertLineItems, insertPayments, insertSale, insertStockMovements, listChannels, listCustomers,
+  deletePayment, getChannel, getCustomer, getSale, getSettings, insertLineItems, insertPayments, insertSale, insertStockMovements, listChannels, listCustomers,
   listOrders, listProducts, saleFacts, saleTotals, setSaleDeleted, stockMovementsByRef, transaction, updateSale, type Ctx, type Executor, type SaleFilter, type SaleRow,
 } from '@app/db';
 import type { Deps } from '../../deps';
@@ -84,7 +84,8 @@ export async function createSale(deps: Deps, ctx: Ctx, input: SaleInput) {
     const items = await buildItems(tx, ctx, input.items, () => deps.ids.next(), { keepFromStock: false });
     const total = items.reduce((a, it) => a + it.qty * it.priceCents, 0);
     const partial = input.paidNowCents !== undefined && input.paidNowCents < total;
-    await insertSale(tx, ctx, { id, on: input.on, channelId: input.channelId, customerId: input.customerId ?? null, note: input.note?.trim() ?? '', tracksPayments: partial });
+    await insertSale(tx, ctx, { id, on: input.on, channelId: input.channelId, customerId: input.customerId ?? null, note: input.note?.trim() ?? '', tracksPayments: partial,
+      failureReserveCents: cents(failureReserve(items.reduce((a, it) => a + (it.qty * it.costCents) / 100, 0), (await getSettings(tx, ctx))?.failurePct ?? 0)) });
     await insertLineItems(tx, ctx, items.map((it) => ({ ...it, parentKind: 'sale', parentId: id })));
     if (partial && input.paidNowCents! > 0) await insertPayments(tx, ctx, [{ id: deps.ids.next(), parentKind: 'sale', parentId: id, on: input.on, amountCents: input.paidNowCents!, note: 'Pago al vender' }]);
     await takeFromShelf(deps, tx, ctx, id, items.map((it) => lineItemData({ ...it, parentKind: 'sale', parentId: id, workspaceId: ctx.workspaceId, createdAt: new Date(), updatedAt: new Date() })), input.on, input.note?.trim() ?? '');

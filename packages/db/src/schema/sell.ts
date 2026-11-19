@@ -90,6 +90,9 @@ export const sale = pgTable('sale', {
   return: jsonb('return').$type<SaleReturnData | null>(),
   /** Supplies of the order, copied when it is delivered (ronda 5 §2.7). */
   orderSuppliesCostCents: integer('order_supplies_cost_cents').notNull().default(0),
+  /** Part of the sale's cost that is failure reserve, and what the order's failures added above it (ronda 6 §2.5). */
+  failureReserveCents: integer('failure_reserve_cents').notNull().default(0),
+  failureCostCents: integer('failure_cost_cents').notNull().default(0),
   ...timestamps,
   deletedAt: deletedAt(),
 }, (t) => [
@@ -166,6 +169,8 @@ export const printRun = pgTable('print_run', {
   text: text('text').notNull().default(''),
   orderId: uuid('order_id'),
   photoFileId: uuid('photo_file_id'),
+  /** Real cost of a failed print, frozen when it was logged (ronda 6 §2.1); null on good prints and on failures before ronda 6. */
+  lossCents: integer('loss_cents'),
   ...timestamps,
 }, (t) => [
   unique('print_run_ws_id').on(t.workspaceId, t.id),
@@ -176,6 +181,7 @@ export const printRun = pgTable('print_run', {
   foreignKey({ name: 'print_run_photo_fk', columns: [t.workspaceId, t.photoFileId], foreignColumns: [file.workspaceId, file.id] }),
   check('print_run_result', sql`${t.result} in ('ok', 'fail')`),
   check('print_run_reason', sql`${t.reason} in ('stock', 'order', 'test')`),
+  check('print_run_loss', sql`${t.lossCents} is null or ${t.lossCents} >= 0`),
 ]);
 
 export const printRunFilament = pgTable('print_run_filament', {

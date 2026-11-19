@@ -1,7 +1,7 @@
 // Gastos, Reportes, Compras, Inicio y búsqueda (docs/04 §9, §10, §13; docs/06 §2, §13–16; docs/12 §8–9).
 import type { Attention, ExpenseInput } from '@app/contract';
 import {
-  addDays, ALL_TIME_FROM, classifyAttention, type AttentionKind, daysBetween, expenseInRange, expensesInRange, filamentPurchase, fixedPerMonth, floorPrice, inPeriod, investmentRecovered, isActive,
+  addDays, ALL_TIME_FROM, failureBucket, failuresReport, classifyAttention, type AttentionKind, daysBetween, expenseInRange, expensesInRange, filamentPurchase, fixedPerMonth, floorPrice, inPeriod, investmentRecovered, isActive,
   itemMaterial, maintenanceState, normalizeName, orderOwed, saleOwed, salesTotals, setCost, setPrice, supplyPurchase, type ExpenseData, type OrderStatus,
 } from '@app/core';
 import {
@@ -16,7 +16,7 @@ import { queueViews } from './queue';
 import { grossProfitAndExpensesFast, totalsOf } from './fast';
 // Reportes › taller y estado actual (agent D).
 import { orderPaid, orderProfit, orderTotal, spoolCostPerGram } from '@app/core';
-import { collectionLines, firstSaleOn, listPrintRuns, productLines, saleFacts, saleTotals, searchOrders, spoolUseByFilament, type SaleTotalsRow } from '@app/db';
+import { collectionLines, failureReserveInRange, failureRunsInRange, firstSaleOn, listPrintRuns, productLines, saleFacts, saleTotals, searchOrders, spoolUseByFilament, type SaleTotalsRow } from '@app/db';
 import { priceOf } from '../../views/costing';
 import { toSpoolInput } from '../../views/filament-view';
 import { loadStock } from './common';
@@ -103,7 +103,7 @@ async function reportWorkshopAndState(ex: Executor, ctx: Ctx, from: string, to: 
   const channels = await listChannels(ex, ctx);
   const orders = await listOrders(ex, ctx, { statuses: ['quoted', 'accepted', 'in_production', 'ready'] });
   const oc = await childrenOf(ex, ctx, 'order', orders.map((o) => o.id));
-  const od = orders.map((o) => ({ o, d: orderData(o, oc.items(o.id), oc.payments(o.id), commissionOf(channels, o.channelId)) }));
+  const od = orders.map((o) => ({ o, d: orderData(o, oc.items(o.id), oc.payments(o.id), commissionOf(channels, o.channelId), oc.supplies(o.id), oc.failures(o.id)) }));
   const act = od.filter((x) => x.o.status !== 'quoted');
   const quotes = od.filter((x) => x.o.status === 'quoted');
   return {
@@ -188,6 +188,8 @@ export async function report(deps: Deps, ex: Executor, ctx: Ctx, q: { period?: '
   const printers = await listPrinters(ex, ctx);
   const inv = investmentRecovered(g.grossProfit, g.expenses, printers.map((p) => ({ id: p.id, costPesos: p.costCents / 100, hours: p.hours })));
   const W = await reportWorkshopAndState(ex, ctx, from, to, { all: products, c });
+  // Failed prints (ronda-6 §2.4–2.5), summed in cents: without an order they cut the net profit; in delivered orders they are already in the cost.
+  const fv = failuresReport((await failureRunsInRange(ex, ctx, from, to)).map((r) => ({ loss: r.lossCents, bucket: failureBucket(r.orderStatus) })), await failureReserveInRange(ex, ctx, from, to));
   const prevExpensesCents = prevRange ? cents(expensesInRange(exps.map(expenseData), addDays(from, -days), addDays(from, -1))) : null;
   return {
     range: { from, to, days, unit, period: q.from && q.to ? 'custom' : q.period ?? '30' },
@@ -197,7 +199,8 @@ export async function report(deps: Deps, ex: Executor, ctx: Ctx, q: { period?: '
     byCollection: byCollection.map((x) => ({ id: x.id, name: x.name, qty: x.qty, incomeCents: Math.round(x.incomeCents), costCents: Math.round(x.costCents), profitCents: Math.round(x.profitCents) })),
     byCustomer: byCustomerRows.map(({ r, t }) => ({ id: r.key, name: r.key ? customers.get(r.key) ?? '' : '', count: t.count, incomeCents: t.incomeCents, profitCents: t.profitCents, owedCents: r.key ? Math.round(t.owedCents + W.owedByCustomer(r.key) * 100) : 0 })),
     costConcepts: { materialCents: cents(k.M), powerCents: cents(k.L), machineCents: cents(k.Q), extrasCents: cents(k.E), failureReserveCents: cents(k.F) },
-    buckets, expensesCents, netProfitCents: T.profitCents - expensesCents,
+    buckets, expensesCents, netProfitCents: T.profitCents - expensesCents - fv.withoutOrder,
+    failures: { realCents: fv.realCost, reserveChargedCents: fv.reserveCharged, withoutOrderCents: fv.withoutOrder, inOrdersCents: fv.inOrders, openOrdersCents: fv.openOrders },
     investmentRecovered: { equipmentCents: cents(inv.equipment), hours: inv.hours, netCents: cents(inv.net), recoveredPct: Math.round(inv.recoveredPct * 10) / 10 },
     periodSales: T.count,
     hasExpenses: exps.length > 0, previousExpensesCents: prevExpensesCents,
@@ -280,7 +283,7 @@ export async function home(deps: Deps, ex: Executor, ctx: Ctx) {
   const orders = await listOrders(ex, ctx, { statuses: ['quoted', 'accepted', 'in_production', 'ready'] });
   const oc = await childrenOf(ex, ctx, 'order', orders.map((o) => o.id));
   const customers = new Map((await listCustomers(ex, ctx, { withDeleted: true })).map((c) => [c.id, c.name]));
-  const od = orders.map((o) => ({ o, d: orderData(o, oc.items(o.id), oc.payments(o.id), commissionOf(channels, o.channelId)) }));
+  const od = orders.map((o) => ({ o, d: orderData(o, oc.items(o.id), oc.payments(o.id), commissionOf(channels, o.channelId), oc.supplies(o.id), oc.failures(o.id)) }));
   const active = od.filter((x) => isActive(x.o.status as OrderStatus));
   const printers = await listPrinters(ex, ctx);
   const queues = await queueViews(ex, ctx, { printerIds: printers.map((p) => p.id) }, deps.clock.now());

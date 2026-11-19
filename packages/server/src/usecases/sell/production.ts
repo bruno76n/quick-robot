@@ -1,14 +1,15 @@
 // Producción: print runs (docs/04 §8, docs/06 §9, docs/12 §8 › Producción y existencias).
-import { BusinessError, type PrintRunInput, type Warning } from '@app/contract';
-import { printRunEffects, printRunLock } from '@app/core';
+import { BusinessError, type LinkPrintRunInput, type PrintRunInput, type Warning } from '@app/contract';
+import { failureCost, printRunEffects, printRunLock } from '@app/core';
 import {
   addPrinterHours, deleteLedgerRowsOfPrintRun, getOrder, listQueue, deletePrintRun as deleteRun, getFile, getPrinter, getProduct, getPrintRun, insertPrintRun, insertPrintRunFilaments,
-  insertStockMovements, listAllFilaments, listOrders, listPrinters, listSpoolMovements, listPrintRunFilaments, listPrintRuns, printRunTotals, listProducts, listSpools, stockMovementsByRef, transaction, updateProduct,
+  insertStockMovements, listAllFilaments, updatePrintRun, listOrders, listPrinters, listSpoolMovements, listPrintRunFilaments, listPrintRuns, printRunTotals, listProducts, listSpools, stockMovementsByRef, transaction, updateProduct,
   type Ctx, type Executor,
 } from '@app/db';
 import type { Deps } from '../../deps';
 import { notFound } from '../../http';
-import { loadStock } from './common';
+import { ACTIVE, loadStock } from './common';
+import { loadCostingContext } from '../../views/costing';
 import { markReadyIn } from './orders';
 import { dequeue } from './queue';
 import { assertSpoolPicks, deductFilament, shortfall, useSupplies, type SpoolPicks } from './material';
@@ -28,7 +29,7 @@ export async function printRunList(_deps: Deps, ex: Executor, ctx: Ctx, f: { rea
     const fs = byRun.get(r.id) ?? [];
     return {
       id: r.id, on: r.on, productId: r.productId, name: r.productId ? products.get(r.productId) ?? '' : r.text, text: r.text, qty: r.qty, printerId: r.printerId,
-      printerName: r.printerId ? printers.get(r.printerId) ?? null : null, result: r.result, hours: r.hours, reason: r.reason, orderId: r.orderId, orderNumber: r.orderId ? orders.get(r.orderId) ?? null : null,
+      printerName: r.printerId ? printers.get(r.printerId) ?? null : null, result: r.result, hours: r.hours, reason: r.reason, orderId: r.orderId, orderNumber: r.orderId ? orders.get(r.orderId) ?? null : null, lossCents: r.lossCents,
       photoUrl: r.photoFileId ? `/api/v1/files/${r.photoFileId}` : null, grams: Math.round(fs.reduce((a, x) => a + x.grams, 0) * 10) / 10,
       filaments: fs.map((x) => ({ filamentId: x.filamentId, name: fils.get(x.filamentId) ? `${fils.get(x.filamentId)!.material} ${fils.get(x.filamentId)!.color}` : '', hex: fils.get(x.filamentId)?.hex ?? '#c9c9d1', grams: x.grams })),
     };
@@ -38,6 +39,25 @@ export async function printRunList(_deps: Deps, ex: Executor, ctx: Ctx, f: { rea
   return { items, page: f.page, pageSize: f.pageSize, total: t.count, totals };
 }
 
+/**
+ * Why a run cannot be undone (docs/04 §8): a good run for an order is history; a failed one only when the order it is charged to
+ * was delivered (its excess is already in the sale), otherwise it can be undone like any failure.
+ */
+async function lockOf(ex: Executor, ctx: Ctx, r: { result: string; reason: string; orderId: string | null }, piecesAdded: number, free: number) {
+  if (r.result === 'fail') {
+    const o = r.orderId ? await getOrder(ex, ctx, r.orderId) : undefined;
+    return o?.status === 'delivered' ? { reason: 'order_delivered' as const, pieces: 0 } : null;
+  }
+  return printRunLock({ reason: r.reason as 'stock' | 'order' | 'test', piecesAdded }, free);
+}
+
+/** An order a failed print can be charged to or released from: it must exist (404) and still be open (ORDER_NOT_ACTIVE). */
+async function assertOpenOrder(ex: Executor, ctx: Ctx, orderId: string) {
+  const o = await getOrder(ex, ctx, orderId, { forUpdate: true });
+  if (!o) throw notFound('order');
+  if (!ACTIVE.includes(o.status as never)) throw new BusinessError('ORDER_NOT_ACTIVE', { status: o.status });
+}
+
 export async function printRunDetail(deps: Deps, ex: Executor, ctx: Ctx, id: string) {
   const r = await getPrintRun(ex, ctx, id);
   if (!r) throw notFound('print_run');
@@ -45,7 +65,7 @@ export async function printRunDetail(deps: Deps, ex: Executor, ctx: Ctx, id: str
   // What undoing it would do (mockup prodDlg): pieces it added, filament it gives back, or why it is locked.
   const piecesAdded = (await stockMovementsByRef(ex, ctx, id)).filter((m) => m.kind === 'print').reduce((a, m) => a + m.qty, 0);
   const free = r.productId ? (await loadStock(ex, ctx)).free(r.productId) : 0;
-  const lock = printRunLock({ reason: r.reason as 'stock' | 'order' | 'test', piecesAdded }, free);
+  const lock = await lockOf(ex, ctx, r, piecesAdded, free);
   let returnGrams = 0;
   for (const f of view.filaments) returnGrams += (await listSpoolMovements(ex, ctx, f.filamentId)).filter((m) => m.refId === id).reduce((a, m) => a + Math.abs(m.grams), 0);
   return { ...view, piecesAdded, returnGrams: Math.round(returnGrams * 10) / 10, lock };
@@ -73,9 +93,19 @@ export async function logPrintRun(deps: Deps, ctx: Ctx, input: PrintRunInput) {
     const warn = await shortfall(tx, ctx, grams);
     const id = deps.ids.next();
     const reason = input.reason;
+    if (input.orderId) await assertOpenOrder(tx, ctx, input.orderId);
+    // Real cost of a failure (ronda-6 §2.1): what was spent, with purge, power and machine; frozen now, always computed here.
+    let lossCents: number | null = null;
+    if (input.result === 'fail') {
+      const c = await loadCostingContext(tx, ctx);
+      lossCents = Math.round(failureCost({
+        hours: Math.round(input.hours * 100) / 100, printer: input.printerId ? c.printers.get(input.printerId) ?? null : null,
+        filaments: used.map((fid) => ({ grams: grams[fid]!, costPerGram: c.filamentCost.get(fid) ?? 0 })),
+      }, c.allPrinters, c.settings).total * 100);
+    }
     await insertPrintRun(tx, ctx, {
       id, on: input.on, productId: p?.id ?? null, qty: input.qty, printerId: input.printerId ?? null, result: input.result, hours: Math.round(input.hours * 100) / 100,
-      reason, text: input.text?.trim() ?? '', orderId: null, photoFileId: input.photoFileId ?? null,
+      reason, text: input.text?.trim() ?? '', orderId: input.orderId ?? null, photoFileId: input.photoFileId ?? null, lossCents,
     });
     await insertPrintRunFilaments(tx, ctx, used.map((filamentId) => ({ id: deps.ids.next(), printRunId: id, filamentId, grams: Math.round(grams[filamentId]! * 10) / 10 })));
     const note = p ? `${input.qty} × ${p.name}` : input.text?.trim() || 'Prueba';
@@ -93,6 +123,22 @@ export async function logPrintRun(deps: Deps, ctx: Ctx, input: PrintRunInput) {
   }).then(async ({ id, warnings }) => ({ data: await printRunDetail(deps, deps.db, ctx, id), warnings }));
 }
 
+/** Charges a failed print to an order, moves it to another or lets it go (`null`); only while the orders involved are still open (ronda-6 §2.2). */
+export async function linkPrintRun(deps: Deps, ctx: Ctx, id: string, input: LinkPrintRunInput) {
+  await transaction(deps.db, async (tx) => {
+    const r = await getPrintRun(tx, ctx, id, { forUpdate: true });
+    if (!r) throw notFound('print_run');
+    if (r.result !== 'fail') throw new BusinessError('PRINT_RUN_NOT_FAILED', { runId: id });
+    if (input.orderId) await assertOpenOrder(tx, ctx, input.orderId);
+    if (r.orderId && r.orderId !== input.orderId) {
+      const before = await getOrder(tx, ctx, r.orderId, { forUpdate: true });
+      if (before && !ACTIVE.includes(before.status as never)) throw new BusinessError('ORDER_NOT_ACTIVE', { status: before.status });
+    }
+    await updatePrintRun(tx, ctx, id, { orderId: input.orderId, reason: 'order' });
+  });
+  return printRunDetail(deps, deps.db, ctx, id);
+}
+
 /** Undo: gives back filament and supplies, removes the pieces it added and its hours; locked for orders or used pieces. */
 export async function deletePrintRun(deps: Deps, ctx: Ctx, id: string): Promise<Warning[]> {
   return transaction(deps.db, async (tx) => {
@@ -100,7 +146,7 @@ export async function deletePrintRun(deps: Deps, ctx: Ctx, id: string): Promise<
     if (!r) throw notFound('print_run');
     const added = (await stockMovementsByRef(tx, ctx, id)).filter((m) => m.kind === 'print').reduce((a, m) => a + m.qty, 0);
     const free = r.productId ? (await loadStock(tx, ctx)).free(r.productId) : 0;
-    const lock = printRunLock({ reason: r.reason as 'stock' | 'order' | 'test', piecesAdded: added }, free);
+    const lock = await lockOf(tx, ctx, r, added, free);
     if (lock) throw new BusinessError('PRINT_RUN_LOCKED', lock);
     const hadFilament = (await listPrintRunFilaments(tx, ctx, [id])).length > 0;
     const spool = await deleteLedgerRowsOfPrintRun(tx, ctx, id);

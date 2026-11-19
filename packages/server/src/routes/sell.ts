@@ -1,7 +1,7 @@
 // Stock, customers, sales, orders, production, expenses, reports, purchases, home and search (docs/12 §6–9).
 import {
   adjustStockInput, assignmentsInput, cancelInput, customerInput, customerPatch, deliverInput, enableStockInput, expenseInput, expenseQuery, orderInput,
-  orderQuery, orderUpdateInput, pageQuery, paymentInput, printRunInput, printRunQuery, reportQuery, returnSaleInput, saleInput, salePatch, saleQuery, stockQuery,
+  linkPrintRunInput, orderQuery, orderUpdateInput, pageQuery, paymentInput, printRunInput, printRunQuery, reportQuery, returnSaleInput, saleInput, salePatch, saleQuery, stockQuery,
   searchQuery, startProductionInput,
 } from '@app/contract';
 import { body, idParam, noContent, ok, query } from '../http';
@@ -10,7 +10,7 @@ import {
   acceptOrder, cancelOrder, createOrder, deleteOrder, deleteOrderPayment, deliverOrder, markOrderReady, orderDetail, orderList,
   reassignPrinters, recordOrderPayment, restoreOrder, startProduction, updateOrderUc,
 } from '../usecases/sell/orders';
-import { deletePrintRun, finishQueueEntry, logPrintRun, printRunDetail, printRunList } from '../usecases/sell/production';
+import { deletePrintRun, finishQueueEntry, linkPrintRun, logPrintRun, printRunDetail, printRunList } from '../usecases/sell/production';
 import { createExpense, deleteExpense, expenseList, home, purchases, report, restoreExpense, search, updateExpenseUc } from '../usecases/sell/reports';
 import { createSale, deleteSale, deleteSalePayment, recordSalePayment, restoreSale, returnSale, saleDetail, saleList, updateSaleUc } from '../usecases/sell/sales';
 import { adjustStock, enableStockTracking, stockDetail } from '../usecases/sell/stock';
@@ -66,6 +66,7 @@ export function sellRoutes(r: Router) {
   r.get('/print-runs', 'printRun.read', async (c) => ok(c, await printRunList(c.get('deps'), c.get('deps').db, c.get('ctx'), query(c, printRunQuery))));
   r.get('/print-runs/:id', 'printRun.read', async (c) => ok(c, await printRunDetail(c.get('deps'), c.get('deps').db, c.get('ctx'), idParam(c, 'id', 'print_run'))));
   r.post('/print-runs', 'printRun.create', async (c) => { const x = await logPrintRun(c.get('deps'), c.get('ctx'), await body(c, printRunInput)); return ok(c, x.data, 201, x.warnings); });
+  r.post('/print-runs/:id/order', 'printRun.link', async (c) => ok(c, await linkPrintRun(c.get('deps'), c.get('ctx'), idParam(c, 'id', 'print_run'), await body(c, linkPrintRunInput))));
   r.delete('/print-runs/:id', 'printRun.delete', async (c) => {
     const w = await deletePrintRun(c.get('deps'), c.get('ctx'), idParam(c, 'id', 'print_run'));
     return w.length ? ok(c, null, 200, w) : noContent(c);

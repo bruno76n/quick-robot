@@ -97,6 +97,6 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 6` · `t
 | Parte | Fase | Estado | Notas |
 |---|---|---|---|
 | Reglas en `core`, `04 §2, §6, §7, §8, §13` | A | terminada | [`mejoras/informe-ronda6-a.md`](mejoras/informe-ronda6-a.md): `failures.ts` con costo real del fallo, reserva y exceso del pedido, pérdidas sin pedido y reserva cobrada; casos 2.1a–b, 7.4a–b, 13.1 |
-| Migración `0010` y operaciones | B | en curso | |
+| Migración `0010` y operaciones | B | terminada | [`mejoras/informe-ronda6-b.md`](mejoras/informe-ronda6-b.md): migración `0010` aditiva (`print_run.loss_cents`, columnas de fallos en la venta), `logPrintRun` con pedido y costo real, `linkPrintRun`, pedidos con fallos y exceso, la venta copia reserva y exceso, `GET /reports` › `failures`; respaldo v7 probado |
 | Pantallas | C | no iniciada | |
 | Revisión y flujo nuevo | D | no iniciada | |
