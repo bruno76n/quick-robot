@@ -197,11 +197,11 @@ function ProductionForm({ o, printers, reassign, onClose }: { o: OrderDetail; pr
                 <select name={`imp${k}`} value={chosen[k]} onChange={(e) => setPick({ ...pick, [it.id]: e.target.value })} data-testid="printer-select">
                   {printers.map((p) => <option key={p.id} value={p.id}>{(base.get(p.id) ?? 0) > 0 ? t('screens.order.printerFreeIn', { name: p.name, time: queueDuration(base.get(p.id)!) }) : t('screens.order.printerFree', { name: p.name })}</option>)}
                 </select></label>
-              {spools.render(it)}
               {reassign ? null : Object.entries(itemToPrint(lineData(it))).map(([pid, n]) => (
                 <BatchBox key={pid} piece={{ hours: hoursOf(pid), filaments: filamentsOf(pid) }} printN={n} draft={draftOf(it, pid)} filaments={filamentList} purgePct={mat.purge} failurePct={failurePct}
                   onChange={(d) => setEdits({ ...edits, [it.id]: { ...(edits[it.id] ?? {}), [pid]: d } })} />
               ))}
+              {spools.render(it)}
             </div>
           );
         })}
