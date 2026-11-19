@@ -110,6 +110,11 @@ El tiempo de trabajo de la persona **no entra**: el precio es libre.
 > Caso 2.1b (lote de 25: 381 min, 207 g blanco, 24 g rojo) — por pieza 15.24 min, 8.28 g y 0.96 g: M **3.67668** · L **0.06096** · Q **0.45720** · sub **4.99484** · COSTO **5.25773**. Las 25: **$131.44** (con la pieza $169.25); luz y máquina $12.95 en lugar de $43.35; a $35 c/u la ganancia sube de $705.75 a $743.56.
 > Caso 2.1c (lote de 1 pieza con los datos de la pieza) — COSTO **6.77011**, igual que 2.1a.
 
+**Costo real de un fallo (ronda 6, `docs/mejoras/ronda-6.md §2.1`).** Una impresión fallida cuesta `M + L + Q` con los gramos, horas e impresora que se registraron: misma fórmula, **sin extras ni insumos** y **sin dividir entre `1 − fallos`** (esto ya es el fallo). Se guarda al registrar (`loss_cents`); cambiar precios después no lo mueve. Una impresión correcta no tiene pérdida.
+
+> Caso 2.1a (fallo) — 30 g de PLA Blanco, 2.5 h en la A1 mini: M **11.97** · L **0.60** · Q **4.50** → fallo **$17.07**.
+> Caso 2.1b (fallo) — Tacita llavero completa (51 min, 8.6 g blanco, 1.2 g rojo): M 3.8976 · L 0.2040 · Q 1.5300 → **$5.6316**.
+
 **Promedio de impresoras** (cuando la pieza no fija una): `costo/vida + mant` y `kW` son el promedio simple de todas; vida = 1, mant = 0. Si no hay impresoras: todo en 0.
 
 ---
@@ -214,6 +219,8 @@ ganancia = ingreso − comisión − costo
 - Sin lista de pagos: se considera **pagada completa**.
 - Con pagos (abonos): `pagado = Σ pagos`; `debe = max(0, bruto − pagado)` (0 si se devolvió).
 
+**Fallos en la venta (ronda 6).** Al crearla se guardan `failure_reserve_cents` (costo del artículo × `fallos`/100 de ese momento) y, si viene de un pedido, `failure_cost_cents` (el exceso de §7); el costo bruto de la venta suma ese exceso, así que los reportes ya lo incluyen.
+
 > Caso 6.2 — Venta de $300 con un abono de $100 → debe **$200**. Venta de $300 sin lista de pagos → debe **$0**.
 
 ---
@@ -237,6 +244,17 @@ activo = no entregado y no cancelado
 | Listo → Entregado ("Entregar y cobrar") | Se registra el cobro final como pago "Al entregar"; **se crea la venta** copiando los artículos (sin impresora ni uso); salen de Existencias las piezas apartadas (`entrega`) |
 | Cualquiera activo → Cancelado | Se quita de las colas; las piezas apartadas pasan a libres; se anota motivo y reembolso (pago negativo, nunca mayor a lo pagado); **el filamento ya descontado no se devuelve** (se ajusta a mano); no cuenta como venta |
 
+**Fallos de un pedido (ronda 6, `ronda-6.md §2.2–2.3`).** Un fallo se carga a un pedido (cotizado, aceptado o en producción) o queda sin pedido; se puede ligar, cambiar o desligar mientras el pedido no esté entregado ni cancelado. No cambia el precio ni el total a cobrar.
+
+```
+reserva_del_pedido = costo de los artículos × fallos/100
+exceso             = max(0, Σ pérdida de sus fallos − reserva_del_pedido)
+orderCost          = artículos + insumos del pedido + exceso
+```
+
+> Caso 7.4a — Pedido #10: placa a $150, costo de la pieza 17.9684 (= 17.07 / 0.95). Reserva **0.8984**. Con el fallo 2.1a: exceso **16.1716**; ganancia **132.0316 → 115.86** (77.2 %); precio mínimo con 30 % **$26 → $49**.
+> Caso 7.4b — Pedido #9 (costo 147.2032, ganancia 927.7968): reserva **7.3602**. Un fallo de tacita (5.6316): exceso 0, ganancia **927.80**. Dos (11.2632): exceso **3.9030**, ganancia **923.89**.
+
 **Terminar un trabajo de la cola** (botón en Impresoras): saca la entrada de esa impresora y arranca la siguiente. Si el pedido ya **no tiene nada pendiente en ninguna impresora**, se ejecuta *Marcar listo* automáticamente; si aún le falta otra impresora, solo se avisa.
 
 Atajo: si **todo** el pedido sale de Existencias (nada por imprimir), "Aceptado" pasa directo a "Listo".
@@ -259,6 +277,7 @@ Un registro dice: pieza, cantidad, impresora, resultado (`bien` / `fallo`), hora
 
 - Un registro `bien` con motivo `inventario` suma piezas a Existencias (`impresion`).
 - Un registro `bien` que no sea `prueba` gasta los insumos de la pieza (`uso`, negativo).
+- Un registro `fallo` guarda su **pérdida** (costo real, §2) y, con motivo `pedido`, puede ligarse a un pedido (§7) o quedar «todavía no hay pedido». Los fallos anteriores a la ronda 6 no tienen pérdida y no cuentan.
 - **Se puede deshacer** un registro (devuelve filamento e insumos, quita las piezas que sumó, resta las horas) **salvo** que esas piezas ya se vendieron o apartaron, o que sea de motivo `pedido` (se conserva como historial).
 
 ---
@@ -315,6 +334,10 @@ Por cliente: pedidos, pedidos activos, ventas, ingreso y ganancia (sin ventas de
 ## 13. Reportes
 
 Mismos totales y rankings que las ventas: por periodo, por canal, por pieza (los sets se abren en sus piezas con el reparto de §3), margen = ganancia / ingreso. Las ventas devueltas no cuentan en rankings.
+
+**Fallos (ronda 6, `ronda-6.md §2.4–2.5`).** `ganancia neta = ganancia bruta − gastos − pérdidas por fallos sin pedido`. Cuentan como «sin pedido» los fallos sin ligar, de existencias o pruebas y los de pedidos **cancelados** (por la fecha de la impresión). Los fallos de un pedido ya entregado no se restan aparte (el exceso ya está en el costo de la venta); los de pedidos abiertos no cuentan en ningún lado y se avisan. Panel de fallos: `costo real = sin pedido + de pedidos entregados`; `reserva cobrada = Σ failure_reserve_cents de las ventas`; `Faltó / Sobró = costo real − reserva cobrada`.
+
+> Caso 13.1 — Periodo con 4 fallos: sin pedido $38.10, de pedidos $26.10 → costo real **$64.20**; reserva cobrada **$56.40** → **faltó $7.80**. Ganancia bruta $5,077, gastos $2,707: neta = 5,077 − 2,707 − 38.10 = **$2,331.90** (37.2 % de $6,270).
 
 ---
 

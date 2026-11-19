@@ -1,4 +1,5 @@
 // Orders (docs/04 §7): totals, payment, states, next step, and what marking ready and delivering write.
+import { failureExcess, failureReserve } from './failures';
 import { round2 } from './money';
 import { itemCost, itemNeed, itemPieces, itemToPrintCount, itemTotal, type LineItemData } from './line-items';
 import type { OrderStatus } from './stock';
@@ -6,13 +7,18 @@ import type { OrderStatus } from './stock';
 export const ORDER_FLOW: readonly OrderStatus[] = ['quoted', 'accepted', 'in_production', 'ready', 'delivered'];
 
 export interface OrderSupplyData { quantity: number; unitCost: number }
-export interface OrderData { status: OrderStatus; items: readonly LineItemData[]; commissionPct: number; payments: readonly number[]; supplies?: readonly OrderSupplyData[] }
+export interface OrderData { status: OrderStatus; items: readonly LineItemData[]; commissionPct: number; payments: readonly number[]; supplies?: readonly OrderSupplyData[];
+  /** Losses of the print failures linked to the order, pesos, and the failures % of the workshop (ronda 6 §2.3). */
+  failureLosses?: readonly number[]; failurePct?: number }
 
 export const orderTotal = (o: Pick<OrderData, 'items'>) => o.items.reduce((a, it) => a + itemTotal(it), 0);
 /** Supplies spent on the order as a whole, copied at their cost of the day (docs/04 §7, case 7.3). */
 export const orderSuppliesCost = (o: Pick<OrderData, 'supplies'>) => (o.supplies ?? []).reduce((a, s) => a + s.quantity * s.unitCost, 0);
 export const orderItemsCost = (o: Pick<OrderData, 'items'>) => o.items.reduce((a, it) => a + itemCost(it), 0);
-export const orderCost = (o: Pick<OrderData, 'items' | 'supplies'>) => orderItemsCost(o) + orderSuppliesCost(o);
+/** Reserve already inside the cost of the articles, and what the order's failures add above it (ronda 6 §2.3). */
+export const orderFailureReserve = (o: Pick<OrderData, 'items' | 'failurePct'>) => failureReserve(orderItemsCost(o), o.failurePct ?? 0);
+export const orderFailureExcess = (o: Pick<OrderData, 'items' | 'failurePct' | 'failureLosses'>) => failureExcess(o.failureLosses ?? [], orderFailureReserve(o));
+export const orderCost = (o: Pick<OrderData, 'items' | 'supplies' | 'failurePct' | 'failureLosses'>) => orderItemsCost(o) + orderSuppliesCost(o) + orderFailureExcess(o);
 export const orderCommission = (o: OrderData) => (orderTotal(o) * o.commissionPct) / 100;
 export const orderProfit = (o: OrderData) => orderTotal(o) - orderCommission(o) - orderCost(o);
 export const orderPaid = (o: Pick<OrderData, 'payments'>) => o.payments.reduce((a, x) => a + x, 0);

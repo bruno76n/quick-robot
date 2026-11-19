@@ -3,6 +3,7 @@ export * from './filament';
 export * from './catalog';
 export * from './costs';
 export * from './batches';
+export * from './failures';
 export * from './pricing';
 export * from './printers';
 export * from './supplies';
