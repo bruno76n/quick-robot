@@ -14,7 +14,7 @@ import { Icon } from '../../components/Icon';
 import { Pill } from '../../components/Pill';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
-import { centsTotal, date, daysBetween, grams as fmtGrams, hours, money, pct, queueDuration, relativeDay } from '../../lib/format';
+import { cents, centsTotal, date, daysBetween, grams as fmtGrams, hours, money, pct, queueDuration, relativeDay } from '../../lib/format';
 import { timeText } from '../builder/batch';
 import { todayLocal } from '../../lib/input';
 import { useWrite } from '../../lib/mutate';
@@ -93,7 +93,7 @@ function Order({ o, runner, tab: asked }: { o: OrderDetail; runner: StepRunner; 
           <Panel title={L.costProfit}>
             <dl className={`ped-kv${o.failures.length ? ' two' : ''}`}>
               <div><dt>{L.cost}</dt><dd className="num">{centsTotal(T.costCents - o.failureExcessCents)}</dd></div>
-              {o.failures.length ? <div data-testid="order-failure-row"><dt>{t('screens.order.failuresRow', { count: o.failures.length })}<small className="blk meta">{t('screens.order.failuresRowMeta', { real: centsTotal(o.failures.reduce((a, f) => a + f.lossCents, 0)), reserve: centsTotal(o.failures.reduce((a, f) => a + f.lossCents, 0) - o.failureExcessCents) })}</small></dt><dd className="num">{centsTotal(o.failureExcessCents)}</dd></div> : null}
+              {o.failures.length ? <div data-testid="order-failure-row"><dt>{t('screens.order.failuresRow', { count: o.failures.length })}<small className="blk meta">{t('screens.order.failuresRowMeta', { real: cents(o.failures.reduce((a, f) => a + f.lossCents, 0)), reserve: cents(o.failures.reduce((a, f) => a + f.lossCents, 0) - o.failureExcessCents) })}</small></dt><dd className="num">{cents(o.failureExcessCents)}</dd></div> : null}
               <div><dt>{L.profit}{o.failureExcessCents > 0 ? <small className="blk meta">{t('screens.order.profitWithout', { count: o.failures.length, amount: centsTotal(T.profitCents + o.failureExcessCents) })}</small> : null}</dt><dd className={`num ${T.profitCents >= 0 ? 'g' : 'bad'}`}>{centsTotal(T.profitCents)}</dd></div>
               <div><dt>{L.margin}</dt><dd className="num">{pct(T.totalCents > 0 ? (T.profitCents / T.totalCents) * 100 : 0)}</dd></div>
             </dl>

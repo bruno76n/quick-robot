@@ -22,6 +22,7 @@ Sistema para negocios de impresión 3D. Un solo producto: web con suscripción; 
 | [14 · Convenciones y pruebas](14-convenciones-y-pruebas.md) | Cómo se nombra y se escribe el código, cómo se escribe una prueba, datos de prueba y cobertura mínima |
 | [15 · Rendimiento y errores](15-rendimiento-y-errores.md) | Presupuestos de tiempo, límites, y qué ve la persona cuando algo falla |
 | [prompts](prompts.md) | **Un prompt listo para pegar por cada fase**, plantilla de informe y qué hacer entre fases (incluye el de la ronda 2, §9) |
+| [mejoras/ronda-6](mejoras/ronda-6.md) | **Ronda 6, fallos de impresión:** costo real de cada fallo, ligado a un pedido o sin pedido, reserva por fallos que cubre primero y Reportes que dice si alcanza |
 | [mejoras/ronda-5](mejoras/ronda-5.md) | **Ronda 5, tiempo y gramos del laminador por pedido:** lote por artículo, insumos del pedido, «Se usa en» y ajuste de existencias con razón |
 | [mejoras/ronda-4](mejoras/ronda-4.md) | **Ronda 4, rollos de filamento:** número por rollo, rollos sin costo, costo por gramo de las últimas compras, elegir rollo al imprimir, pesar y terminar |
 | [mejoras/ronda-3](mejoras/ronda-3.md) | **Ronda 3, diseño visual del sistema:** tokens, componentes, gráficas, vocabulario y las 16 pantallas, en cuatro fases autónomas |
@@ -38,6 +39,8 @@ Además: `CLAUDE.md` en la raíz del proyecto resume las reglas para quien progr
 | `reference/mockup-backup-v7.json` | Copia de seguridad del mockup con datos de ejemplo (semilla y prueba del importador) |
 | `reference/mockup-textos.md` | Texto visible de cada pantalla y diálogo del mockup (para llenar `es.ts`) |
 | `packages/core/test/golden/mockup-values.json` | Costos y precios esperados de cada pieza y colección del mockup (±0.01) |
+| `reference/ronda-6/` | Las 5 pantallas de la ronda 6 (fallos de impresión; usan el CSS de `ronda-3/` y `ronda-4/`); ver su README |
+| `reference/ronda-5/` | Las pantallas de la ronda 5 (lote del laminador, insumos del pedido, «Se usa en»); ver su README |
 | `reference/ronda-4/` | Las 4 pantallas de la ronda 4 (usan el CSS de `ronda-3/`); ver su README |
 | `reference/ronda-3/` | Las 16 pantallas del diseño de la ronda 3 (HTML); ver su README |
 | `reference/ronda-2/` | Cinco maquetas HTML de la ronda 2 (Productos, Existencias, Inicio); ver su README |
