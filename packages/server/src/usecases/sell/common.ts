@@ -6,7 +6,7 @@ import {
   type LineItemData, type OrderStatus, type OrderStockView, type SaleData, type SetPart,
 } from '@app/core';
 import {
-  getCollection, listCollections, listLineItems, listOrderSupplies, listOrders, listPayments, listProducts, physicalStock,
+  getCollection, getFilament, listCollections, listLineItems, listOrderSupplies, listOrders, listPayments, listProducts, physicalStock,
   type Ctx, type Executor, type LineItemRow, type OrderRow, type OrderSupplyRow, type PaymentRow, type PrintBatchRow, type ProductFull, type SaleFact, type SaleRow,
 } from '@app/db';
 import { batchCostOf, type CostingContext, costOf, displayNames, loadCostingContext, priceOf, setPartsOf, supplyIdsOf } from '../../views/costing';
@@ -102,6 +102,13 @@ export function costItem(
   return { cost: setCost(parts.map((p, i) => ({ ...p, cost: partCosts[i]! })), it.extrasCents / 100), partCosts };
 }
 
+/** A filament named in a batch must be one of this business (404 otherwise, docs/11 A01); whether the piece uses it is BATCH_INVALID. */
+export async function assertOwnFilaments(ex: Executor, ctx: Ctx, lists: Iterable<readonly { grams: readonly { filamentId: string }[] }[]>): Promise<void> {
+  const ids = new Set<string>();
+  for (const l of lists) for (const x of l) for (const g of x.grams) ids.add(g.filamentId);
+  for (const id of ids) if (!(await getFilament(ex, ctx, id))) throw notFound('filament');
+}
+
 /** What the person sent as batches of an item, checked and ready to store with its `n` (BATCH_INVALID otherwise). */
 export function batchRows(input: NonNullable<LineItemInput['printBatches']>, toPrint: Readonly<Record<string, number>>, byId: ReadonlyMap<string, ProductFull>): PrintBatchRow[] {
   const seen = new Set<string>();
@@ -125,6 +132,7 @@ export interface BatchSource { previous?: readonly LineItemRow[]; warnings?: War
 /** Builds the frozen line items from what the interface sent; costs and list prices come from the server (docs/12 §3). */
 export async function buildItems(ex: Executor, ctx: Ctx, inputs: readonly LineItemInput[], nextId: () => string, opts: { keepFromStock: boolean } & BatchSource): Promise<NewItem[]> {
   if (!inputs.length) throw new BusinessError('LINE_ITEMS_REQUIRED');
+  await assertOwnFilaments(ex, ctx, inputs.map((i) => i.printBatches ?? []));
   const products = await listProducts(ex, ctx);
   const byId = new Map(products.map((p) => [p.id, p]));
   const names = displayNames(products);

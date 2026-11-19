@@ -8,7 +8,7 @@ import {
 } from '@app/db';
 import { displayNames, loadCostingContext, supplyIdsOf } from '../../views/costing';
 import { notFound } from '../../http';
-import { batchRows, costItem, lineItemData, partsOfRow, pruneRow } from './common';
+import { assertOwnFilaments, batchRows, costItem, lineItemData, partsOfRow, pruneRow } from './common';
 
 export const MAX_ORDER_SUPPLY_QTY = 100_000;
 
@@ -72,6 +72,7 @@ export async function applyStartBatches(tx: Executor, ctx: Ctx, items: readonly 
     if (!items.some((it) => it.id === b.lineItemId)) throw notFound('lineItem');
     asked.set(b.lineItemId, b.printBatches);
   }
+  await assertOwnFilaments(tx, ctx, [...asked.values()]);
   const out: LineItemRow[] = [];
   for (const row of items) {
     let current = row;
