@@ -129,6 +129,7 @@ describe('BATCH_INVALID fields', () => {
   it.each([
     ['minutes', { ...ok, minutes: 0 }],
     ['minutes', { ...ok, minutes: 100_001 }],
+    ['minutes', { ...ok, minutes: 30.5 }],
     ['grams', { ...ok, grams: { w: -1 } }],
     ['grams', { ...ok, grams: { w: 100_001 } }],
     ['filament', { ...ok, grams: { x: 3 } }],

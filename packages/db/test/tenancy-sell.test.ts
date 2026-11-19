@@ -6,7 +6,7 @@ import {
   deleteLedgerRowsOfPrintRun, deletePayment, deletePrintRun, deleteQueueEntries, findCustomerByKey, getCustomer, getExpense, getOrder, getPrintRun, getSale,
   insertCustomer, insertLineItems, insertOrder, insertPayments, insertPrintRun, insertPrintRunFilaments, insertQueueEntries, insertSale, insertStockMovements,
   listCustomers, listExpenses, listLineItems, listOrders, listPayments, listPrintRunFilaments, listPrintRuns, listQueue, listSales, listStockMovements,
-  nextOrderNumber, physicalStock, setCustomerDeleted, setOrderDeleted, setSaleDeleted, updateCustomer, updateLineItem, updateOrder, updateQueueEntry, updateSale, usageOf,
+  listOrderSupplies, nextOrderNumber, ordersUsingSupply, physicalStock, replaceOrderSupplies, setCustomerDeleted, setOrderDeleted, setSaleDeleted, updateCustomer, updateLineItem, updateOrder, updateQueueEntry, updateSale, usageOf,
 } from '../src/repos/sell-repo';
 import { openTestDb } from '../src/testing';
 import { twoWorkspaces, uid, type WsData } from './fixtures';
@@ -37,6 +37,20 @@ beforeAll(async () => {
   b = await sellData(conn, B, 0xb);
 });
 afterAll(() => conn.close());
+
+describe('supplies of the order (ronda 5): ctx A never sees nor changes B', () => {
+  it('lists, lookups by supply and replacing only touch the workspace of the ctx', async () => {
+    await replaceOrderSupplies(conn.db, A.ctx, a.orderId, [{ id: uid(0xa), supplyId: A.supplyId, quantity: 2.5, unitCostCents: 3800 }]);
+    await replaceOrderSupplies(conn.db, B.ctx, b.orderId, [{ id: uid(0xb), supplyId: B.supplyId, quantity: 1, unitCostCents: 100 }]);
+    expect((await listOrderSupplies(conn.db, A.ctx, [a.orderId, b.orderId])).map((r) => [r.orderId, r.quantity])).toEqual([[a.orderId, 2.5]]);
+    expect(await listOrderSupplies(conn.db, A.ctx, [b.orderId])).toEqual([]);
+    expect((await ordersUsingSupply(conn.db, A.ctx, A.supplyId)).map((o) => o.id)).toEqual([a.orderId]);
+    expect(await ordersUsingSupply(conn.db, A.ctx, B.supplyId)).toEqual([]);
+    // replacing the supplies of B's order with A's ctx removes nothing of B
+    await replaceOrderSupplies(conn.db, A.ctx, b.orderId, []);
+    expect(await listOrderSupplies(conn.db, B.ctx, [b.orderId])).toHaveLength(1);
+  });
+});
 
 describe('sell and produce: reads with ctx A never return B', () => {
   it('stock ledger and levels', async () => {

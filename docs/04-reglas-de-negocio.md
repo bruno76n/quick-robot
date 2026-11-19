@@ -271,6 +271,13 @@ Un registro dice: pieza, cantidad, impresora, resultado (`bien` / `fallo`), hora
   - **Filamento** entra si (a) un pedido **aceptado** que aún no descontó filamento necesita más de lo que hay (se pide lo que falta), o (b) tiene rollos y quedan **300 g o menos**. Cantidad = `ceil(faltante / gramos del último rollo)`, mínimo 1 rollo. Costo estimado = costo + envío del último rollo × cantidad. Proveedor = el que tenga la marca del último rollo.
   - **Insumo** entra si `stock ≤ mínimo`. Cantidad = `ceil(2 × mínimo − stock)`, mínimo 1. Costo estimado = cantidad × costo. Proveedor = el asignado al insumo.
 
+**«Se usa en» (ronda 5, `ronda-5.md §2.8`).** Cada insumo es de uso *Piezas* (por pieza, cantidad por pieza en `E`, se descuenta al registrar una impresión `bien` que no sea de prueba; es el valor de todo lo que ya existe) o *Pedidos* (una vez por pedido, ver §7; no se puede agregar a una pieza: `SUPPLY_NOT_FOR_PIECES`). Uno de Piezas no se agrega a un pedido (`SUPPLY_NOT_FOR_ORDERS`). Se puede cambiar mientras ninguna pieza ni pedido lo use (`SUPPLY_IN_USE`). Lo que no se gasta por unidad en lo que se vende (renta, herramientas, mantenimiento) va en Gastos.
+
+**Ajuste de existencias con razón (§2.9).** «Cuántos hay ahora» (o la diferencia) y una razón obligatoria (`unregistered_use`, `count`, `lost`, `other`) registran un movimiento `adjustment` por la diferencia; con diferencia 0 no se registra nada. No cambia el costo del insumo ni se carga a ningún pedido ni a Gastos.
+
+> Caso 2.8a — Caja de 10 frascos de cola loca por $380: costo por frasco **$38.00**, existencia 10, uso Pedidos; agregarla a una pieza → `SUPPLY_NOT_FOR_PIECES`; «Argolla para llavero» (Piezas) a un pedido → `SUPPLY_NOT_FOR_ORDERS`.
+> Caso 2.9a — Cola loca con 7 frascos; se cuentan 5: `adjustment` de **−2** con razón `unregistered_use`, existencia **5**, costo **$38.00**. Con 7 no se registra nada; con 4.5 → −2.5.
+
 > Caso 9.1 — Insumo con mínimo 30 y stock 12 → entra a Compras, cantidad = ceil(60 − 12) = **48**. Con costo $0.50 → estimado **$24**. Si el stock fuera 31, no entra.
 
 ---

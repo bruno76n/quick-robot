@@ -4,7 +4,7 @@ import {
 } from '@app/contract';
 import { countDelta, normalizeName, round2, supplyStatus, tidyName } from '@app/core';
 import {
-  findSupplyByKey, getSupplier, getSupply, insertSupply, insertSupplyMovements, listSupplyMovements, productsUsingSupply, setSupplyDeleted,
+  findSupplyByKey, getSupplier, ordersUsingSupply, getSupply, insertSupply, insertSupplyMovements, listSupplyMovements, productsUsingSupply, setSupplyDeleted,
   transaction, updateSupply as updateRow, type Ctx, type Executor, type SupplierRow, type SupplyRow,
 } from '@app/db';
 import type { Deps } from '../deps';
@@ -12,7 +12,7 @@ import { notFound } from '../http';
 
 export function supplyListView(s: SupplyRow, supplier: SupplierRow | undefined): SupplyListItem {
   return {
-    id: s.id, name: s.name, unit: s.unit, costCents: s.costCents, stock: s.stock, minimum: s.minimum, status: supplyStatus(s.stock, s.minimum), note: s.note,
+    id: s.id, name: s.name, unit: s.unit, costCents: s.costCents, stock: s.stock, minimum: s.minimum, status: supplyStatus(s.stock, s.minimum), note: s.note, usedIn: s.usedIn as 'piece' | 'order',
     supplier: supplier && !supplier.deletedAt ? { id: supplier.id, name: supplier.name } : null,
   };
 }
@@ -23,7 +23,7 @@ export async function supplyDetailView(ex: Executor, ctx: Ctx, id: string): Prom
   const sup = s.supplierId ? await getSupplier(ex, ctx, s.supplierId) : undefined;
   return {
     ...supplyListView(s, sup),
-    movements: (await listSupplyMovements(ex, ctx, id)).map((m) => ({ id: m.id, on: m.on, kind: m.kind as 'purchase', qty: m.qty, note: m.note, refId: m.refId ?? null })),
+    movements: (await listSupplyMovements(ex, ctx, id)).map((m) => ({ id: m.id, on: m.on, kind: m.kind as 'purchase', qty: m.qty, note: m.note, refId: m.refId ?? null, reason: (m.reason ?? null) as 'other' | null })),
     products: (await productsUsingSupply(ex, ctx, id)).map((p) => ({ id: p.id, name: p.name, qty: Number(p.qty) })),
   };
 }
@@ -39,7 +39,7 @@ export async function createSupply(deps: Deps, ctx: Ctx, input: CreateSupplyInpu
     const clash = await findSupplyByKey(tx, ctx, nameKey);
     if (clash) throw new BusinessError('SUPPLY_NAME_EXISTS', { name: clash.name });
     await checkSupplier(tx, ctx, input.supplierId);
-    const s = await insertSupply(tx, ctx, { id: deps.ids.next(), name, nameKey, unit: tidyName(input.unit), costCents: input.costCents, minimum: input.minimum, note: input.note.trim(), supplierId: input.supplierId ?? null });
+    const s = await insertSupply(tx, ctx, { id: deps.ids.next(), name, nameKey, unit: tidyName(input.unit), costCents: input.costCents, minimum: input.minimum, note: input.note.trim(), supplierId: input.supplierId ?? null, usedIn: input.usedIn ?? 'piece' });
     if (input.initialStock && input.initialStock > 0) await insertSupplyMovements(tx, ctx, [{ id: deps.ids.next(), supplyId: s.id, on: deps.clock.today(), kind: 'purchase', qty: input.initialStock, note: '' }]);
     return supplyDetailView(tx, ctx, s.id);
   });
@@ -47,13 +47,20 @@ export async function createSupply(deps: Deps, ctx: Ctx, input: CreateSupplyInpu
 
 export async function updateSupply(deps: Deps, ctx: Ctx, id: string, input: UpdateSupplyInput): Promise<SupplyDetail> {
   return transaction(deps.db, async (tx) => {
-    if (!(await getSupply(tx, ctx, id))) throw notFound('supply');
+    const current = await getSupply(tx, ctx, id);
+    if (!current) throw notFound('supply');
+    // "Se usa en" can change only while no piece and no order uses the supply (ronda-5 §2.8).
+    if (input.usedIn && input.usedIn !== current.usedIn) {
+      const products = (await productsUsingSupply(tx, ctx, id)).length;
+      const orders = (await ordersUsingSupply(tx, ctx, id)).length;
+      if (products || orders) throw new BusinessError('SUPPLY_IN_USE', { products, orders });
+    }
     const name = tidyName(input.name);
     const nameKey = normalizeName(name);
     const clash = await findSupplyByKey(tx, ctx, nameKey, id);
     if (clash) throw new BusinessError('SUPPLY_NAME_EXISTS', { name: clash.name });
     await checkSupplier(tx, ctx, input.supplierId);
-    await updateRow(tx, ctx, id, { name, nameKey, unit: tidyName(input.unit), costCents: input.costCents, minimum: input.minimum, note: input.note.trim(), supplierId: input.supplierId ?? null });
+    await updateRow(tx, ctx, id, { name, nameKey, unit: tidyName(input.unit), costCents: input.costCents, minimum: input.minimum, note: input.note.trim(), supplierId: input.supplierId ?? null, ...(input.usedIn ? { usedIn: input.usedIn } : {}) });
     return supplyDetailView(tx, ctx, id);
   });
 }
@@ -100,8 +107,10 @@ export async function recordSupplyMovement(deps: Deps, ctx: Ctx, id: string, inp
       qty = input.kind === 'adjustment' ? input.value : -Math.abs(input.value);
       if (qty === 0) throw new BusinessError('VALIDATION_ERROR', { fields: [{ path: 'value', rule: 'required' }] });
     }
+    // An adjustment says why (ronda-5 §2.9); it never changes the cost nor charges an order or Gastos.
+    if (input.kind === 'adjustment' && !input.reason) throw new BusinessError('SUPPLY_REASON_REQUIRED');
     if (qty < 0 && -qty > Math.max(0, s.stock) + 1e-9) throw new BusinessError('SUPPLY_INSUFFICIENT', { available: Math.max(0, s.stock) });
-    await insertSupplyMovements(tx, ctx, [{ id: deps.ids.next(), supplyId: id, on: input.on, kind: input.kind, qty, note: input.note?.trim() ?? '' }]);
+    await insertSupplyMovements(tx, ctx, [{ id: deps.ids.next(), supplyId: id, on: input.on, kind: input.kind, qty, note: input.note?.trim() ?? '', ...(input.kind === 'adjustment' ? { reason: input.reason! } : {}) }]);
     return supplyDetailView(tx, ctx, id);
   });
 }

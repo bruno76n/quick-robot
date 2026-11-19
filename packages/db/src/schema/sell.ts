@@ -6,6 +6,7 @@ import { filament } from './filament';
 import { printer } from './printer';
 import { collection, product } from './product';
 import { file, salesChannel } from './settings';
+import { supply } from './supply';
 import { workspace } from './workspace';
 
 /** Finished-pieces ledger: rows are only inserted (docs/04 §5). */
@@ -87,6 +88,8 @@ export const sale = pgTable('sale', {
   /** false = no payment list: the sale counts as fully paid (docs/04 §6). */
   tracksPayments: boolean('tracks_payments').notNull().default(false),
   return: jsonb('return').$type<SaleReturnData | null>(),
+  /** Supplies of the order, copied when it is delivered (ronda 5 §2.7). */
+  orderSuppliesCostCents: integer('order_supplies_cost_cents').notNull().default(0),
   ...timestamps,
   deletedAt: deletedAt(),
 }, (t) => [
@@ -97,6 +100,9 @@ export const sale = pgTable('sale', {
   foreignKey({ name: 'sale_customer_fk', columns: [t.workspaceId, t.customerId], foreignColumns: [customer.workspaceId, customer.id] }),
   foreignKey({ name: 'sale_order_fk', columns: [t.workspaceId, t.orderId], foreignColumns: [order.workspaceId, order.id] }),
 ]);
+
+/** The slicer's time and grams of one plate of a piece printed in an order (docs/04 §2, ronda 5). */
+export interface PrintBatchRow { productId: string; n: number; minutes: number; grams: Record<string, number> }
 
 export interface FrozenPart { productId: string; name: string; qty: number; listCents: number; costCents: number }
 
@@ -119,6 +125,8 @@ export const lineItem = pgTable('line_item', {
   parts: jsonb('parts').$type<FrozenPart[] | null>(),
   printerId: uuid('printer_id'),
   fromStock: jsonb('from_stock').$type<Record<string, number> | null>(),
+  /** Orders only: batches of the printed pieces (null = none). */
+  printBatches: jsonb('print_batches').$type<PrintBatchRow[] | null>(),
   ...timestamps,
 }, (t) => [
   unique('line_item_ws_id').on(t.workspaceId, t.id),
@@ -198,4 +206,22 @@ export const printQueueEntry = pgTable('print_queue_entry', {
   index('print_queue_entry_ws_printer').on(t.workspaceId, t.printerId, t.position),
   foreignKey({ name: 'print_queue_entry_printer_fk', columns: [t.workspaceId, t.printerId], foreignColumns: [printer.workspaceId, printer.id] }),
   foreignKey({ name: 'print_queue_entry_order_fk', columns: [t.workspaceId, t.orderId], foreignColumns: [order.workspaceId, order.id] }),
+]);
+
+/** A supply spent on one order as a whole; the unit cost is copied when it is added (ronda 5 §2.7). */
+export const orderSupply = pgTable('order_supply', {
+  id: idCol(),
+  workspaceId: uuid('workspace_id').notNull().references(() => workspace.id),
+  orderId: uuid('order_id').notNull(),
+  supplyId: uuid('supply_id').notNull(),
+  quantity: numericNumber('quantity', { precision: 12, scale: 2 }).notNull(),
+  unitCostCents: integer('unit_cost_cents').notNull(),
+  ...timestamps,
+}, (t) => [
+  unique('order_supply_ws_order_supply').on(t.workspaceId, t.orderId, t.supplyId),
+  foreignKey({ name: 'order_supply_order_fk', columns: [t.workspaceId, t.orderId], foreignColumns: [order.workspaceId, order.id] }),
+  foreignKey({ name: 'order_supply_supply_fk', columns: [t.workspaceId, t.supplyId], foreignColumns: [supply.workspaceId, supply.id] }),
+  index('order_supply_ws_order').on(t.workspaceId, t.orderId),
+  index('order_supply_ws_supply').on(t.workspaceId, t.supplyId),
+  check('order_supply_quantity', sql`${t.quantity} > 0`),
 ]);

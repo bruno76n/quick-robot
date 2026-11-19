@@ -2,7 +2,7 @@ export * from './ctx';
 export * from './db';
 export * from './connect';
 export * as schema from './schema';
-export type { BusinessData, ProductSpec } from './schema';
+export type { BusinessData, PrintBatchRow, ProductSpec } from './schema';
 export * from './repos/workspace-repo';
 export * from './repos/filament-repo';
 export * from './repos/settings-repo';

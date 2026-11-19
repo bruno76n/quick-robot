@@ -43,6 +43,11 @@ export const errors = {
   "SUPPLY_NAME_EXISTS": "Ya existe “{name}”.",
   "SUPPLY_IN_USE": "Está en {products} {products|pieza|piezas}. Quítalo de ellas primero.",
   "SUPPLY_INSUFFICIENT": "Solo hay {available} disponibles.",
+  "SUPPLY_NOT_FOR_PIECES": "Ese insumo se usa en pedidos, no en piezas. Cambiar «Se usa en» o elegir otro.",
+  "SUPPLY_NOT_FOR_ORDERS": "Ese insumo se usa en piezas, no en pedidos. Cambiar «Se usa en» o elegir otro.",
+  "SUPPLY_REASON_REQUIRED": "Elegir la razón del ajuste.",
+  "BATCH_INVALID": "Revisar el tiempo y los gramos del laminador: el tiempo debe ser mayor que cero y los gramos no pueden ser negativos.",
+  "ORDER_SUPPLY_INVALID": "Revisar la cantidad del insumo: debe ser mayor que cero.",
   "COUNT_UNCHANGED": "El conteo coincide con el total actual.",
   "PRINTER_HAS_QUEUE": "No se puede eliminar: {name} tiene {jobs} {jobs|trabajo|trabajos} en cola. Primero terminarlos o reasignarlos.",
   "PRINT_RUN_LOCKED": "Este registro se creó solo al terminar un pedido. Se conserva como historial.",
@@ -78,6 +83,12 @@ export const errorParts = {
   },
   "IMPORT_INVALID_FILE": {
     "detail": "{reason}"
+  },
+  "SUPPLY_IN_USE": {
+    "usedIn": "No se puede cambiar «Se usa en»: el insumo está en {products} {products|pieza|piezas} y en {orders} {orders|pedido|pedidos}."
+  },
+  "ORDER_SUPPLY_INVALID": {
+    "duplicate": "Ese insumo ya está en el pedido."
   }
 } as const;
 
@@ -86,7 +97,8 @@ export const warnings = {
   "FILAMENT_SHORTFALL": "Faltaron {missingGrams} de {name}; se descontó lo que había.",
   "ORDER_WAITING_OTHER_PRINTERS": "Trabajo terminado. El pedido #{orderNumber} aún tiene trabajos en {printerNames}.",
   "PRODUCTS_MISSING": "Algunas piezas ya no existen en el catálogo y no se cargaron.",
-  "FILAMENT_NOT_RETURNED": "El filamento descontado no se devuelve (registro anterior); se puede ajustar en Filamentos."
+  "FILAMENT_NOT_RETURNED": "El filamento descontado no se devuelve (registro anterior); se puede ajustar en Filamentos.",
+  "BATCH_DISCARDED": "Las piezas por imprimir de {name} cambiaron de {from} a {to}: se quitaron el tiempo y los gramos del laminador."
 } as const;
 
 export const toast = {
