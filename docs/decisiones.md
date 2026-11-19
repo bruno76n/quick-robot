@@ -519,3 +519,6 @@ Al entregar `reference/ronda-3/` la persona pidió adoptar el diseño nuevo **co
 - **Fila «Fallos de impresión» del pedido con centavos:** la franja de costo mostraba «$18 reales − $1 de la reserva» (pesos enteros, `centsTotal`) junto a «$18.29» del panel; ahora usa `cents` (centavos si los hay), como la maqueta («$17.07 reales − $0.90 de la reserva»). Sin cambio de regla.
 - **Flujo I2:** fecha los fallos con el «hoy» del propio Reportes (el reloj del servidor de e2e es el de la semilla); con la fecha real quedaban en el futuro y no contaban. Comprueba relaciones entre las cifras del servidor y de la pantalla, no importes fijos (esos están en `core` y en `ronda6.test.ts`).
 - **Seguridad:** `security/ronda6.test.ts` cubre ids de otro negocio, `orderId` hostil, cuerpo estricto, costo del servidor y límites de lo nuevo; sin hallazgos que cambiar en el código.
+
+## 2026-11-19 · Mac · Actualización de la app de escritorio a 0.6.0
+- Rondas 5 y 6 en `main`; cascarón 0.5.0 → **0.6.0** (convención: cada actualización de la Mac lleva versión nueva). Resultado: `apps/desktop/out/Quick Robot-0.6.0-arm64.dmg` (124 MB, sin firmar, arm64); el 0.5.0 queda como punto de regreso. Al abrirla corren las migraciones 0009 y 0010 sobre los datos reales: sacar antes la copia de seguridad.
