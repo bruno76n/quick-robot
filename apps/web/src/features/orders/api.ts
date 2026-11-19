@@ -36,6 +36,8 @@ export interface OrderDetail {
   items: OrderItem[]; payments: { id: string; on: string; amountCents: number; note: string }[];
   totals: { totalCents: number; commissionCents: number; costCents: number; profitCents: number; paidCents: number; owedCents: number };
   supplies: OrderSupplyView[]; suppliesCostCents: number;
+  /** Failed prints charged to the order (ronda 6): the reserve covers them first; what passes it is already in totals.costCents. */
+  failures: { runId: string; on: string; lossCents: number }[]; failureReserveCents: number; failureExcessCents: number;
   queue: OrderQueueEntry[]; material: { needs: { filamentId: string; grams: number }[]; shortfall: unknown[] }; nextStep: OrderStep | null;
 }
 

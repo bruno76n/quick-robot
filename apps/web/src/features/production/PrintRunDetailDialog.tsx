@@ -1,12 +1,15 @@
 // Detail of a print run (mockup prodDlg): what it used, what it did, and "Eliminar registro" unless it is locked (docs/04 §8).
 import { ConfirmButton } from '../../components/ConfirmButton';
+import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { Icon } from '../../components/Icon';
 import { Pill, Swatch } from '../../components/Pill';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
-import { date, grams, number1 } from '../../lib/format';
+import { date, grams, money, number1 } from '../../lib/format';
 import { go } from '../../lib/nav';
+import { useState } from 'react';
+import { LinkRunDialog } from './LinkRunDialog';
 import { productionApi, usePrintRun, type PrintRunDetail } from './api';
 import { orderHref, reasonLabel, REASON_TONE, ResultPill, runName } from './runs';
 import { useWriteWithWarnings, warningTexts } from './write';
@@ -20,6 +23,7 @@ export function lockText(r: PrintRunDetail): string {
 
 export function PrintRunDetailDialog({ id, onClose }: { id: string; onClose: () => void }) {
   const { data: r } = usePrintRun(id);
+  const [linking, setLinking] = useState(false);
   const del = useWriteWithWarnings(() => productionApi.remove(id), {
     touches: ['printRuns', 'filaments', 'stock', 'supplies', 'printers', 'purchases', 'home', 'products'],
     ok: (_o, ws) => [
@@ -34,6 +38,7 @@ export function PrintRunDetailDialog({ id, onClose }: { id: string; onClose: () 
   const effect = !r ? '' : r.result !== 'ok' ? L.failedNoAdd : r.reason === 'stock' ? (r.piecesAdded ? t('screens.production.added', { count: r.piecesAdded }) : L.notAdded) : '';
   const lock = r ? lockText(r) : '';
   return (
+    <>
     <Dialog open wide title={r ? t('screens.production.detailTitle', { date: date(r.on) }) : es.common.loading} onClose={onClose} cancelLabel={es.common.close}>
       {r ? (
         <>
@@ -41,6 +46,7 @@ export function PrintRunDetailDialog({ id, onClose }: { id: string; onClose: () 
           <dl className="dl">
             <div><dt>{L.printer}</dt><dd>{r.printerId ? r.printerName ?? <span className="mut">{L.printerDeleted}</span> : <span className="mut">{L.noPrinter}</span>}</dd></div>
             <div><dt>{L.time}</dt><dd className="num">{t('screens.production.hoursShort', { h: number1(r.hours) })}</dd></div>
+            {r.result === 'fail' && r.lossCents !== null ? <div><dt>{L.lossLabel}</dt><dd className="num" data-testid="run-loss">{money(r.lossCents / 100)}</dd></div> : null}
           </dl>
           <span className="k">{L.filament}</span>
           <ul className="fl-u">
@@ -48,7 +54,10 @@ export function PrintRunDetailDialog({ id, onClose }: { id: string; onClose: () 
           </ul>
           {r.photoUrl ? <p><img className="run-photo" src={r.photoUrl} alt={L.photo} /></p> : null}
           {effect ? <p className="note">{effect}</p> : null}
-          {r.reason === 'order' ? (
+          {r.result === 'fail' ? (
+            <p className="note" data-testid="run-order">{r.orderId ? <>{t('screens.production.linkedTo', { folio: r.orderNumber ?? '' })} <button type="button" className="link" onClick={() => { onClose(); go(orderHref(r.orderId!)); }}>{L.openOrder}</button></> : L.noOrder}{!r.lock ? <> <Button size="sm" onClick={() => setLinking(true)}>{r.orderId ? L.changeOrder : L.linkOrder}</Button></> : null}</p>
+          ) : null}
+          {r.reason === 'order' && r.result === 'ok' ? (
             <p className="note">{lock}{r.orderId ? <> <button type="button" className="link" onClick={() => { onClose(); go(orderHref(r.orderId!)); }}>{L.openOrder}</button></> : null}</p>
           ) : lock ? (
             <p className="status warn" data-testid="run-locked"><Icon name="warn" size={16} /><span>{lock}</span></p>
@@ -67,5 +76,7 @@ export function PrintRunDetailDialog({ id, onClose }: { id: string; onClose: () 
         </>
       ) : <div className="skel" />}
     </Dialog>
+    {linking ? <LinkRunDialog runId={id} onClose={() => setLinking(false)} /> : null}
+    </>
   );
 }

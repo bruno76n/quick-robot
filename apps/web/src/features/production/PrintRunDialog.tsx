@@ -17,7 +17,10 @@ import { parseNumber, todayLocal } from '../../lib/input';
 import { keys, usePrinters, useProducts, useSettings } from '../../lib/queries';
 import { useFilaments } from '../filament/api';
 import { spoolPicks, SpoolUse, type SpoolChoice } from '../filament/SpoolUse';
+import { useOrderList } from '../orders/api';
 import { productionApi, type PrintRunInput } from './api';
+import { FailureCostBlock, FailureNotice, OPEN_FOR_FAILURES, OrderPick } from './FailureParts';
+import { previewFailure } from './failures';
 import { useWriteWithWarnings, warningTexts } from './write';
 
 const L = es.screens.production;
@@ -43,7 +46,11 @@ export function PrintRunDialog(props: Props) {
 function PrintRunForm({ productId, onClose, onDone, filaments, products, printers }: Props & { filaments: Filaments; products: Products; printers: Printers }) {
   const withSpools = filaments.filter((f) => f.spoolCount > 0).sort((a, b) => a.material.localeCompare(b.material, 'es') || a.color.localeCompare(b.color, 'es'));
   const noPieces = !products.length;
-  const [test, setTest] = useState(noPieces);
+  type Mode = 'stock' | 'order' | 'test';
+  const [mode, setMode] = useState<Mode>(noPieces ? 'test' : 'stock');
+  const test = mode === 'test';
+  const forOrder = mode === 'order';
+  const [pickedOrder, setPickedOrder] = useState<string | null | undefined>(undefined);
   const [pieceId, setPieceId] = useState(productId && products.some((p) => p.id === productId) ? productId : products[0]?.id ?? '');
   const [qty, setQty] = useState('1');
   const [text, setText] = useState('');
@@ -75,7 +82,20 @@ function PrintRunForm({ productId, onClose, onDone, filaments, products, printer
   const piecePrinter = ready?.printerId && printers.some((p) => p.id === ready.printerId) ? ready.printerId : '';
   const printerId = (printerTyped && (test || printerTyped.pieceId === pieceId) ? printerTyped.value : '') || piecePrinter || printers[0]?.id || '';
 
-  const switchMode = (toTest: boolean) => { if (toTest !== test) { setTest(toTest); setTestHours('0'); setTyped({ key: '', grams: {} }); } };
+  const switchMode = (m: Mode) => {
+    if (m === mode) return;
+    if ((m === 'test') !== test) { setTestHours('0'); setTyped({ key: '', grams: {} }); }
+    setMode(m);
+    if (m === 'order') setResult('fail');
+  };
+
+  // Ronda 6: a failed print can be charged to an open order; the cost of the failure is previewed with core.
+  const settings = useSettings().data?.settings;
+  const openOrders = (useOrderList('list').data?.items ?? []).filter((o) => (OPEN_FOR_FAILURES as readonly string[]).includes(o.status)).sort((a, b) => b.number - a.number);
+  const withPiece = openOrders.find((o) => o.items.some((it) => it.productId === pieceId || it.parts.some((x) => x.productId === pieceId)));
+  const orderId = forOrder ? (pickedOrder !== undefined && (pickedOrder === null || openOrders.some((o) => o.id === pickedOrder)) ? pickedOrder : withPiece?.id ?? null) : null;
+  const typedFilaments = test ? [{ filamentId: testFil, grams: parseNumber(testGrams) }] : (ready?.filaments ?? []).map((f) => ({ filamentId: f.filamentId, grams: parseNumber(gramsOf(f.filamentId)) }));
+  const cost = result === 'fail' && settings ? previewFailure({ hours: parseNumber(hours), printerId, filaments: typedFilaments }, printers, (id) => fil(id)?.costPerGram ?? 0, settings) : null;
 
   const save = useWriteWithWarnings((input: PrintRunInput) => productionApi.create(input), {
     touches: ['printRuns', 'filaments', 'stock', 'supplies', 'printers', 'purchases', 'home', 'products'],
@@ -101,7 +121,7 @@ function PrintRunForm({ productId, onClose, onDone, filaments, products, printer
     }
     if (!ready) return;
     const fils = ready.filaments.map((f) => withPicks(f.filamentId, parseNumber(gramsOf(f.filamentId)))).filter((f) => f.grams > 0);
-    save.mutate({ ...base, reason: 'stock', productId: ready.id, qty: n, filaments: fils });
+    save.mutate({ ...base, reason: forOrder ? 'order' : 'stock', productId: ready.id, qty: n, filaments: fils, ...(forOrder ? { orderId } : {}) });
   };
 
   const upload = async (file: File | undefined) => {
@@ -115,10 +135,11 @@ function PrintRunForm({ productId, onClose, onDone, filaments, products, printer
       <div className="fld">
         <span>{L.reason}</span>
         <div className="seg wide">
-          <label className="rad"><input type="radio" name="motivo" value="inventario" checked={!test} disabled={noPieces} onChange={() => switchMode(false)} /><span>{L.reasonStock}</span></label>
-          <label className="rad"><input type="radio" name="motivo" value="prueba" checked={test} onChange={() => switchMode(true)} /><span>{L.reasonTest}</span></label>
+          <label className="rad"><input type="radio" name="motivo" value="inventario" checked={mode === 'stock'} disabled={noPieces} onChange={() => switchMode('stock')} /><span>{L.reasonStock}</span></label>
+          <label className="rad"><input type="radio" name="motivo" value="pedido" checked={forOrder} disabled={noPieces} onChange={() => switchMode('order')} /><span>{L.reasonOrder}</span></label>
+          <label className="rad"><input type="radio" name="motivo" value="prueba" checked={test} onChange={() => switchMode('test')} /><span>{L.reasonTest}</span></label>
         </div>
-        <small>{L.reasonHint}</small>
+        <small>{forOrder ? L.reasonOrderHint : L.reasonHint}</small>
       </div>
       <div hidden={test}>
         {products?.length ? <Field label={L.piece}><select name="prod" value={pieceId} onChange={(e) => setPieceId(e.target.value)}>{products.map((p) => <option key={p.id} value={p.id}>{p.displayName}</option>)}</select></Field> : null}
@@ -132,17 +153,23 @@ function PrintRunForm({ productId, onClose, onDone, filaments, products, printer
         {test && fil(testFil) ? <div className="mt"><SpoolUse f={fil(testFil)!} grams={parseNumber(testGrams)} purgePct={purge} choice={choices[testFil]} onChange={choose(testFil)} /></div> : null}
       </div>
       <div className="grid3">
-        {test ? null : <Field label={L.qty} hint={L.qtyHint}><input name="cant" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} data-autofocus={productId ? '' : undefined} /></Field>}
+        {test ? null : <Field label={L.qty} hint={forOrder ? undefined : L.qtyHint}><input name="cant" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} data-autofocus={productId ? '' : undefined} /></Field>}
         {printers.length ? <Field label={L.printer} hint={L.printerHint}><select name="imp" value={printerId} onChange={(e) => setPrinterTyped({ pieceId, value: e.target.value })}>{printers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field> : null}
         <Field label={L.realTime}><UnitInput unit="h" name="horas" inputMode="decimal" value={hours} onChange={(e) => setHours(e.target.value)} /></Field>
       </div>
       <div className="fld">
         <span>{L.result}</span>
         <div className="seg wide">
-          <label className="rad"><input type="radio" name="res" value="bien" checked={result === 'ok'} onChange={() => setResult('ok')} /><span>{L.ok}</span></label>
+          <label className="rad"><input type="radio" name="res" value="bien" checked={result === 'ok'} disabled={forOrder} onChange={() => setResult('ok')} /><span>{L.ok}</span></label>
           <label className="rad"><input type="radio" name="res" value="fallo" checked={result === 'fail'} onChange={() => setResult('fail')} /><span>{L.fail}</span></label>
         </div>
       </div>
+      {forOrder ? (
+        <div className="fsec-o">
+          <div className="fsec-oh"><b>{L.orderPick}</b><span className="meta">{L.orderPickHint}</span></div>
+          <OrderPick orders={openOrders} value={orderId} onChange={setPickedOrder} none />
+        </div>
+      ) : null}
       <div className="fld" hidden={test}>
         <span>{L.gramsUsed}</span>
         <div id="imp-fil" className="fsecs">
@@ -155,6 +182,7 @@ function PrintRunForm({ productId, onClose, onDone, filaments, products, printer
         </div>
         <small>{L.gramsHint}</small>
       </div>
+      {cost ? <FailureCostBlock cost={cost}><FailureNotice orderId={orderId} loss={cost.total} forOrder={forOrder} /></FailureCostBlock> : null}
       <div className="fld">
         <span>{L.photoOptional}</span>
         <div className="btnrow">

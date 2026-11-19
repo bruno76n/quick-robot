@@ -1,0 +1,25 @@
+/* Failed prints (ronda 6; reference/ronda-6/fallos.css). Colors only from tokens. */
+.flc { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-panel); display: grid; gap: 8px; }
+.flc-h { display: flex; align-items: center; justify-content: space-between; font-size: 14.5px; }
+.flc-l { margin: 0; display: grid; gap: 6px; }
+.flc-l > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; font-size: 13.5px; }
+.flc-l dt { color: var(--ink-2); min-width: 0; }
+.flc-l dd { margin: 0; text-align: right; }
+.flc-l .tot { padding-top: 8px; border-top: 1px solid var(--line); }
+.flc-l .tot dt, .flc-l .tot dd { color: var(--ink); font-weight: 600; }
+.flc-l.big { margin: 4px 0 10px; }
+.fsec-o { margin-top: 14px; }
+.fsec-o .fsec-oh { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.opick { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.opick li label { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r-field); cursor: pointer; background: var(--bg); }
+.opick li.on label { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.opick .radio { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line-2); display: inline-block; }
+.opick li.on .radio { border-color: var(--ink); background: radial-gradient(circle, var(--ink) 0 4px, transparent 5px); }
+.opick .pk-b { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; }
+.opick .pk-a { font-size: 13px; color: var(--ink-2); }
+.opick li:focus-within label { outline: 2px solid var(--accent); outline-offset: 1px; }
+.dlg-intro { margin: 0 0 12px; font-size: 14px; }
+.run-link { color: var(--ink); text-decoration: underline; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.pp-fail { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pp-fail li { display: grid; gap: 4px; }
+.pp-fail .pp-h { display: flex; justify-content: space-between; gap: 8px; }
