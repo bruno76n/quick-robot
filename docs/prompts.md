@@ -307,13 +307,22 @@ en verde sin pedirme permiso) y termina las fases que falten.
 
 ---
 
-## 10. Rondas 3, 4 y 5
+## 10. Rondas 3, 4, 5 y 6
 
-Las rondas 3 (diseño visual), 4 (rollos de filamento) y 5 (tiempo y gramos del laminador por pedido, insumos del pedido y «Se usa en») se trabajan igual que la ronda 2: cuatro fases A–D seguidas, sin pedir aprobación entre una y otra, con el plan en `docs/mejoras/ronda-N.md`, las maquetas en `reference/ronda-N/` y un informe por fase en `docs/mejoras/informe-rondaN-<letra>.md`. El prompt de la ronda 5 es el de `LEEME.md` que venía con su paquete:
+Las rondas 3 (diseño visual), 4 (rollos de filamento), 5 (tiempo y gramos del laminador por pedido, insumos del pedido y «Se usa en») y 6 (fallos de impresión con costo real, ligados a un pedido) se trabajan igual que la ronda 2: cuatro fases A–D seguidas, sin pedir aprobación entre una y otra, con el plan en `docs/mejoras/ronda-N.md`, las maquetas en `reference/ronda-N/` y un informe por fase en `docs/mejoras/informe-rondaN-<letra>.md`. El prompt de cada ronda es el de `LEEME.md` que venía con su paquete; el de la ronda 5:
 
 ```
 Hay una ronda nueva: el tiempo y los gramos del laminador por pedido, los insumos del pedido y «Se usa en» de los insumos. Lee completos CLAUDE.md,
 docs/mejoras/ronda-5.md, reference/ronda-5/README.md, docs/mejoras/ronda-2.md §1, docs/04 §2, §4 y §7 y el informe de la última ronda.
 Haz las fases A, B, C y D de ronda-5.md de corrido, sin pedir aprobación entre una y otra. La migración no borra nada: copia de seguridad
+antes y prueba con reference/mockup-backup-v7.json. Datos reales intocables. Al cerrar cada fase, informe y docs/progreso.md.
+```
+
+Y el de la ronda 6:
+
+```
+Hay una ronda nueva: los fallos de impresión con costo real, ligados a un pedido. Lee completos CLAUDE.md,
+docs/mejoras/ronda-6.md, reference/ronda-6/README.md, docs/mejoras/ronda-2.md §1, docs/04 §2, §6, §7, §8 y §13 y el informe de la última ronda.
+Haz las fases A, B, C y D de ronda-6.md de corrido, sin pedir aprobación entre una y otra. La migración no borra nada: copia de seguridad
 antes y prueba con reference/mockup-backup-v7.json. Datos reales intocables. Al cerrar cada fase, informe y docs/progreso.md.
 ```
