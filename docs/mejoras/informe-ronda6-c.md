@@ -41,7 +41,9 @@ Diferencias aceptadas:
 Ver `docs/decisiones.md › 2026-11-20 · Ronda 6 · Fase C`.
 
 ## Pruebas
-Ver el cierre de la fase (más abajo, «Puerta»).
+- `pnpm test`: 76 archivos (1 omitido), **881 pruebas** en verde (7 omitidas, las de siempre); cobertura 93.9 % sentencias, 83.8 % ramas, 95.8 % líneas. `pnpm test:tz` 228 en verde.
+- Nuevas: `features/production/failures.test.ts` (casos 2.1a, 2.1b, 2.3a, 2.3b con sus números) y `e2e/flow-i-failures.spec.ts` (registrar el fallo sin pedido, el costo que cambia al escribir las horas, Producción con la pérdida y el filtro, crear el pedido, ligarlo, la ganancia baja lo que pasa de la reserva, Desligar, Reportes con «Faltó» y «después de $X de fallos sin pedido»).
+- `pnpm lint` 0 errores y 48 avisos (47 antes: la función del formulario de Registrar impresión creció); fronteras sin violaciones. `pnpm typecheck` ok. `pnpm security` en verde (184 pruebas). `pnpm size` **236.0 KB** de 350. `pnpm e2e`: **136 pasan, 5 omitidas** (las de escritorio, como siempre).
 
 ## Bloqueado o dudoso
 - Nada bloqueado.
