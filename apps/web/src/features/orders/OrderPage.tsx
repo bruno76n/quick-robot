@@ -21,6 +21,7 @@ import { useWrite } from '../../lib/mutate';
 import { go } from '../../lib/nav';
 import { useProducts, useSettings } from '../../lib/queries';
 import { isActive, ordersApi, ORDER_TOUCHES, STEPS, useOrder, type OrderDetail } from './api';
+import { FailuresPanel } from './FailuresPanel';
 import { CustomerPanel } from './OrderSide';
 import { MatRows, Shortfall, useMaterial } from './Material';
 import { fromStockOf, lineData, piecesOf, SuppliesDialog } from './OrderDialogs';
@@ -28,6 +29,7 @@ import { NextStepButton, StepDialogs, useStepRunner, type StepRunner } from './O
 import { dueText } from './OrdersPage';
 import { countTags, countText, itemRows, sumCounts, type PieceRow } from './origins';
 import { Capas, CapasLegend, StatusChip, Where } from './parts';
+import '../production/failures.css';
 import './orders.css';
 
 const L = es.screens.order;
@@ -89,13 +91,15 @@ function Order({ o, runner, tab: asked }: { o: OrderDetail; runner: StepRunner; 
         <div className="ped-side">
           <CustomerPanel o={o} />
           <Panel title={L.costProfit}>
-            <dl className="ped-kv">
-              <div><dt>{L.cost}</dt><dd className="num">{centsTotal(T.costCents)}</dd></div>
-              <div><dt>{L.profit}</dt><dd className={`num ${T.profitCents >= 0 ? 'g' : 'bad'}`}>{centsTotal(T.profitCents)}</dd></div>
+            <dl className={`ped-kv${o.failures.length ? ' two' : ''}`}>
+              <div><dt>{L.cost}</dt><dd className="num">{centsTotal(T.costCents - o.failureExcessCents)}</dd></div>
+              {o.failures.length ? <div data-testid="order-failure-row"><dt>{t('screens.order.failuresRow', { count: o.failures.length })}<small className="blk meta">{t('screens.order.failuresRowMeta', { real: centsTotal(o.failures.reduce((a, f) => a + f.lossCents, 0)), reserve: centsTotal(o.failures.reduce((a, f) => a + f.lossCents, 0) - o.failureExcessCents) })}</small></dt><dd className="num">{centsTotal(o.failureExcessCents)}</dd></div> : null}
+              <div><dt>{L.profit}{o.failureExcessCents > 0 ? <small className="blk meta">{t('screens.order.profitWithout', { count: o.failures.length, amount: centsTotal(T.profitCents + o.failureExcessCents) })}</small> : null}</dt><dd className={`num ${T.profitCents >= 0 ? 'g' : 'bad'}`}>{centsTotal(T.profitCents)}</dd></div>
               <div><dt>{L.margin}</dt><dd className="num">{pct(T.totalCents > 0 ? (T.profitCents / T.totalCents) * 100 : 0)}</dd></div>
             </dl>
             <p className="meta">{T.commissionCents > 0 ? t('screens.order.plusCommission', { amount: centsTotal(T.commissionCents), channel: o.channel }) : L.costParts}{batched(o).length ? ` · ${t('screens.order.costBatch', { pieces: batched(o).map((it) => it.name).join(', ') })}` : ''}</p>
           </Panel>
+          <FailuresPanel o={o} />
           {canc ? null : <Panel title={L.documents}><div className="btnrow"><Button icon="copy" onClick={() => setDoc(fin ? 'order_note' : 'quote')} data-testid="doc-open">{fin ? L.saleNote : L.quote}</Button></div></Panel>}
         </div>
       </div>

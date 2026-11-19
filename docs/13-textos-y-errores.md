@@ -668,6 +668,83 @@ Textos nuevos de pantalla de la fase C (`es.ts › screens.builder.batch`, `scre
 | `isSupplyBody` | {name} está en Insumos. Lo que se gasta por unidad en lo que vendes va ahí, para que cada pedido cargue su costo. |
 | `goSupplies` | Ir a Insumos |
 
+## 9.6 Textos de la ronda 6 (`mejoras/ronda-6.md §5`)
+
+Textos nuevos de pantalla de la fase C (`es.ts › screens.production`, `screens.order`, `screens.reports.fail`). Los errores (`PRINT_RUN_NOT_FAILED`, `PRINT_RUN_LOCKED › order_delivered`) están en §3. Los textos nuevos van en infinitivo o impersonales: la maqueta decía «perdiste más de lo que cobras» y queda «se perdió más de lo que se cobra» *(para revisión)*.
+
+### Producción (`screens.production`)
+
+| Clave | Texto |
+|---|---|
+| `colLoss` | Pérdida |
+| `filterFailed` | Fallidas |
+| `lossSub` | pérdida {amount} |
+| `noOrder` | Sin pedido |
+| `linkOrder` | Ligar a un pedido |
+| `linkTo` | Ligar al pedido |
+| `changeOrder` | Cambiar de pedido |
+| `reasonOrderHint` | Solo para fallos: lo que sale bien de un pedido aparece solo en Producción al marcarlo listo. |
+| `unlink` | Desligar |
+| `reasonOrder` | Pedido |
+| `lossLabel` | Pérdida |
+| `orderPick` | Pedido al que se carga |
+| `orderPickHint` | El fallo baja la ganancia de ese pedido solo si pasa de su reserva por fallos. |
+| `noOrderYet` | Todavía no hay pedido |
+| `linkLater` | Se puede ligar después |
+| `failCost` | Costo del fallo |
+| `failFilament` | Filamento (con purga) |
+| `failPower` | Luz |
+| `failMachine` | Máquina |
+| `effectOrder` | Va al pedido #{folio}: su reserva por fallos ({reserve}) cubre los primeros fallos; el resto baja su ganancia ({drop}). |
+| `effectOrderCovered` | Va al pedido #{folio}: su reserva por fallos ({reserve}) cubre este fallo; no baja su ganancia. |
+| `effectNone` | Sin pedido: la pérdida de {loss} resta a la ganancia neta en Reportes hasta que se ligue a un pedido. |
+| `effectLoss` | La pérdida de {loss} resta a la ganancia neta en Reportes. |
+| `linkTitle` | Ligar a un pedido |
+| `changeTitle` | Cambiar de pedido |
+| `linkPedido` | Pedido |
+| `linkReserve` | Reserva por fallos del pedido #{folio} |
+| `linkWith` | Fallos del pedido con este |
+| `linkDrops` | Baja la ganancia |
+| `linkProfit` | La ganancia del pedido pasa de {from} a {to}. Se puede ligar o desligar mientras el pedido no esté entregado ni cancelado. |
+| `linkIntro` | {date} · {grams} · {hours} h · {loss} de pérdida |
+| `linkNoOrders` | No hay pedidos abiertos a los que ligar. |
+| `linked` | Fallo ligado al pedido #{folio}. |
+| `unlinked` | Fallo desligado del pedido. |
+| `linkedTo` | Cargado al pedido #{folio}. |
+
+### Pedido (`screens.order`)
+
+| Clave | Texto |
+|---|---|
+| `failuresRow` | Fallos de impresión ({count}) |
+| `failuresRowMeta` | {real} reales − {reserve} de la reserva |
+| `costIncludesReserve` | incluye {reserve} de reserva por fallos |
+| `profitWithout` | sin {count\|el fallo\|los fallos} habría sido {amount} |
+| `failuresTitle` | Fallos de impresión |
+| `failureMeta` | {what} · {hours} h |
+| `failureBefore` | registrado antes de crear el pedido |
+| `failuresHint` | La reserva por fallos del pedido cubre los primeros fallos. Lo que pasa de la reserva baja la ganancia. |
+
+### Reportes (`screens.reports.fail`)
+
+| Clave | Texto |
+|---|---|
+| `title` | Fallos de impresión |
+| `count` | {count} {count\|fallo\|fallos} en el periodo |
+| `real` | Costo real de los fallos |
+| `reserve` | Reserva por fallos cobrada en las ventas |
+| `short` | Faltó |
+| `over` | Sobró |
+| `withoutOrder` | Fallos sin pedido, existencias y pruebas |
+| `withoutOrderMeta` | restan a la ganancia neta |
+| `inOrders` | Fallos de pedidos |
+| `inOrdersMeta` | lo que pasó de su reserva ya está en la ganancia bruta |
+| `open` | En pedidos abiertos {amount}: todavía no cuentan. |
+| `notReached` | La reserva del {pct} no alcanzó: se perdió más de lo que se cobra. Se cambia en Ajustes › Costos del taller. |
+| `reached` | La reserva alcanzó. |
+| `netAfter` | después de {amount} de fallos sin pedido |
+| `none` | Sin fallos con costo en el periodo. |
+
 ## 9.3 Vocabulario de la ronda 3 (`mejoras/ronda-3.md §5`)
 
 Palabras de un sistema en lugar de frases coloquiales. Los valores internos (`free`, `reserved`, `few`, …) no cambian. `04` describe las reglas con los nombres anteriores (Poco, Se acaba, Pocas, Todo apartado, libres…): son los mismos estados con su valor interno; en la interfaz se leen como dice esta tabla.

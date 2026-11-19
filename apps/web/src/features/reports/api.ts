@@ -16,6 +16,7 @@ export interface Report {
   byCollection: { id: string; name: string; qty: number; incomeCents: number; costCents: number; profitCents: number }[];
   byCustomer: { id: string | null; name: string; count: number; incomeCents: number; profitCents: number; owedCents: number }[];
   costConcepts: CostConcepts; buckets: Bucket[]; expensesCents: number; netProfitCents: number;
+  failures: { realCents: number; reserveChargedCents: number; withoutOrderCents: number; inOrdersCents: number; openOrdersCents: number };
   investmentRecovered: { equipmentCents: number; hours: number; netCents: number; recoveredPct: number };
   periodSales: number; hasExpenses: boolean; previousExpensesCents: number | null;
   workshop: {

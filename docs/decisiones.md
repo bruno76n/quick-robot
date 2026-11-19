@@ -502,3 +502,15 @@ Al entregar `reference/ronda-3/` la persona pidió adoptar el diseño nuevo **co
 - **Reportes:** el costo real del periodo suma fallos sin pedido (o de pedido cancelado o borrado) y de pedidos entregados; los de pedidos abiertos van aparte y no cuentan todavía. La reserva cobrada suma `failure_reserve_cents` de las ventas no devueltas del periodo.
 - **`lossCents` del cliente** se ignora (las claves de más se descartan en el contrato, como en el resto de la API).
 - **Venta devuelta con reposición:** su costo cuenta 0 como el de sus artículos, así que el exceso de fallos que copió tampoco cuenta; es la regla de `04 §6` aplicada tal cual.
+
+
+## 2026-11-20 · Ronda 6 · Fase C · Pantallas de fallos
+- **Motivo «Pedido» en Registrar impresión:** el motivo `order` solo existe para fallos (`printRunInput` lo exige con `orderId`): elegirlo marca «Fallida» y deshabilita «Correcta»; la ayuda del motivo cambia a «Solo para fallos…». Lo que sale bien de un pedido sigue apareciendo solo al marcar listo.
+- **Pedido preseleccionado:** el primer pedido abierto que lleva la pieza elegida (como la maqueta preselecciona el #10); si ninguno la lleva, «Todavía no hay pedido». Se ofrecen cotizados, aceptados, en producción y listos (el servidor acepta listo, informe B).
+- **Aviso extra:** cuando el fallo cabe en la reserva del pedido, el aviso dice «su reserva por fallos ({reserve}) cubre este fallo; no baja su ganancia» (la maqueta solo trae el caso en que sí baja). Para fallos de existencias o pruebas el aviso dice solo que la pérdida resta a la ganancia neta de Reportes.
+- **Filtro «Fallidas»** de Producción: `?resultado=fallidas` (no es un motivo); cuenta todas las fallidas, de cualquier motivo.
+- **«Ligar a un pedido» en la lista** solo para fallidas con motivo Pedido y sin pedido (como la maqueta); desde el detalle del registro se puede ligar, cambiar o desligar cualquier fallo que no esté en un pedido entregado.
+- **Detalle de un registro de pedido:** el bloque «los registros de pedido son historial» solo aplica a los correctos; un fallo ligado se puede eliminar mientras su pedido no esté entregado (regla de la fase B).
+- **Costo del pedido en el detalle:** «Costo» muestra el costo sin el exceso de fallos y la fila «Fallos de impresión (n)» el exceso; con fallos la franja pasa a dos columnas.
+- **Reportes:** el panel de fallos solo se dibuja si el periodo tiene algo que decir; la línea de «fallos anteriores a la actualización» no se escribe porque no hay fecha guardada. Texto sin segunda persona *(para revisión)*.
+- **CSS:** `.fcost` y `.pick` ya existían (productos y selector de piezas): las clases nuevas son `.flc*` y `.opick`.

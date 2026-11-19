@@ -7,21 +7,26 @@ export type PrintRunReason = 'stock' | 'order' | 'test';
 export interface PrintRunView {
   id: string; on: string; productId: string | null; name: string; text: string; qty: number; printerId: string | null; printerName: string | null;
   result: 'ok' | 'fail'; hours: number; reason: PrintRunReason; orderId: string | null; orderNumber: number | null; photoUrl: string | null; grams: number;
+  /** Real cost of a failed print, frozen when it was registered; null in good prints and in failures from before ronda 6. */
+  lossCents: number | null;
   filaments: { filamentId: string; name: string; hex: string; grams: number }[];
 }
 export interface PrintRunDetail extends PrintRunView {
-  piecesAdded: number; returnGrams: number; lock: { reason: 'order_history' | 'pieces_unavailable'; pieces: number } | null;
+  piecesAdded: number; returnGrams: number; lock: { reason: 'order_history' | 'pieces_unavailable' | 'order_delivered'; pieces: number } | null;
 }
 export interface PrintRunList { items: PrintRunView[]; page: number; pageSize: number; total: number; totals: { pieces: number; hours: number; grams: number; failed: number } }
 export interface PrintRunInput {
   on: string; productId?: string | null; text?: string; qty: number; printerId?: string | null; result: 'ok' | 'fail'; hours: number; reason: PrintRunReason;
   filaments: { filamentId: string; grams: number }[]; photoFileId?: string | null;
+  /** Only a failed print for an order (ronda 6); null = «todavía no hay pedido». */
+  orderId?: string | null;
 }
 
 export const productionApi = {
   list: (signal?: AbortSignal) => request<PrintRunList>('GET', `/print-runs${qs({ pageSize: 200 })}`, undefined, signal),
   get: (id: string) => request<PrintRunDetail>('GET', `/print-runs/${encodeURIComponent(id)}`),
   create: (input: PrintRunInput) => request<PrintRunDetail>('POST', '/print-runs', input),
+  link: (id: string, orderId: string | null) => request<null>('POST', `/print-runs/${encodeURIComponent(id)}/order`, { orderId }),
   remove: (id: string) => request<null>('DELETE', `/print-runs/${encodeURIComponent(id)}`),
 };
 
