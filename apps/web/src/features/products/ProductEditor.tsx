@@ -139,7 +139,7 @@ function PieceForm({ initial, parent, root, c, channels, editId, fromId }: { ini
   const filOptions = used.size && used.size < sortedFil.length
     ? [...sortedFil.filter((y) => used.has(y.id)).map((y) => filOption(y, L.usedInPiece)), ...sortedFil.filter((y) => !used.has(y.id)).map((y) => filOption(y, L.otherFilaments))]
     : sortedFil.map((y) => filOption(y));
-  const supOptions: PickerOption[] = c.supplies.map((o) => ({ value: o.id, label: o.name }));
+  const supOptions: PickerOption[] = c.supplies.filter((o) => o.usedIn === 'piece').map((o) => ({ value: o.id, label: o.name }));
   const rowInput = (row: string) => (el: HTMLElement) => el.closest(row)?.querySelector<HTMLInputElement>('.unit input');
   const heading = newOf ? t('screens.products.variants.editorTitle', { name: newOf.name }) : isVariant && root ? `${root.name} · ${d.variantLabel.trim() || '…'}` : d.name.trim() || (editId ? L.edit : L.new);
   const hexes = d.filaments.map((f) => c.filaments.find((x) => x.id === f.filamentId)?.hex ?? '').filter(Boolean);
