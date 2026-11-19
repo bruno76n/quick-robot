@@ -138,7 +138,7 @@ export async function listOrderSupplies(ex: Executor, ctx: Ctx, orderIds: readon
 }
 
 /** Replaces the supplies of an order with `rows` (copied unit costs already decided by the use case). */
-export async function replaceOrderSupplies(ex: Executor, ctx: Ctx, orderId: string, rows: readonly { supplyId: string; quantity: number; unitCostCents: number }[]) {
+export async function replaceOrderSupplies(ex: Executor, ctx: Ctx, orderId: string, rows: readonly { id: string; supplyId: string; quantity: number; unitCostCents: number }[]) {
   await ex.delete(orderSupply).where(and(inWorkspace(orderSupply.workspaceId, ctx), eq(orderSupply.orderId, orderId)));
   return insertMany(ex, ctx, orderSupply, rows.map((r) => ({ ...r, orderId })));
 }

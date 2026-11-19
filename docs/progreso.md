@@ -86,6 +86,6 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 5` · `t
 | Parte | Fase | Estado | Notas |
 |---|---|---|---|
 | Reglas en `core`, `04 §2, §4, §7` | A | terminada | [`mejoras/informe-ronda5-a.md`](mejoras/informe-ronda5-a.md): lote del laminador (`batches.ts`), costo del artículo con Existencias y sets, tiempo y material con lote, descarte por `n`, insumos del pedido en `orderCost`; casos 2.1a–c, 2.3a–c, 2.4a–b y 7.3a–b con los números exactos |
-| Migración `0009` y operaciones | B | no iniciada | |
+| Migración `0009` y operaciones | B | terminada | [`mejoras/informe-ronda5-b.md`](mejoras/informe-ronda5-b.md): migración `0009` aditiva probada con el respaldo v7; `createOrder`/`updateOrder` con `printBatches` y `supplies`, `startProduction(batches)`, `markOrderReady` (insumos del pedido, horas y gramos del lote), `deliverOrder` (costo en la venta), `usedIn`, razón del ajuste, exportar/importar; casos 2.4a/2.4b, 7.3a/b, 2.8a, 2.9a en pruebas de servidor |
 | Pantallas | C | no iniciada | |
 | Revisión y flujo nuevo | D | no iniciada | |

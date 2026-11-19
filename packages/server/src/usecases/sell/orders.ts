@@ -10,7 +10,7 @@ import {
 import {
   addPrinterHours, deleteLineItems, deletePayment, getChannel, getCustomer, getOrder, getPrinter, getSuppliesByIds, insertLineItems, insertOrder, insertPayments,
   insertPrintRun, insertPrintRunFilaments, insertSale, insertStockMovements, listChannels, listCustomers, countOrders, listOrders, listPrinters, listProducts,
-  listOrderSupplies, listQueue, nextOrderNumber, setOrderDeleted, transaction, updateLineItem, updateOrder, type Ctx, type Executor, type LineItemRow, type OrderRow, type OrderSupplyRow,
+  listQueue, nextOrderNumber, setOrderDeleted, transaction, updateLineItem, updateOrder, type Ctx, type Executor, type LineItemRow, type OrderRow, type OrderSupplyRow,
 } from '@app/db';
 import type { Deps } from '../../deps';
 import { displayNames, loadCostingContext, supplyIdsOf } from '../../views/costing';

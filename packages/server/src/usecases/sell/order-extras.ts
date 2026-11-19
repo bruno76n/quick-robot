@@ -35,7 +35,7 @@ export async function applyOrderSupplies(tx: Executor, ctx: Ctx, o: Pick<OrderRo
     const kept = had.get(s.supplyId);
     if (!sup || (sup.deletedAt && !kept)) throw notFound('supply');
     if (sup.usedIn !== 'order') throw new BusinessError('SUPPLY_NOT_FOR_ORDERS', { supplyId: s.supplyId });
-    return { supplyId: s.supplyId, quantity: round2(s.quantity), unitCostCents: kept?.unitCostCents ?? sup.costCents };
+    return { id: nextId(), supplyId: s.supplyId, quantity: round2(s.quantity), unitCostCents: kept?.unitCostCents ?? sup.costCents };
   });
   await replaceOrderSupplies(tx, ctx, o.id, rows);
   if (o.status !== 'ready') return;

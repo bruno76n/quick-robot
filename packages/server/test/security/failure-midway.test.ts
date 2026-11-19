@@ -177,6 +177,43 @@ WRITE_ROUTES['POST /api/v1/orders/:id/start-production (start spools)'] = {
   },
 };
 WRITE_ROUTES['PATCH /api/v1/settings (purchases for the average)'] = { run: (d, c) => updateSettings(d, c, { costAvgPurchases: 5, kwhPriceCents: 998 }) };
+// Ronda 5: batches, supplies of the order, "Se usa en" and the adjustment reason.
+const orderSupply = async (c: Ctx) => (await createSupply(d0(), c, { name: uniq('Cola'), unit: 'frasco', costCents: 3800, minimum: 0, note: '', usedIn: 'order', initialStock: 5 })).id;
+const batchFor = (productId: string, filamentId: string) => ({ productId, minutes: 30, grams: [{ filamentId, grams: 20 }] });
+/** An accepted order of 3 new pieces (target: `order|lineItem|piece`), optionally with a batch and a supply, and optionally already in production or ready. */
+const batchOrder = (to: 'accepted' | 'in_production' | 'ready', withSupply = false) => async (c: Ctx) => {
+  const piece = await newProduct(c);
+  const supplyId = withSupply ? await orderSupply(c) : null;
+  const o = await createOrder(d0(), c, {
+    customerId: first(s.a.customer), channelId: ch(), createdOn: '2026-11-01', dueOn: '2026-11-05', accepted: true,
+    items: [{ kind: 'piece', productId: piece, qty: 3, priceCents: 100, printBatches: [batchFor(piece, first(s.a.filament))] }], ...(supplyId ? { supplies: [{ supplyId, quantity: 2 }] } : {}),
+  });
+  const items = o.data.items.map((it) => ({ lineItemId: it.id, printerId: pr() }));
+  if (to !== 'accepted') await startProduction(d0(), c, o.data.id, { assignments: items, deductFilament: true });
+  if (to === 'ready') await markOrderReady(d0(), c, o.data.id);
+  return `${o.data.id}|${o.data.items[0]!.id}|${piece}|${supplyId ?? ''}`;
+};
+const parts3 = (t: string) => t.split('|') as [string, string, string, string];
+WRITE_ROUTES['POST /api/v1/orders (batch and supplies)'] = {
+  setup: async (c) => `${await newProduct(c)}|${await orderSupply(c)}`,
+  run: (d, c, t) => { const [piece, supplyId] = split(t); return createOrder(d, c, { customerId: first(s.a.customer), channelId: ch(), createdOn: '2026-11-01', dueOn: '2026-11-05', accepted: true, items: [{ kind: 'piece', productId: piece, qty: 3, priceCents: 100, printBatches: [batchFor(piece, first(s.a.filament))] }], supplies: [{ supplyId, quantity: 1.5 }] }); },
+};
+WRITE_ROUTES['POST /api/v1/orders/:id/start-production (batches)'] = {
+  setup: async (c) => { const o = await createOrder(d0(), c, { customerId: first(s.a.customer), channelId: ch(), createdOn: '2026-11-01', dueOn: '2026-11-05', accepted: true, items: [{ kind: 'piece', productId: await newProduct(c), qty: 3, priceCents: 100 }] }); return `${o.data.id}|${o.data.items[0]!.id}|${o.data.items[0]!.productId}`; },
+  run: (d, c, t) => { const [o, li, piece] = parts3(t) as unknown as [string, string, string]; return startProduction(d, c, o, { assignments: [{ lineItemId: li, printerId: pr() }], deductFilament: true, batches: [{ lineItemId: li, printBatches: [batchFor(piece, first(s.a.filament))] }] }); },
+};
+WRITE_ROUTES['POST /api/v1/orders/:id/ready (supplies and batch)'] = { setup: batchOrder('in_production', true), run: (d, c, t) => markOrderReady(d, c, parts3(t)[0]) };
+WRITE_ROUTES['POST /api/v1/orders/:id/deliver (supplies)'] = { setup: batchOrder('ready', true), run: (d, c, t) => deliverOrder(d, c, parts3(t)[0], { on: '2026-11-02' }) };
+WRITE_ROUTES['PUT /api/v1/orders/:id (supplies of a ready order)'] = {
+  setup: batchOrder('ready', true),
+  run: (d, c, t) => { const [o, , , sup] = parts3(t); return updateOrderUc(d, c, o, { customerId: first(s.a.customer), channelId: ch(), createdOn: '2026-11-01', dueOn: '2026-11-05', items: [], supplies: [{ supplyId: sup, quantity: 4 }] }); },
+};
+WRITE_ROUTES['PUT /api/v1/orders/:id (items drop a batch)'] = {
+  setup: batchOrder('accepted'),
+  run: (d, c, t) => { const [o, , piece] = parts3(t); return updateOrderUc(d, c, o, { customerId: first(s.a.customer), channelId: ch(), createdOn: '2026-11-01', dueOn: '2026-11-05', items: [{ kind: 'piece', productId: piece, qty: 4, priceCents: 100 }] }); },
+};
+WRITE_ROUTES['PATCH /api/v1/supplies/:id (used in)'] = { setup: orderSupply, run: (d, c, t) => updateSupply(d, c, t, { name: uniq('Otra'), unit: 'u', costCents: 100, minimum: 0, note: '', usedIn: 'piece' }) };
+WRITE_ROUTES['POST /api/v1/supplies/:id/movements (adjustment with reason)'] = { setup: orderSupply, run: (d, c, t) => recordSupplyMovement(d, c, t, { kind: 'adjustment', mode: 'count', value: 3, on: '2026-11-01', reason: 'unregistered_use' }) };
 // The cases that replace or clear the whole business run last (the ones above use its seeded data).
 for (const key of ['POST /api/v1/workspace/import', 'POST /api/v1/workspace/clear', 'POST /api/v1/backups', 'POST /api/v1/backups/:id/restore']) {
   const kase = WRITE_ROUTES[key]!;
