@@ -4,7 +4,6 @@ import { Panel } from '../../components/Panel';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { cents, pct } from '../../lib/format';
-import { go } from '../../lib/nav';
 import type { Report } from './api';
 import '../production/failures.css';
 
@@ -30,7 +29,6 @@ export function FailuresPanel({ R, reservePct }: { R: Report; reservePct: number
         {F.openOrdersCents > 0 ? <p className="meta mt">{t('screens.reports.fail.open', { amount: cents(F.openOrdersCents) })}</p> : null}
         <p className={`note mt ${short ? 'warn' : ''}`} data-testid="report-failures-note">
           {short ? t('screens.reports.fail.notReached', { pct: pct(reservePct) }) : L.reached}
-          {short ? <> <a href="/ajustes" onClick={(e) => { e.preventDefault(); go('/ajustes'); }}>{es.screens.reports.settingsLink}</a></> : null}
         </p>
       </div>
     </Panel>

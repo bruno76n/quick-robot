@@ -39,7 +39,7 @@ export function LinkRunDialog({ runId, onClose }: { runId: string; onClose: () =
   }
   const linked = Boolean(run?.orderId);
   return (
-    <Dialog open title={linked ? L.changeTitle : L.linkTitle} submitLabel={L.linkTo} onClose={onClose} onSubmit={() => sel && save.mutate(sel)} busy={save.isPending} submitDisabled={!sel || sel === run?.orderId}>
+    <Dialog open className="sheet" title={linked ? L.changeTitle : L.linkTitle} submitLabel={L.linkTo} onClose={onClose} onSubmit={() => sel && save.mutate(sel)} busy={save.isPending} submitDisabled={!sel || sel === run?.orderId}>
       {run ? (
         <>
           <p className="dlg-intro"><b>{runName(run)}</b> · {t('screens.production.linkIntro', { date: date(run.on), grams: grams(run.grams), hours: number1(run.hours), loss: money(loss) })}</p>
