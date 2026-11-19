@@ -1,5 +1,5 @@
 // Typed client of Pedidos (docs/12 §7), written by hand from packages/server/src/usecases/sell/orders.ts.
-import type { Page } from '@app/contract';
+import type { OrderUpdateInput, Page } from '@app/contract';
 import { useQuery } from '@tanstack/react-query';
 import { qs, request } from '../../lib/api';
 import { keys } from '../../lib/queries';
@@ -21,7 +21,10 @@ export interface OrderPart { productId: string; name: string; qty: number; listC
 export interface OrderItem {
   id: string; kind: 'piece' | 'set'; productId: string | null; collectionId: string | null; name: string; qty: number; priceCents: number; listCents: number; costCents: number;
   extrasCents: number; totalCents: number; parts: OrderPart[]; fromStock: Record<string, number>; toPrint: number; printerId: string | null; printerName: string | null;
+  /** The slicer's time and grams of what is printed (ronda 5); empty = the pieces' own. */
+  printBatches: { productId: string; n: number; minutes: number; grams: { filamentId: string; grams: number }[] }[];
 }
+export interface OrderSupplyView { supplyId: string; name: string; unit: string; quantity: number; unitCostCents: number }
 export interface OrderQueueEntry {
   id: string; orderId: string; orderNumber: number; text: string; minutes: number; startedAt: string | null; remainingMinutes: number; progress: number; waitMinutes: number;
   position: number; printerId: string; printerName: string;
@@ -32,6 +35,7 @@ export interface OrderDetail {
   filamentDeducted: boolean; runsLogged: boolean; stockReserved: Record<string, number> | null; cancellation: { on: string; reason: string; refundCents: number } | null;
   items: OrderItem[]; payments: { id: string; on: string; amountCents: number; note: string }[];
   totals: { totalCents: number; commissionCents: number; costCents: number; profitCents: number; paidCents: number; owedCents: number };
+  supplies: OrderSupplyView[]; suppliesCostCents: number;
   queue: OrderQueueEntry[]; material: { needs: { filamentId: string; grams: number }[]; shortfall: unknown[] }; nextStep: OrderStep | null;
 }
 
@@ -40,7 +44,8 @@ export const ordersApi = {
   list: (p: { view?: 'board' | 'list' | 'calendar'; month?: string; status?: string; pageSize?: number }) => request<Page<OrderListItem>>('GET', `/orders${qs({ ...p, pageSize: p.pageSize ?? 200 })}`),
   get: (id: string) => request<OrderDetail>('GET', `/orders/${enc(id)}`),
   accept: (id: string) => request<OrderDetail>('POST', `/orders/${enc(id)}/accept`),
-  start: (id: string, input: { assignments: { lineItemId: string; printerId: string; startSpools?: { filamentId: string; spoolId: string }[] }[]; deductFilament: boolean }) => request<OrderDetail>('POST', `/orders/${enc(id)}/start-production`, input),
+  start: (id: string, input: { assignments: { lineItemId: string; printerId: string; startSpools?: { filamentId: string; spoolId: string }[] }[]; deductFilament: boolean; batches?: { lineItemId: string; printBatches: { productId: string; minutes: number; grams: { filamentId: string; grams: number }[] }[] }[] }) => request<OrderDetail>('POST', `/orders/${enc(id)}/start-production`, input),
+  update: (id: string, input: OrderUpdateInput) => request<OrderDetail>('PUT', `/orders/${enc(id)}`, input),
   reassign: (id: string, input: { assignments: { lineItemId: string; printerId: string }[] }) => request<OrderDetail>('POST', `/orders/${enc(id)}/reassign-printers`, input),
   ready: (id: string) => request<OrderDetail>('POST', `/orders/${enc(id)}/ready`),
   deliver: (id: string, input: { on: string; collectCents?: number }) => request<{ order: OrderDetail; saleId: string }>('POST', `/orders/${enc(id)}/deliver`, input),

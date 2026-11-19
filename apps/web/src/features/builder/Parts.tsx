@@ -10,6 +10,8 @@ import { t } from '../../i18n/t';
 import { grams, hours, money, money2d, moneyTotal, number1 } from '../../lib/format';
 import { parseNumber } from '../../lib/input';
 import { rich } from '../sales/rich';
+import { BatchBox } from './BatchBox';
+import { timeText } from './batch';
 import { share, type Calc, type Defs, type Line, type Row } from './calc';
 
 const L = es.screens.builder;
@@ -48,8 +50,8 @@ export function Pick({ q, order, products, collections, free, onAdd }: { q: stri
 
 const Tag = ({ k, n, text }: { k: string; n: number; text: string }) => <span className={`tg ${k}`}><b className="num">{n}</b>{text}</span>;
 
-export function LineView({ r, defs, order, gPct, byProduct, onChange, onRemove, onSplit }: {
-  r: Row; defs: Defs; order: boolean; gPct: number; byProduct: Map<string, ProductListItem>; onChange: (p: Partial<Line>) => void; onRemove: () => void; onSplit: () => void;
+export function LineView({ r, defs, order, gPct, byProduct, filaments, purgePct, failurePct, onChange, onRemove, onSplit }: {
+  r: Row; defs: Defs; order: boolean; gPct: number; byProduct: Map<string, ProductListItem>; filaments: FilamentListItem[]; purgePct: number; failurePct: number; onChange: (p: Partial<Line>) => void; onRemove: () => void; onSplit: () => void;
 }) {
   const p = r.set ? null : byProduct.get(r.line.id);
   const nParts = Object.values(r.set ? Object.fromEntries((defs.sets.get(r.line.id)?.parts ?? []).map((x) => [x.productId, x.qty])) : {}).reduce((a, b) => a + Math.max(1, b), 0);
@@ -90,6 +92,10 @@ export function LineView({ r, defs, order, gPct, byProduct, onChange, onRemove, 
           })}
         </div>
       ) : null}
+      {order ? Object.entries(r.print).filter(([pid]) => defs.pieces.get(pid)?.view).map(([pid, n]) => (
+        <BatchBox key={pid} piece={defs.pieces.get(pid)!} printN={n} draft={r.line.batches?.[pid]} filaments={filaments} purgePct={purgePct} failurePct={failurePct}
+          onChange={(d) => { const rest = { ...(r.line.batches ?? {}) }; if (d) rest[pid] = d; else delete rest[pid]; onChange({ batches: rest }); }} />
+      )) : null}
       <div className="ln-foot">
         <small className="ln-h">
           {t('screens.builder.lineList', { list: money(r.list) })}{Math.abs(dsc) >= 1 ? t(dsc > 0 ? 'screens.builder.lineDiscount' : 'screens.builder.lineSurcharge', { pct: Math.round(Math.abs(dsc)) }) : ''}
@@ -122,7 +128,7 @@ export function Summary({ C, order, accepted, channelName, deposit, names, filam
     <>
       <dl className="kv">
         {Math.abs(dl) > 0.5 ? <div><dt>{L.listPrice}</dt><dd>{money2d(C.list)}<small>{dl > 0 ? t('screens.builder.listDiscount', { amount: moneyTotal(dl), pct: (dl / C.list) * 100 }) : t('screens.builder.listSurcharge', { amount: moneyTotal(-dl) })}</small></dd></div> : null}
-        <div><dt>{L.cost}</dt><dd>{money2d(C.cost)}<small>{t('screens.builder.costSub', { pieces: C.pieces, lines: C.rows.length })}</small></dd></div>
+        <div><dt>{L.cost}</dt><dd>{money2d(C.cost)}<small>{t('screens.builder.costSub', { pieces: C.pieces, lines: C.rows.length })}</small>{C.suppliesCost > 0 ? <small data-testid="summary-supplies">{t('screens.builder.supplies.includes', { amount: money2d(C.suppliesCost) })}</small> : null}</dd></div>
         {C.commission > 0 ? <div><dt>{t('screens.builder.commission', { channel: channelName })}</dt><dd>{money2d(C.commission)}</dd></div> : null}
         {deposit > 0 ? <div><dt>{L.toCollect}</dt><dd>{money2d(C.total - deposit)}</dd></div> : null}
         <div className={`gan${C.profit < 0 ? ' neg' : ''}`}><dt>{L.profit}</dt><dd>{money2d(C.profit)}<small>{C.total > 0 ? t('screens.builder.profitSub', { pct: (C.profit / C.total) * 100 }) : ''}</small></dd></div>
@@ -148,6 +154,7 @@ export function Summary({ C, order, accepted, channelName, deposit, names, filam
                 })}
               </div>
             ) : null}
+            {C.rows.flatMap((r) => Object.keys(r.batch).map((pid) => <p key={`${r.i}-${pid}`} className="calc-lote hint" data-testid="summary-batch">{t('screens.builder.batch.material', { piece: names(pid) })} {timeText(r.batch[pid]!.minutes)}</p>)) }
             {short.length ? <p className="status warn"><Icon name="warn" size={16} /><span>{t('screens.builder.filamentShort', { list: short.map((m) => t('screens.builder.filamentShortItem', { missingGrams: m.need - m.rest, name: filamentName(m.f), availableGrams: m.rest })).join(L.and) })}</span></p> : null}
           </div>
         </>

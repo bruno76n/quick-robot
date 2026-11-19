@@ -106,7 +106,7 @@ describe('«Empezar con el rollo» (Poner en producción)', () => {
       spool(4, { filamentId: 'negro', brand: 'eSUN', costCents: 36000, remainingGrams: 410, status: 'in_use' }),
       spool(13, { filamentId: 'negro', brand: 'eSUN', costCents: 36000, purchasedOn: '2026-11-13' }),
     ] });
-    const item = { id: 'it1', kind: 'piece', productId: 'srv', collectionId: null, name: 'Servilletero', qty: 20, priceCents: 0, listCents: 0, costCents: 0, extrasCents: 0, totalCents: 0, parts: [], fromStock: {}, toPrint: 20, printerId: null, printerName: null } as OrderItem;
+    const item = { id: 'it1', kind: 'piece', productId: 'srv', collectionId: null, name: 'Servilletero', qty: 20, priceCents: 0, listCents: 0, costCents: 0, extrasCents: 0, totalCents: 0, parts: [], fromStock: {}, toPrint: 20, printBatches: [], printerId: null, printerName: null } as OrderItem;
     const data = () => ({ kind: 'piece' as const, productId: 'srv', name: 'Servilletero', qty: 20, price: 0, list: 0, cost: 0 });
     const sp = startPlan([item], data, () => [{ filamentId: 'negro', grams: 45 }], [negro], 5, { 'it1|negro': 's4' });
     expect(sp.needs.get('it1')).toEqual([{ filamentId: 'negro', grams: 900 }]);
