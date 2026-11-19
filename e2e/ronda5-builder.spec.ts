@@ -60,3 +60,45 @@ test('new order: slicer batch lowers the cost, supplies add to it, and both are 
   expect(detail.supplies).toMatchObject([{ quantity: 2.5, name: 'Cola loca' }]);
   expect(detail.suppliesCostCents).toBe(9500);
 });
+
+test('order detail and Poner en producción: batch mark, supplies row, fixing the time and editing supplies', async ({ page, request }) => {
+  const s = await seed(request, server.url);
+  const supply = await api<{ id: string }>(request, server.url, 'POST', '/supplies', { name: 'Cinta de empaque', unit: 'rollo', costCents: 6200, minimum: 1, usedIn: 'order', initialStock: 4 });
+  const p = s.products.get('Servilletero con logo')!;
+  const detailP = await api<{ filaments: { filamentId: string; grams: number }[] }>(request, server.url, 'GET', `/products/${p.id}`);
+  const order = await api<{ id: string; number: number }>(request, server.url, 'POST', '/orders', {
+    customerId: s.customerId, channelId: s.channelId, createdOn: '2026-11-01', dueOn: '2026-11-10', accepted: true, note: '',
+    items: [{ kind: 'piece', productId: p.id, qty: 10, priceCents: p.listCents, printBatches: [{ productId: p.id, minutes: 120, grams: detailP.filaments.map((f) => ({ filamentId: f.filamentId, grams: f.grams * 9 })) }] }],
+    supplies: [{ supplyId: supply.id, quantity: 1 }],
+  });
+  await page.goto(`${server.url}/pedidos/pedido?id=${order.id}`);
+  await expect(page.getByTestId('batch-mark')).toContainText('2 h');
+  await expect(page.getByTestId('batch-mark')).toContainText('del laminador');
+  await expect(page.getByTestId('order-supplies-row')).toContainText('Cinta de empaque · 1 rollo');
+  await expect(page.getByTestId('order-supplies-row')).toContainText('$62');
+  await page.getByRole('tab', { name: 'Producción' }).click();
+  await expect(page.getByTestId('batch-time')).toContainText('2 h del laminador. Con el tiempo de la pieza serían');
+
+  await page.getByTestId('next-step').click();
+  const dlg = page.getByRole('dialog');
+  await expect(dlg.getByTestId('start-supplies')).toContainText('Cinta de empaque · 1 rollo');
+  const box = dlg.getByTestId('batch-box').first();
+  await expect(box).toContainText('Del laminador: 2 h');
+  await box.getByTestId('batch-change').click();
+  await box.getByTestId('batch-h').fill('1');
+  await box.getByTestId('batch-m').fill('30');
+  await box.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(box).toContainText('Del laminador: 1 h 30 min');
+  await dlg.getByRole('button', { name: 'Poner en producción' }).click();
+  await expect(page.locator('.chip').first()).toHaveText('En producción');
+  const after = await api<{ items: { printBatches: { minutes: number }[] }[]; queue: { minutes: number }[] }>(request, server.url, 'GET', `/orders/${order.id}`);
+  expect(after.items[0]!.printBatches[0]!.minutes).toBe(90);
+  expect(after.queue[0]!.minutes).toBe(90);
+
+  await page.getByTestId('edit-supplies').click();
+  const sd = page.getByRole('dialog');
+  await sd.getByTestId('order-supply-qty').fill('2');
+  await sd.getByRole('button', { name: 'Guardar' }).click();
+  await page.getByRole('tab', { name: 'Piezas' }).click();
+  await expect(page.getByTestId('order-supplies-row')).toContainText('Cinta de empaque · 2 rollo');
+});
