@@ -98,5 +98,5 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 6` · `t
 |---|---|---|---|
 | Reglas en `core`, `04 §2, §6, §7, §8, §13` | A | terminada | [`mejoras/informe-ronda6-a.md`](mejoras/informe-ronda6-a.md): `failures.ts` con costo real del fallo, reserva y exceso del pedido, pérdidas sin pedido y reserva cobrada; casos 2.1a–b, 7.4a–b, 13.1 |
 | Migración `0010` y operaciones | B | terminada | [`mejoras/informe-ronda6-b.md`](mejoras/informe-ronda6-b.md): migración `0010` aditiva (`print_run.loss_cents`, columnas de fallos en la venta), `logPrintRun` con pedido y costo real, `linkPrintRun`, pedidos con fallos y exceso, la venta copia reserva y exceso, `GET /reports` › `failures`; respaldo v7 probado |
-| Pantallas | C | no iniciada | |
+| Pantallas | C | igual a la maqueta de la ronda 6 | [`mejoras/informe-ronda6-c.md`](mejoras/informe-ronda6-c.md): Producción con Pérdida y «Ligar a un pedido», Registrar impresión fallida con Costo del fallo y su aviso, diálogo Ligar a un pedido (hoja en celular), pedido con «Fallos de impresión» y Reportes con el panel de fallos; comparadas a 1440/820/390 (diferencias aceptadas en el informe); flujo I en e2e |
 | Revisión y flujo nuevo | D | no iniciada | |
