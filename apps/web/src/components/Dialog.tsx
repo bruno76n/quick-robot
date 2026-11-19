@@ -11,6 +11,8 @@ export interface DialogProps {
   submitLabel?: string;
   cancelLabel?: string;
   busy?: boolean;
+  /** Keeps the save button off (e.g. nothing to adjust). */
+  submitDisabled?: boolean;
   wide?: boolean;
   /** Extra class of the <dialog>: `sheet` makes it a sheet from the bottom on a phone (ronda-4 §5, spools.css). */
   className?: string;
@@ -29,7 +31,7 @@ export function initialFocus(d: HTMLElement): HTMLElement | undefined {
     .find((el) => !el.disabled && !(el instanceof HTMLInputElement && SKIP.includes(el.type)) && !el.hidden && visible(el));
 }
 
-export function Dialog({ open, title, onClose, onSubmit, submitLabel, cancelLabel, busy, wide, className, children }: DialogProps) {
+export function Dialog({ open, title, onClose, onSubmit, submitLabel, cancelLabel, busy, submitDisabled, wide, className, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -49,7 +51,7 @@ export function Dialog({ open, title, onClose, onSubmit, submitLabel, cancelLabe
         <div className="dlg-b">{children}</div>
         <div className="dlg-f">
           <Button variant="ghost" onClick={onClose}>{cancelLabel ?? es.common.cancel}</Button>
-          {onSubmit ? <Button type="submit" variant="primary" busy={busy ?? false} busyLabel={es.common.saving}>{submitLabel ?? es.common.save}</Button> : null}
+          {onSubmit ? <Button type="submit" variant="primary" busy={busy ?? false} busyLabel={es.common.saving} disabled={submitDisabled ?? false}>{submitLabel ?? es.common.save}</Button> : null}
         </div>
       </form>
     </dialog>

@@ -16,3 +16,19 @@
   .ins-t td.ins-s, .ins-t th.ins-s { padding-left: 10px; padding-right: 0; }
   .ins-f .tag { padding: 0 10px; }
 }
+
+/* Ronda 5: «Se usa en», opciones y razones del ajuste (reference/ronda-5/insumos.css; colors from tokens). */
+.use { display: inline-block; padding: 2px 9px; border-radius: var(--r-pill); font-size: 12px; background: var(--soft-2); color: var(--ink-2); }
+.use.o { background: var(--bg); border: 1px solid var(--line); color: var(--ink); }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rsn { display: grid; gap: 8px; }
+.opt { display: block; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-in); background: var(--bg); color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; }
+.opt .opt-t { display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 2px; }
+.opt.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rsn .opt { padding: 9px 12px; }
+.rsn .opt .opt-t { margin: 0; font-weight: 500; }
+.rsn .opt.on .opt-t { font-weight: 600; }
+.lnk { color: var(--ink); text-decoration: underline; }
+.ins-foot { margin: 12px 0 0; }
+@media (max-width: 560px) { .opts { grid-template-columns: 1fr; } }

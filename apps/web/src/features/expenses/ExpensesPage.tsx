@@ -20,7 +20,9 @@ import { t } from '../../i18n/t';
 import { centsTotal, date, pct } from '../../lib/format';
 import { parseNumber, todayLocal } from '../../lib/input';
 import { useWrite } from '../../lib/mutate';
-import { useSettings } from '../../lib/queries';
+import { useSettings, useSupplies } from '../../lib/queries';
+import { go } from '../../lib/nav';
+import { similarSupply } from './similar';
 import { useReport } from '../reports/api';
 import { PERIODS, type Period } from '../reports/ReportsPage';
 import { rt } from '../reports/text';
@@ -129,6 +131,9 @@ export function ExpenseDialog({ expense, onClose }: { expense: ExpenseView | nul
   const [f, setF] = useState({ concept: expense?.concept ?? '', category: expense?.category ?? '', amount: expense ? String(expense.amountCents / 100) : '', on: expense?.on ?? todayLocal(), endsOn: expense?.endsOn ?? '', recurring: expense?.recurring ?? false });
   const category = f.category || cats[0] || '';
   const options = category && !cats.includes(category) ? [category, ...cats] : cats;
+  const supplies = useSupplies().data?.items ?? [];
+  const similar = expense ? undefined : similarSupply(f.concept, supplies);
+  const example = (L.categoryExamples as Record<string, string>)[category];
   const set = (k: 'concept' | 'category' | 'amount' | 'on' | 'endsOn') => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   const save = useWrite(() => {
     const input = { on: f.on, concept: f.concept.trim(), category, amountCents: Math.round(Math.max(0, parseNumber(f.amount)) * 100), recurring: f.recurring, endsOn: f.recurring && f.endsOn ? f.endsOn : null };
@@ -151,6 +156,12 @@ export function ExpenseDialog({ expense, onClose }: { expense: ExpenseView | nul
         <Field label={L.category}><select name="cat" value={category} onChange={set('category')}>{options.map((c) => <option key={c} value={c}>{c}</option>)}</select></Field>
         <Field label={L.amount}><UnitInput unit="$" name="monto" inputMode="decimal" value={f.amount} onChange={set('amount')} placeholder="0" /></Field>
       </div>
+      {example ? <p className="note" data-testid="expense-example">{category}: {example}.</p> : null}
+      {similar ? (
+        <div className="note" role="note" data-testid="expense-is-supply">
+          <b>{L.isSupplyTitle}</b> {t('screens.expenses.isSupplyBody', { name: similar.name })} <a className="lnk" href={`/insumos?i=${similar.id}`} onClick={(e) => { e.preventDefault(); onClose(); go(`/insumos?i=${similar.id}`); }}>{L.goSupplies}</a>
+        </div>
+      ) : null}
       <div className="grid2">
         <Field label={L.date}><input type="date" name="fecha" value={f.on} onChange={set('on')} /></Field>
         <Field label={L.until2} hint={L.untilHint}><input type="date" name="fin" value={f.endsOn} onChange={set('endsOn')} /></Field>
