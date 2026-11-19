@@ -122,7 +122,7 @@ export function AdjustDialog({ supply, onClose }: { supply: SupplyDetail; onClos
       save.mutate(undefined);
     }}>
       <p>{t('screens.supplies.adjustSub', { name: supply.name, qty: number1(supply.stock), unit })}</p>
-      <Field label={L.howMany}><input name="n" inputMode="decimal" value={now} onChange={(e) => setNow(e.target.value)} data-autofocus="" /></Field>
+      <Field label={L.howMany}><UnitInput unit={unit} name="n" inputMode="decimal" value={now} onChange={(e) => setNow(e.target.value)} data-autofocus="" /></Field>
       <p className={`note${diff < 0 ? ' warn' : ''}`} aria-live="polite" data-testid="adjust-diff">{text}</p>
       <div className="fld">
         <span>{L.reasonField}</span>

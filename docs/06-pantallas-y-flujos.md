@@ -133,6 +133,8 @@ Desglose por pieza (con dónde está cada una), cobro (pagos), nota de venta.
 | Precio de lista / separar / descuento / piso | Ajustan el precio unitario | — |
 | Convertir en pedido | Cambia el modo; lo que hay en existencias se aparta y el resto se imprime | — |
 | Nuevo cliente (enlace bajo el selector de cliente, sin cliente elegido) | Abre el diálogo de cliente nuevo; al guardar queda elegido. La opción “＋ Cliente nuevo…” al final del selector se conserva (ronda 2 · D6) | — |
+| «Impresión de N piezas» (por artículo de **pedido** con piezas por imprimir; ronda 5) | — | Cerrado dice el tiempo y los gramos calculados con la pieza (× N); **Poner los del laminador** abre la tabla «Con la pieza» / «Del laminador» con horas, minutos y gramos por filamento (vienen llenos con lo calculado) y, por pieza, filamento, luz, máquina, extras e insumos, reserva por fallos y **Costo por pieza** (`core › costWithBatch`). **Cambiar** reabre; **Usar los de la pieza** lo quita. Cambiar la cantidad o las piezas de Existencias lo quita con el aviso `BATCH_DISCARDED`. Un tiempo en cero se marca y se calcula con el de la pieza. El resumen (costo, ganancia, precio mínimo, «Para imprimir») y la barra del celular se recalculan al escribir |
+| Insumos del pedido (panel bajo Artículos; solo pedidos; ronda 5) | — | Insumos de uso **Pedidos** con cantidad (decimales), «hay N · quedan M» (si falta: «faltan», sin bloquear), costo entero al pedido; el resumen dice «Incluye insumos del pedido». Se guardan con `createOrder` / `updateOrder` (`supplies`) |
 | Guardar venta | `createSale` (descuenta existencias de las piezas con `tracks_stock`) | Ventas |
 | Guardar pedido | `createOrder` (+ `acceptOrder` si ya está aceptado; + pago de anticipo) | Pedido |
 | Cancelar | — | Ventas / Pedidos |
@@ -161,12 +163,13 @@ Tras guardar un pedido nuevo se vuelve al Tablero.
 | Botón | Caso de uso | Detalle |
 |---|---|---|
 | Siguiente paso (texto cambia) | `acceptOrder` / `startProduction` / `markOrderReady` / `deliverOrder` | Ver `04 §7`. Poner en producción abre diálogo de impresoras |
-| Poner en producción | `startProduction` | Diálogo: asignar impresora por artículo, ver plan y fecha de término, opción de descontar filamento, aviso de faltante. Con «Descontar filamento», por artículo y filamento: lo que necesita con purga, **Empezar con el rollo** (viene el sugerido, `04 §1`) y, bajo el último artículo que usa ese filamento, **el reparto que resulta**: cada rollo con «antes → después», lo que se le toma y si «se termina» o «sigue con este», y «Al terminarse el #4 sigue el #13. PLA Negro: 1,410 g → 465 g.» (`reference/ronda-4/produccion-pedido.html`, caso 1.5c). Solo se mandan los rollos que la persona cambió (`startSpools`) |
+| Poner en producción | `startProduction` | Diálogo: asignar impresora por artículo, ver plan y fecha de término, opción de descontar filamento, aviso de faltante. Con «Descontar filamento», por artículo y filamento: lo que necesita con purga, **Empezar con el rollo** (viene el sugerido, `04 §1`) y, bajo el último artículo que usa ese filamento, **el reparto que resulta**: cada rollo con «antes → después», lo que se le toma y si «se termina» o «sigue con este», y «Al terminarse el #4 sigue el #13. PLA Negro: 1,410 g → 465 g.» (`reference/ronda-4/produccion-pedido.html`, caso 1.5c). Solo se mandan los rollos que la persona cambió (`startSpools`). **Ronda 5:** una línea dice qué insumos del pedido se descuentan al marcar listo; cada artículo con piezas por imprimir muestra «Del laminador: … · …» con **Cambiar**, o **Poner los del laminador**; lo que se escribe recalcula el tiempo de la cola, el plan, el material y el reparto por rollos y se manda en `batches` |
+| Desglose por pieza (ronda 5) | — | Una fila «Insumos del pedido» (costo entero, total $0) si los hay; los artículos con lote dicen «{tiempo} y {gramos} del laminador»; «Costo y ganancia» incluye insumos y nombra los artículos con lote. En Producción, el tiempo y el material son los del lote («Con el tiempo de la pieza serían …») |
 | Reasignar impresoras | `reassignPrinters` | Quita de las colas y vuelve a asignar |
 | Registrar pago | `recordOrderPayment` | Diálogo con monto máximo = saldo. Está en la pestaña Cobro y, mientras el pedido está activo y tiene saldo, también **bajo la cifra “Saldo”** del encabezado en las demás pestañas (no se repite en Cobro; ronda 2 · D7) |
 | Quitar pago | `deleteOrderPayment` | |
 | Entregar y cobrar | `deliverOrder` | Diálogo con saldo a cobrar; crea la venta |
-| Editar | `updateOrder` | Abre el armador con el pedido |
+| Editar | `updateOrder` | Abre el armador con el pedido (cotizado o aceptado). En producción o listo, **Editar insumos** abre un diálogo solo con «Insumos del pedido» (ronda 5; `updateOrder` aplica solo `supplies` y nota) |
 | Cotización / Nota de venta | Documento (ver §14) | |
 | Copiar | Resumen del pedido como texto | |
 | Cancelar pedido (pestaña Datos) | `cancelOrder` | Motivo y reembolso; efectos listados en el diálogo |
@@ -196,13 +199,14 @@ Tras guardar un pedido nuevo se vuelve al Tablero.
 
 ## 7. Insumos
 
-**Muestra:** lista ancha con existencia, mínimo, proveedor y estado. Cajón con movimientos.
+**Muestra:** lista ancha con columna y filtro **Se usa en** (Piezas · Pedidos), existencia, mínimo, proveedor y estado; nota al pie «Renta, servicios, herramientas que duran y mantenimiento … van en Gastos.». Cajón con movimientos (los ajustes dicen su razón). En la pieza, el selector de insumos solo lista los de uso Piezas (ronda 5).
 | Botón | Caso de uso |
 |---|---|
-| Nuevo insumo | `createSupply` (con "inventario inicial") |
+| Nuevo insumo | `createSupply` (con "inventario inicial"); campo **Se usa en** (Piezas · Pedidos, ronda 5) |
 | Editar / Eliminar | `updateSupply` / `deleteSupply` |
 | Registrar compra | `recordSupplyPurchase` |
-| Registrar uso / ajuste / merma | `recordSupplyMovement` |
+| Registrar uso / merma | `recordSupplyMovement` |
+| Ajustar existencias | `recordSupplyMovement` (`adjustment`, `mode: count`): «Cuántos hay ahora», la diferencia al escribir, **Razón** (obligatoria: se usó sin registrarlo en un pedido · conteo físico · se perdió o se dañó · otra) y nota; con diferencia 0 el botón queda deshabilitado (ronda 5) |
 
 ---
 
@@ -281,7 +285,7 @@ Tras guardar un pedido nuevo se vuelve al Tablero.
 
 ## 13. Gastos y Reportes
 
-**Gastos:** franja de cifras (gastos de los últimos 30 días, **fijos al mes**, ganancia neta de 30 días; ronda 3), tabla con filtro de periodo (Fecha · Concepto con su categoría · Tipo: Fijo mensual o Variable · Monto) y total del periodo; a su lado, **por categoría** del periodo (barras de un color) y el punto de equilibrio. Acciones: Nuevo / Editar / Eliminar gasto (`createExpense`, `updateExpense`, `deleteExpense`). Recurrente = se prorratea.
+**Gastos:** franja de cifras (gastos de los últimos 30 días, **fijos al mes**, ganancia neta de 30 días; ronda 3), tabla con filtro de periodo (Fecha · Concepto con su categoría · Tipo: Fijo mensual o Variable · Monto) y total del periodo; a su lado, **por categoría** del periodo (barras de un color) y el punto de equilibrio. Acciones: Nuevo / Editar / Eliminar gasto (`createExpense`, `updateExpense`, `deleteExpense`). Recurrente = se prorratea. **Ronda 5:** el diálogo muestra el ejemplo de la categoría (Herramientas: «se compran una vez y duran»; Mantenimiento y refacciones: «aceite, lubricante, boquillas, refacciones») y, si el concepto se parece al nombre de un insumo (sin mayúsculas ni acentos, uno contiene al otro), el aviso «¿Es un insumo? … Ir a Insumos»; solo avisa, no bloquea.
 
 **Reportes:** periodo (7 días, 30 días, 90 días, Todo); cinco cifras (Ventas, Ganancia bruta, Gastos, **Ganancia neta** y Margen neto, con el cambio contra el periodo anterior), ventas por semana (o día o mes; gris las ventas, verde la ganancia bruta, con “Ver como tabla”), distribución de cada $100 vendidos, productos con más ganancia, por canal (tabla con total), clientes, colecciones, impresoras, filamento, estado actual e inversión recuperada (ronda 3). Acciones: cambiar periodo, **Copiar** (resumen como texto), Registrar venta.
 

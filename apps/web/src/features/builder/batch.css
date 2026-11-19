@@ -30,6 +30,7 @@
 .lote-t .hm.bad input { border-color: var(--red); }
 .lote-f { display: flex; align-items: flex-start; justify-content: space-between; margin-top: 10px; gap: 14px; }
 .lote .note { margin: 10px 0 0; }
+.lote-f .link + .link, .lote-f button + button { margin-left: 12px; }
 .sups { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
 .sup { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto auto; gap: 14px; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-in); }
 .sup-n { display: grid; gap: 2px; min-width: 0; }
@@ -52,6 +53,6 @@
   .lote-t tr.bk th, .lote-t tr.tot th { grid-column: auto; padding: 4px 6px 4px 0; }
   .lote-t tr.bk td, .lote-t tr.tot td { padding: 4px 0; text-align: right; }
   .lote-f { display: block; }
-  .sup { grid-template-columns: minmax(0, 1fr) auto; }
+  .sup { grid-template-columns: minmax(0, 1fr) auto auto; }
   .sup-n { grid-column: 1 / -1; }
 }

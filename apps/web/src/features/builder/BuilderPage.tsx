@@ -5,7 +5,7 @@ import type { Warning } from '@app/contract';
 import { addDays, costProduct, costWithBatch, type BatchPieceInput } from '@app/core';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '../../components/Button';
 import { PageHead } from '../../components/PageHead';
 import { Mascot } from '../../components/Mascot';
@@ -75,7 +75,8 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
   const [creating, setCreating] = useState<null | 'new' | 'edit'>(null);
   const [focus, setFocus] = useState<{ total?: string; gPct?: string }>({});
   const set = (patch: Partial<State>) => setB((b) => ({ ...b, ...patch }));
-  const setLine = (i: number, patch: Partial<Line>) => setB((b) => ({ ...b, lines: b.lines.map((l, k) => (k === i ? { ...l, ...patch } : l)) }));
+  const setLine = (i: number, patch: Partial<Line>) => set({ lines: prune(B.lines.map((l, k) => (k === i ? { ...l, ...patch } : l))) });
+
 
   // Parts of the sets in the lines and the filaments of the pieces (only what the preview needs).
   const setIds = [...new Set(B.lines.filter((l) => l.kind === 'set').map((l) => l.id))];
@@ -109,30 +110,30 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
     free: (pid) => Math.max(0, freeNow.get(pid) ?? byProduct.get(pid)?.free ?? 0),
   };
   const channel = channels.find((c) => c.id === B.channelId);
-  const C = calc(B.lines, defs, { order: B.order, gPct: B.gPct, commissionPct: channel?.commissionPct ?? 0, minMarginPct: settings.minMarginPct, suppliesCost: B.order ? suppliesCost(B.sup, supplies) : 0 });
+  const copts = { order: B.order, gPct: B.gPct, commissionPct: channel?.commissionPct ?? 0, minMarginPct: settings.minMarginPct, suppliesCost: B.order ? suppliesCost(B.sup, supplies) : 0 };
+  const C = calc(B.lines, defs, copts);
   const customer = customers.find((c) => c.id === B.customerId);
   // A batch that no longer covers exactly what is printed is dropped, with a notice when pieces are still printed (docs/04 §2.5).
-  const staleKey = C.rows.flatMap((r) => r.stale.map((x) => `${r.i}:${x.productId}`)).join(',');
-  useEffect(() => {
-    if (!staleKey) return;
-    const stale = C.rows.flatMap((r) => r.stale.map((x) => ({ i: r.i, ...x })));
-    const notices = stale.filter((x) => x.to > 0).map((x) => t('warnings.BATCH_DISCARDED', { name: defs.pieces.get(x.productId)?.name ?? '', from: x.from, to: x.to }));
-    setB((b) => ({ ...b, lines: b.lines.map((l, i) => {
-      const mine = stale.filter((x) => x.i === i);
-      if (!mine.length) return l;
+  const prune = (lines: Line[]): Line[] => {
+    const next = calc(lines, defs, copts);
+    const notices: string[] = [];
+    const out = lines.map((l, i) => {
+      const stale = next.rows.find((r) => r.i === i)?.stale ?? [];
+      if (!stale.length) return l;
       const rest = { ...(l.batches ?? {}) };
-      for (const x of mine) delete rest[x.productId];
+      for (const x of stale) {
+        delete rest[x.productId];
+        if (x.to > 0) notices.push(t('warnings.BATCH_DISCARDED', { name: defs.pieces.get(x.productId)?.name ?? '', from: x.from, to: x.to }));
+      }
       return { ...l, batches: rest };
-    }) }));
+    });
     if (notices.length) toast(notices.join(' '));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [staleKey]);
-
-  const add = (kind: 'piece' | 'set', id: string, list: number) => setB((b) => {
-    const k = b.lines.findIndex((l) => l.kind === kind && l.id === id);
-    if (k >= 0) return { ...b, lines: b.lines.map((l, j) => (j === k ? { ...l, qty: String(lineQty(l) + 1) } : l)) };
-    return { ...b, lines: [...b.lines, { kind, id, qty: '1', unit: fmtNum(list) }] };
-  });
+    return out;
+  };
+  const add = (kind: 'piece' | 'set', id: string, list: number) => {
+    const k = B.lines.findIndex((l) => l.kind === kind && l.id === id);
+    set({ lines: prune(k >= 0 ? B.lines.map((l, j) => (j === k ? { ...l, qty: String(lineQty(l) + 1) } : l)) : [...B.lines, { kind, id, qty: '1', unit: fmtNum(list) }]) });
+  };
   const toOrder = () => { set({ order: true }); toast(es.toast['builder.toOrder']); };
   const back = edit ? `/pedidos/pedido?id=${edit.id}` : B.order ? '/pedidos' : '/ventas';
 

@@ -561,6 +561,111 @@ Los cuatro códigos nuevos de `12 §2` están en §3 › Taller (`SPOOL_NOT_IN_F
 | `screens.spoolDialog.notCounted` | ; {count\|el\|los} {numbers} no {count\|cuenta\|cuentan} | Agregar rollo / Editar rollo |
 | `screens.production.gramsHint` | Se descuentan del rollo elegido; si no alcanza, sigue con los demás. Los gramos son editables si el consumo fue distinto. | Registrar impresión *(cambia)* |
 
+## 9.5 Textos de la ronda 5 (`mejoras/ronda-5.md §5`)
+
+Textos nuevos de pantalla de la fase C (`es.ts › screens.builder.batch`, `screens.builder.supplies`, `screens.order`, `screens.supplies`, `screens.expenses`). Los errores y avisos (`BATCH_INVALID`, `BATCH_DISCARDED`, `ORDER_SUPPLY_INVALID`, `SUPPLY_NOT_FOR_PIECES`, `SUPPLY_NOT_FOR_ORDERS`, `SUPPLY_REASON_REQUIRED`) están en §3 y §4. Los porcentajes llevan su signo dentro del parámetro (`{pct}`), sin otro % en la plantilla.
+
+| Clave | Texto |
+|---|---|
+| `title` | Impresión de {count} {count\|pieza\|piezas} |
+| `put` | Poner los del laminador |
+| `pieceOnly` | Con el tiempo y los gramos de la pieza. |
+| `withPiece` | Con la pieza |
+| `fromSlicer` | Del laminador |
+| `fromSlicerSum` | Del laminador: {sum} |
+| `fromSlicerMeta` | Impresión de {count} {count\|pieza\|piezas}; con la pieza serían {sum}. |
+| `change` | Cambiar |
+| `usePiece` | Usar los de la pieza |
+| `allPieces` | Las {count} piezas |
+| `onePiece` | La pieza |
+| `eachPiece` | Cada pieza |
+| `time` | Tiempo |
+| `timeMaterial` | Tiempo y material |
+| `filament` | Filamento (con purga) |
+| `power` | Luz |
+| `machine` | Máquina |
+| `extras` | Extras e insumos |
+| `failures` | Reserva por fallos ({pct}) |
+| `costPer` | Costo por pieza |
+| `purgeNote` | A estos gramos se les suma el {pct} de purga, igual que a los de la pieza. |
+| `concept` | Concepto |
+| `hours` | h |
+| `minutes` | min |
+| `grams` | g |
+| `hoursAria` | Horas del laminador |
+| `minutesAria` | Minutos del laminador |
+| `gramsAria` | Gramos de {name} del laminador |
+| `zeroTime` | El tiempo debe ser mayor que cero: mientras tanto se calcula con el de la pieza. |
+| `tag` | {time} y {grams} del laminador |
+| `material` | {piece}: tiempo y gramos del laminador. |
+| `perPiece` | {time} · {grams} |
+| `set` | Impresión de {name} |
+| `title` | Insumos del pedido |
+| `intro` | Lo que se gasta en todo el pedido y no en una pieza: cola, empaque, etiquetas. El costo se suma entero al pedido y se descuenta de Insumos. |
+| `perUnit` | {cost} por {unit} · hay {have} · quedan {left} |
+| `perUnitShort` | {cost} por {unit} · hay {have} · faltan {missing} |
+| `qty` | Cantidad |
+| `qtyAria` | Cantidad de {name} |
+| `add` | Agregar otro insumo |
+| `addFirst` | Agregar insumo |
+| `choose` | Elegir insumo |
+| `none` | Este pedido no lleva insumos propios. |
+| `noneAvailable` | No hay insumos de uso Pedidos. Crear uno en Insumos con «Se usa en: Pedidos». |
+| `remove` | Quitar insumo |
+| `includes` | Incluye insumos del pedido: {amount} |
+| `invalid` | Revisar la cantidad del insumo: debe ser mayor que cero. |
+| `title` | Insumos |
+| `summary` | {count} {count\|insumo\|insumos} · Valor en inventario: {value} · Por reponer: {low}. |
+| `subEmpty` | Lo que se gasta al producir y se cuenta por unidad: argollas, cajas, imanes, cola. |
+| `sub` | {count} {count\|insumo\|insumos} · lo que se gasta al producir y se cuenta por unidad · Valor en inventario: {value} |
+| `filterAria` | Filtrar por estado |
+| `all` | Todos |
+| `noMatch` | No hay insumos con ese estado. |
+| `colUsedIn` | Se usa en |
+| `usedInPiece` | Piezas |
+| `usedInOrder` | Pedidos |
+| `usedInLabel` | Se usa en |
+| `usedInPieceHelp` | Se agrega a la pieza con una cantidad por pieza y se descuenta al imprimir. Argollas, imanes, bolsas. |
+| `usedInOrderHelp` | Se gasta por pedido, en unidades enteras, y se descuenta al marcar el pedido listo. Cola, cinta, cajas de envío. |
+| `usedInHint` | Un insumo de Pedidos no aparece al armar una pieza, y uno de Piezas no aparece en «Insumos del pedido». Se puede cambiar mientras ninguna pieza ni pedido lo use. |
+| `footNote` | Renta, servicios, herramientas que duran y mantenimiento (aceite, lubricante, boquillas) no son insumos: van en Gastos. |
+| `noOrdersUse` | Se agrega a cada pedido desde «Insumos del pedido». |
+| `adjust` | Ajustar existencias |
+| `adjustTitle` | Ajustar existencias |
+| `adjustSub` | {name} · en el sistema: {qty} {unit} |
+| `howMany` | Cuántos hay ahora |
+| `diffLess` | Faltan {n} {unit}: la existencia queda en {to}. |
+| `diffMore` | Sobran {n} {unit}: la existencia queda en {to}. |
+| `diffZero` | No hay diferencia: no se registra ningún ajuste. |
+| `reasonField` | Razón |
+| `noteOptional` | Nota (opcional) |
+| `unregistered_use` | Se usó sin registrarlo en un pedido |
+| `count` | Conteo físico |
+| `lost` | Se perdió o se dañó |
+| `other` | Otra |
+| `adjustHint` | El ajuste queda en el historial del insumo con su razón. No cambia el costo de {unit} ni se carga a ningún pedido. |
+| `saveAdjust` | Guardar ajuste |
+| `reasonOf` | Razón: {reason} |
+| `batchTag` | {time} y {grams} del laminador |
+| `suppliesRow` | Insumos del pedido |
+| `supplyLine` | {name} · {qty} {unit} |
+| `batchHint` | Para cambiar el tiempo o los gramos del laminador: «Editar» o al poner el pedido en producción. |
+| `batchTime` | {piece}: {time} del laminador. Con el tiempo de la pieza serían {own}. |
+| `costBatch` | {pieces} con el tiempo y los gramos del laminador |
+| `editSupplies` | Editar insumos |
+| `suppliesTitle` | Insumos del pedido · Pedido #{folio} |
+| `suppliesSaved` | Insumos del pedido guardados. |
+| `suppliesReadyNote` | El pedido ya está listo: lo que cambie se descuenta o se devuelve a Insumos al guardar. |
+| `suppliesAtReady` | Al marcar listo se descuentan de Insumos: {list}. |
+| `title` | Gastos |
+| `sub` | Dinero que sale y no se cuenta por unidad: renta, servicios, herramientas, mantenimiento |
+| `newExpense` | Registrar gasto |
+| `firstExpense` | Registrar el primer gasto |
+| `Herramientas` | se compran una vez y duran (pistola de calor, espátula, calibrador) |
+| `isSupplyTitle` | ¿Es un insumo? |
+| `isSupplyBody` | {name} está en Insumos. Lo que se gasta por unidad en lo que vendes va ahí, para que cada pedido cargue su costo. |
+| `goSupplies` | Ir a Insumos |
+
 ## 9.3 Vocabulario de la ronda 3 (`mejoras/ronda-3.md §5`)
 
 Palabras de un sistema en lugar de frases coloquiales. Los valores internos (`free`, `reserved`, `few`, …) no cambian. `04` describe las reglas con los nombres anteriores (Poco, Se acaba, Pocas, Todo apartado, libres…): son los mismos estados con su valor interno; en la interfaz se leen como dice esta tabla.
