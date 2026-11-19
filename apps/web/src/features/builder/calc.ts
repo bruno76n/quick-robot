@@ -1,9 +1,12 @@
 // The builder's live preview (mockup bAlloc, bCalc, bShare). Money in pesos; the server recalculates on save.
-import { floorPrice } from '@app/core';
+import { blendedPieceCost, floorPrice, type CostBreakdown } from '@app/core';
 import { parseNumber } from '../../lib/input';
+import { activeBatch, type ActiveBatch, type BatchDraft } from './batch';
 
-export interface Line { kind: 'piece' | 'set'; id: string; qty: string; unit: string; man?: Record<string, number> }
-export interface PieceDef { id: string; name: string; list: number; cost: number; hours: number; tracks: boolean; filaments?: readonly { filamentId: string; grams: number }[] }
+export interface Line { kind: 'piece' | 'set'; id: string; qty: string; unit: string; man?: Record<string, number>; /** Slicer batches by piece (ronda-5). */ batches?: Record<string, BatchDraft> }
+export interface PieceDef { id: string; name: string; list: number; cost: number; hours: number; tracks: boolean; filaments?: readonly { filamentId: string; grams: number }[];
+  /** Cost of ONE piece with the batch (core `costWithBatch`); only once the piece's details are known. */ batchCost?: (b: ActiveBatch) => number;
+  /** Breakdown of one piece with its own data and with a batch, for the «Impresión» box. */ view?: { piece: CostBreakdown; batch: (b: ActiveBatch) => CostBreakdown } }
 export interface SetDef { id: string; name: string; list: number; cost: number; parts: readonly { productId: string; qty: number }[] }
 export interface Defs { pieces: Map<string, PieceDef>; sets: Map<string, SetDef>; free: (productId: string) => number }
 
@@ -36,10 +39,13 @@ export function allocate(lines: readonly Line[], d: Defs, order: boolean): Recor
 export interface Row {
   i: number; line: Line; name: string; set: boolean; n: number; unit: number; c1: number; list: number; total: number; cost: number;
   need: Record<string, number>; use: Record<string, number>; print: Record<string, number>; hours: number; pieces: number; printN: number; useN: number;
+  /** Batches that count (their n is what is printed and the time is over zero), and the ones that no longer fit. */
+  batch: Record<string, ActiveBatch>; stale: { productId: string; from: number; to: number }[];
+  material: Record<string, number>;
 }
 const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
 
-export function calc(lines: readonly Line[], d: Defs, o: { order: boolean; gPct: number; commissionPct: number; minMarginPct: number }) {
+export function calc(lines: readonly Line[], d: Defs, o: { order: boolean; gPct: number; commissionPct: number; minMarginPct: number; suppliesCost?: number }) {
   const uses = allocate(lines, d, o.order);
   const rows: Row[] = [];
   lines.forEach((line, i) => {
@@ -47,20 +53,50 @@ export function calc(lines: readonly Line[], d: Defs, o: { order: boolean; gPct:
     if (!def) return;
     const n = lineQty(line), unit = Math.max(0, parseNumber(line.unit)), need = lineNeed(line, d), use = uses[i]!, print: Record<string, number> = {};
     for (const [pid, q] of Object.entries(need)) { const k = q - (use[pid] ?? 0); if (k > 0) print[pid] = k; }
-    const hours = Object.entries(print).reduce((a, [pid, k]) => a + (d.pieces.get(pid)?.hours ?? 0) * k, 0);
-    rows.push({ i, line, name: def.name, set: line.kind === 'set', n, unit, c1: def.cost, list: def.list, total: n * unit, cost: n * def.cost, need, use, print, hours, pieces: sum(need), printN: sum(print), useN: sum(need) - sum(print) });
+    // Batches: only for orders, only what still covers exactly the pieces that are printed (docs/04 §2.5).
+    const batch: Record<string, ActiveBatch> = {}, stale: Row['stale'] = [];
+    if (o.order) {
+      for (const [pid, draft] of Object.entries(line.batches ?? {})) {
+        const k = print[pid] ?? 0, piece = d.pieces.get(pid);
+        const act = piece?.batchCost ? activeBatch(draft, k, (piece.filaments ?? []).map((f) => f.filamentId)) : null;
+        if (act) batch[pid] = act;
+        else if (draft.n !== k) stale.push({ productId: pid, from: draft.n, to: k });
+      }
+    }
+    const hours = Object.entries(print).reduce((a, [pid, k]) => a + (batch[pid] ? batch[pid]!.minutes / 60 : (d.pieces.get(pid)?.hours ?? 0) * k), 0);
+    const material: Record<string, number> = {};
+    for (const [pid, k] of Object.entries(print)) {
+      const b = batch[pid];
+      for (const fl of d.pieces.get(pid)?.filaments ?? []) material[fl.filamentId] = (material[fl.filamentId] ?? 0) + (b ? (b.grams[fl.filamentId] ?? 0) : fl.grams * k);
+    }
+    // Cost of one unit of the line: each piece averages the shelf (its own cost) and the printed ones (batch cost, case 2.3).
+    const avg = (pid: string) => {
+      const p = d.pieces.get(pid)!, b = batch[pid];
+      return blendedPieceCost(need[pid] ?? 0, print[pid] ?? 0, p.cost, b ? p.batchCost!(b) : p.cost);
+    };
+    let c1 = def.cost;
+    if (Object.keys(batch).length) {
+      if (line.kind === 'piece') c1 = avg(line.id);
+      else {
+        const parts = d.sets.get(line.id)!.parts.filter((p) => d.pieces.has(p.productId));
+        const extras = def.cost - parts.reduce((a, p) => a + Math.max(1, p.qty) * d.pieces.get(p.productId)!.cost, 0);
+        c1 = parts.reduce((a, p) => a + Math.max(1, p.qty) * avg(p.productId), 0) + extras;
+      }
+    }
+    rows.push({ i, line, name: def.name, set: line.kind === 'set', n, unit, c1, list: def.list, total: n * unit, cost: n * c1, need, use, print, hours, pieces: sum(need), printN: sum(print), useN: sum(need) - sum(print), batch, stale, material });
   });
   const f = 1 - o.gPct / 100;
-  const sub = rows.reduce((a, r) => a + r.total, 0), total = sub * f, cost = rows.reduce((a, r) => a + r.cost, 0), commission = (total * o.commissionPct) / 100;
+  const sup = Math.max(0, o.suppliesCost ?? 0);
+  const sub = rows.reduce((a, r) => a + r.total, 0), total = sub * f, itemsCost = rows.reduce((a, r) => a + r.cost, 0), cost = itemsCost + sup, commission = (total * o.commissionPct) / 100;
   const print: Record<string, number> = {};
   for (const r of rows) for (const [pid, k] of Object.entries(r.print)) print[pid] = (print[pid] ?? 0) + k;
   const material: Record<string, number> = {};
-  for (const [pid, k] of Object.entries(print)) for (const fl of d.pieces.get(pid)?.filaments ?? []) material[fl.filamentId] = (material[fl.filamentId] ?? 0) + fl.grams * k;
+  for (const r of rows) for (const [id, g] of Object.entries(r.material)) material[id] = (material[id] ?? 0) + g;
   return {
-    rows, sub, total, discount: sub - total, cost, commission, profit: total - commission - cost, print, material,
+    rows, sub, total, discount: sub - total, cost, itemsCost, suppliesCost: sup, commission, profit: total - commission - cost, print, material,
     hours: rows.reduce((a, r) => a + r.hours, 0), list: rows.reduce((a, r) => a + r.n * r.list, 0), pieces: rows.reduce((a, r) => a + r.pieces, 0),
     printN: rows.reduce((a, r) => a + r.printN, 0), useN: rows.reduce((a, r) => a + r.useN, 0),
-    floor: rows.reduce((a, r) => a + r.n * floorPrice(r.c1, o.minMarginPct), 0),
+    floor: rows.reduce((a, r) => a + r.n * floorPrice(r.c1, o.minMarginPct), 0) + (sup > 0 ? floorPrice(sup, o.minMarginPct) : 0),
   };
 }
 export type Calc = ReturnType<typeof calc>;

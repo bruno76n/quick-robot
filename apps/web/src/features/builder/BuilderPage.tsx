@@ -2,10 +2,10 @@
 // price, a general discount, where each piece comes from, and Total, Costo and Ganancia computed with @app/core.
 // The server recalculates and saves its own numbers.
 import type { Warning } from '@app/contract';
-import { addDays } from '@app/core';
+import { addDays, costProduct, costWithBatch, type BatchPieceInput } from '@app/core';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import { PageHead } from '../../components/PageHead';
 import { Mascot } from '../../components/Mascot';
@@ -18,12 +18,15 @@ import { money2d, moneyTotal } from '../../lib/format';
 import { parseNumber, todayLocal } from '../../lib/input';
 import { useWrite } from '../../lib/mutate';
 import { go } from '../../lib/nav';
-import { keys, useCollections, useProducts, useSettings } from '../../lib/queries';
+import { keys, useCollections, usePrinters, useProducts, useSettings, useSupplies } from '../../lib/queries';
 import { CustomerDialog } from '../customers/CustomerDialog';
 import { useCustomers } from '../customers/CustomersPage';
 import { rich } from '../sales/rich';
 import { builderApi, type OrderForEdit } from './api';
 import { calc, lineQty, splitSet, type Defs, type Line } from './calc';
+import { toPrinterCost } from '../products/costing';
+import { draftFromServer, toInput } from './batch';
+import { OrderSupplies, suppliesCost, type SupplyRow } from './OrderSupplies';
 import { LineView, Pick, Summary } from './Parts';
 import './builder.css';
 
@@ -43,7 +46,7 @@ export function BuilderPage() {
 }
 
 interface State {
-  order: boolean; customerId: string; on: string; dueOn: string; channelId: string; deposit: string; paidNow: string; accepted: boolean; note: string; gPct: number; q: string; lines: Line[];
+  order: boolean; customerId: string; on: string; dueOn: string; channelId: string; deposit: string; paidNow: string; accepted: boolean; note: string; gPct: number; q: string; lines: Line[]; sup: SupplyRow[];
 }
 
 function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }) {
@@ -51,11 +54,13 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
   const collections = useCollections().data!.items;
   const { settings, channels } = useSettings().data!;
   const customers = useCustomers().data ?? [];
+  const printers = usePrinters().data?.items ?? [];
+  const supplies = useSupplies().data?.items ?? [];
   const filaments = useQuery({ queryKey: [...keys.filaments, 'builder'], queryFn: async () => (await api.filaments.list({ pageSize: 200 })).data }).data?.items ?? [];
   const today = todayLocal();
   const [B, setB] = useState<State>(() => {
     const lines: Line[] = [];
-    if (edit) for (const it of edit.items) lines.push({ kind: it.kind, id: (it.kind === 'set' ? it.collectionId : it.productId) ?? '', qty: String(it.qty), unit: fmtNum(it.priceCents / 100), ...(Object.keys(it.fromStock).length ? { man: { ...it.fromStock } } : {}) });
+    if (edit) for (const it of edit.items) lines.push({ kind: it.kind, id: (it.kind === 'set' ? it.collectionId : it.productId) ?? '', qty: String(it.qty), unit: fmtNum(it.priceCents / 100), ...(Object.keys(it.fromStock).length ? { man: { ...it.fromStock } } : {}), ...(it.printBatches?.length ? { batches: Object.fromEntries(it.printBatches.map((b) => [b.productId, draftFromServer(b)])) } : {}) });
     const p = search.pieza ? products.find((x) => x.id === search.pieza) : undefined;
     const c = search.coleccion ? collections.find((x) => x.id === search.coleccion) : undefined;
     if (p) lines.push({ kind: 'piece', id: p.id, qty: '1', unit: fmtNum(p.listCents / 100) });
@@ -64,6 +69,7 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
       order: search.modo === 'pedido' || Boolean(edit), customerId: edit?.customerId ?? (search.cliente ?? ''), on: today, dueOn: edit?.dueOn ?? addDays(today, 7),
       channelId: edit?.channelId ?? channels[0]?.id ?? '', deposit: '', paidNow: '', accepted: edit ? edit.status === 'accepted' : false, note: edit?.note ?? '', gPct: 0, q: '',
       lines: lines.filter((l) => (l.kind === 'set' ? collections.some((x) => x.id === l.id) : products.some((x) => x.id === l.id))),
+      sup: (edit?.supplies ?? []).map((x) => ({ supplyId: x.supplyId, qty: String(x.quantity) })),
     };
   });
   const [creating, setCreating] = useState<null | 'new' | 'edit'>(null);
@@ -81,14 +87,48 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
   const freeNow = new Map<string, number>();
   for (const it of edit?.items ?? []) for (const [pid, n] of Object.entries(it.freeNow)) freeNow.set(pid, n);
   const byProduct = new Map(products.map((p) => [p.id, p]));
+  const costSettings = { kwhPrice: settings.kwhPriceCents / 100, purgePct: settings.purgePct, failurePct: settings.failurePct };
+  const printerCosts = printers.map(toPrinterCost);
+  const pieceDef = (p: (typeof products)[number]) => {
+    const detail = pieceDetails.find((q) => q.data?.id === p.id)?.data;
+    const base = { id: p.id, name: p.displayName, list: p.listCents / 100, cost: p.costCents / 100, hours: p.hours, tracks: p.tracksStock, ...(filamentsOf.has(p.id) ? { filaments: filamentsOf.get(p.id)! } : {}) };
+    if (!B.order || !detail || !filaments.length) return base;
+    const pr = printers.find((x) => x.id === p.printerId);
+    const input: BatchPieceInput = {
+      extras: detail.extrasCents / 100, printer: pr ? toPrinterCost(pr) : null,
+      filaments: detail.filaments.map((f) => ({ filamentId: f.filamentId, costPerGram: filaments.find((x) => x.id === f.filamentId)?.costPerGram ?? 0 })),
+      supplies: detail.supplies.map((x) => ({ qty: x.qty, unitCost: (supplies.find((y) => y.id === x.supplyId)?.costCents ?? 0) / 100 })),
+    };
+    const own = costProduct({ hours: p.hours, extras: input.extras, printer: input.printer, filaments: detail.filaments.map((f, k) => ({ grams: f.grams, costPerGram: input.filaments[k]!.costPerGram })), supplies: input.supplies }, printerCosts, costSettings);
+    const batch = (b: { n: number; minutes: number; grams: Record<string, number> }) => costWithBatch(input, b, printerCosts, costSettings);
+    return { ...base, cost: own.total, batchCost: (b: { n: number; minutes: number; grams: Record<string, number> }) => batch(b).total, view: { piece: own, batch } };
+  };
   const defs: Defs = {
-    pieces: new Map(products.map((p) => [p.id, { id: p.id, name: p.displayName, list: p.listCents / 100, cost: p.costCents / 100, hours: p.hours, tracks: p.tracksStock, ...(filamentsOf.has(p.id) ? { filaments: filamentsOf.get(p.id)! } : {}) }])),
+    pieces: new Map(products.map((p) => [p.id, pieceDef(p)])),
     sets: new Map(collections.map((c) => [c.id, { id: c.id, name: c.name, list: c.listCents / 100, cost: c.costCents / 100, parts: partsOf.get(c.id) ?? [] }])),
     free: (pid) => Math.max(0, freeNow.get(pid) ?? byProduct.get(pid)?.free ?? 0),
   };
   const channel = channels.find((c) => c.id === B.channelId);
-  const C = calc(B.lines, defs, { order: B.order, gPct: B.gPct, commissionPct: channel?.commissionPct ?? 0, minMarginPct: settings.minMarginPct });
+  const C = calc(B.lines, defs, { order: B.order, gPct: B.gPct, commissionPct: channel?.commissionPct ?? 0, minMarginPct: settings.minMarginPct, suppliesCost: B.order ? suppliesCost(B.sup, supplies) : 0 });
   const customer = customers.find((c) => c.id === B.customerId);
+  // A batch that no longer covers exactly what is printed is dropped, with a notice when pieces are still printed (docs/04 §2.5).
+  const staleKey = C.rows.flatMap((r) => r.stale.map((x) => `${r.i}:${x.productId}`)).join(',');
+  useEffect(() => {
+    if (!staleKey) return;
+    const notices: string[] = [];
+    setB((b) => ({ ...b, lines: b.lines.map((l, i) => {
+      const r = C.rows.find((x) => x.i === i);
+      if (!r?.stale.length) return l;
+      const rest = { ...(l.batches ?? {}) };
+      for (const x of r.stale) {
+        delete rest[x.productId];
+        if (x.to > 0) notices.push(t('warnings.BATCH_DISCARDED', { name: defs.pieces.get(x.productId)?.name ?? '', from: x.from, to: x.to }));
+      }
+      return { ...l, batches: rest };
+    }) }));
+    if (notices.length) toast(notices.join(' '));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staleKey]);
 
   const add = (kind: 'piece' | 'set', id: string, list: number) => setB((b) => {
     const k = b.lines.findIndex((l) => l.kind === kind && l.id === id);
@@ -105,6 +145,7 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
       return {
         kind: r.line.kind, ...(r.set ? { collectionId: r.line.id } : { productId: r.line.id }), qty: r.n, priceCents: Math.max(0, Math.round(r.unit * f * 100)),
         ...(B.order && Object.keys(fromStock).length ? { fromStock } : {}),
+        ...(B.order ? { printBatches: Object.entries(r.batch).map(([pid, b]) => toInput(pid, b)) } : {}),
       };
     });
     const note = B.note.trim();
@@ -113,13 +154,14 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
       const out = await builderApi.createSale({ on: B.on || today, channelId: B.channelId, customerId: B.customerId || null, ...(note ? { note } : {}), items, ...(paid !== '' ? { paidNowCents: Math.max(0, Math.round(parseNumber(paid) * 100)) } : {}) });
       return { data: { folio: null, id: out.data.id, warnings: out.warnings, owedCents: out.data.totals.owedCents } };
     }
-    const base = { customerId: B.customerId, channelId: B.channelId, dueOn: B.dueOn, ...(note ? { note } : {}), items };
+    const supplyRows = B.sup.filter((x) => x.supplyId).map((x) => ({ supplyId: x.supplyId, quantity: parseNumber(x.qty) }));
+    const base = { customerId: B.customerId, channelId: B.channelId, dueOn: B.dueOn, ...(note ? { note } : {}), items, supplies: supplyRows };
     const out = edit
       ? await builderApi.updateOrder(edit.id, { ...base, createdOn: edit.createdOn })
       : await builderApi.createOrder({ ...base, createdOn: today, accepted: B.accepted, depositCents: Math.max(0, Math.min(Math.round(C.total * 100), Math.round(parseNumber(B.deposit) * 100))) });
     return { data: { folio: out.data.number, id: out.data.id, warnings: out.warnings, owedCents: 0 } };
   }, {
-    touches: ['sales', 'orders', 'stock', 'products', 'collections', 'customers', 'reports', 'home', 'purchases', 'printers', 'search'],
+    touches: ['sales', 'orders', 'stock', 'products', 'collections', 'customers', 'reports', 'home', 'purchases', 'printers', 'supplies', 'search'],
     ok: (out) => {
       const warn = out.warnings.map((w) => t(`warnings.${w.code}`, w.details ?? {}));
       if (!B.order) return [t('toast.sale.created', { count: C.useN }), out.owedCents > 0 ? t('screens.builder.owedAfterSale', { amount: moneyTotal(out.owedCents / 100) }) : '', ...warn].filter(Boolean).join(' ');
@@ -177,12 +219,13 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
             {B.order ? null : <p className="hint sx-out">{L.toOrderBefore}<button type="button" className="link" onClick={toOrder}>{L.toOrder}</button>{L.toOrderAfter}</p>}
             <div id="b-lines" className="lns" aria-live="polite">
               {C.rows.length ? C.rows.map((r) => (
-                <LineView key={`${r.line.kind}-${r.line.id}-${r.i}`} r={r} defs={defs} order={B.order} gPct={B.gPct} byProduct={byProduct}
+                <LineView key={`${r.line.kind}-${r.line.id}-${r.i}`} r={r} defs={defs} order={B.order} gPct={B.gPct} byProduct={byProduct} filaments={filaments} purgePct={settings.purgePct} failurePct={settings.failurePct}
                   onChange={(patch) => setLine(r.i, patch)} onRemove={() => set({ lines: B.lines.filter((_, k) => k !== r.i) })}
                   onSplit={() => { set({ lines: B.lines.flatMap((l, k) => (k === r.i ? splitSet(l, defs) : [l])) }); toast(es.toast['builder.split']); }} />
               )) : <div className="ln-empty"><Mascot size={40} /><p>{L.emptyLines}</p></div>}
             </div>
           </fieldset>
+          {B.order ? <OrderSupplies rows={B.sup} supplies={supplies} onChange={(sup) => set({ sup })} /> : null}
           <div className="ed-mini b-bar" id="b-mini">
             <span>{L.miniTotal}<b>{moneyTotal(C.total)}</b></span>
             <span>{L.miniProfit}<b className={C.profit >= 0 ? 'pos' : 'neg'}>{C.rows.length ? moneyTotal(C.profit) : '—'}</b></span>
