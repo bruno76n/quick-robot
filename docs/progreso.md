@@ -89,3 +89,14 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 5` · `t
 | Migración `0009` y operaciones | B | terminada | [`mejoras/informe-ronda5-b.md`](mejoras/informe-ronda5-b.md): migración `0009` aditiva probada con el respaldo v7; `createOrder`/`updateOrder` con `printBatches` y `supplies`, `startProduction(batches)`, `markOrderReady` (insumos del pedido, horas y gramos del lote), `deliverOrder` (costo en la venta), `usedIn`, razón del ajuste, exportar/importar; casos 2.4a/2.4b, 7.3a/b, 2.8a, 2.9a en pruebas de servidor |
 | Pantallas | C | terminada | [`mejoras/informe-ronda5-c.md`](mejoras/informe-ronda5-c.md): «Impresión de N piezas» en el armador (tiempo y gramos del laminador con el costo por pieza en vivo), «Insumos del pedido», detalle del pedido con marcas de lote y fila de insumos, Poner en producción con lote por artículo y línea de insumos, Editar insumos en producción/listo, Insumos con «Se usa en», Ajustar existencias con razón y aviso «¿Es un insumo?» en Gastos; comparadas a 1440/820/390 |
 | Revisión y flujo nuevo | D | no iniciada | |
+
+## Ronda 6 (`mejoras/ronda-6.md`)
+
+Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 6` · `terminada`.
+
+| Parte | Fase | Estado | Notas |
+|---|---|---|---|
+| Reglas en `core`, `04 §2, §6, §7, §8, §13` | A | terminada | [`mejoras/informe-ronda6-a.md`](mejoras/informe-ronda6-a.md): `failures.ts` con costo real del fallo, reserva y exceso del pedido, pérdidas sin pedido y reserva cobrada; casos 2.1a–b, 7.4a–b, 13.1 |
+| Migración `0010` y operaciones | B | en curso | |
+| Pantallas | C | no iniciada | |
+| Revisión y flujo nuevo | D | no iniciada | |

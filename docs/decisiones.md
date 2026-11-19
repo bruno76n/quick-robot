@@ -488,3 +488,9 @@ Al entregar `reference/ronda-3/` la persona pidió adoptar el diseño nuevo **co
 - **Poner en producción:** el recuadro del lote va bajo el encabezado del artículo y antes de «Empezar con el rollo», como la maqueta (la fase C lo tenía después).
 - **Capturas de la fase C:** se habían tomado con un `dist` viejo; la fase D recompiló y volvió a capturar. Diferencias aceptadas listadas en `informe-ronda5-d.md`.
 - No se reconstruyó el `.dmg`: la versión nueva de la Mac se decide aparte (convención de 2026-11-14: cada actualización lleva versión nueva del cascarón).
+
+## 2026-11-20 · Ronda 6 · Fase A · Fallos con costo real
+- **Regla de dinero decidida por el dueño** (`docs/mejoras/ronda-6.md §2`): una impresión fallida cuesta `M + L + Q` (sin extras, insumos ni reserva); la reserva por fallos del costo cubre primero y solo el exceso baja la ganancia del pedido; los fallos sin pedido restan a la ganancia neta; Reportes compara costo real contra reserva cobrada. Sin fallos ligados todo se calcula como antes: ningún caso ni `golden/` cambió. Casos 2.1a–b, 7.4a–b y 13.1 en `docs/04` y en `core/test/failures.test.ts`.
+- Implementación: `core/src/failures.ts` (`failureCost`, `failureReserve`, `failureExcess`, `failureBucket`, `failuresReport`, `netProfitAfterFailures`); `orderCost` suma el exceso con `failureLosses` y `failurePct`; `SaleData.failureCost` entra al costo bruto de la venta.
+- *(Para revisión, §10 de la ronda)* (1) Los fallos de **existencias y pruebas** restan enteros a la ganancia neta, sin consumir la reserva de las piezas de Existencias (puede contar un poco doble): lo más simple. (2) El **precio mínimo** usa el `orderCost` con el exceso de fallos. (3) Los fallos **anteriores** a la ronda no se recalculan (sin `loss_cents`, no cuentan).
+- Un fallo de un pedido **cancelado** cuenta como «sin pedido» por la fecha de la impresión; los de pedidos abiertos no cuentan hasta entregar (se avisan en Reportes).

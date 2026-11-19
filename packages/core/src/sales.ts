@@ -7,12 +7,14 @@ export interface SaleData {
   id: string; items: readonly LineItemData[]; commissionPct: number; payments: readonly number[] | null; returned: SaleReturn | null;
   /** Supplies of the order this sale came from, in pesos (ronda 5 §2.7); part of its gross cost. */
   suppliesCost?: number;
+  /** What the failures of the order added above its reserve, in pesos (ronda 6 §2.3); part of its gross cost. */
+  failureCost?: number;
 }
 
 export const saleGross = (s: Pick<SaleData, 'items'>) => s.items.reduce((a, it) => a + itemTotal(it), 0);
 export const saleIncome = (s: SaleData) => (s.returned ? 0 : saleGross(s));
 export const saleCommission = (s: SaleData) => (saleIncome(s) * s.commissionPct) / 100;
-export const saleGrossCost = (s: Pick<SaleData, 'items' | 'suppliesCost'>) => s.items.reduce((a, it) => a + itemCost(it), 0) + (s.suppliesCost ?? 0);
+export const saleGrossCost = (s: Pick<SaleData, 'items' | 'suppliesCost' | 'failureCost'>) => s.items.reduce((a, it) => a + itemCost(it), 0) + (s.suppliesCost ?? 0) + (s.failureCost ?? 0);
 /** If the pieces went back to stock the cost is not lost; if they were thrown away, it is. */
 export const saleCost = (s: SaleData) => (s.returned?.restock ? 0 : saleGrossCost(s));
 export const saleProfit = (s: SaleData) => saleIncome(s) - saleCommission(s) - saleCost(s);
