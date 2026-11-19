@@ -1,0 +1,14 @@
+/* Quick Cerebro · ronda 5 · Insumos: «Se usa en», ajuste con razón, aviso en Gastos. Usa los campos de lote.css. */
+.use { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; background: var(--u-bg, #f1f1f3); color: var(--ink-2); }
+.use.o { background: #fff; border: 1px solid var(--u-line); color: var(--ink); }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rsn { display: grid; gap: 8px; }
+.opt { display: block; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--u-line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+.opt .opt-t { display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 2px; }
+.opt.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.opt:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.rsn .opt { padding: 9px 12px; }
+.rsn .opt .opt-t { margin: 0; font-weight: 500; }
+.rsn .opt.on .opt-t { font-weight: 600; }
+.lnk { color: var(--ink); text-decoration: underline; }
+@media (max-width: 560px) { .opts { grid-template-columns: 1fr; } }
