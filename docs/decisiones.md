@@ -482,3 +482,9 @@ Al entregar `reference/ronda-3/` la persona pidió adoptar el diseño nuevo **co
 - **Faltantes de insumos del pedido al marcar listo:** se descuenta igual aunque la existencia quede negativa; no se bloquea ni se avisa en el servidor (la pantalla avisa «faltan N», fase C) *(para revisión, como decía §10)*.
 - **Un insumo de uso Piezas ya en un pedido o de uso Pedidos ya en una pieza no puede existir** (se valida al agregar y al cambiar `used_in`). Eliminar un insumo sigue bloqueado solo por piezas (`SUPPLY_IN_USE.products`); `details.orders` va en 0 salvo al cambiar «Se usa en».
 - **Respaldo:** `order_supply` entra en la exportación; un archivo anterior se importa igual; `print_batches`, `order_supply`, `used_in`, `reason` y `order_supplies_cost_cents` se validan antes de escribir (`IMPORT_INVALID_FILE`).
+
+## 2026-11-19 · Ronda 5 · Fase D · Revisión
+- **Filamento de otro negocio dentro de un lote → 404** (`ronda-5.md §7`: «un filamento de otro negocio responde 404»): `assertOwnFilaments` en `createOrder`, `updateOrder` y `startProduction.batches`. Un filamento del negocio que la pieza no usa sigue siendo `BATCH_INVALID` `filament` (422). Una pieza de otro negocio como `productId` del lote da `BATCH_INVALID` `piece` (422, la pieza no se imprime en ese artículo) y devuelve el id que mandó quien llama. `docs/12 › BATCH_INVALID`.
+- **Poner en producción:** el recuadro del lote va bajo el encabezado del artículo y antes de «Empezar con el rollo», como la maqueta (la fase C lo tenía después).
+- **Capturas de la fase C:** se habían tomado con un `dist` viejo; la fase D recompiló y volvió a capturar. Diferencias aceptadas listadas en `informe-ronda5-d.md`.
+- No se reconstruyó el `.dmg`: la versión nueva de la Mac se decide aparte (convención de 2026-11-14: cada actualización lleva versión nueva del cascarón).
