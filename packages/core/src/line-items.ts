@@ -2,6 +2,9 @@
 // price charged, list price and cost; sets also keep the parts they had that day.
 
 export interface ItemPart { productId: string; name: string; qty: number; list: number; cost: number }
+/** What the slicer says for one plate of a piece printed in an order (docs/04 §2, ronda 5): total minutes and grams per filament for `n` pieces. */
+export interface PrintBatch { productId: string; n: number; minutes: number; grams: Readonly<Record<string, number>> }
+
 export interface LineItemData {
   kind: 'piece' | 'set';
   productId?: string | null;
@@ -17,6 +20,8 @@ export interface LineItemData {
   parts?: readonly ItemPart[];
   /** Orders only: how many of each piece come from the shelf. */
   fromStock?: Readonly<Record<string, number>>;
+  /** Orders only: the slicer's time and grams of the pieces that are printed (optional, ronda 5). */
+  printBatches?: readonly PrintBatch[];
 }
 
 export const itemTotal = (it: LineItemData) => it.qty * it.price;
@@ -51,15 +56,31 @@ const sumValues = (o: Readonly<Record<string, number>>) => Object.values(o).redu
 export const itemToPrintCount = (it: LineItemData) => sumValues(itemToPrint(it));
 export const itemFromStockCount = (it: LineItemData) => itemPieces(it) - itemToPrintCount(it);
 
-/** Hours of printing of the part that is printed. */
-export function itemHours(it: LineItemData, hoursOf: (productId: string) => number): number {
-  return Object.entries(itemToPrint(it)).reduce((a, [id, n]) => a + hoursOf(id) * n, 0);
+/** The batch of a piece, only if it still covers exactly the pieces that are printed (docs/04 §2.5). */
+export function activeBatch(it: LineItemData, productId: string): PrintBatch | undefined {
+  const n = itemToPrint(it)[productId] ?? 0;
+  return n > 0 ? it.printBatches?.find((b) => b.productId === productId && b.n === n) : undefined;
 }
 
-/** Grams of filament of the part that is printed, per filament. */
+/** Hours of printing of the part that is printed; a valid batch gives its own time for the whole plate. */
+export function itemHours(it: LineItemData, hoursOf: (productId: string) => number): number {
+  return Object.entries(itemToPrint(it)).reduce((a, [id, n]) => {
+    const b = activeBatch(it, id);
+    return a + (b ? b.minutes / 60 : hoursOf(id) * n);
+  }, 0);
+}
+
+/** Grams of filament of the part that is printed, per filament (the batch's grams replace the piece's). */
 export function itemMaterial(it: LineItemData, filamentsOf: (productId: string) => readonly { filamentId: string; grams: number }[]): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const [id, n] of Object.entries(itemToPrint(it))) for (const f of filamentsOf(id)) out[f.filamentId] = (out[f.filamentId] ?? 0) + f.grams * n;
+  for (const [id, n] of Object.entries(itemToPrint(it))) {
+    const b = activeBatch(it, id);
+    if (b) {
+      for (const f of filamentsOf(id)) out[f.filamentId] = (out[f.filamentId] ?? 0) + (b.grams[f.filamentId] ?? 0);
+    } else {
+      for (const f of filamentsOf(id)) out[f.filamentId] = (out[f.filamentId] ?? 0) + f.grams * n;
+    }
+  }
   return out;
 }
 

@@ -103,6 +103,13 @@ El tiempo de trabajo de la persona **no entra**: el precio es libre.
 > M = 50·0.5·1.05 = **26.25** · L = 2·0.15·3 = **0.90** · Q = 2·(6000/3000 + 0.5) = **5.00** · E = **2.00**
 > sub = **34.15** · COSTO = 34.15 / 0.95 = **35.9474**
 
+**Con lote del laminador (ronda 5, `docs/mejoras/ronda-5.md §2`).** Una pieza que se imprime en un pedido puede llevar, por artículo, un *lote*: `{ n, minutos, gramos por filamento }` de la placa completa, tal como lo da el laminador. El costo de **una** pieza sale de la misma fórmula con `horas = minutos / n / 60` y `gramos_i = gramos_i / n` (a los gramos se les suma la purga igual que a los de la pieza); extras e insumos de la pieza no cambian. Sin lote todo se calcula como arriba. Un lote solo vale si su `n` es igual a las piezas por imprimir (§4); si no, se descarta (aviso `BATCH_DISCARDED`).
+
+> Datos (ronda 5): kWh $3, purga 5 %, fallos 5 %; impresora Bambu Lab A1 mini ($5,600, vida 4,000 h, mant. $0.40/h, 0.08 kW → máquina $1.80/h); PLA Blanco $0.38/g, PLA Rojo $0.37/g. Tacita llavero: 51 min, 8.6 g blanco, 1.2 g rojo, extras $0.80.
+> Caso 2.1a (sin lote) — M **3.8976** · L **0.2040** · Q **1.5300** · E **0.80** · sub **6.4316** · COSTO **6.77011**.
+> Caso 2.1b (lote de 25: 381 min, 207 g blanco, 24 g rojo) — por pieza 15.24 min, 8.28 g y 0.96 g: M **3.67668** · L **0.06096** · Q **0.45720** · sub **4.99484** · COSTO **5.25773**. Las 25: **$131.44** (con la pieza $169.25); luz y máquina $12.95 en lugar de $43.35; a $35 c/u la ganancia sube de $705.75 a $743.56.
+> Caso 2.1c (lote de 1 pieza con los datos de la pieza) — COSTO **6.77011**, igual que 2.1a.
+
 **Promedio de impresoras** (cuando la pieza no fija una): `costo/vida + mant` y `kW` son el promedio simple de todas; vida = 1, mant = 0. Si no hay impresoras: todo en 0.
 
 ---
@@ -144,6 +151,14 @@ Un artículo es una **pieza** (`k:'p'`) o un **set** (`k:'c'`). Al crearse guard
 - En un pedido, un artículo puede surtirse en parte de Existencias: `uso = { pieza: cuántas salen de la repisa }`. **Solo lo demás se imprime**, y solo eso cuenta para material, tiempo e impresoras.
 
 > Caso 4.1 — Artículo: 10 llaveros, `uso = {llavero: 4}` → se imprimen 6, salen 4 de Existencias, material y horas de **6**.
+
+**Costo del artículo con lote (ronda 5).** Pieza suelta de cantidad `q` con `s` de Existencias y `n = q − s` por imprimir: `costo c/u = (s × costo_pieza + n × costo_con_lote) / q`. En un set, cada pieza aporta lo mismo con sus cantidades y el costo del set es esa suma más los extras del set. El artículo guarda ese costo (foto del momento). **Tiempo y material** de lo que se imprime (cola, horas de impresora, registros de producción, descuento de filamento, plan): si la pieza tiene lote válido, `minutos` y `gramos` del lote reemplazan a `horas × n` y `gramos × n`; la purga se suma donde se suma hoy. **Cuándo se quita un lote:** si las piezas por imprimir cambian (cantidad, Existencias, `STOCK_SHORT`) se borra con aviso `BATCH_DISCARDED`; si ya no se imprime nada, sin aviso; editar la pieza no toca lotes guardados; en producción o después queda como historial.
+
+> Caso 2.3a — 25 tacitas, 5 de Existencias, 20 por imprimir con lote de 304 min, 165 g blanco, 19 g rojo: costo con lote **5.23961**; c/u = (5·6.77011 + 20·5.23961)/25 = **5.54571**; el artículo **$138.64**.
+> Caso 2.3b — Set «Kit cafetería» (1 tacita + 1 llavero, sin extras), 10 sets; lote de la tacita 10 piezas, 195 min, 84 g blanco, 10 g rojo → **5.47695**; llavero sin lote **3.94**; costo del set **9.41695** (sin lote 10.71011).
+> Caso 2.3c — Pedido #9: 25 tacitas con el lote de 2.1b a $35 y 4 llaveros a $50 (1 de Existencias): costo 25·5.25773 + 4·3.94 = **$147.20**; total $1,075; ganancia **$927.80** (86.3 %); precio mínimo (margen mínimo 30 %) **$211** (sin lote $265).
+> Caso 2.4a — Mismo pedido: tiempo 381 + 3·18 = **435 min (7 h 15 min)**; material con 5 % de purga: blanco **217.35 g**, rojo **44.1 g**.
+> Caso 2.4b — Al marcar listo se registran 25 tacitas con **6.35 h** y se suman 6.35 h a la impresora (no 21.25); gasta 217.35 g de blanco y 25.2 g de rojo repartidos entre rollos (caso 1.2).
 
 ---
 
@@ -228,6 +243,11 @@ Atajo: si **todo** el pedido sale de Existencias (nada por imprimir), "Aceptado"
 
 > Caso 7.1 — Pedido de $500 con anticipo de $200 → debe **$300**. Al cancelar con reembolso de $200 → pagado **$0**, debe **$0**, estado cancelado.
 > Caso 7.2 — Pedido de 10 piezas, 4 de Existencias. Al marcar listo: `stk = 10` (apartadas), movimiento `pedido` de **+6** (las impresas). Al entregar: movimiento `entrega` de **−10**. Neto en Existencias: −4.
+
+**Insumos del pedido (ronda 5, `ronda-5.md §2.7`).** Un insumo de uso *Pedidos* se liga a un pedido con una cantidad (> 0, ≤ 100,000, dos decimales) y su costo unitario se copia al agregarlo. `orderCost = Σ costo de artículos + Σ cantidad × costo_unitario`; no se reparte entre piezas. Ganancia, margen y precio mínimo usan ese costo; el total a cobrar no cambia solo. Se descuenta de Insumos (`uso`, ref = pedido) al marcar listo, y se registra solo la diferencia si cambia con el pedido ya listo. Al entregar, la venta copia el costo en `order_supplies_cost_cents`.
+
+> Caso 7.3a — Pedido #9 con 1 frasco de cola loca a $38 (hay 3): costo 147.2032 + 38 = **185.2032**; ganancia **889.7968** (82.8 %); precio mínimo con 30 % **$265**; quedan 2 frascos al marcar listo.
+> Caso 7.3b — 2.5 frascos: $95.00; costo **242.2032**; ganancia **832.7968**; precio mínimo **$347**; quedan 0.5.
 
 **Tiempo de cola**: lo que falta del primero (según su `inicio`) + la duración de los anteriores; el que sigue empieza solo cuando sale el actual.
 
