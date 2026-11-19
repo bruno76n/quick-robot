@@ -78,3 +78,14 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 4` · `t
 | Revisión y flujo nuevo | D | terminada | [`mejoras/informe-ronda4-d.md`](mejoras/informe-ronda4-d.md): una carga que falla muestra «No se pudieron cargar los datos…» con Reintentar, nunca una lista vacía (era lo de la primera carga en `pnpm dev`); «Se descontaron» = lo que bajan los rollos (con purga); `nextSpoolNumber` para la vista previa de Agregar rollo; flujo G (`e2e/flow-g-spools.spec.ts`) con gramos, disponible, valor y costo en cada paso; seguridad y textos de lo nuevo; «···» como la maqueta. **Resumen final de la ronda en el informe** |
 
 **Ronda 4 terminada** (2026-11-14): A–D en verde; la rama `ronda4-d-revision` queda lista para fusionar.
+
+## Ronda 5 (`mejoras/ronda-5.md`)
+
+Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 5` · `terminada`.
+
+| Parte | Fase | Estado | Notas |
+|---|---|---|---|
+| Reglas en `core`, `04 §2, §4, §7` | A | terminada | [`mejoras/informe-ronda5-a.md`](mejoras/informe-ronda5-a.md): lote del laminador (`batches.ts`), costo del artículo con Existencias y sets, tiempo y material con lote, descarte por `n`, insumos del pedido en `orderCost`; casos 2.1a–c, 2.3a–c, 2.4a–b y 7.3a–b con los números exactos |
+| Migración `0009` y operaciones | B | no iniciada | |
+| Pantallas | C | no iniciada | |
+| Revisión y flujo nuevo | D | no iniciada | |

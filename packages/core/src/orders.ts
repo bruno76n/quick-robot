@@ -5,10 +5,14 @@ import type { OrderStatus } from './stock';
 
 export const ORDER_FLOW: readonly OrderStatus[] = ['quoted', 'accepted', 'in_production', 'ready', 'delivered'];
 
-export interface OrderData { status: OrderStatus; items: readonly LineItemData[]; commissionPct: number; payments: readonly number[] }
+export interface OrderSupplyData { quantity: number; unitCost: number }
+export interface OrderData { status: OrderStatus; items: readonly LineItemData[]; commissionPct: number; payments: readonly number[]; supplies?: readonly OrderSupplyData[] }
 
 export const orderTotal = (o: Pick<OrderData, 'items'>) => o.items.reduce((a, it) => a + itemTotal(it), 0);
-export const orderCost = (o: Pick<OrderData, 'items'>) => o.items.reduce((a, it) => a + itemCost(it), 0);
+/** Supplies spent on the order as a whole, copied at their cost of the day (docs/04 §7, case 7.3). */
+export const orderSuppliesCost = (o: Pick<OrderData, 'supplies'>) => (o.supplies ?? []).reduce((a, s) => a + s.quantity * s.unitCost, 0);
+export const orderItemsCost = (o: Pick<OrderData, 'items'>) => o.items.reduce((a, it) => a + itemCost(it), 0);
+export const orderCost = (o: Pick<OrderData, 'items' | 'supplies'>) => orderItemsCost(o) + orderSuppliesCost(o);
 export const orderCommission = (o: OrderData) => (orderTotal(o) * o.commissionPct) / 100;
 export const orderProfit = (o: OrderData) => orderTotal(o) - orderCommission(o) - orderCost(o);
 export const orderPaid = (o: Pick<OrderData, 'payments'>) => o.payments.reduce((a, x) => a + x, 0);
