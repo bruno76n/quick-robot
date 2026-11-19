@@ -22,6 +22,7 @@ Sistema para negocios de impresión 3D. Un solo producto: web con suscripción; 
 | [14 · Convenciones y pruebas](14-convenciones-y-pruebas.md) | Cómo se nombra y se escribe el código, cómo se escribe una prueba, datos de prueba y cobertura mínima |
 | [15 · Rendimiento y errores](15-rendimiento-y-errores.md) | Presupuestos de tiempo, límites, y qué ve la persona cuando algo falla |
 | [prompts](prompts.md) | **Un prompt listo para pegar por cada fase**, plantilla de informe y qué hacer entre fases (incluye el de la ronda 2, §9) |
+| [mejoras/ronda-5](mejoras/ronda-5.md) | **Ronda 5, tiempo y gramos del laminador por pedido:** lote por artículo, insumos del pedido, «Se usa en» y ajuste de existencias con razón |
 | [mejoras/ronda-4](mejoras/ronda-4.md) | **Ronda 4, rollos de filamento:** número por rollo, rollos sin costo, costo por gramo de las últimas compras, elegir rollo al imprimir, pesar y terminar |
 | [mejoras/ronda-3](mejoras/ronda-3.md) | **Ronda 3, diseño visual del sistema:** tokens, componentes, gráficas, vocabulario y las 16 pantallas, en cuatro fases autónomas |
 | [mejoras/ronda-2](mejoras/ronda-2.md) | **Ronda 2 tras el uso real:** variantes agrupadas, Existencias, Inicio, panel neutro y menos clics, en cuatro fases autónomas |
