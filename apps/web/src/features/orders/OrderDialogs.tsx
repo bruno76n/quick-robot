@@ -1,6 +1,6 @@
 // Dialogs of an order (mockup pagoDlg, entregarDlg, empezarDlg, cancelarDlg). The server recalculates everything.
 import type { Warning } from '@app/contract';
-import { itemHours, proposeAssignment, type LineItemData } from '@app/core';
+import { itemHours, itemMaterial, itemToPrint, proposeAssignment, type LineItemData } from '@app/core';
 import { useState } from 'react';
 import { Dialog } from '../../components/Dialog';
 import { Field } from '../../components/Field';
@@ -15,11 +15,15 @@ import { centsTotal, date, hours, money2d, queueDuration, relativeDay } from '..
 import { parseNumber, todayLocal } from '../../lib/input';
 import { useWrite } from '../../lib/mutate';
 import { go } from '../../lib/nav';
-import { usePrinters, useProducts } from '../../lib/queries';
+import { usePrinters, useProducts, useSettings, useSupplies } from '../../lib/queries';
+import { OrderSupplies, type SupplyRow } from '../builder/OrderSupplies';
 import { ordersApi, ORDER_TOUCHES, useOrder, type OrderDetail, type OrderItem } from './api';
 import { MatRows, Shortfall, useMaterial } from './Material';
 import { shortfallGrams } from '../production/write';
-import { useStartSpools } from './StartSpools';
+import { usePieceFilaments, useStartSpools } from './StartSpools';
+import { useFilaments } from '../filament/api';
+import { BatchBox } from '../builder/BatchBox';
+import { activeBatch, draftFromServer, toInput, type BatchDraft } from '../builder/batch';
 import { tbc, warningText } from './parts';
 
 const L = es.screens.order;
@@ -34,6 +38,7 @@ export const fromStockOf = (o: OrderDetail) => o.items.reduce((a, it) => a + pie
 export const lineData = (it: OrderItem): LineItemData => ({
   kind: it.kind, productId: it.productId, collectionId: it.collectionId, name: it.name, qty: it.qty, price: it.priceCents / 100, list: it.listCents / 100, cost: it.costCents / 100,
   extras: it.extrasCents / 100, parts: it.parts.map((p) => ({ productId: p.productId, name: p.name, qty: p.qty, list: p.listCents / 100, cost: p.costCents / 100 })), fromStock: it.fromStock,
+  printBatches: (it.printBatches ?? []).map((b) => ({ productId: b.productId, n: b.n, minutes: b.minutes, grams: Object.fromEntries(b.grams.map((g) => [g.filamentId, g.grams])) })),
 });
 
 export function PaymentDialog({ id, onClose }: { id: string; onClose: () => void }) {
@@ -130,20 +135,42 @@ function startedText(folio: number, g: number, warnings: Warning[]): string {
 function ProductionForm({ o, printers, reassign, onClose }: { o: OrderDetail; printers: NonNullable<ReturnType<typeof usePrinters>['data']>['items']; reassign: boolean; onClose: () => void }) {
   const hoursBy = new Map((useProducts().data?.items ?? []).map((p) => [p.id, p.hours]));
   const hoursOf = (pid: string) => hoursBy.get(pid) ?? 0;
-  const its = o.items.filter((it) => it.toPrint > 0);
+  const filamentsOf = usePieceFilaments(o.items);
+  const filamentList = useFilaments().data?.items ?? [];
+  const failurePct = useSettings().data?.settings.failurePct ?? 0;
+  // The slicer's time and grams (ronda 5): what the person puts or fixes here goes first to the plan, the queue and the material.
+  const [edits, setEdits] = useState<Record<string, Record<string, BatchDraft | null>>>({});
+  const draftOf = (it: OrderItem, pid: string): BatchDraft | undefined => {
+    const e = edits[it.id];
+    if (e && pid in e) return e[pid] ?? undefined;
+    const b = it.printBatches.find((x) => x.productId === pid);
+    return b ? draftFromServer(b) : undefined;
+  };
+  const withEdits = (it: OrderItem): OrderItem => {
+    if (!edits[it.id]) return it;
+    const printBatches = Object.entries(itemToPrint(lineData(it))).flatMap(([pid, n]) => {
+      const d = draftOf(it, pid);
+      const act = d ? activeBatch(d, n, filamentsOf(pid).map((f) => f.filamentId)) : null;
+      return act ? [{ productId: pid, n, minutes: act.minutes, grams: Object.entries(act.grams).map(([filamentId, grams]) => ({ filamentId, grams })) }] : [];
+    });
+    return { ...it, printBatches };
+  };
+  const its = o.items.filter((it) => it.toPrint > 0).map(withEdits);
   const itemH = its.map((it) => itemHours(lineData(it), hoursOf));
   // Minutes until each printer is free, without this order's own jobs.
   const base = new Map(printers.map((p) => [p.id, p.queue.filter((q) => q.orderId !== o.id).reduce((a, q, k) => a + (k === 0 ? q.remainingMinutes : q.minutes), 0)]));
   const proposed = proposeAssignment(itemH, base);
   const [pick, setPick] = useState<Record<string, string>>({});
   const chosen = its.map((it, k) => pick[it.id] ?? (reassign && it.printerId && base.has(it.printerId) ? it.printerId : proposed[k]!));
-  const mat = useMaterial(o.material.needs);
+  const edited = Object.keys(edits).length > 0;
+  const needs = edited ? Object.entries(its.reduce<Record<string, number>>((acc, it) => { for (const [id, g] of Object.entries(itemMaterial(lineData(it), filamentsOf))) acc[id] = (acc[id] ?? 0) + g; return acc; }, {})).map(([filamentId, grams]) => ({ filamentId, grams })) : o.material.needs;
+  const mat = useMaterial(needs);
   const [deduct, setDeduct] = useState(true);
   const g = mat.total;
   const deEx = fromStockOf(o);
   const spools = useStartSpools(its, lineData, mat.purge, !reassign && deduct && g > 0); // ronda 4: «Empezar con el rollo»
   const assignments = its.map((it, k) => ({ lineItemId: it.id, printerId: chosen[k]!, ...spools.startSpools(it.id) }));
-  const save = useWrite(async () => ({ data: reassign ? await ordersApi.reassign(o.id, { assignments }) : await ordersApi.start(o.id, { assignments, deductFilament: deduct && g > 0 }) }), {
+  const save = useWrite(async () => ({ data: reassign ? await ordersApi.reassign(o.id, { assignments }) : await ordersApi.start(o.id, { assignments, deductFilament: deduct && g > 0, ...(edited ? { batches: Object.keys(edits).map((lineItemId) => ({ lineItemId, printBatches: its.filter((x) => x.id === lineItemId).flatMap((x) => x.printBatches.map((b) => toInput(b.productId, { n: b.n, minutes: b.minutes, grams: Object.fromEntries(b.grams.map((gr) => [gr.filamentId, gr.grams])) }))) })) } : {}) }) }), {
     touches: [...ORDER_TOUCHES],
     ok: ({ warnings }) => (reassign ? es.toast['order.printersUpdated'] : startedText(o.number, deduct ? g : 0, warnings)),
     onDone: onClose,
@@ -158,6 +185,7 @@ function ProductionForm({ o, printers, reassign, onClose }: { o: OrderDetail; pr
       busy={save.isPending} onClose={onClose} onSubmit={() => save.mutate(undefined)}>
       <p><b>{customerName(o)}</b> · {t('screens.order.startIntro', { date: date(o.dueOn), rel: relativeDay(o.dueOn, todayLocal()) })}</p>
       {deEx ? <p className="status good"><Icon name="store" size={16} /><span>{tb('screens.order.fromStockNote', { count: deEx })}</span></p> : null}
+      {o.supplies.length ? <p className="note" data-testid="start-supplies">{t('screens.order.suppliesAtReady', { list: o.supplies.map((x) => t('screens.order.supplyLine', { name: x.name, qty: x.quantity, unit: x.unit || es.screens.supplies.pza })).join(', ') })}</p> : null}
       <fieldset className="blk"><legend>{L.assignment}</legend>
         {its.map((it, k) => {
           const stock = piecesOf(it) - it.toPrint;
@@ -170,6 +198,10 @@ function ProductionForm({ o, printers, reassign, onClose }: { o: OrderDetail; pr
                   {printers.map((p) => <option key={p.id} value={p.id}>{(base.get(p.id) ?? 0) > 0 ? t('screens.order.printerFreeIn', { name: p.name, time: queueDuration(base.get(p.id)!) }) : t('screens.order.printerFree', { name: p.name })}</option>)}
                 </select></label>
               {spools.render(it)}
+              {reassign ? null : Object.entries(itemToPrint(lineData(it))).map(([pid, n]) => (
+                <BatchBox key={pid} piece={{ hours: hoursOf(pid), filaments: filamentsOf(pid) }} printN={n} draft={draftOf(it, pid)} filaments={filamentList} purgePct={mat.purge} failurePct={failurePct}
+                  onChange={(d) => setEdits({ ...edits, [it.id]: { ...(edits[it.id] ?? {}), [pid]: d } })} />
+              ))}
             </div>
           );
         })}
@@ -212,4 +244,21 @@ function printText(it: OrderItem) {
   const pool: Record<string, number> = { ...it.fromStock };
   const left = it.parts.map((p) => { const need = p.qty * it.qty; const ex = Math.min(need, pool[p.productId] ?? 0); pool[p.productId] = (pool[p.productId] ?? 0) - ex; return { name: p.name, n: need - ex }; }).filter((x) => x.n > 0);
   return t('screens.order.printsSome', { name: it.name, parts: left.map((x) => (x.n > 1 ? `${x.n} × ` : '') + x.name).join(', ') });
+}
+
+/** «Editar insumos» of an order in production or ready (ronda-5 §2.7): only the supplies change; the server keeps the rest. */
+export function SuppliesDialog({ o, onClose }: { o: OrderDetail; onClose: () => void }) {
+  const supplies = useSupplies().data?.items ?? [];
+  const [rows, setRows] = useState<SupplyRow[]>(() => o.supplies.map((x) => ({ supplyId: x.supplyId, qty: String(x.quantity) })));
+  const save = useWrite(() => ordersApi.update(o.id, {
+    customerId: o.customerId || null, channelId: o.channelId, createdOn: o.createdOn, dueOn: o.dueOn, note: o.note,
+    items: o.items.map((it) => ({ kind: it.kind, ...(it.kind === 'set' ? { collectionId: it.collectionId! } : { productId: it.productId! }), qty: it.qty, priceCents: it.priceCents, ...(Object.keys(it.fromStock).length ? { fromStock: it.fromStock } : {}) })),
+    supplies: rows.filter((r) => r.supplyId).map((r) => ({ supplyId: r.supplyId, quantity: parseNumber(r.qty) })),
+  }), { touches: [...ORDER_TOUCHES, 'supplies'], ok: () => L.suppliesSaved, onDone: onClose });
+  return (
+    <Dialog open wide title={t('screens.order.suppliesTitle', { folio: o.number })} busy={save.isPending} onClose={onClose} onSubmit={() => save.mutate(undefined)}>
+      <OrderSupplies rows={rows} supplies={supplies} onChange={setRows} />
+      {o.status === 'ready' ? <p className="note">{es.screens.order.suppliesReadyNote}</p> : null}
+    </Dialog>
+  );
 }

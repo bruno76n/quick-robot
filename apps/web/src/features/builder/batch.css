@@ -1,0 +1,57 @@
+/* ronda 5: «Impresión de N piezas» (reference/ronda-5/lote.css; colors only from tokens) */
+.lote { grid-column: 1 / -1; padding: 12px 14px; border-radius: var(--r-in); background: var(--soft); min-width: 0; }
+.lote-c { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; align-items: center; }
+.lote-c > svg { color: var(--ink-2); }
+.lote-ct b { display: block; font-size: 13.5px; }
+.lote-xh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.lote-xh b { font-size: 14px; margin-right: 10px; }
+.lote-tw { overflow-x: auto; }
+.lote-t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.lote-t th, .lote-t td { padding: 6px 10px 6px 0; text-align: left; vertical-align: middle; border-top: 1px solid var(--line); }
+.lote-t th:last-child, .lote-t td:last-child { padding-right: 0; }
+.lote-t thead th { padding-top: 0; border-top: 0; font-size: 11.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.lote-t thead th:nth-child(2) { width: 30%; }
+.lote-t thead th:nth-child(3) { width: 36%; }
+.lote-t tbody th { font-weight: 500; white-space: nowrap; }
+.lote-t td { white-space: nowrap; }
+.lote-t td:nth-child(2) { color: var(--ink-2); }
+.lote-t .grp th { padding-top: 12px; border-top: 0; font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+.lote-t .bk th { font-weight: 400; color: var(--ink-2); padding-top: 4px; padding-bottom: 4px; border-top: 0; }
+.lote-t .bk td { padding-top: 4px; padding-bottom: 4px; border-top: 0; }
+.lote-t .tot th, .lote-t .tot td { font-weight: 600; }
+.lote-t .bk + .tot th, .lote-t .bk + .tot td { border-top: 1px solid var(--line); }
+.lote-t .tot b { font-size: 15px; }
+.lote-t .sw { width: 12px; height: 12px; margin-right: 6px; }
+.lote-t .unit { display: inline-flex; align-items: center; }
+.lote-t .unit input { width: 70px; min-height: 34px; padding: 0 8px; text-align: right; }
+.lote-t .unit i { font-style: normal; font-size: 13px; color: var(--ink-2); margin: 0 8px 0 5px; }
+.lote-t .unit i:last-child { margin-right: 0; }
+.lote-t .hm input { width: 46px; }
+.lote-t .hm.bad input { border-color: var(--red); }
+.lote-f { display: flex; align-items: flex-start; justify-content: space-between; margin-top: 10px; gap: 14px; }
+.lote .note { margin: 10px 0 0; }
+.sups { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.sup { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto auto; gap: 14px; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-in); }
+.sup-n { display: grid; gap: 2px; min-width: 0; }
+.sup-n .warn-t { color: var(--red); }
+.sup-t { text-align: right; min-width: 70px; padding-bottom: 8px; }
+.sup-add { margin: 10px 0 0; max-width: 320px; }
+.sup-in { font-size: 12.5px; color: var(--ink-2); margin: 4px 0 0; }
+@media (max-width: 560px) {
+  .lote { padding: 10px 12px; }
+  .lote-c { grid-template-columns: auto minmax(0, 1fr); row-gap: 8px; }
+  .lote-c > .btn { grid-column: 1 / -1; justify-self: start; }
+  .lote-t { font-size: 13px; }
+  .lote-t, .lote-t thead, .lote-t tbody { display: block; }
+  .lote-t tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; }
+  .lote-t thead th:first-child { display: none; }
+  .lote-t thead th:nth-child(2), .lote-t thead th:nth-child(3) { width: auto; }
+  .lote-t tbody th { grid-column: 1 / -1; padding: 8px 0 0; white-space: normal; }
+  .lote-t tbody td { border-top: 0; padding-top: 4px; }
+  .lote-t tr.bk, .lote-t tr.tot { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .lote-t tr.bk th, .lote-t tr.tot th { grid-column: auto; padding: 4px 6px 4px 0; }
+  .lote-t tr.bk td, .lote-t tr.tot td { padding: 4px 0; text-align: right; }
+  .lote-f { display: block; }
+  .sup { grid-template-columns: minmax(0, 1fr) auto; }
+  .sup-n { grid-column: 1 / -1; }
+}

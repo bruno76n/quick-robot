@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Picker } from '../../components/Picker';
+import './batch.css';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { money2d, number1 } from '../../lib/format';

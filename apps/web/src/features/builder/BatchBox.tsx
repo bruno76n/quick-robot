@@ -2,18 +2,22 @@
 // as the slicer says them, next to what the piece's own data would give, and the cost of one piece both ways.
 import type { FilamentListItem } from '@app/contract';
 import { useState } from 'react';
+import './batch.css';
 import { Icon } from '../../components/Icon';
 import { Pill, Swatch } from '../../components/Pill';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { grams, money2d, number1, pct } from '../../lib/format';
-import { activeBatch, draftFromPiece, draftMinutes, timeText, type BatchDraft } from './batch';
-import type { PieceDef } from './calc';
+import type { CostBreakdown } from '@app/core';
+import { activeBatch, draftFromPiece, timeText, type ActiveBatch, type BatchDraft } from './batch';
+
 
 const B = es.screens.builder.batch;
 
+/** What the box needs of a piece; `view` (cost breakdown) is optional: without it the box shows only time and grams. */
+export interface BatchPiece { hours: number; filaments?: readonly { filamentId: string; grams: number }[]; view?: { piece: CostBreakdown; batch: (b: ActiveBatch) => CostBreakdown } }
 export interface BatchBoxProps {
-  piece: PieceDef; printN: number; draft: BatchDraft | undefined; filaments: readonly FilamentListItem[]; purgePct: number; failurePct: number;
+  piece: BatchPiece; printN: number; draft: BatchDraft | undefined; filaments: readonly FilamentListItem[]; purgePct: number; failurePct: number;
   onChange: (d: BatchDraft | null) => void;
 }
 
@@ -29,7 +33,6 @@ export function BatchBox({ piece, printN, draft, filaments, purgePct, failurePct
   const title = t('screens.builder.batch.title', { count: printN });
   const act = activeBatch(draft, printN, ids);
   const zero = Boolean(draft) && draft!.n === printN && !act;
-  if (!piece.view) return null;
   if (!draft) {
     return (
       <div className="lote" data-testid="batch-box">
@@ -49,12 +52,13 @@ export function BatchBox({ piece, printN, draft, filaments, purgePct, failurePct
     );
   }
   const mine = act ?? { n: printN, minutes: own.minutes, grams: own.grams };
-  const cost = piece.view.batch({ n: printN, minutes: mine.minutes, grams: mine.grams });
-  const cp = piece.view.piece;
+  const view = piece.view;
+  const cost = view?.batch({ n: printN, minutes: mine.minutes, grams: mine.grams });
+  const cp = view?.piece;
   const eachOwn = t('screens.builder.batch.perPiece', { time: timeText(Math.round(own.minutes / printN)), grams: `${number1(sumGrams(own.grams) / printN)} g` });
   const eachMine = t('screens.builder.batch.perPiece', { time: timeText(Math.round(mine.minutes / printN)), grams: `${number1(sumGrams(mine.grams) / printN)} g` });
-  const f = (k: 'M' | 'L' | 'Q' | 'E' | 'F') => [money2d(cp[k]), money2d(cost[k])] as const;
-  const rows: [string, readonly [string, string]][] = [[B.filament, f('M')], [B.power, f('L')], [B.machine, f('Q')], [B.extras, f('E')], [t('screens.builder.batch.failures', { pct: pct(failurePct) }), f('F')]];
+  const f = (k: 'M' | 'L' | 'Q' | 'E' | 'F') => [money2d(cp![k]), money2d(cost![k])] as const;
+  const rows: [string, readonly [string, string]][] = !view ? [] : [[B.filament, f('M')], [B.power, f('L')], [B.machine, f('Q')], [B.extras, f('E')], [t('screens.builder.batch.failures', { pct: pct(failurePct) }), f('F')]];
   return (
     <div className="lote open" data-testid="batch-box">
       <div className="lote-xh"><b>{title}</b><Pill tone="info">{B.fromSlicer}</Pill></div>
@@ -84,7 +88,7 @@ export function BatchBox({ piece, printN, draft, filaments, purgePct, failurePct
             <tr className="grp"><th colSpan={3}>{B.eachPiece}</th></tr>
             <tr><th>{B.timeMaterial}</th><td className="num">{eachOwn}</td><td className="num" data-testid="batch-per">{eachMine}</td></tr>
             {rows.map(([label, [a, b]]) => <tr key={label} className="bk"><th>{label}</th><td className="num">{a}</td><td className="num">{b}</td></tr>)}
-            <tr className="tot"><th>{B.costPer}</th><td className="num">{money2d(cp.total)}</td><td className="num"><b data-testid="batch-cost">{money2d(cost.total)}</b></td></tr>
+            {cp && cost ? <tr className="tot"><th>{B.costPer}</th><td className="num">{money2d(cp.total)}</td><td className="num"><b data-testid="batch-cost">{money2d(cost.total)}</b></td></tr> : null}
           </tbody>
         </table>
       </div>

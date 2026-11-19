@@ -1,5 +1,5 @@
 // Pedido (docs/06 §5.1): header with the next step, progress, money band and tabs Piezas · Cobro · Producción · Datos.
-import { itemHours, itemLines } from '@app/core';
+import { itemHours, itemLines, type LineItemData } from '@app/core';
 import { useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { PageHead } from '../../components/PageHead';
@@ -14,7 +14,8 @@ import { Icon } from '../../components/Icon';
 import { Pill } from '../../components/Pill';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
-import { centsTotal, date, daysBetween, hours, money, pct, queueDuration, relativeDay } from '../../lib/format';
+import { centsTotal, date, daysBetween, grams as fmtGrams, hours, money, pct, queueDuration, relativeDay } from '../../lib/format';
+import { timeText } from '../builder/batch';
 import { todayLocal } from '../../lib/input';
 import { useWrite } from '../../lib/mutate';
 import { go } from '../../lib/nav';
@@ -22,7 +23,7 @@ import { useProducts, useSettings } from '../../lib/queries';
 import { isActive, ordersApi, ORDER_TOUCHES, STEPS, useOrder, type OrderDetail } from './api';
 import { CustomerPanel } from './OrderSide';
 import { MatRows, Shortfall, useMaterial } from './Material';
-import { fromStockOf, lineData, piecesOf } from './OrderDialogs';
+import { fromStockOf, lineData, piecesOf, SuppliesDialog } from './OrderDialogs';
 import { NextStepButton, StepDialogs, useStepRunner, type StepRunner } from './OrderSteps';
 import { dueText } from './OrdersPage';
 import { countTags, countText, itemRows, sumCounts, type PieceRow } from './origins';
@@ -45,6 +46,7 @@ const CRUMBS = [{ label: es.screens.orders.title, to: '/pedidos' }];
 
 function Order({ o, runner, tab: asked }: { o: OrderDetail; runner: StepRunner; tab: Tab }) {
   const [doc, setDoc] = useState<DocumentKind | null>(null);
+  const [supDlg, setSupDlg] = useState(false);
   const fin = o.status === 'delivered';
   const canc = o.status === 'cancelled';
   const T = o.totals;
@@ -63,6 +65,7 @@ function Order({ o, runner, tab: asked }: { o: OrderDetail; runner: StepRunner; 
     <>
       <PageHead crumbs={CRUMBS} title={<><span>{folio}</span><StatusChip status={o.status} /></>} short={folio} sub={customer} actions={<>
         {o.status === 'quoted' || o.status === 'accepted' ? <Button icon="edit" onClick={() => go(`/armar?modo=pedido&id=${o.id}`)}>{L.edit}</Button> : null}
+        {o.status === 'in_production' || o.status === 'ready' ? <Button icon="edit" onClick={() => setSupDlg(true)} data-testid="edit-supplies">{L.editSupplies}</Button> : null}
         <NextStepButton order={o} runner={runner} primary />
       </>} />
       <div className="ped-grid">
@@ -91,12 +94,13 @@ function Order({ o, runner, tab: asked }: { o: OrderDetail; runner: StepRunner; 
               <div><dt>{L.profit}</dt><dd className={`num ${T.profitCents >= 0 ? 'g' : 'bad'}`}>{centsTotal(T.profitCents)}</dd></div>
               <div><dt>{L.margin}</dt><dd className="num">{pct(T.totalCents > 0 ? (T.profitCents / T.totalCents) * 100 : 0)}</dd></div>
             </dl>
-            <p className="meta">{T.commissionCents > 0 ? t('screens.order.plusCommission', { amount: centsTotal(T.commissionCents), channel: o.channel }) : L.costParts}</p>
+            <p className="meta">{T.commissionCents > 0 ? t('screens.order.plusCommission', { amount: centsTotal(T.commissionCents), channel: o.channel }) : L.costParts}{batched(o).length ? ` · ${t('screens.order.costBatch', { pieces: batched(o).map((it) => it.name).join(', ') })}` : ''}</p>
           </Panel>
           {canc ? null : <Panel title={L.documents}><div className="btnrow"><Button icon="copy" onClick={() => setDoc(fin ? 'order_note' : 'quote')} data-testid="doc-open">{fin ? L.saleNote : L.quote}</Button></div></Panel>}
         </div>
       </div>
       <StepDialogs runner={runner} />
+      {supDlg ? <SuppliesDialog o={o} onClose={() => setSupDlg(false)} /> : null}
       {doc ? <DocumentDialog kind={doc} id={o.id} onClose={() => setDoc(null)} /> : null}
     </>
   );
@@ -123,6 +127,10 @@ function Figures({ o, runner, tab }: { o: OrderDetail; runner: StepRunner; tab: 
     </dl></section>
   );
 }
+
+/** Items printed with the slicer's time and grams. */
+const batched = (o: OrderDetail) => o.items.filter((it) => it.printBatches.length > 0);
+const batchSum = (it: OrderDetail['items'][number]) => ({ minutes: it.printBatches.reduce((a, b) => a + b.minutes, 0), grams: it.printBatches.reduce((a, b) => a + b.grams.reduce((x, g) => x + g.grams, 0), 0) });
 
 // ---------- Piezas ----------
 function rowsOf(o: OrderDetail) {
@@ -165,7 +173,7 @@ function Breakdown({ o, rows }: { o: OrderDetail; rows: PieceRow[][] }) {
     const cls = (g: number) => `r num c-gan ${g >= 0 ? 'pos' : 'neg'}`;
     if (!(it.kind === 'set' && it.parts.length)) {
       return <tbody className="dg" key={it.id}><tr>
-        <td className="pz-n"><b>{it.name}</b></td><td className="r num">{r[0]?.qty ?? it.qty}</td>
+        <td className="pz-n"><b>{it.name}</b>{it.printBatches.length ? <small className="blk" data-testid="batch-mark">{t('screens.order.batchTag', { time: timeText(batchSum(it).minutes), grams: fmtGrams(batchSum(it).grams) })}</small> : null}</td><td className="r num">{r[0]?.qty ?? it.qty}</td>
         <td className="r num c-pre">{money(it.priceCents / 100)}{vsList(it.listCents, it.priceCents)}</td><td className="r num c-tot">{money(total)}</td>
         <td className="r num c-cos">{centsTotal(cost * 100)}</td><td className={cls(gain)}>{centsTotal(gain * 100)}</td><td className="c-ori"><Where tags={r[0]?.tags ?? []} /></td>
       </tr></tbody>;
@@ -176,7 +184,7 @@ function Breakdown({ o, rows }: { o: OrderDetail; rows: PieceRow[][] }) {
     return (
       <tbody className="dg abre" key={it.id}>
         <tr className="gh">
-          <td className="pz-n"><b>{it.name}</b> <span className="tg-set">{L.setTag}</span><small className="blk">{t('screens.order.setPieces', { count: np })}</small></td>
+          <td className="pz-n"><b>{it.name}</b> <span className="tg-set">{L.setTag}</span><small className="blk">{t('screens.order.setPieces', { count: np })}</small>{it.printBatches.length ? <small className="blk" data-testid="batch-mark">{t('screens.order.batchTag', { time: timeText(batchSum(it).minutes), grams: fmtGrams(batchSum(it).grams) })}</small> : null}</td>
           <td className="r num">{it.qty}<small className="blk">{t('screens.order.sets', { count: it.qty })}</small></td>
           <td className="r num c-pre">{money(it.priceCents / 100)}{vsList(it.listCents, it.priceCents)}</td><td className="r num c-tot">{money(total)}</td>
           <td className="r num c-cos">{centsTotal(cost * 100)}</td><td className={cls(gain)}>{centsTotal(gain * 100)}</td>
@@ -195,12 +203,21 @@ function Breakdown({ o, rows }: { o: OrderDetail; rows: PieceRow[][] }) {
       </tbody>
     );
   });
+  const sc = o.suppliesCostCents / 100;
+  sum.cost += sc; sum.gain -= sc;
+  const supRow = o.supplies.length ? (
+    <tbody className="dg" key="supplies" data-testid="order-supplies-row"><tr>
+      <td className="pz-n"><b>{L.suppliesRow}</b><small className="blk">{o.supplies.map((x) => t('screens.order.supplyLine', { name: x.name, qty: x.quantity, unit: x.unit || es.screens.supplies.pza })).join(' · ')}</small></td><td className="r num" /><td className="r num c-pre" /><td className="r num c-tot">{centsTotal(0)}</td>
+      <td className="r num c-cos">{centsTotal(o.suppliesCostCents)}</td><td className="r num c-gan neg">{centsTotal(-o.suppliesCostCents)}</td><td className="c-ori" />
+    </tr></tbody>
+  ) : null;
   const pieces = o.items.reduce((a, it) => a + piecesOf(it), 0);
   return (
     <>
       <div className="tw"><table className="tbl dsg">
         <thead><tr><th>{L.colPiece}</th><th className="r">{L.colQty}</th><th className="r c-pre">{L.colUnit}</th><th className="r c-tot">{L.colTotal}</th><th className="r c-cos">{L.colCost}</th><th className="r c-gan">{L.colProfit}</th><th className="c-ori">{L.colWhere}</th></tr></thead>
         {bodies}
+        {supRow}
         <tfoot><tr className="tot">
           <td>{L.totalRow}</td><td className="r num">{pieces}<small className="blk">{t('screens.order.pieces', { count: pieces })}</small></td><td className="c-pre" />
           <td className="r num c-tot">{centsTotal(sum.total * 100)}</td><td className="r num c-cos">{centsTotal(sum.cost * 100)}</td>
@@ -208,6 +225,7 @@ function Breakdown({ o, rows }: { o: OrderDetail; rows: PieceRow[][] }) {
         </tr></tfoot>
       </table></div>
       {hasSet ? <p className="hint">{L.setHint}</p> : null}
+      {(o.status === 'quoted' || o.status === 'accepted') && (batched(o).length || o.items.some((it) => it.toPrint > 0)) ? <p className="hint">{L.batchHint}</p> : null}
     </>
   );
 }
@@ -273,10 +291,12 @@ function Material({ o }: { o: OrderDetail }) {
   }
   if (!mat.lines.length) return null;
   const h = o.items.reduce((a, it) => a + itemHours(lineData(it), (pid) => hoursOf.get(pid) ?? 0), 0);
+  const own = (it: OrderDetail['items'][number]) => itemHours({ ...(lineData(it) as LineItemData), printBatches: [] }, (pid) => hoursOf.get(pid) ?? 0);
   return (
     <fieldset className="blk"><legend>{L.material}</legend><div className="calc">
       <div className="mats"><span className="k">{t(de ? 'screens.order.materialLabelPrinted' : 'screens.order.materialLabel', { pct: purge })}</span><MatRows lines={mat.lines} stock={!o.filamentDeducted} /></div>
       <dl className="kv"><div><dt>{L.printTime}</dt><dd>{hours(h)}</dd></div></dl>
+      {batched(o).map((it) => <p key={it.id} className="calc-lote hint" data-testid="batch-time">{t('screens.order.batchTime', { piece: it.name, time: timeText(batchSum(it).minutes), own: timeText(Math.round(own(it) * 60)) })}</p>)}
       {o.filamentDeducted ? <p className="status good"><Icon name="check" size={16} /><span>{L.deducted}</span></p>
         : mat.short.length ? <Shortfall lines={mat.short} /> : <p className="note">{L.enough}</p>}
     </div></fieldset>
