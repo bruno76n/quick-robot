@@ -110,7 +110,9 @@ describe('case 2.4a · start production uses the batch', () => {
     expect(await bad({ ...batch(s), minutes: 30.5 })).toMatchObject({ code: 'BATCH_INVALID', details: { field: 'minutes' } });
     expect(await bad({ ...batch(s), grams: [{ filamentId: s.w, grams: -1 }] })).toMatchObject({ code: 'BATCH_INVALID', details: { field: 'grams' } });
     expect(await bad({ ...batch(s), grams: [{ filamentId: s.w, grams: 100001 }] })).toMatchObject({ code: 'BATCH_INVALID', details: { field: 'grams' } });
-    expect(await bad({ ...batch(s), grams: [{ filamentId: s.llavero, grams: 5 }] })).toMatchObject({ code: 'BATCH_INVALID', details: { field: 'filament' } });
+    const green = (await addSpool(h.deps, h.A, validSpool({ filament: { material: 'PLA', color: `Verde ${++k}` }, costCents: 30000, shippingCents: 0 }))).spool.filamentId as string;
+    expect(await bad({ ...batch(s), grams: [{ filamentId: green, grams: 5 }] })).toMatchObject({ code: 'BATCH_INVALID', details: { field: 'filament' } }); // a filament of the business the piece does not use
+    expect(await bad({ ...batch(s), grams: [{ filamentId: s.llavero, grams: 5 }] })).toMatchObject({ status: 404, code: 'NOT_FOUND', details: { entity: 'filament' } }); // not a filament of this business at all
     expect(await bad({ ...batch(s), productId: s.llavero })).toMatchObject({ code: 'BATCH_INVALID', details: { field: 'piece' } });
     expect((await call('GET', `/orders/${id}`)).data.status).toBe('accepted');
     expect(await left(s.w)).toBe(1000);

@@ -112,7 +112,7 @@ Los nombres de los casos de uso son los de `06 §16`. Los textos en español de 
 | `SUPPLY_NOT_FOR_ORDERS` | 422 | `supplyId` | Un insumo de uso Piezas en un pedido (`createOrder`, `updateOrder`) |
 | `SUPPLY_REASON_REQUIRED` | 422 | — | Un ajuste de insumo sin razón |
 | `ORDER_SUPPLY_INVALID` | 422 | `supplyId`, `field` | `field` = `quantity` (≤ 0, más de 100,000 o más de dos decimales) o `duplicate` |
-| `BATCH_INVALID` | 422 | `productId`, `field` | `field` = `minutes` (no entero, menor que 1 o mayor que 100,000), `grams` (negativo o mayor que 100,000), `filament` (uno que la pieza no usa o repetido) o `piece` (una pieza que no se imprime en ese artículo o repetida) |
+| `BATCH_INVALID` | 422 | `productId`, `field` | `field` = `minutes` (no entero, menor que 1 o mayor que 100,000), `grams` (negativo o mayor que 100,000), `filament` (uno de este negocio que la pieza no usa, o repetido; un `filamentId` que no es de este negocio responde `NOT_FOUND` 404 con `entity: filament`) o `piece` (una pieza que no se imprime en ese artículo o repetida) |
 | `SUPPLY_INSUFFICIENT` | 422 | `available` | Usar más de lo que hay |
 | `COUNT_UNCHANGED` | 422 | — | Ajuste cuyo conteo coincide con el actual |
 | `PRINTER_HAS_QUEUE` | 409 | `name`, `jobs` | Eliminar una impresora con trabajos en cola |
