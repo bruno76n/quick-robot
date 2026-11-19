@@ -11,7 +11,7 @@ import { inWorkspace } from './scope';
 export const WORKSPACE_TABLES: readonly PgTable[] = [
   s.workspaceSettings, s.salesChannel, s.catalogItem, s.file, s.filament, s.supplier, s.supply, s.spool, s.spoolMovement, s.supplyMovement,
   s.printer, s.maintenanceTask, s.expense, s.product, s.productFilament, s.productSupply, s.collection, s.collectionPart,
-  s.customer, s.order, s.sale, s.lineItem, s.payment, s.stockMovement, s.printRun, s.printRunFilament, s.printQueueEntry,
+  s.customer, s.order, s.orderSupply, s.sale, s.lineItem, s.payment, s.stockMovement, s.printRun, s.printRunFilament, s.printQueueEntry,
 ];
 export const tableName = (t: PgTable) => getTableName(t);
 export const tableByName = new Map(WORKSPACE_TABLES.map((t) => [getTableName(t), t]));

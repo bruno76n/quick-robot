@@ -45,6 +45,11 @@ export const ERRORS = {
   SUPPLY_NAME_EXISTS: 409,
   SUPPLY_IN_USE: 409,
   SUPPLY_INSUFFICIENT: 422,
+  SUPPLY_NOT_FOR_PIECES: 422,
+  SUPPLY_NOT_FOR_ORDERS: 422,
+  SUPPLY_REASON_REQUIRED: 422,
+  BATCH_INVALID: 422,
+  ORDER_SUPPLY_INVALID: 422,
   COUNT_UNCHANGED: 422,
   PRINTER_HAS_QUEUE: 409,
   PRINT_RUN_LOCKED: 409,
@@ -56,7 +61,7 @@ export const ERRORS = {
 /** Reserved for phase 5 (docs/12 §2); defined in 16. */
 export const RESERVED_ERRORS = ['INVALID_CREDENTIALS', 'EMAIL_TAKEN', 'TOKEN_EXPIRED', 'ACCOUNT_LOCKED', 'SUBSCRIPTION_INACTIVE'] as const;
 
-export const WARNINGS = ['STOCK_SHORT', 'FILAMENT_SHORTFALL', 'ORDER_WAITING_OTHER_PRINTERS', 'PRODUCTS_MISSING', 'FILAMENT_NOT_RETURNED'] as const;
+export const WARNINGS = ['STOCK_SHORT', 'FILAMENT_SHORTFALL', 'ORDER_WAITING_OTHER_PRINTERS', 'PRODUCTS_MISSING', 'FILAMENT_NOT_RETURNED', 'BATCH_DISCARDED'] as const;
 
 /** `details` fields of each code (docs/12 §2); the interface builds its Spanish text from them (docs/13). */
 export const ERROR_DETAILS: Record<ErrorCode, readonly string[]> = {
@@ -71,8 +76,9 @@ export const ERROR_DETAILS: Record<ErrorCode, readonly string[]> = {
   CUSTOMER_NAME_EXISTS: ['name'], CUSTOMER_HAS_HISTORY: ['orders', 'sales'], CHANNEL_NAME_EXISTS: ['name'],
   CHANNEL_IN_USE: ['name', 'sales', 'orders'], LAST_CHANNEL: [], NO_SPOOL_FOR_FILAMENT: [], NO_SPOOLS: [],
   SPOOL_INSUFFICIENT: ['availableGrams'], SPOOL_NOT_IN_FILAMENT: ['spoolId'], SPOOL_ALREADY_EMPTY: [], WEIGHT_OUT_OF_RANGE: ['maxGrams'],
-  REFERENCE_COST_REQUIRED: [], SUPPLY_NAME_EXISTS: ['name'], SUPPLY_IN_USE: ['products'],
-  SUPPLY_INSUFFICIENT: ['available'], COUNT_UNCHANGED: [], PRINTER_HAS_QUEUE: ['name', 'jobs'],
+  REFERENCE_COST_REQUIRED: [], SUPPLY_NAME_EXISTS: ['name'], SUPPLY_IN_USE: ['products', 'orders'],
+  SUPPLY_INSUFFICIENT: ['available'], SUPPLY_NOT_FOR_PIECES: ['supplyId'], SUPPLY_NOT_FOR_ORDERS: ['supplyId'], SUPPLY_REASON_REQUIRED: [],
+  BATCH_INVALID: ['productId', 'field'], ORDER_SUPPLY_INVALID: ['supplyId', 'field'], COUNT_UNCHANGED: [], PRINTER_HAS_QUEUE: ['name', 'jobs'],
   PRINT_RUN_LOCKED: ['reason', 'pieces'], CONFIRMATION_REQUIRED: [], IMPORT_INVALID_FILE: ['reason'],
   IMPORT_UNSUPPORTED_VERSION: ['found', 'supported'],
 };
@@ -83,6 +89,7 @@ export const WARNING_DETAILS: Record<WarningCode, readonly string[]> = {
   ORDER_WAITING_OTHER_PRINTERS: ['orderNumber', 'printerNames'],
   PRODUCTS_MISSING: ['count'],
   FILAMENT_NOT_RETURNED: [],
+  BATCH_DISCARDED: ['productId', 'name', 'from', 'to'],
 };
 
 export type ErrorCode = keyof typeof ERRORS;

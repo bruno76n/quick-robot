@@ -4,17 +4,19 @@ import {
   type StartProductionInput, type Warning,
 } from '@app/contract';
 import {
-  allowedFrom, isActive, itemMaterial, itemToPrint, itemToPrintCount, nextStep, orderCommission, orderCost, orderOwed, orderPaid, orderProfit, orderTotal,
+  activeBatch, allowedFrom, isActive, itemMaterial, itemToPrint, itemToPrintCount, nextStep, orderCommission, orderCost, orderOwed, orderPaid, orderProfit, orderTotal,
   planDelivery, planReady, printRunEffects, reserveForOrder, type OrderStatus, type OrderStep,
 } from '@app/core';
 import {
-  addPrinterHours, deleteLineItems, deletePayment, getChannel, getCustomer, getOrder, getPrinter, insertLineItems, insertOrder, insertPayments,
+  addPrinterHours, deleteLineItems, deletePayment, getChannel, getCustomer, getOrder, getPrinter, getSuppliesByIds, insertLineItems, insertOrder, insertPayments,
   insertPrintRun, insertPrintRunFilaments, insertSale, insertStockMovements, listChannels, listCustomers, countOrders, listOrders, listPrinters, listProducts,
-  listQueue, nextOrderNumber, setOrderDeleted, transaction, updateLineItem, updateOrder, type Ctx, type Executor, type LineItemRow, type OrderRow,
+  listOrderSupplies, listQueue, nextOrderNumber, setOrderDeleted, transaction, updateLineItem, updateOrder, type Ctx, type Executor, type LineItemRow, type OrderRow, type OrderSupplyRow,
 } from '@app/db';
 import type { Deps } from '../../deps';
+import { displayNames, loadCostingContext, supplyIdsOf } from '../../views/costing';
 import { notFound } from '../../http';
-import { buildItems, cents, childrenOf, commissionOf, itemsText, lineItemData, loadStock, orderData } from './common';
+import { buildItems, cents, childrenOf, commissionOf, itemsText, lineItemData, loadStock, orderData, partsOfRow, pruneRow } from './common';
+import { applyOrderSupplies, applyStartBatches, useOrderSupplies } from './order-extras';
 import { assertSpoolPicks, deductFilament, shortfall, useSupplies } from './material';
 import { dequeue, enqueue, queueViews } from './queue';
 
@@ -29,7 +31,7 @@ async function load(tx: Executor, ctx: Ctx, id: string, opts: { deleted?: boolea
   const o = await getOrder(tx, ctx, id, { ...opts, forUpdate: true });
   if (!o) throw notFound('order');
   const ch = await childrenOf(tx, ctx, 'order', [id]);
-  return { o, items: ch.items(id), payments: ch.payments(id) };
+  return { o, items: ch.items(id), payments: ch.payments(id), supplies: ch.supplies(id) };
 }
 
 const materialOf = (items: readonly LineItemRow[], products: Awaited<ReturnType<typeof listProducts>>) => {
@@ -58,7 +60,7 @@ export async function orderList(deps: Deps, ex: Executor, ctx: Ctx, f: { statuse
   const queues = await queueViews(ex, ctx, {}, deps.clock.now());
   const printerNames = new Map((await listPrinters(ex, ctx)).map((p) => [p.id, p.name]));
   const all = rows.map((o) => {
-    const d = orderData(o, ch.items(o.id), ch.payments(o.id), commissionOf(channels, o.channelId));
+    const d = orderData(o, ch.items(o.id), ch.payments(o.id), commissionOf(channels, o.channelId), ch.supplies(o.id));
     const jobs = [...queues].flatMap(([printerId, list]) => list.filter((q) => q.orderId === o.id).map((q) => ({ ...q, printerId, printerName: printerNames.get(printerId) ?? '' })));
     const toPrint = d.items.reduce((a, it) => a + itemToPrintCount(it), 0);
     const pieces = d.items.reduce((a, it) => a + (it.kind === 'set' ? (it.parts ?? []).reduce((x, p) => x + p.qty, 0) * it.qty : it.qty), 0);
@@ -76,12 +78,18 @@ export async function orderList(deps: Deps, ex: Executor, ctx: Ctx, f: { statuse
   return paged ? { items: all, page: f.page, pageSize: f.pageSize, total } : { items: all.slice((f.page - 1) * f.pageSize, f.page * f.pageSize), page: f.page, pageSize: f.pageSize, total: all.length };
 }
 
+/** Supplies of the order with their name and unit (the cost is the one copied when they were added). */
+async function orderSuppliesView(ex: Executor, ctx: Ctx, rows: readonly OrderSupplyRow[]) {
+  const found = new Map((await getSuppliesByIds(ex, ctx, rows.map((r) => r.supplyId))).map((x) => [x.id, x]));
+  return rows.map((r) => ({ supplyId: r.supplyId, name: found.get(r.supplyId)?.name ?? '', unit: found.get(r.supplyId)?.unit ?? '', quantity: r.quantity, unitCostCents: r.unitCostCents }));
+}
+
 export async function orderDetail(deps: Deps, ex: Executor, ctx: Ctx, id: string, opts: { deleted?: boolean } = {}) {
   const o = await getOrder(ex, ctx, id, opts);
   if (!o) throw notFound('order');
   const channels = await listChannels(ex, ctx);
   const ch = await childrenOf(ex, ctx, 'order', [id]);
-  const d = orderData(o, ch.items(id), ch.payments(id), commissionOf(channels, o.channelId));
+  const d = orderData(o, ch.items(id), ch.payments(id), commissionOf(channels, o.channelId), ch.supplies(id));
   const customer = await getCustomer(ex, ctx, o.customerId) ?? null;
   const products = await listProducts(ex, ctx);
   const printers = new Map((await listPrinters(ex, ctx)).map((p) => [p.id, p.name]));
@@ -100,11 +108,14 @@ export async function orderDetail(deps: Deps, ex: Executor, ctx: Ctx, id: string
       return {
         id: r.id, kind: r.kind, productId: r.productId, collectionId: r.collectionId, name: r.name, qty: r.qty, priceCents: r.priceCents, listCents: r.listCents,
         costCents: Math.round(r.costCents), extrasCents: r.extrasCents, totalCents: r.qty * r.priceCents, parts: (r.parts ?? []).map((p) => ({ ...p, costCents: Math.round(p.costCents) })),
-        fromStock: r.fromStock ?? {}, toPrint, printerId: r.printerId, printerName: r.printerId ? printers.get(r.printerId) ?? null : null,
+        fromStock: r.fromStock ?? {}, toPrint, printBatches: (r.printBatches ?? []).map((b) => ({ productId: b.productId, n: b.n, minutes: b.minutes, grams: Object.entries(b.grams).map(([filamentId, grams]) => ({ filamentId, grams })) })),
+        printerId: r.printerId, printerName: r.printerId ? printers.get(r.printerId) ?? null : null,
         freeNow: Object.fromEntries(Object.keys({ ...(r.productId ? { [r.productId]: 1 } : {}), ...Object.fromEntries((r.parts ?? []).map((p) => [p.productId, 1])) }).map((pid) => [pid, st.free(pid, id)])),
       };
     }),
     payments: ch.payments(id).map((p) => ({ id: p.id, on: p.on, amountCents: p.amountCents, note: p.note })),
+    supplies: await orderSuppliesView(ex, ctx, ch.supplies(id)),
+    suppliesCostCents: ch.supplies(id).reduce((a, r) => a + Math.round(r.quantity * r.unitCostCents), 0),
     totals: { totalCents: cents(orderTotal(d)), commissionCents: cents(orderCommission(d)), costCents: cents(orderCost(d)), profitCents: cents(orderProfit(d)), paidCents: cents(orderPaid(d)), owedCents: cents(orderOwed(d)) },
     queue: [...queues].flatMap(([printerId, list]) => list.map((q) => ({ ...q, printerId, printerName: printers.get(printerId) ?? '' }))),
     material: { needs: Object.entries(mat).map(([filamentId, grams]) => ({ filamentId, grams: Math.round(grams * 10) / 10 })), shortfall: (warn?.details?.items as unknown[]) ?? [] },
@@ -119,44 +130,77 @@ async function assertRefs(tx: Executor, ctx: Ctx, input: { customerId?: string |
   if (!(await getChannel(tx, ctx, input.channelId))) throw notFound('channel');
 }
 
-/** Accepting reserves what was planned; what does not reach is printed (STOCK_SHORT). */
+/**
+ * Accepting reserves what was planned; what does not reach is printed (STOCK_SHORT). A batch only holds while the pieces printed are
+ * the ones it was made for: if the shelf changes that, the batch is dropped and the item recosted (BATCH_DISCARDED).
+ */
 async function reserve(tx: Executor, ctx: Ctx, orderId: string, items: readonly LineItemRow[]): Promise<Warning[]> {
   const st = await loadStock(tx, ctx);
   const { fromStock, missing } = reserveForOrder(items.map(lineItemData), (id) => st.free(id, orderId));
+  const rows: LineItemRow[] = [];
   for (const [k, it] of items.entries()) {
     const fs = fromStock[k] ?? null;
-    if (JSON.stringify(fs) !== JSON.stringify(it.fromStock ?? null)) await updateLineItem(tx, ctx, it.id, { fromStock: fs });
+    const changed = JSON.stringify(fs) !== JSON.stringify(it.fromStock ?? null);
+    rows.push(changed ? { ...(await updateLineItem(tx, ctx, it.id, { fromStock: fs }))! } : it);
   }
-  return missing > 0 ? [{ code: 'STOCK_SHORT', details: { missing } }] : [];
+  const warnings: Warning[] = missing > 0 ? [{ code: 'STOCK_SHORT', details: { missing } }] : [];
+  if (rows.some((r) => r.printBatches?.length)) {
+    const products = await listProducts(tx, ctx);
+    const byId = new Map(products.map((p) => [p.id, p]));
+    const names = displayNames(products);
+    const c = await loadCostingContext(tx, ctx, supplyIdsOf(products));
+    for (const row of rows) {
+      const pruned = pruneRow(row, byId, c, names, row.kind === 'set' ? partsOfRow(row, byId, c) : []);
+      if (!pruned) continue;
+      await updateLineItem(tx, ctx, row.id, pruned.patch);
+      warnings.push(...pruned.warnings);
+    }
+  }
+  return warnings;
 }
 
 export async function createOrder(deps: Deps, ctx: Ctx, input: OrderInput): Promise<Result<Awaited<ReturnType<typeof orderDetail>>>> {
   const { id, warnings } = await transaction(deps.db, async (tx) => {
     await assertRefs(tx, ctx, input);
     const id = deps.ids.next();
-    const items = await buildItems(tx, ctx, input.items, () => deps.ids.next(), { keepFromStock: true });
+    const notices: Warning[] = [];
+    const items = await buildItems(tx, ctx, input.items, () => deps.ids.next(), { keepFromStock: true, warnings: notices });
     const number = await nextOrderNumber(tx, ctx);
-    await insertOrder(tx, ctx, { id, number, customerId: input.customerId!, status: input.accepted ? 'accepted' : 'quoted', channelId: input.channelId, note: input.note?.trim() ?? '', createdOn: input.createdOn, dueOn: input.dueOn });
+    const status = input.accepted ? 'accepted' : 'quoted';
+    await insertOrder(tx, ctx, { id, number, customerId: input.customerId!, status, channelId: input.channelId, note: input.note?.trim() ?? '', createdOn: input.createdOn, dueOn: input.dueOn });
+    if (input.supplies?.length) await applyOrderSupplies(tx, ctx, { id, number, status }, input.supplies, () => deps.ids.next(), deps.clock.today());
     const rows = await insertLineItems(tx, ctx, items.map((it) => ({ ...it, parentKind: 'order', parentId: id })));
     const total = items.reduce((a, it) => a + it.qty * it.priceCents, 0);
     const deposit = Math.min(total, input.depositCents ?? 0);
     if (deposit > 0) await insertPayments(tx, ctx, [{ id: deps.ids.next(), parentKind: 'order', parentId: id, on: input.createdOn, amountCents: deposit, note: 'Anticipo' }]);
-    return { id, warnings: input.accepted ? await reserve(tx, ctx, id, rows) : [] };
+    return { id, warnings: [...notices, ...(input.accepted ? await reserve(tx, ctx, id, rows) : [])] };
   });
   return { data: await orderDetail(deps, deps.db, ctx, id), warnings };
 }
 
-/** Editing is for orders not yet in production (quoted or accepted), as in the mockup. */
+/**
+ * Editing is for orders not yet in production (quoted or accepted), as in the mockup. Their supplies can be changed until delivery
+ * (ronda-5 §2.7): in production or ready only the supplies and the note are applied, and a body without supplies is ORDER_NOT_ACTIVE.
+ */
 export async function updateOrderUc(deps: Deps, ctx: Ctx, id: string, input: OrderUpdateInput): Promise<Result<Awaited<ReturnType<typeof orderDetail>>>> {
   const warnings = await transaction(deps.db, async (tx) => {
-    const { o } = await load(tx, ctx, id);
-    if (o.status !== 'quoted' && o.status !== 'accepted') throw new BusinessError('ORDER_NOT_ACTIVE', { status: o.status });
+    const { o, items } = await load(tx, ctx, id);
+    const open = o.status === 'quoted' || o.status === 'accepted';
+    const suppliesOnly = (o.status === 'in_production' || o.status === 'ready') && input.supplies !== undefined;
+    if (!open && !suppliesOnly) throw new BusinessError('ORDER_NOT_ACTIVE', { status: o.status });
+    if (suppliesOnly) {
+      await applyOrderSupplies(tx, ctx, o, input.supplies!, () => deps.ids.next(), deps.clock.today());
+      await updateOrder(tx, ctx, id, { note: input.note?.trim() ?? '' });
+      return [];
+    }
     await assertRefs(tx, ctx, input);
-    const items = await buildItems(tx, ctx, input.items, () => deps.ids.next(), { keepFromStock: true });
+    const notices: Warning[] = [];
+    const rebuilt = await buildItems(tx, ctx, input.items, () => deps.ids.next(), { keepFromStock: true, previous: items, warnings: notices });
     await updateOrder(tx, ctx, id, { customerId: input.customerId!, channelId: input.channelId, createdOn: input.createdOn, dueOn: input.dueOn, note: input.note?.trim() ?? '' });
     await deleteLineItems(tx, ctx, 'order', id);
-    const rows = await insertLineItems(tx, ctx, items.map((it) => ({ ...it, parentKind: 'order', parentId: id })));
-    return o.status === 'accepted' ? reserve(tx, ctx, id, rows) : [];
+    const rows = await insertLineItems(tx, ctx, rebuilt.map((it) => ({ ...it, parentKind: 'order', parentId: id })));
+    if (input.supplies) await applyOrderSupplies(tx, ctx, o, input.supplies, () => deps.ids.next(), deps.clock.today());
+    return [...notices, ...(o.status === 'accepted' ? await reserve(tx, ctx, id, rows) : [])];
   });
   return { data: await orderDetail(deps, deps.db, ctx, id), warnings };
 }
@@ -209,9 +253,10 @@ async function startSpoolsOf(tx: Executor, ctx: Ctx, items: readonly LineItemRow
 
 export async function startProduction(deps: Deps, ctx: Ctx, id: string, input: StartProductionInput): Promise<Result<Awaited<ReturnType<typeof orderDetail>>>> {
   const warnings = await transaction(deps.db, async (tx) => {
-    const { o, items } = await load(tx, ctx, id);
-    assertState(o, 'start_production', items);
-    const assigned = await assign(tx, ctx, items, input);
+    const { o, items: loaded } = await load(tx, ctx, id);
+    assertState(o, 'start_production', loaded);
+    const batched = await applyStartBatches(tx, ctx, loaded, input.batches);
+    const assigned = await assign(tx, ctx, batched.items, input);
     const products = await listProducts(tx, ctx);
     await enqueue(tx, ctx, o, assigned, products, deps.clock.now(), () => deps.ids.next());
     const mat = materialOf(assigned, products);
@@ -219,7 +264,7 @@ export async function startProduction(deps: Deps, ctx: Ctx, id: string, input: S
     const warn = await shortfall(tx, ctx, mat);
     if (input.deductFilament) await deductFilament(tx, ctx, mat, { on: deps.clock.today(), note: `Pedido #${o.number}`, refId: o.id, nextId: () => deps.ids.next(), starts });
     await updateOrder(tx, ctx, id, { status: 'in_production', productionOn: deps.clock.today(), filamentDeducted: input.deductFilament });
-    return warn ? [warn] : [];
+    return warn ? [...batched.warnings, warn] : batched.warnings;
   });
   return { data: await orderDetail(deps, deps.db, ctx, id), warnings };
 }
@@ -243,9 +288,12 @@ async function logOrderRuns(deps: Deps, tx: Executor, ctx: Ctx, o: OrderRow, ite
     for (const [pid, n] of Object.entries(itemToPrint(data))) {
       const p = products.get(pid);
       if (!p) continue;
-      const hours = Math.round(p.hours * n * 100) / 100;
+      const batch = activeBatch(data, pid);
+      // With the slicer's batch the plate counts as given; without it, the piece's time and grams times the pieces (ronda-5 §2.4).
+      const hours = Math.round((batch ? batch.minutes / 60 : p.hours * n) * 100) / 100;
       const run = await insertPrintRun(tx, ctx, { id: deps.ids.next(), on: deps.clock.today(), productId: pid, qty: n, printerId: it.printerId, result: 'ok', hours, reason: 'order', orderId: o.id, text: '' });
-      await insertPrintRunFilaments(tx, ctx, p.filaments.filter((f) => f.grams > 0).map((f) => ({ id: deps.ids.next(), printRunId: run.id, filamentId: f.filamentId, grams: Math.round(f.grams * n * 10) / 10 })));
+      const grams = p.filaments.map((f) => ({ filamentId: f.filamentId, grams: Math.round((batch ? batch.grams[f.filamentId] ?? 0 : f.grams * n) * 10) / 10 })).filter((f) => f.grams > 0);
+      await insertPrintRunFilaments(tx, ctx, grams.map((f) => ({ id: deps.ids.next(), printRunId: run.id, ...f })));
       const fx = printRunEffects({ result: 'ok', reason: 'order', qty: n, tracksStock: p.tracksStock }, p.supplies.map((s) => ({ supplyId: s.supplyId, qty: s.qty })));
       await useSupplies(tx, ctx, fx.supplyUse, { on: deps.clock.today(), note: `Pedido #${o.number}`, refId: run.id, nextId: () => deps.ids.next() });
       if (it.printerId && (await getPrinter(tx, ctx, it.printerId))) await addPrinterHours(tx, ctx, it.printerId, hours);
@@ -262,6 +310,7 @@ export async function markReadyIn(deps: Deps, tx: Executor, ctx: Ctx, id: string
   const tracks = new Map((await listProducts(tx, ctx)).map((p) => [p.id, p.tracksStock]));
   const plan = planReady(items.map(lineItemData), (pid) => tracks.get(pid) ?? false);
   await insertStockMovements(tx, ctx, plan.movements.map((m) => ({ id: deps.ids.next(), productId: m.productId, on: deps.clock.today(), kind: 'order_print', qty: m.qty, note: `Pedido #${o.number}`, refId: o.id })));
+  await useOrderSupplies(tx, ctx, o, () => deps.ids.next(), deps.clock.today());
   await updateOrder(tx, ctx, id, { status: 'ready', readyOn: deps.clock.today(), stockReserved: plan.reserved, runsLogged: o.runsLogged || o.filamentDeducted });
 }
 
@@ -273,19 +322,19 @@ export async function markOrderReady(deps: Deps, ctx: Ctx, id: string) {
 /** Delivery: final payment, the sale is created with a copy of the items, reserved pieces leave stock. */
 export async function deliverOrder(deps: Deps, ctx: Ctx, id: string, input: DeliverInput) {
   const saleId = await transaction(deps.db, async (tx) => {
-    const { o, items, payments } = await load(tx, ctx, id);
+    const { o, items, payments, supplies } = await load(tx, ctx, id);
     assertState(o, 'deliver', items);
-    const d = orderData(o, items, payments, 0);
+    const d = orderData(o, items, payments, 0, supplies);
     const owed = cents(orderOwed(d));
     const collect = input.collectCents ?? owed;
     if (collect > owed) throw new BusinessError('PAYMENT_EXCEEDS_BALANCE', { balanceCents: owed });
     if (collect > 0) await insertPayments(tx, ctx, [{ id: deps.ids.next(), parentKind: 'order', parentId: id, on: input.on, amountCents: collect, note: 'Al entregar' }]);
     await updateOrder(tx, ctx, id, { status: 'delivered', deliveredOn: input.on });
     const saleId = deps.ids.next();
-    await insertSale(tx, ctx, { id: saleId, on: input.on, channelId: o.channelId, customerId: o.customerId, orderId: o.id, note: input.note?.trim() || `Pedido #${o.number}` });
+    await insertSale(tx, ctx, { id: saleId, on: input.on, channelId: o.channelId, customerId: o.customerId, orderId: o.id, note: input.note?.trim() || `Pedido #${o.number}`, orderSuppliesCostCents: supplies.reduce((a, r) => a + Math.round(r.quantity * r.unitCostCents), 0) });
     await insertLineItems(tx, ctx, items.map((it) => ({
       id: deps.ids.next(), parentKind: 'sale', parentId: saleId, position: it.position, kind: it.kind, productId: it.productId, collectionId: it.collectionId, name: it.name,
-      qty: it.qty, priceCents: it.priceCents, listCents: it.listCents, costCents: it.costCents, extrasCents: it.extrasCents, parts: it.parts, printerId: null, fromStock: null,
+      qty: it.qty, priceCents: it.priceCents, listCents: it.listCents, costCents: it.costCents, extrasCents: it.extrasCents, parts: it.parts, printerId: null, fromStock: null, printBatches: null,
     })));
     await insertStockMovements(tx, ctx, planDelivery(o.stockReserved ?? {}).map((m) => ({ id: deps.ids.next(), productId: m.productId, on: input.on, kind: 'delivery', qty: m.qty, note: `Pedido #${o.number}`, refId: o.id })));
     return saleId;

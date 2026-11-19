@@ -2,7 +2,7 @@
 // The server always recalculates; it never trusts a cost sent by the client (CLAUDE.md rule 4).
 import type { Breakdown, CollectionDetail, CollectionListItem, ProductDetail, ProductListItem } from '@app/contract';
 import {
-  costProduct, effectiveMargin, floorPrice, isTechnicalMaterial, listPrice, looseSum, partQty, profitAt,
+  costProduct, costWithBatch, effectiveMargin, floorPrice, isTechnicalMaterial, listPrice, looseSum, partQty, profitAt,
   setCost, setPrice, suggestedPrice, toCents, variantDisplayName, type CostSettings, type PrinterCost, type SetPart,
 } from '@app/core';
 import {
@@ -56,6 +56,15 @@ export function costOf(p: ProductFull, c: CostingContext) {
     filaments: p.filaments.map((f) => ({ grams: f.grams, costPerGram: c.filamentCost.get(f.filamentId) ?? 0 })),
     supplies: p.supplies.map((s) => ({ qty: s.qty, unitCost: c.supplyCost.get(s.supplyId) ?? 0 })),
   }, c.allPrinters, c.settings);
+}
+
+/** Cost of ONE piece printed in a plate of the slicer's `batch` (ronda-5 §2.2); filaments the batch does not mention count as 0 g. */
+export function batchCostOf(p: ProductFull, c: CostingContext, b: { n: number; minutes: number; grams: Readonly<Record<string, number>> }) {
+  return costWithBatch({
+    extras: p.extrasCents / 100, printer: p.printerId ? c.printers.get(p.printerId) ?? null : null,
+    filaments: p.filaments.map((f) => ({ filamentId: f.filamentId, costPerGram: c.filamentCost.get(f.filamentId) ?? 0 })),
+    supplies: p.supplies.map((s) => ({ qty: s.qty, unitCost: c.supplyCost.get(s.supplyId) ?? 0 })),
+  }, b, c.allPrinters, c.settings);
 }
 
 export function priceOf(p: ProductFull, c: CostingContext, total = costOf(p, c).total) {

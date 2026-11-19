@@ -3,7 +3,7 @@ import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lte,
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import type { Ctx } from '../ctx';
 import type { Executor } from '../db';
-import { customer, expense, lineItem, order, payment, printQueueEntry, printRun, printRunFilament, sale, salesChannel, spool, spoolMovement, stockLevels, stockMovement, supplyMovement, workspace } from '../schema';
+import { customer, expense, lineItem, order, orderSupply, payment, printQueueEntry, printRun, printRunFilament, sale, salesChannel, spool, spoolMovement, stockLevels, stockMovement, supplyMovement, workspace } from '../schema';
 import { inWorkspace, likePattern } from './scope';
 
 type NewRow<T extends { $inferInsert: object }> = Omit<T['$inferInsert'], 'workspaceId' | 'createdAt' | 'updatedAt' | 'deletedAt'>;
@@ -13,6 +13,7 @@ export type OrderRow = typeof order.$inferSelect;
 export type SaleRow = typeof sale.$inferSelect;
 export type LineItemRow = typeof lineItem.$inferSelect;
 export type PaymentRow = typeof payment.$inferSelect;
+export type OrderSupplyRow = typeof orderSupply.$inferSelect;
 export type PrintRunRow = typeof printRun.$inferSelect;
 export type PrintRunFilamentRow = typeof printRunFilament.$inferSelect;
 export type QueueEntryRow = typeof printQueueEntry.$inferSelect;
@@ -130,6 +131,25 @@ export async function setOrderDeleted(ex: Executor, ctx: Ctx, id: string, delete
   return r;
 }
 
+// ---------- Supplies of the order (ronda 5 §2.7) ----------
+export async function listOrderSupplies(ex: Executor, ctx: Ctx, orderIds: readonly string[]): Promise<OrderSupplyRow[]> {
+  if (!orderIds.length) return [];
+  return ex.select().from(orderSupply).where(and(inWorkspace(orderSupply.workspaceId, ctx), inArray(orderSupply.orderId, [...orderIds]))).orderBy(asc(orderSupply.orderId), asc(orderSupply.createdAt), asc(orderSupply.id));
+}
+
+/** Replaces the supplies of an order with `rows` (copied unit costs already decided by the use case). */
+export async function replaceOrderSupplies(ex: Executor, ctx: Ctx, orderId: string, rows: readonly { supplyId: string; quantity: number; unitCostCents: number }[]) {
+  await ex.delete(orderSupply).where(and(inWorkspace(orderSupply.workspaceId, ctx), eq(orderSupply.orderId, orderId)));
+  return insertMany(ex, ctx, orderSupply, rows.map((r) => ({ ...r, orderId })));
+}
+
+/** Live-or-not orders that still hold a supply (SUPPLY_IN_USE when changing "Se usa en"). */
+export async function ordersUsingSupply(ex: Executor, ctx: Ctx, supplyId: string) {
+  return ex.select({ id: order.id, number: order.number }).from(orderSupply)
+    .innerJoin(order, and(eq(order.workspaceId, orderSupply.workspaceId), eq(order.id, orderSupply.orderId)))
+    .where(and(inWorkspace(orderSupply.workspaceId, ctx), eq(orderSupply.supplyId, supplyId), isNull(order.deletedAt))).orderBy(asc(order.number));
+}
+
 // ---------- Sales ----------
 export interface SaleFilter { from?: string | undefined; to?: string | undefined; channelId?: string | undefined; customerId?: string | undefined; orderId?: string | undefined; ids?: readonly string[] | undefined; owedOnly?: boolean | undefined; notReturned?: boolean | undefined }
 const saleWhere = (ctx: Ctx, f: SaleFilter): SQL | undefined => and(
@@ -190,7 +210,7 @@ export async function deleteLineItems(ex: Executor, ctx: Ctx, parentKind: Parent
   return ex.delete(lineItem).where(and(inWorkspace(lineItem.workspaceId, ctx), eq(lineItem.parentKind, parentKind), eq(lineItem.parentId, parentId)));
 }
 
-export async function updateLineItem(ex: Executor, ctx: Ctx, id: string, patch: Partial<Pick<LineItemRow, 'printerId' | 'fromStock'>>) {
+export async function updateLineItem(ex: Executor, ctx: Ctx, id: string, patch: Partial<Pick<LineItemRow, 'printerId' | 'fromStock' | 'printBatches' | 'costCents' | 'parts'>>) {
   const [r] = await ex.update(lineItem).set({ ...patch, updatedAt: new Date() }).where(and(inWorkspace(lineItem.workspaceId, ctx), eq(lineItem.id, id))).returning();
   return r;
 }
@@ -326,7 +346,7 @@ export async function saleFacts(ex: Executor, ctx: Ctx, f: SaleFilter & { q?: st
   const sums = await saleSums(ex, ctx, f.limit !== undefined || f.ids || f.owedOnly || f.from || f.customerId || f.orderId ? rows.map((r) => r.id) : undefined);
   return rows.map((s) => {
     const x = sums.get(s.id) ?? { gross: 0, cost: 0, list: 0, pieces: 0, text: '', paid: 0 };
-    return { id: s.id, on: s.on, channelId: s.channelId, customerId: s.customerId, orderId: s.orderId, note: s.note, tracksPayments: s.tracksPayments, return: s.return, grossCents: x.gross, costCents: x.cost, listCents: x.list, pieces: x.pieces, paidCents: x.paid, itemsText: x.text };
+    return { id: s.id, on: s.on, channelId: s.channelId, customerId: s.customerId, orderId: s.orderId, note: s.note, tracksPayments: s.tracksPayments, return: s.return, grossCents: x.gross, costCents: x.cost + s.orderSuppliesCostCents, listCents: x.list, pieces: x.pieces, paidCents: x.paid, itemsText: x.text };
   });
 }
 
@@ -352,12 +372,12 @@ export async function saleTotals(ex: Executor, ctx: Ctx, f: SaleFilter & { q?: s
   const base = ex.select({
     key: by ? sql<string | null>`${key}` : sql<string | null>`min(null::text)`, lastOn: sql<string | null>`max(${sale.on})`, count: sql<string>`count(*)`, gross: sql<string>`sum(${gross})`, income: sql<string>`sum(${income})`,
     commission: sql<string>`sum(${income} * ${salesChannel.commissionPct} / 100)`,
-    cost: sql<string>`sum(case when (${sale.return}->>'restock')::boolean then 0 else coalesce(${it.cost}, 0) end)`,
+    cost: sql<string>`sum(case when (${sale.return}->>'restock')::boolean then 0 else coalesce(${it.cost}, 0) + ${sale.orderSuppliesCostCents} end)`,
     owed: sql<string>`sum(case when ${sale.tracksPayments} and ${sale.return} is null then greatest(0, ${gross} - coalesce(${pa.paid}, 0)) else 0 end)`,
     pieces: sql<string>`sum(case when ${sale.return} is null then coalesce(${it.pieces}, 0) else 0 end)`,
     list: sql<string>`sum(case when ${sale.return} is null then coalesce(${it.list}, 0) else 0 end)`,
     discount: sql<string>`sum(case when ${sale.return} is null then coalesce(${it.discount}, 0) else 0 end)`,
-    keptCost: sql<string>`sum(case when ${sale.return} is null then coalesce(${it.cost}, 0) else 0 end)`, keptCount: sql<string>`count(*) filter (where ${sale.return} is null)`,
+    keptCost: sql<string>`sum(case when ${sale.return} is null then coalesce(${it.cost}, 0) + ${sale.orderSuppliesCostCents} else 0 end)`, keptCount: sql<string>`count(*) filter (where ${sale.return} is null)`,
   }).from(sale)
     .leftJoin(it, eq(it.parentId, sale.id)).leftJoin(pa, eq(pa.parentId, sale.id))
     .leftJoin(salesChannel, and(eq(salesChannel.workspaceId, sale.workspaceId), eq(salesChannel.id, sale.channelId)))
@@ -374,11 +394,14 @@ export async function orderFacts(ex: Executor, ctx: Ctx, f: OrderFilter = {}): P
     .from(lineItem).where(and(eq(lineItem.workspaceId, ctx.workspaceId), eq(lineItem.parentKind, 'order'))).groupBy(lineItem.parentId).as('it');
   const pays = ex.select({ parentId: payment.parentId, paid: sql<string>`sum(${payment.amountCents})`.as('paid') })
     .from(payment).where(and(eq(payment.workspaceId, ctx.workspaceId), eq(payment.parentKind, 'order'))).groupBy(payment.parentId).as('pa');
-  const rows = await ex.select({ o: order, gross: items.gross, cost: items.cost, paid: pays.paid }).from(order)
-    .leftJoin(items, eq(items.parentId, order.id)).leftJoin(pays, eq(pays.parentId, order.id))
+  // Supplies of the order count in its cost (ronda-5 §2.7).
+  const sups = ex.select({ orderId: orderSupply.orderId, cost: sql<string>`sum(${orderSupply.quantity} * ${orderSupply.unitCostCents})`.as('sup_cost') })
+    .from(orderSupply).where(eq(orderSupply.workspaceId, ctx.workspaceId)).groupBy(orderSupply.orderId).as('sup');
+  const rows = await ex.select({ o: order, gross: items.gross, cost: items.cost, paid: pays.paid, supCost: sups.cost }).from(order)
+    .leftJoin(items, eq(items.parentId, order.id)).leftJoin(pays, eq(pays.parentId, order.id)).leftJoin(sups, eq(sups.orderId, order.id))
     .where(and(inWorkspace(order.workspaceId, ctx), isNull(order.deletedAt), f.statuses ? inArray(order.status, [...f.statuses]) : undefined, f.customerId ? eq(order.customerId, f.customerId) : undefined))
     .orderBy(asc(order.number));
-  return rows.map((r) => ({ id: r.o.id, number: r.o.number, customerId: r.o.customerId, status: r.o.status, channelId: r.o.channelId, createdOn: r.o.createdOn, dueOn: r.o.dueOn, deliveredOn: r.o.deliveredOn, filamentDeducted: r.o.filamentDeducted, grossCents: Number(r.gross ?? 0), costCents: Number(r.cost ?? 0), paidCents: Number(r.paid ?? 0) }));
+  return rows.map((r) => ({ id: r.o.id, number: r.o.number, customerId: r.o.customerId, status: r.o.status, channelId: r.o.channelId, createdOn: r.o.createdOn, dueOn: r.o.dueOn, deliveredOn: r.o.deliveredOn, filamentDeducted: r.o.filamentDeducted, grossCents: Number(r.gross ?? 0), costCents: Number(r.cost ?? 0) + Number(r.supCost ?? 0), paidCents: Number(r.paid ?? 0) }));
 }
 
 /** Pieces sold per product (sets opened into their parts) and sets per collection, without returned sales. */

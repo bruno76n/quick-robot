@@ -24,11 +24,14 @@ export const supply = pgTable('supply', {
   minimum: numericNumber('minimum', { precision: 12, scale: 2 }).notNull(),
   note: text('note').notNull().default(''),
   supplierId: uuid('supplier_id'),
+  /** Where it is used: 'piece' (per piece) or 'order' (once per order), ronda 5 §2.8. */
+  usedIn: text('used_in').notNull().default('piece'),
   ...timestamps,
   deletedAt: deletedAt(),
 }, (t) => [
   unique('supply_ws_id').on(t.workspaceId, t.id),
   index('supply_ws_key').on(t.workspaceId, t.nameKey),
+  check('supply_used_in', sql`${t.usedIn} in ('piece', 'order')`),
   foreignKey({ name: 'supply_supplier_fk', columns: [t.workspaceId, t.supplierId], foreignColumns: [supplier.workspaceId, supplier.id] }),
 ]);
 
@@ -42,6 +45,8 @@ export const supplyMovement = pgTable('supply_movement', {
   qty: numericNumber('qty', { precision: 12, scale: 2 }).notNull(),
   note: text('note').notNull().default(''),
   refId: uuid('ref_id'),
+  /** Only for adjustments: unregistered_use, count, lost, other. */
+  reason: text('reason'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   foreignKey({ name: 'supply_movement_supply_fk', columns: [t.workspaceId, t.supplyId], foreignColumns: [supply.workspaceId, supply.id] }),

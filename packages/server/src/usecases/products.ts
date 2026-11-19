@@ -103,7 +103,11 @@ export async function productDetail(deps: Deps, ex: Executor, ctx: Ctx, id: stri
 async function checkRefs(tx: Executor, ctx: Ctx, input: SaveProductInput) {
   if (input.printerId && !(await getPrinter(tx, ctx, input.printerId))) throw notFound('printer');
   for (const f of input.filaments) if (!(await getFilament(tx, ctx, f.filamentId))) throw notFound('filament');
-  for (const s of input.supplies) if (!(await getSupply(tx, ctx, s.supplyId))) throw notFound('supply');
+  for (const s of input.supplies) {
+    const sup = await getSupply(tx, ctx, s.supplyId);
+    if (!sup) throw notFound('supply');
+    if (sup.usedIn !== 'piece') throw new BusinessError('SUPPLY_NOT_FOR_PIECES', { supplyId: s.supplyId });
+  }
   if (input.photoFileId) {
     const file = await getFile(tx, ctx, input.photoFileId);
     if (!file || file.kind !== 'product_photo') throw notFound('file');

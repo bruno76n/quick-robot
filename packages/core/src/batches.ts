@@ -43,7 +43,7 @@ export function blendedPieceCost(need: number, toPrint: number, costOfPiece: num
 export function validateBatch(b: { productId: string; minutes: number; grams: Readonly<Record<string, number>> }, toPrint: Readonly<Record<string, number>>, filamentIdsOf: (productId: string) => readonly string[]): BatchProblem | null {
   const bad = (field: BatchField): BatchProblem => ({ productId: b.productId, field });
   if (!((toPrint[b.productId] ?? 0) > 0)) return bad('piece');
-  if (!Number.isFinite(b.minutes) || b.minutes < 1 || b.minutes > MAX_BATCH_MINUTES) return bad('minutes');
+  if (!Number.isInteger(b.minutes) || b.minutes < 1 || b.minutes > MAX_BATCH_MINUTES) return bad('minutes');
   const allowed = new Set(filamentIdsOf(b.productId));
   for (const [id, g] of Object.entries(b.grams)) {
     if (!allowed.has(id)) return bad('filament');

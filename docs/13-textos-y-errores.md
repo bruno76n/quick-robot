@@ -133,6 +133,13 @@ Un renglón por código de `12 §2`. Entre llaves, los parámetros de `details`.
 | `SUPPLY_NAME_EXISTS` | Ya existe “{name}”. |
 | `SUPPLY_IN_USE` | Está en {products} {products\|pieza\|piezas}. Quítalo de ellas primero. |
 | `SUPPLY_INSUFFICIENT` | Solo hay {available} disponibles. |
+| `SUPPLY_IN_USE` · `usedIn` | No se puede cambiar «Se usa en»: el insumo está en {products} {products\|pieza\|piezas} y en {orders} {orders\|pedido\|pedidos}. |
+| `SUPPLY_NOT_FOR_PIECES` | Ese insumo se usa en pedidos, no en piezas. Cambiar «Se usa en» o elegir otro. |
+| `SUPPLY_NOT_FOR_ORDERS` | Ese insumo se usa en piezas, no en pedidos. Cambiar «Se usa en» o elegir otro. |
+| `SUPPLY_REASON_REQUIRED` | Elegir la razón del ajuste. |
+| `ORDER_SUPPLY_INVALID` | Revisar la cantidad del insumo: debe ser mayor que cero. |
+| `ORDER_SUPPLY_INVALID` · `duplicate` | Ese insumo ya está en el pedido. |
+| `BATCH_INVALID` | Revisar el tiempo y los gramos del laminador: el tiempo debe ser mayor que cero y los gramos no pueden ser negativos. |
 | `COUNT_UNCHANGED` | El conteo coincide con el total actual. |
 | `PRINTER_HAS_QUEUE` | No se puede eliminar: {name} tiene {jobs} {jobs\|trabajo\|trabajos} en cola. Primero terminarlos o reasignarlos. |
 | `PRINT_RUN_LOCKED` · `order_history` | Este registro se creó solo al terminar un pedido. Se conserva como historial. |
@@ -170,6 +177,7 @@ Se muestran cuando la aplicación completa no puede seguir (`15 §5`). Cada una 
 | Código | Texto |
 |---|---|
 | `STOCK_SHORT` | Faltaron {missing} {missing\|pieza\|piezas} en existencias; esas se imprimen. |
+| `BATCH_DISCARDED` | Las piezas por imprimir de {name} cambiaron de {from} a {to}: se quitaron el tiempo y los gramos del laminador. |
 | `FILAMENT_SHORTFALL` | Faltaron {missingGrams} de {name}; se descontó lo que había. |
 | `ORDER_WAITING_OTHER_PRINTERS` | Trabajo terminado. El pedido #{orderNumber} aún tiene trabajos en {printerNames}. |
 | `PRODUCTS_MISSING` | Algunas piezas ya no existen en el catálogo y no se cargaron. |

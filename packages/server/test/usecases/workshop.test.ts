@@ -62,10 +62,10 @@ describe('suppliers and supplies', () => {
 
   it('use, waste and count; insufficient and unchanged count', async () => {
     expect(data(await h.call('POST', `/api/v1/supplies/${supply}/movements`, { body: { kind: 'use', mode: 'delta', value: 7, on: '2026-11-01' } }))).toMatchObject({ stock: 93 });
-    expect(data(await h.call('POST', `/api/v1/supplies/${supply}/movements`, { body: { kind: 'adjustment', mode: 'count', value: 90, on: '2026-11-01' } }))).toMatchObject({ stock: 90 });
-    expect((await h.call('POST', `/api/v1/supplies/${supply}/movements`, { body: { kind: 'adjustment', mode: 'count', value: 90, on: '2026-11-01' } })).json.code).toBe('COUNT_UNCHANGED');
+    expect(data(await h.call('POST', `/api/v1/supplies/${supply}/movements`, { body: { kind: 'adjustment', mode: 'count', value: 90, on: '2026-11-01', reason: 'count' } }))).toMatchObject({ stock: 90 });
+    expect((await h.call('POST', `/api/v1/supplies/${supply}/movements`, { body: { kind: 'adjustment', mode: 'count', value: 90, on: '2026-11-01', reason: 'count' } })).json.code).toBe('COUNT_UNCHANGED');
     expect((await h.call('POST', `/api/v1/supplies/${supply}/movements`, { body: { kind: 'waste', mode: 'delta', value: 91, on: '2026-11-01' } })).json).toMatchObject({ code: 'SUPPLY_INSUFFICIENT', details: { available: 90 } });
-    expect(data(await h.call('POST', `/api/v1/supplies/${supply}/movements`, { body: { kind: 'adjustment', mode: 'count', value: 8, on: '2026-11-01' } }))).toMatchObject({ stock: 8, status: 'low' });
+    expect(data(await h.call('POST', `/api/v1/supplies/${supply}/movements`, { body: { kind: 'adjustment', mode: 'count', value: 8, on: '2026-11-01', reason: 'count' } }))).toMatchObject({ stock: 8, status: 'low' });
   });
 
   it('deleting the supplier keeps the link hidden; restoring shows it again', async () => {

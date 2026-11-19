@@ -122,6 +122,46 @@ function normalizeRonda4(tables: Record<string, Record<string, unknown>[]>) {
   check('catalog_item', 'spoolTareGrams', (v) => v >= 0);
 }
 
+/**
+ * Ronda 5 columns and table (docs/05, migration 0009). Backups made before them import as they are: no batches, supplies "Piezas",
+ * no supplies in orders. What is there must be valid, or the file is refused before anything is written: minutes 1–100,000, grams 0–100,000,
+ * a piece or filament that is not in the file, a supply of the order that is not in the file or repeated, a quantity ≤ 0.
+ */
+function normalizeRonda5(tables: Record<string, Record<string, unknown>[]>) {
+  const idsOf = (name: string) => new Set((tables[name] ?? []).map((r) => r.id));
+  const products = idsOf('product');
+  const filaments = idsOf('filament');
+  const supplies = idsOf('supply');
+  const orders = idsOf('order');
+  for (const [i, r] of (tables.supply ?? []).entries()) if (r.usedIn !== undefined && r.usedIn !== 'piece' && r.usedIn !== 'order') throw invalid(`value:supply.usedIn#${i}`);
+  for (const [i, r] of (tables.supply_movement ?? []).entries()) {
+    if (r.reason !== undefined && r.reason !== null && !['unregistered_use', 'count', 'lost', 'other'].includes(r.reason as string)) throw invalid(`value:supply_movement.reason#${i}`);
+  }
+  for (const [i, r] of (tables.sale ?? []).entries()) {
+    const v = r.orderSuppliesCostCents;
+    if (v !== undefined && v !== null && !(isInt(v) && (v as number) >= 0)) throw invalid(`value:sale.orderSuppliesCostCents#${i}`);
+  }
+  for (const [i, r] of (tables.line_item ?? []).entries()) {
+    const b = r.printBatches;
+    if (b === undefined || b === null) continue;
+    if (!Array.isArray(b)) throw invalid(`batch#${i}`);
+    for (const x of b as Record<string, unknown>[]) {
+      const grams = x?.grams as Record<string, unknown> | undefined;
+      const ok = x && typeof x === 'object' && products.has(x.productId) && isInt(x.n) && (x.n as number) >= 1 && isInt(x.minutes) && (x.minutes as number) >= 1 && (x.minutes as number) <= 100_000
+        && grams && typeof grams === 'object' && !Array.isArray(grams)
+        && Object.entries(grams).every(([f, g]) => filaments.has(f) && typeof g === 'number' && Number.isFinite(g) && g >= 0 && g <= 100_000);
+      if (!ok) throw invalid(`batch#${i}`);
+    }
+  }
+  const seen = new Set<string>();
+  for (const [i, r] of (tables.order_supply ?? []).entries()) {
+    const key = `${String(r.orderId)}|${String(r.supplyId)}`;
+    const q = Number(r.quantity);
+    if (!orders.has(r.orderId) || !supplies.has(r.supplyId) || seen.has(key) || !(q > 0) || !isInt(r.unitCostCents) || (r.unitCostCents as number) < 0) throw invalid(`order-supply#${i}`);
+    seen.add(key);
+  }
+}
+
 export interface ImportResult { format: 'workspace' | 'mockup-v7'; counts: Record<string, number>; differences: string[]; notes: string[]; backupId: string | null }
 
 function parse(bytes: Uint8Array): unknown {
@@ -139,6 +179,7 @@ export async function importWorkspace(deps: Deps, ctx: Ctx, bytes: Uint8Array, o
     const valid = validateTables(r.data.tables);
     if (valid.product) normalizeImportedProducts(valid.product);
     normalizeRonda4(valid);
+    normalizeRonda5(valid);
     // New ids for every row, with every reference remapped (columns and ids inside JSON: parts, fromStock, stockReserved):
     // the file can be restored in place or loaded into another business of the same database.
     const ids = new Map<string, string>();

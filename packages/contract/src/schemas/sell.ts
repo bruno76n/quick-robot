@@ -14,10 +14,20 @@ export const customerInput = z.object({ name, type: short.min(1), phone: short.o
 export const customerPatch = customerInput.partial();
 
 // ---------- Line items ----------
+/**
+ * The slicer's time and grams of the plate of one piece (ronda-5 §2.1). Shape only: the ranges are checked by core
+ * (`validateBatch`) so each wrong field answers BATCH_INVALID with its `field`.
+ */
+export const printBatchInput = z.object({
+  productId: id, minutes: z.number().finite(),
+  grams: z.array(z.object({ filamentId: id, grams: z.number().finite() })).max(LIMITS.filamentsPerProduct),
+}).strict();
+const printBatches = z.array(printBatchInput).max(LIMITS.itemsPerDocument);
+
 /** What the interface sends; name, list, cost and parts are the server's photo of the moment (docs/12 §3). */
 export const lineItemInput = z.object({
   kind: z.enum(['piece', 'set']), productId: id.optional(), collectionId: id.optional(), qty,
-  priceCents: cents(LIMITS.unitPriceCents), fromStock: fromStock.optional(),
+  priceCents: cents(LIMITS.unitPriceCents), fromStock: fromStock.optional(), printBatches: printBatches.optional(),
 }).refine((x) => (x.kind === 'piece' ? !!x.productId : !!x.collectionId), { path: ['productId'], message: 'required' });
 const items = z.array(lineItemInput).max(LIMITS.itemsPerDocument);
 
@@ -34,7 +44,12 @@ export const orderQuery = pageQuery.extend({
   status: z.union([z.enum(ORDER_STATUSES), z.array(z.enum(ORDER_STATUSES))]).optional(),
   view: z.enum(['board', 'list', 'calendar']).optional(), month: z.string().regex(/^\d{4}-\d{2}$/).optional(), customerId: id.optional(),
 });
-const orderBase = { customerId: id.nullable().optional(), channelId: id, createdOn: calendarDate, dueOn: calendarDate, note: note.optional(), items, depositCents: cents().optional() };
+/** Supplies spent on the order as a whole (ronda-5 §2.7). Shape only: quantity rules answer ORDER_SUPPLY_INVALID. */
+export const orderSupplyInput = z.object({ supplyId: id, quantity: z.number().finite() }).strict();
+const orderBase = {
+  customerId: id.nullable().optional(), channelId: id, createdOn: calendarDate, dueOn: calendarDate, note: note.optional(), items, depositCents: cents().optional(),
+  supplies: z.array(orderSupplyInput).max(LIMITS.itemsPerDocument).optional(),
+};
 export const orderInput = z.object({ ...orderBase, accepted: z.boolean() });
 export const orderUpdateInput = z.object(orderBase);
 export const assignmentsInput = z.object({ assignments: z.array(z.object({ lineItemId: id, printerId: id })).max(LIMITS.itemsPerDocument) });
@@ -45,6 +60,8 @@ export const startProductionInput = z.object({
     startSpools: z.array(z.object({ filamentId: id, spoolId: id })).max(LIMITS.filamentsPerProduct).optional(),
   })).max(LIMITS.itemsPerDocument),
   deductFilament: z.boolean(),
+  /** Puts, fixes or removes (`[]`) the slicer's batches of those items before planning (ronda-5 §4). */
+  batches: z.array(z.object({ lineItemId: id, printBatches })).max(LIMITS.itemsPerDocument).optional(),
 });
 export const deliverInput = z.object({ on: calendarDate, collectCents: cents().optional(), note: note.optional() });
 export const cancelInput = z.object({ reason: note, refundCents: cents().optional() });
@@ -72,6 +89,8 @@ export type EnableStockInput = z.infer<typeof enableStockInput>;
 export type AdjustStockInput = z.infer<typeof adjustStockInput>;
 export type CustomerInput = z.infer<typeof customerInput>;
 export type CustomerPatch = z.infer<typeof customerPatch>;
+export type PrintBatchInput = z.infer<typeof printBatchInput>;
+export type OrderSupplyInput = z.infer<typeof orderSupplyInput>;
 export type LineItemInput = z.infer<typeof lineItemInput>;
 export type SaleInput = z.infer<typeof saleInput>;
 export type SalePatch = z.infer<typeof salePatch>;
