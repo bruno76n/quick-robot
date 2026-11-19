@@ -115,15 +115,13 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
   const staleKey = C.rows.flatMap((r) => r.stale.map((x) => `${r.i}:${x.productId}`)).join(',');
   useEffect(() => {
     if (!staleKey) return;
-    const notices: string[] = [];
+    const stale = C.rows.flatMap((r) => r.stale.map((x) => ({ i: r.i, ...x })));
+    const notices = stale.filter((x) => x.to > 0).map((x) => t('warnings.BATCH_DISCARDED', { name: defs.pieces.get(x.productId)?.name ?? '', from: x.from, to: x.to }));
     setB((b) => ({ ...b, lines: b.lines.map((l, i) => {
-      const r = C.rows.find((x) => x.i === i);
-      if (!r?.stale.length) return l;
+      const mine = stale.filter((x) => x.i === i);
+      if (!mine.length) return l;
       const rest = { ...(l.batches ?? {}) };
-      for (const x of r.stale) {
-        delete rest[x.productId];
-        if (x.to > 0) notices.push(t('warnings.BATCH_DISCARDED', { name: defs.pieces.get(x.productId)?.name ?? '', from: x.from, to: x.to }));
-      }
+      for (const x of mine) delete rest[x.productId];
       return { ...l, batches: rest };
     }) }));
     if (notices.length) toast(notices.join(' '));

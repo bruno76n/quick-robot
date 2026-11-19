@@ -6,7 +6,7 @@ import { Icon } from '../../components/Icon';
 import { Pill, Swatch } from '../../components/Pill';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
-import { grams, money2d, number1 } from '../../lib/format';
+import { grams, money2d, number1, pct } from '../../lib/format';
 import { activeBatch, draftFromPiece, draftMinutes, timeText, type BatchDraft } from './batch';
 import type { PieceDef } from './calc';
 
@@ -28,7 +28,7 @@ export function BatchBox({ piece, printN, draft, filaments, purgePct, failurePct
   const ownSum = t('screens.builder.batch.perPiece', { time: timeText(own.minutes), grams: grams(sumGrams(own.grams)) });
   const title = t('screens.builder.batch.title', { count: printN });
   const act = activeBatch(draft, printN, ids);
-  const zero = Boolean(draft) && !act;
+  const zero = Boolean(draft) && draft!.n === printN && !act;
   if (!piece.view) return null;
   if (!draft) {
     return (
@@ -54,7 +54,7 @@ export function BatchBox({ piece, printN, draft, filaments, purgePct, failurePct
   const eachOwn = t('screens.builder.batch.perPiece', { time: timeText(Math.round(own.minutes / printN)), grams: `${number1(sumGrams(own.grams) / printN)} g` });
   const eachMine = t('screens.builder.batch.perPiece', { time: timeText(Math.round(mine.minutes / printN)), grams: `${number1(sumGrams(mine.grams) / printN)} g` });
   const f = (k: 'M' | 'L' | 'Q' | 'E' | 'F') => [money2d(cp[k]), money2d(cost[k])] as const;
-  const rows: [string, readonly [string, string]][] = [[B.filament, f('M')], [B.power, f('L')], [B.machine, f('Q')], [B.extras, f('E')], [t('screens.builder.batch.failures', { pct: number1(failurePct) }), f('F')]];
+  const rows: [string, readonly [string, string]][] = [[B.filament, f('M')], [B.power, f('L')], [B.machine, f('Q')], [B.extras, f('E')], [t('screens.builder.batch.failures', { pct: pct(failurePct) }), f('F')]];
   return (
     <div className="lote open" data-testid="batch-box">
       <div className="lote-xh"><b>{title}</b><Pill tone="info">{B.fromSlicer}</Pill></div>
@@ -89,7 +89,7 @@ export function BatchBox({ piece, printN, draft, filaments, purgePct, failurePct
         </table>
       </div>
       {zero ? <p className="note warn" role="status">{B.zeroTime}</p> : null}
-      <div className="lote-f"><small className="meta">{t('screens.builder.batch.purgeNote', { pct: number1(purgePct) })}</small>
+      <div className="lote-f"><small className="meta">{t('screens.builder.batch.purgeNote', { pct: pct(purgePct) })}</small>
         <span>{act ? <button type="button" className="link" onClick={() => setOpen(false)}>{es.common.close}</button> : null}{' '}
           <button type="button" className="link" data-testid="batch-reset" onClick={() => { onChange(null); setOpen(false); }}>{B.usePiece}</button></span></div>
     </div>
