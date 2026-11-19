@@ -53,6 +53,7 @@ export const ERRORS = {
   COUNT_UNCHANGED: 422,
   PRINTER_HAS_QUEUE: 409,
   PRINT_RUN_LOCKED: 409,
+  PRINT_RUN_NOT_FAILED: 422,
   CONFIRMATION_REQUIRED: 422,
   IMPORT_INVALID_FILE: 422,
   IMPORT_UNSUPPORTED_VERSION: 422,
@@ -79,7 +80,7 @@ export const ERROR_DETAILS: Record<ErrorCode, readonly string[]> = {
   REFERENCE_COST_REQUIRED: [], SUPPLY_NAME_EXISTS: ['name'], SUPPLY_IN_USE: ['products', 'orders'],
   SUPPLY_INSUFFICIENT: ['available'], SUPPLY_NOT_FOR_PIECES: ['supplyId'], SUPPLY_NOT_FOR_ORDERS: ['supplyId'], SUPPLY_REASON_REQUIRED: [],
   BATCH_INVALID: ['productId', 'field'], ORDER_SUPPLY_INVALID: ['supplyId', 'field'], COUNT_UNCHANGED: [], PRINTER_HAS_QUEUE: ['name', 'jobs'],
-  PRINT_RUN_LOCKED: ['reason', 'pieces'], CONFIRMATION_REQUIRED: [], IMPORT_INVALID_FILE: ['reason'],
+  PRINT_RUN_LOCKED: ['reason', 'pieces'], PRINT_RUN_NOT_FAILED: ['runId'], CONFIRMATION_REQUIRED: [], IMPORT_INVALID_FILE: ['reason'],
   IMPORT_UNSUPPORTED_VERSION: ['found', 'supported'],
 };
 

@@ -18,7 +18,7 @@ async function statsOf(ex: Executor, ctx: Ctx, customerId?: string) {
   const sales = await listSales(ex, ctx, customerId ? { customerId } : {});
   const oc = await childrenOf(ex, ctx, 'order', orders.map((o) => o.id));
   const sc = await childrenOf(ex, ctx, 'sale', sales.map((s) => s.id));
-  const od = orders.map((o) => ({ row: o, data: orderData(o, oc.items(o.id), oc.payments(o.id), commissionOf(channels, o.channelId)) }));
+  const od = orders.map((o) => ({ row: o, data: orderData(o, oc.items(o.id), oc.payments(o.id), commissionOf(channels, o.channelId), oc.supplies(o.id), oc.failures(o.id)) }));
   const sd = sales.map((s) => ({ row: s, data: { ...saleData(s, sc.items(s.id), sc.payments(s.id), commissionOf(channels, s.channelId)), on: s.on } }));
   const of = (id: string) => customerStats(od.filter((o) => o.row.customerId === id).map((o) => o.data), sd.filter((s) => s.row.customerId === id).map((s) => s.data));
   return { of, od, sd, oc, sc };

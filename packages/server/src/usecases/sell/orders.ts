@@ -4,7 +4,7 @@ import {
   type StartProductionInput, type Warning,
 } from '@app/contract';
 import {
-  activeBatch, allowedFrom, isActive, itemMaterial, itemToPrint, itemToPrintCount, nextStep, orderCommission, orderCost, orderOwed, orderPaid, orderProfit, orderTotal,
+  activeBatch, allowedFrom, isActive, itemMaterial, itemToPrint, itemToPrintCount, nextStep, orderCommission, orderCost, orderFailureExcess, orderFailureReserve, orderOwed, orderPaid, orderProfit, orderTotal,
   planDelivery, planReady, printRunEffects, reserveForOrder, type OrderStatus, type OrderStep,
 } from '@app/core';
 import {
@@ -31,7 +31,7 @@ async function load(tx: Executor, ctx: Ctx, id: string, opts: { deleted?: boolea
   const o = await getOrder(tx, ctx, id, { ...opts, forUpdate: true });
   if (!o) throw notFound('order');
   const ch = await childrenOf(tx, ctx, 'order', [id]);
-  return { o, items: ch.items(id), payments: ch.payments(id), supplies: ch.supplies(id) };
+  return { o, items: ch.items(id), payments: ch.payments(id), supplies: ch.supplies(id), failures: ch.failures(id) };
 }
 
 const materialOf = (items: readonly LineItemRow[], products: Awaited<ReturnType<typeof listProducts>>) => {
@@ -60,7 +60,7 @@ export async function orderList(deps: Deps, ex: Executor, ctx: Ctx, f: { statuse
   const queues = await queueViews(ex, ctx, {}, deps.clock.now());
   const printerNames = new Map((await listPrinters(ex, ctx)).map((p) => [p.id, p.name]));
   const all = rows.map((o) => {
-    const d = orderData(o, ch.items(o.id), ch.payments(o.id), commissionOf(channels, o.channelId), ch.supplies(o.id));
+    const d = orderData(o, ch.items(o.id), ch.payments(o.id), commissionOf(channels, o.channelId), ch.supplies(o.id), ch.failures(o.id));
     const jobs = [...queues].flatMap(([printerId, list]) => list.filter((q) => q.orderId === o.id).map((q) => ({ ...q, printerId, printerName: printerNames.get(printerId) ?? '' })));
     const toPrint = d.items.reduce((a, it) => a + itemToPrintCount(it), 0);
     const pieces = d.items.reduce((a, it) => a + (it.kind === 'set' ? (it.parts ?? []).reduce((x, p) => x + p.qty, 0) * it.qty : it.qty), 0);
@@ -89,7 +89,7 @@ export async function orderDetail(deps: Deps, ex: Executor, ctx: Ctx, id: string
   if (!o) throw notFound('order');
   const channels = await listChannels(ex, ctx);
   const ch = await childrenOf(ex, ctx, 'order', [id]);
-  const d = orderData(o, ch.items(id), ch.payments(id), commissionOf(channels, o.channelId), ch.supplies(id));
+  const d = orderData(o, ch.items(id), ch.payments(id), commissionOf(channels, o.channelId), ch.supplies(id), ch.failures(id));
   const customer = await getCustomer(ex, ctx, o.customerId) ?? null;
   const products = await listProducts(ex, ctx);
   const printers = new Map((await listPrinters(ex, ctx)).map((p) => [p.id, p.name]));
@@ -116,6 +116,8 @@ export async function orderDetail(deps: Deps, ex: Executor, ctx: Ctx, id: string
     payments: ch.payments(id).map((p) => ({ id: p.id, on: p.on, amountCents: p.amountCents, note: p.note })),
     supplies: await orderSuppliesView(ex, ctx, ch.supplies(id)),
     suppliesCostCents: ch.supplies(id).reduce((a, r) => a + Math.round(r.quantity * r.unitCostCents), 0),
+    failures: ch.failures(id).rows.map((r) => ({ runId: r.id, on: r.on, lossCents: r.lossCents })),
+    failureReserveCents: cents(orderFailureReserve(d)), failureExcessCents: cents(orderFailureExcess(d)),
     totals: { totalCents: cents(orderTotal(d)), commissionCents: cents(orderCommission(d)), costCents: cents(orderCost(d)), profitCents: cents(orderProfit(d)), paidCents: cents(orderPaid(d)), owedCents: cents(orderOwed(d)) },
     queue: [...queues].flatMap(([printerId, list]) => list.map((q) => ({ ...q, printerId, printerName: printers.get(printerId) ?? '' }))),
     material: { needs: Object.entries(mat).map(([filamentId, grams]) => ({ filamentId, grams: Math.round(grams * 10) / 10 })), shortfall: (warn?.details?.items as unknown[]) ?? [] },
@@ -322,16 +324,17 @@ export async function markOrderReady(deps: Deps, ctx: Ctx, id: string) {
 /** Delivery: final payment, the sale is created with a copy of the items, reserved pieces leave stock. */
 export async function deliverOrder(deps: Deps, ctx: Ctx, id: string, input: DeliverInput) {
   const saleId = await transaction(deps.db, async (tx) => {
-    const { o, items, payments, supplies } = await load(tx, ctx, id);
+    const { o, items, payments, supplies, failures } = await load(tx, ctx, id);
     assertState(o, 'deliver', items);
-    const d = orderData(o, items, payments, 0, supplies);
+    const d = orderData(o, items, payments, 0, supplies, failures);
     const owed = cents(orderOwed(d));
     const collect = input.collectCents ?? owed;
     if (collect > owed) throw new BusinessError('PAYMENT_EXCEEDS_BALANCE', { balanceCents: owed });
     if (collect > 0) await insertPayments(tx, ctx, [{ id: deps.ids.next(), parentKind: 'order', parentId: id, on: input.on, amountCents: collect, note: 'Al entregar' }]);
     await updateOrder(tx, ctx, id, { status: 'delivered', deliveredOn: input.on });
     const saleId = deps.ids.next();
-    await insertSale(tx, ctx, { id: saleId, on: input.on, channelId: o.channelId, customerId: o.customerId, orderId: o.id, note: input.note?.trim() || `Pedido #${o.number}`, orderSuppliesCostCents: supplies.reduce((a, r) => a + Math.round(r.quantity * r.unitCostCents), 0) });
+    await insertSale(tx, ctx, { id: saleId, on: input.on, channelId: o.channelId, customerId: o.customerId, orderId: o.id, note: input.note?.trim() || `Pedido #${o.number}`, orderSuppliesCostCents: supplies.reduce((a, r) => a + Math.round(r.quantity * r.unitCostCents), 0),
+      failureReserveCents: cents(orderFailureReserve(d)), failureCostCents: cents(orderFailureExcess(d)) });
     await insertLineItems(tx, ctx, items.map((it) => ({
       id: deps.ids.next(), parentKind: 'sale', parentId: saleId, position: it.position, kind: it.kind, productId: it.productId, collectionId: it.collectionId, name: it.name,
       qty: it.qty, priceCents: it.priceCents, listCents: it.listCents, costCents: it.costCents, extrasCents: it.extrasCents, parts: it.parts, printerId: null, fromStock: null, printBatches: null,

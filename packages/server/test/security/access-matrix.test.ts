@@ -81,6 +81,7 @@ const SAMPLES: Record<string, { path: () => string; body?: () => unknown }> = {
   'POST /api/v1/printers/:id/queue/:entryId/finish': { path: () => `/api/v1/printers/${s.b.queue.printerId}/queue/${s.b.queue.entryId}/finish` },
   'GET /api/v1/print-runs/:id': { path: () => `/api/v1/print-runs/${s.b.printRun}` },
   'DELETE /api/v1/print-runs/:id': { path: () => `/api/v1/print-runs/${s.b.printRun}` },
+  'POST /api/v1/print-runs/:id/order': { path: () => `/api/v1/print-runs/${s.b.printRun}/order`, body: () => ({ orderId: null }) },
   'PATCH /api/v1/expenses/:id': { path: () => `/api/v1/expenses/${s.b.expense}`, body: () => ({ on: '2026-11-01', concept: 'x', category: 'Otros', amountCents: 1, recurring: false }) },
   'DELETE /api/v1/expenses/:id': { path: () => `/api/v1/expenses/${s.b.expense}` },
   'POST /api/v1/expenses/:id/restore': { path: () => `/api/v1/expenses/${s.b.expense}/restore` },
@@ -105,6 +106,9 @@ const BODY_REFS: { method: string; path: () => string; body: () => unknown }[] =
   { method: 'POST', path: () => '/api/v1/print-runs', body: () => ({ on: '2026-11-01', productId: first(s.b.product), qty: 1, result: 'ok', hours: 1, reason: 'stock', filaments: [] }) },
   { method: 'POST', path: () => '/api/v1/print-runs', body: () => ({ on: '2026-11-01', productId: first(s.a.product), qty: 1, printerId: first(s.b.printer), result: 'ok', hours: 1, reason: 'stock', filaments: [] }) },
   { method: 'POST', path: () => '/api/v1/print-runs', body: () => ({ on: '2026-11-01', text: 'x', qty: 1, result: 'ok', hours: 1, reason: 'test', filaments: [{ filamentId: first(s.b.filament), grams: 1 }] }) },
+  // Ronda 6: a failed print charged to an order of B, and a print of B or A linked to an order of the other business.
+  { method: 'POST', path: () => '/api/v1/print-runs', body: () => ({ on: '2026-11-01', productId: first(s.a.product), qty: 1, result: 'fail', hours: 1, reason: 'order', orderId: s.b.order[6], filaments: [] }) },
+  { method: 'POST', path: () => `/api/v1/print-runs/${s.a.printRun}/order`, body: () => ({ orderId: s.b.order[6] }) },
   { method: 'POST', path: () => `/api/v1/orders/${s.a.order[5]}/start-production`, body: () => ({ assignments: [{ lineItemId: s.a.sale, printerId: first(s.b.printer) }], deductFilament: false }) },
 ];
 

@@ -51,6 +51,7 @@ export const errors = {
   "COUNT_UNCHANGED": "El conteo coincide con el total actual.",
   "PRINTER_HAS_QUEUE": "No se puede eliminar: {name} tiene {jobs} {jobs|trabajo|trabajos} en cola. Primero terminarlos o reasignarlos.",
   "PRINT_RUN_LOCKED": "Este registro se creó solo al terminar un pedido. Se conserva como historial.",
+  "PRINT_RUN_NOT_FAILED": "Solo una impresión fallida se puede ligar a un pedido.",
   "CUSTOMER_NAME_EXISTS": "Ya existe un cliente llamado “{name}”. Cambiar el nombre o editar el cliente existente.",
   "CUSTOMER_HAS_HISTORY": "Ese cliente tiene pedidos o ventas y no se puede eliminar.",
   "CHANNEL_NAME_EXISTS": "Ya existe un canal llamado “{name}”.",
@@ -79,6 +80,7 @@ export const errorParts = {
   },
   "PRINT_RUN_LOCKED": {
     "order_history": "Este registro se creó solo al terminar un pedido. Se conserva como historial.",
+    "order_delivered": "Este fallo ya cuenta en el costo de un pedido entregado. Se conserva como historial.",
     "pieces_unavailable": "Esta impresión sumó {pieces} {pieces|pieza|piezas} a Existencias y ya no hay {pieces|esa pieza disponible|tantas disponibles}: se vendieron o están apartadas. Primero debe corregirse Existencias."
   },
   "IMPORT_INVALID_FILE": {

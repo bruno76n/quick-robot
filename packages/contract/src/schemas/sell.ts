@@ -76,7 +76,12 @@ export const printRunInput = z.object({
     /** Chosen spools (ronda-4 §2.5): grams with purge from each; without grams, all it has up to what is still needed. */
     spools: z.array(z.object({ spoolId: id, grams: grams(LIMITS.movementGrams).refine((g) => g > 0, { message: 'too_small' }).optional() })).max(LIMITS.spoolsPerFilament).optional(),
   })).max(LIMITS.filamentsPerProduct), photoFileId: id.nullable().optional(),
-}).refine((x) => x.reason === 'test' || !!x.productId, { path: ['productId'], message: 'required' });
+  /** Only a failed print for an order can be charged to one; null = "todavía no hay pedido" (ronda-6 §2.2). */
+  orderId: id.nullable().optional(),
+}).refine((x) => x.reason === 'test' || !!x.productId, { path: ['productId'], message: 'required' })
+  .refine((x) => !x.orderId || (x.result === 'fail' && x.reason === 'order'), { path: ['orderId'], message: 'invalid' });
+/** Links a failed print to an order, or lets it go (`null`) (ronda-6 §4). */
+export const linkPrintRunInput = z.object({ orderId: id.nullable() }).strict();
 
 // ---------- Expenses and reports ----------
 export const expenseQuery = pageQuery.extend({ from: calendarDate.optional(), to: calendarDate.optional(), category: short.optional() });
@@ -103,5 +108,6 @@ export type StartProductionInput = z.infer<typeof startProductionInput>;
 export type DeliverInput = z.infer<typeof deliverInput>;
 export type CancelInput = z.infer<typeof cancelInput>;
 export type PrintRunInput = z.infer<typeof printRunInput>;
+export type LinkPrintRunInput = z.infer<typeof linkPrintRunInput>;
 export type ExpenseInput = z.infer<typeof expenseInput>;
 export type OrderStatusValue = (typeof ORDER_STATUSES)[number];
