@@ -102,3 +102,36 @@ test('order detail and Poner en producción: batch mark, supplies row, fixing th
   await page.getByRole('tab', { name: 'Piezas' }).click();
   await expect(page.getByTestId('order-supplies-row')).toContainText('Cinta de empaque · 2 rollo');
 });
+
+test('Insumos: «Se usa en», filter, adjust with a reason; Gastos notice «¿Es un insumo?»', async ({ page, request }) => {
+  await api(request, server.url, 'POST', '/supplies', { name: 'Pegamento rápido', unit: 'frasco', costCents: 3800, minimum: 2, usedIn: 'order', initialStock: 7 });
+  await page.goto(`${server.url}/insumos`);
+  await expect(page.getByText('Renta, servicios, herramientas que duran y mantenimiento (aceite, lubricante, boquillas) no son insumos: van en Gastos.')).toBeVisible();
+  await page.getByRole('button', { name: /^Pedidos/ }).click();
+  const rows = page.getByTestId('supply-card');
+  await expect(rows.filter({ hasText: 'Pegamento rápido' })).toContainText('Pedidos');
+  await expect(rows.filter({ hasText: 'Argolla' })).toHaveCount(0);
+  await rows.filter({ hasText: 'Pegamento rápido' }).click();
+  const drawer = page.getByRole('complementary', { name: 'Detalle' });
+  await drawer.getByRole('button', { name: 'Ajustar existencias' }).click();
+  const dlg = page.getByRole('dialog');
+  await expect(dlg.getByRole('button', { name: 'Guardar ajuste' })).toBeDisabled();
+  await expect(dlg.getByTestId('adjust-diff')).toContainText('No hay diferencia');
+  await dlg.locator('input[name=n]').fill('5');
+  await expect(dlg.getByTestId('adjust-diff')).toContainText('Faltan 2 frasco: la existencia queda en 5.');
+  await dlg.getByRole('button', { name: 'Guardar ajuste' }).click();
+  await expect(page.locator('.toast')).toContainText('Elegir la razón del ajuste.');
+  await dlg.getByTestId('reason-unregistered_use').click();
+  await dlg.getByRole('button', { name: 'Guardar ajuste' }).click();
+  await expect(drawer).toContainText('Se usó sin registrarlo en un pedido');
+  const list = await api<{ items: { name: string; stock: number; costCents: number }[] }>(request, server.url, 'GET', '/supplies?pageSize=200');
+  expect(list.items.find((x) => x.name === 'Pegamento rápido')).toMatchObject({ stock: 5, costCents: 3800 });
+
+  await page.goto(`${server.url}/gastos`);
+  await page.getByRole('button', { name: 'Registrar gasto' }).first().click();
+  const g = page.getByRole('dialog');
+  await g.locator('input[name=concepto]').fill('pegamento RÁPIDO caja');
+  await expect(g.getByTestId('expense-is-supply')).toContainText('Pegamento rápido está en Insumos');
+  await g.locator('select[name=cat]').selectOption({ label: 'Herramientas' });
+  await expect(g.getByTestId('expense-example')).toContainText('se compran una vez y duran');
+});
