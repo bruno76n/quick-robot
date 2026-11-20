@@ -216,3 +216,4 @@ Es la última condición de la fase 4. Anota aquí, con fecha, lo que no se sien
 | Fecha | Qué pasó | Acción |
 |---|---|---|
 | 2026-11-14 | Rondas 2–4 traídas a la Mac; todo en verde (764 pruebas, 130 e2e); `.dmg` 0.5.0 compilado | Instalar 0.5.0 y usarlo una semana; confirmar las 7 decisiones de dinero e inventario |
+| 2026-11-19 | Rondas 5–6 en `main` (907 pruebas, 137 e2e); `.dmg` 0.6.0 compilado (`apps/desktop/out/`) | Copia de seguridad desde 0.5.0 antes de abrirlo (migraciones 0009 y 0010); revisar lo marcado en `informe-ronda5-d.md` e `informe-ronda6-d.md` |
