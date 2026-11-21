@@ -116,3 +116,11 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Cancelar con anticipo, cotizaciones, filamento sin pieza | C | terminada | [`mejoras/informe-ronda7-c.md`](mejoras/informe-ronda7-c.md): `cancelOrder` con anticipo y pérdida propuesta, cotizaciones (`/quotes`, aceptar en una transacción, variantes y productos nuevos), `logPrintRun` sin pieza, `GET /reports` con anticipos retenidos; casos 2.6a–b, 2.7a–b, 2.8a, 2.9a |
 | Pantallas | D | igual a la maqueta de la ronda 7 | [`mejoras/informe-ronda7-d.md`](mejoras/informe-ronda7-d.md): dividir insumo, corregir lo gastado, aviso de receta, Correcciones, Cotizaciones (lista, editor, aceptar), cancelar con anticipo, impresión sin pieza y Reportes; comparadas a 1440/820/390 (diferencias aceptadas en el informe) |
 | Revisión y flujos nuevos | E | terminada | [`mejoras/informe-ronda7-e.md`](mejoras/informe-ronda7-e.md): seguridad de lo nuevo (`security/ronda7.test.ts`), flujos de punta a punta de las fases D, textos y documentos. **Ronda 7 terminada** (resumen en el informe) |
+
+## Ronda 7 · ajuste (`mejoras/ronda-7-ajuste.md`)
+
+| Parte | Fase | Estado | Notas |
+|---|---|---|---|
+| Revisión, auditoría de costos y reglas | A | terminada | [`mejoras/informe-ronda7aj-a.md`](mejoras/informe-ronda7aj-a.md): `core/src/recalc.ts` (casos 2.1a–f), `frozen-costs.test.ts` (caso 2.2a) |
+| Recalcular lo gastado y `correctCost` | B | no iniciada | |
+| Pantallas | C | no iniciada | |
