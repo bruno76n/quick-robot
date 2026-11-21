@@ -122,3 +122,46 @@
     h.addEventListener('input', refresh); g.addEventListener('input', refresh);
   }
 })();
+
+/* ---- Ajuste de la ronda 7 · recalcular lo gastado y el interruptor del costo al dividir */
+(function () {
+  'use strict';
+  function put(root, k, t) { var el = root.querySelector('[data-o="' + k + '"]'); if (el) el.textContent = t; }
+
+  var tbl = document.querySelector('[data-rc-t]');
+  if (tbl) {
+    var apply = document.querySelector('[data-o="apply"]');
+    var refresh = function () {
+      var rows = tbl.querySelectorAll('[data-rc]'), on = 0;
+      for (var i = 0; i < rows.length; i++) {
+        var btn = rows[i].querySelector('[data-chk]'), sel = btn.getAttribute('aria-checked') === 'true';
+        var now = parseFloat(rows[i].getAttribute('data-now')), d = parseFloat(rows[i].getAttribute('data-d'));
+        put(rows[i], 'after', String(sel ? now - d : now));
+        rows[i].classList.toggle('off', !sel);
+        var det = document.querySelectorAll('[data-sup="' + btn.getAttribute('data-chk') + '"]');
+        for (var j = 0; j < det.length; j++) det[j].classList.toggle('off', !sel);
+        if (sel) on++;
+      }
+      apply.textContent = on === 0 ? 'Aplicar' : 'Aplicar a ' + on + (on === 1 ? ' insumo' : ' insumos');
+      if (on === 0) apply.setAttribute('aria-disabled', 'true'); else apply.removeAttribute('aria-disabled');
+    };
+    tbl.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-chk]'); if (!btn) return;
+      var sel = btn.getAttribute('aria-checked') !== 'true';
+      btn.setAttribute('aria-checked', sel ? 'true' : 'false');
+      btn.querySelector('.box').classList.toggle('on', sel);
+      refresh();
+    });
+  }
+
+  var cost = document.querySelector('[data-chk-cost]');
+  if (cost) {
+    cost.addEventListener('click', function () {
+      var sel = cost.getAttribute('aria-checked') !== 'true';
+      cost.setAttribute('aria-checked', sel ? 'true' : 'false');
+      cost.querySelector('.box').classList.toggle('on', sel);
+      document.querySelector('[data-o="cost-on"]').hidden = !sel;
+      document.querySelector('[data-o="cost-off"]').hidden = sel;
+    });
+  }
+})();
