@@ -119,6 +119,15 @@ El tiempo de trabajo de la persona **no entra**: el precio es libre.
 
 ---
 
+**Costo corregido (ronda 7, `ronda-7.md §2.1–2.3`).** El costo de un artículo de pedido o de venta solo cambia por una **corrección explícita**; la parte de insumos `E` se cambia por lo realmente gastado y lo demás (M, L, Q, extras y la reserva por fallos) se conserva. El original queda guardado en `cost_revision`. Precio, comisión, descuento y cobros no cambian.
+
+```
+E_nuevo     = Σ cantidad_real_i × costo_unitario(insumo_i) / piezas
+COSTO_nuevo = COSTO_antes + (E_nuevo − E_antes) / (1 − fallos/100)
+```
+
+> Caso 2.2a — Llavero de taza: M + L + Q = $2.94, fallos 5 %. Pedido #7, 50 piezas a $15, entregado. Antes: 1 «Llavero (paquete)» a $0.44 → (2.94 + 0.44)/0.95 = **3.5579** → costo **$177.89**, ganancia **$572.11**. Real: 100 argollas y 50 cadenas a $0.22 = $33.00 → **3.7895** → costo **$189.47**, ganancia **$560.53** (**−$11.58**). Pedido #5 (20 argollas y 20 cadenas = $0.44 por pieza): sin cambio.
+
 ## 3. Precios
 
 ```
@@ -255,6 +264,22 @@ orderCost          = artículos + insumos del pedido + exceso
 > Caso 7.4a — Pedido #10: placa a $150, costo de la pieza 17.9684 (= 17.07 / 0.95). Reserva **0.8984**. Con el fallo 2.1a: exceso **16.1716**; ganancia **132.0316 → 115.86** (77.2 %); precio mínimo con 30 % **$26 → $49**.
 > Caso 7.4b — Pedido #9 (costo 147.2032, ganancia 927.7968): reserva **7.3602**. Un fallo de tacita (5.6316): exceso 0, ganancia **927.80**. Dos (11.2632): exceso **3.9030**, ganancia **923.89**.
 
+**Cancelar con anticipo (ronda 7, `ronda-7.md §2.6`).** Si `pagado > 0` se elige qué pasó con ese dinero: *Se devolvió todo* (reembolso = pagado), *Me lo quedé* (0) o *Devolví una parte* (entre 0 y pagado). `retenido = pagado − reembolso` es un ingreso del negocio sin costo, con la fecha de la cancelación; no es una venta (no cuenta en rankings, «vendidas» ni margen de productos) y no lleva comisión. Si el pedido descontó filamento y no registró impresiones, se propone una **pérdida** = filamento con purga + luz + máquina (§2.1 de la ronda 6) que cuenta como pérdida sin pedido.
+
+```
+efecto en la ganancia = retenido − pérdida
+ganancia neta = (ventas + anticipos retenidos − costos) − gastos − pérdidas sin pedido
+margen neto   = ganancia neta ÷ (ventas + anticipos retenidos)
+```
+
+> Caso 7.5a — Pedido #11 de $500, anticipo $200, 30 g de PLA Blanco y 2.5 h descontados: pérdida **$17.07**. Devolviendo $80: retenido **$120.00**, efecto **$102.93**. Todo devuelto: **−$17.07**. Me lo quedé: **$182.93**.
+> Caso 7.5b — Ventas $6,270, ganancia bruta de ventas $5,077, gastos $2,707, fallos sin pedido $38.10 y el pedido #11: bruta 5,077 + 120 = **$5,197**; pérdidas sin pedido 38.10 + 17.07 = **$55.17**; neta **$2,434.83**; margen **38.1 %**.
+
+**Cotizaciones (ronda 7, `ronda-7.md §2.7`).** Una cotización no es un pedido: no aparta existencias, no entra a colas, Compras ni Reportes, no gasta filamento y tiene folio propio `C-n`. Su costo es la fórmula de §2 con los precios de hoy; el filamento, las horas, la cantidad y el precio de un artículo se cambian solo para la cotización. «Comparar colores» da el costo y el precio mínimo (redondeado hacia arriba con el margen mínimo) con cada filamento; las horas por color las escribe la persona. Al aceptarla se crea un pedido *Aceptado*; un artículo con otro filamento u horas se guarda como variante y una pieza estimada como producto nuevo.
+
+> Caso 7.6a — Llavero robot (18 g de PLA, 2 argollas y 1 cadena = $0.66; kWh $3, purga 5 %, fallos 5 %, A1 mini): blanco 1.5 h **$11.4758** (mínimo $17) · negro 1.8 h **$12.7168** ($19) · amarillo 1.6 h **$11.8895** ($17).
+> Caso 7.6b — Cotización C-5: 2 llaveros de taza a $15 (costo 3.7895) y 1 robot en negro a $30: total **$60.00**, costo **$20.2958**, ganancia **$39.7042** (66.2 %). Con el robot en blanco: costo $19.0547, ganancia $40.9453.
+
 **Terminar un trabajo de la cola** (botón en Impresoras): saca la entrada de esa impresora y arranca la siguiente. Si el pedido ya **no tiene nada pendiente en ninguna impresora**, se ejecuta *Marcar listo* automáticamente; si aún le falta otra impresora, solo se avisa.
 
 Atajo: si **todo** el pedido sale de Existencias (nada por imprimir), "Aceptado" pasa directo a "Listo".
@@ -280,6 +305,11 @@ Un registro dice: pieza, cantidad, impresora, resultado (`bien` / `fallo`), hora
 - Un registro `fallo` guarda su **pérdida** (costo real, §2) y, con motivo `pedido`, puede ligarse a un pedido (§7) o quedar «todavía no hay pedido». Los fallos anteriores a la ronda 6 no tienen pérdida y no cuentan.
 - **Se puede deshacer** un registro (devuelve filamento e insumos, quita las piezas que sumó, resta las horas) **salvo** que esas piezas ya se vendieron o apartaron, o que sea de motivo `pedido` (se conserva como historial).
 
+- **Sin pieza (ronda 7, `ronda-7.md §2.8`).** Un registro puede ser *Sin pieza*: nombre libre y tipo `prueba`, `desperdicio` o `fallo`. Descuenta filamento y suma horas como cualquier registro, no toca Existencias ni insumos y guarda su **pérdida** completa (§2.1 de la ronda 6). Se carga a un pedido no entregado ni cancelado (la reserva por fallos cubre primero, §7) o queda sin pedido (resta a la ganancia neta); se puede ligar, cambiar o desligar.
+
+> Caso 8.1 — «Llavero robot, prueba en blanco»: 18 g de PLA Blanco, 1.5 h → M 7.182 · L 0.36 · Q 2.70 → pérdida **$10.242**. Ligada al pedido #12 (costo $20.2958): reserva **$1.0148**, exceso **$9.2272**, ganancia **$39.7042 → $30.477**. Sin pedido: resta **$10.24** a la ganancia neta.
+> Caso 8.2 — Un rollo de 1,000 g a $166 sube el valor del inventario $166.00 y no cambia la ganancia; perder 18 g sin horas cuesta 18 × 0.166 × 1.05 = **$3.1374**.
+
 ---
 
 ## 9. Insumos y compras
@@ -298,6 +328,16 @@ Un registro dice: pieza, cantidad, impresora, resultado (`bien` / `fallo`), hora
 > Caso 2.9a — Cola loca con 7 frascos; se cuentan 5: `adjustment` de **−2** con razón `unregistered_use`, existencia **5**, costo **$38.00**. Con 7 no se registra nada; con 4.5 → −2.5.
 
 > Caso 9.1 — Insumo con mínimo 30 y stock 12 → entra a Compras, cantidad = ceil(60 − 12) = **48**. Con costo $0.50 → estimado **$24**. Si el stock fuera 31, no entra.
+
+**Dividir un insumo (ronda 7, `ronda-7.md §2.4`).** Un insumo con compras y usos que eran varias cosas se reemplaza por **partes** `{ nombre, unidad, cantidad, costo por unidad }`. La suma `cantidad × costo` de las partes debe dar lo pagado en la compra, a un centavo (`SPLIT_TOTAL_MISMATCH`). Las compras y los usos del viejo se **reemplazan** por los de las partes (un movimiento nunca se borra; `stock = Σ movimientos` ignora los reemplazados); los usos de pedidos se corrigen como el caso 2.2a; el insumo viejo queda archivado. Las recetas no cambian solas.
+
+> Caso 9.2 — «Llavero (paquete)»: 360 piezas por $159.00, el sistema descontó 70 (20 del #5, 50 del #7). Partes: Argolla 120 × 0.22 = 26.40 · Cadena 120 × 0.22 = 26.40 · Pieza de encaje 120 × 0.885 = 106.20 → **$159.00** cuadra (con 100 argollas: $154.60, faltan **$4.40**). Usos reales: #5 → 20 y 20; #7 → 100 y 50. Existencias: Argolla **0**, Cadena **50**, Pieza de encaje **120**. Costo: #5 sin cambio; #7 caso 2.2a.
+
+**Cambio de receta (ronda 7, `ronda-7.md §2.5`).** Los pedidos abiertos se recalculan solos con la receta nueva; los ya producidos o entregados se corrigen solo si la persona elige «También corregir lo ya hecho» desde una fecha (receta nueva × piezas, razón `receta`). Filamento, horas y extras no entran todavía.
+
+> Caso 9.3 — «Llavero de taza» pasa de 1 paquete ($0.44) a 2 argollas + 1 cadena ($0.66). Pedido #9 (aceptado, 25 piezas): **+$5.79** de costo, solo. Pedido #7 (entregado, 50 piezas) con «También corregir» desde el 12 nov: costo **$177.89 → $189.47**.
+
+**Historial de correcciones.** Cada corrección (`dividir`, `gastado de un pedido`, `cambio de receta`) guarda quién, cuándo y por qué, es atómica y se puede **deshacer**: reactiva lo reemplazado y devuelve los costos a su valor de antes. Solo la más reciente que toca lo mismo (`CORRECTION_NOT_LAST`).
 
 ---
 
