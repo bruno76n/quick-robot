@@ -393,3 +393,5 @@ Producción → *Registrar impresión* con motivo Pedido y «Todavía no hay ped
 - **Cancelar pedido:** qué pasó con el anticipo (devuelto, retenido o en parte) y si lo ya gastado cuenta como pérdida; el efecto en la ganancia se ve al elegir.
 - **Registrar impresión › Sin pieza:** prueba, desperdicio o fallo, con costo real y pedido o «todavía sin pedido».
 - **Reportes:** «Anticipos retenidos» en la ganancia bruta, «Pedidos cancelados, lo ya gastado» entre los fallos.
+
+- **Ajuste de la ronda 7 (`mejoras/ronda-7-ajuste.md §5`):** Insumos › «Recalcular lo gastado» (aviso cuando los pedidos ya hechos no cuadran; diálogo con «Pedidos desde», existencias con casilla por insumo, lista por pedido; «Aplicar a N insumos»; «Todo cuadra» cuando no hay nada); Dividir · 3 Revisar con la casilla «Corregir también el costo de esos pedidos» (apagada por omisión); Correcciones con «Recalcular lo gastado» y «Sin efecto en la ganancia».

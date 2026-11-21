@@ -1,5 +1,5 @@
 // Pure helpers of the correction dialogs (ronda 7): no I/O, so they are tested on their own.
-import type { CorrectionView, SplitPreview } from '@app/contract';
+import type { CorrectionView, RecalcPreview, SplitPreview } from '@app/contract';
 import { splitCheck } from '@app/core';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
@@ -78,14 +78,33 @@ export function reasonText(c: CorrectionView): string {
   const R = es.screens.corrections;
   if (c.kind === 'split_supply') return t('screens.corrections.reasonSplit', { name: String((c.summary.split as { oldName?: string } | undefined)?.oldName ?? '') });
   if (c.kind === 'recipe_change') return R.reasonsShort.recipe;
+  if (c.kind === 'recalc_consumption') return R.kindRecalc;
   return c.reason ? R.reasonsShort[c.reason] : '';
 }
 
 /** The two lines a correction has in the history: what it was and what it touched. */
 export function correctionLines(c: CorrectionView): { title: string; sub: string } {
-  const s = c.summary as { split?: { oldName?: string }; orderNumber?: number; itemName?: string; productName?: string; effect?: { stock?: { name: string }[]; orders?: unknown[] } };
+  const s = c.summary as { recalc?: { supplies?: { name: string }[]; orders?: unknown[] }; split?: { oldName?: string }; orderNumber?: number; itemName?: string; productName?: string; effect?: { stock?: { name: string }[]; orders?: unknown[] } };
   const orders = s.effect?.orders?.length ?? 0;
+  if (c.kind === 'recalc_consumption') return { title: es.screens.corrections.kindRecalc, sub: t('screens.corrections.kindRecalcSub', { supplies: listOf((s.recalc?.supplies ?? []).map((x) => x.name)), count: s.recalc?.orders?.length ?? 0 }) };
   if (c.kind === 'split_supply') return { title: t('screens.corrections.kindSplit', { name: s.split?.oldName ?? '' }), sub: t('screens.corrections.kindSplitSub', { parts: listOf((s.effect?.stock ?? []).slice(1).map((x) => x.name)), count: orders }) };
   if (c.kind === 'order_consumption') return { title: t('screens.corrections.kindConsumption', { n: s.orderNumber ?? '' }), sub: t('screens.corrections.kindConsumptionSub', { item: s.itemName ?? '', reason: c.reason ? es.screens.corrections.reasons[c.reason] : '' }) };
   return { title: t('screens.corrections.kindRecipe', { name: s.productName ?? '' }), sub: t('screens.corrections.kindRecipeSub', { count: orders }) };
 }
+
+type RecalcSupply = RecalcPreview['supplies'][number];
+
+/** What the dialog shows for each supply once some are unchecked: «Quedaría» goes back to «Hoy» and the change to 0. */
+export function recalcRows(supplies: readonly RecalcSupply[], off: ReadonlySet<string>) {
+  return supplies.map((s) => {
+    const on = !off.has(s.supplyId);
+    return { ...s, on, change: on ? Math.round((s.stockAfter - s.stockBefore) * 100) / 100 : 0, after: on ? s.stockAfter : s.stockBefore };
+  });
+}
+/** Supplies that go to the server: the checked ones (the button counts them; with none it stays off). */
+export const recalcChecked = (supplies: readonly RecalcSupply[], off: ReadonlySet<string>) => supplies.filter((s) => !off.has(s.supplyId)).map((s) => s.supplyId);
+/** Distinct orders in the rows of some supplies. */
+export const recalcOrderCount = (supplies: readonly RecalcSupply[]) => new Set(supplies.flatMap((s) => s.rows.map((r) => r.orderId))).size;
+
+/** A correction that moved stock but left costs and profit alone (a recalculation; a split without the cost box). */
+export const noProfitEffect = (c: CorrectionView) => c.kind === 'recalc_consumption' || (c.kind === 'split_supply' && c.summary.costChanged === false);

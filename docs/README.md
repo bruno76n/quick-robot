@@ -41,6 +41,7 @@ Además: `CLAUDE.md` en la raíz del proyecto resume las reglas para quien progr
 | `reference/mockup-textos.md` | Texto visible de cada pantalla y diálogo del mockup (para llenar `es.ts`) |
 | `packages/core/test/golden/mockup-values.json` | Costos y precios esperados de cada pieza y colección del mockup (±0.01) |
 | `reference/ronda-6/` | Las 5 pantallas de la ronda 6 (fallos de impresión; usan el CSS de `ronda-3/` y `ronda-4/`); ver su README |
+| [mejoras/ronda-7-ajuste](mejoras/ronda-7-ajuste.md) | **Ronda 7, ajuste:** «Recalcular lo gastado» (cuadra existencias con los pedidos ya hechos sin tocar costos), dividir sin corregir costos salvo que se pida, y la regla de que el pasado no se mueve solo |
 | `reference/ronda-7/` | Las 14 pantallas de la ronda 7 (usan el CSS de `ronda-3/` y `ronda-4/`); ver su README |
 | `reference/ronda-5/` | Las pantallas de la ronda 5 (lote del laminador, insumos del pedido, «Se usa en»); ver su README |
 | `reference/ronda-4/` | Las 4 pantallas de la ronda 4 (usan el CSS de `ronda-3/`); ver su README |
