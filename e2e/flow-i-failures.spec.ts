@@ -48,7 +48,7 @@ test('I: failure without an order → order → link → profit goes down → Re
   await page.goto(`${server.url}/reportes?periodo=all`);
   await expect(page.getByTestId('report-failures')).toContainText('Costo real de los fallos');
   await expect(page.getByTestId('report-failures')).toContainText('Faltó');
-  await expect(page.getByTestId('brief')).toContainText('de fallos sin pedido');
+  await expect(page.getByTestId('brief')).toContainText('de pérdidas sin pedido');
 
   // 3. A quote is created and the failure is linked from Producción.
   const order = await createOrder(request, server.url, s, { accepted: false, items: [{ name: 'Servilletero con logo', qty: 1 }] });
@@ -151,5 +151,5 @@ test('I2: a failure charged to an order → accept, deliver → the sale keeps i
   expect(num(await panel.locator('dl > div').nth(1).locator('dd').textContent())).toBeCloseTo(r1.failures.reserveChargedCents / 100, 2);
   expect(num(await panel.locator('dl > div').nth(2).locator('dd').textContent())).toBeCloseTo(Math.abs(gap) / 100, 2);
   await expect(panel.locator('dl > div').nth(2).locator('dt')).toHaveText(gap > 0 ? 'Faltó' : 'Sobró');
-  await expect(page.getByTestId('brief')).toContainText('de fallos sin pedido');
+  await expect(page.getByTestId('brief')).toContainText('de pérdidas sin pedido');
 });

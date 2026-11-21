@@ -15,7 +15,7 @@ const L = es.screens.production;
 export const OPEN_FOR_FAILURES = ['quoted', 'accepted', 'in_production', 'ready'] as const;
 
 /** «Pedido al que se carga»: one radio row per order and, optionally, «Todavía no hay pedido». */
-export function OrderPick({ orders, value, onChange, none }: { orders: readonly OrderListItem[]; value: string | null; onChange: (id: string | null) => void; none?: boolean }) {
+export function OrderPick({ orders, value, onChange, none, noneLabel, noneMeta }: { orders: readonly OrderListItem[]; value: string | null; onChange: (id: string | null) => void; none?: boolean; noneLabel?: string; noneMeta?: string }) {
   const row = (id: string | null, num: ReactNode, body: ReactNode, amount: ReactNode) => (
     <li key={id ?? 'none'} className={value === id ? 'on' : ''}>
       <label>
@@ -27,16 +27,16 @@ export function OrderPick({ orders, value, onChange, none }: { orders: readonly 
   return (
     <ul className="opick" data-testid="order-pick">
       {orders.map((o) => row(o.id, `#${o.number}`, <><b>{o.itemsText}</b><Pill tone={STATUS_TONE[o.status]}>{es.status.order[o.status]}</Pill></>, centsTotal(o.totalCents)))}
-      {none ? row(null, '—', <><b>{L.noOrderYet}</b><span className="meta">{L.linkLater}</span></>, null) : null}
+      {none ? row(null, '—', <><b>{noneLabel ?? L.noOrderYet}</b><span className="meta">{noneMeta ?? L.linkLater}</span></>, null) : null}
     </ul>
   );
 }
 
 /** «Costo del fallo»: what was spent with purge, power and machine. */
-export function FailureCostBlock({ cost, children }: { cost: { M: number; L: number; Q: number; total: number }; children?: ReactNode }) {
+export function FailureCostBlock({ cost, children, title }: { cost: { M: number; L: number; Q: number; total: number }; children?: ReactNode; title?: string }) {
   return (
     <div className="flc" data-testid="failure-cost">
-      <div className="flc-h"><b>{L.failCost}</b><b className="num" data-testid="failure-total">{money(cost.total)}</b></div>
+      <div className="flc-h"><b>{title ?? L.failCost}</b><b className="num" data-testid="failure-total">{money(cost.total)}</b></div>
       <dl className="flc-l">
         <div><dt>{L.failFilament}</dt><dd className="num">{money(cost.M)}</dd></div>
         <div><dt>{L.failPower}</dt><dd className="num">{money(cost.L)}</dd></div>

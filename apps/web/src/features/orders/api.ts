@@ -34,7 +34,9 @@ export interface OrderQueueEntry {
 export interface OrderDetail {
   id: string; number: number; status: OrderStatus; customerId: string; customer: { id: string; name: string; phone: string; type: string; hasLogo: boolean; logoUrl: string | null } | null;
   channelId: string; channel: string; commissionPct: number; note: string; createdOn: string; dueOn: string; productionOn: string | null; readyOn: string | null; deliveredOn: string | null;
-  filamentDeducted: boolean; runsLogged: boolean; stockReserved: Record<string, number> | null; cancellation: { on: string; reason: string; refundCents: number } | null;
+  filamentDeducted: boolean; runsLogged: boolean; stockReserved: Record<string, number> | null; cancellation: { on: string; reason: string; refundCents: number; retainedCents?: number; lossCents?: number } | null;
+  /** Ronda 7 §2.6: what the cancel dialog proposes as a loss (filament spent without logging prints); 0 when nothing applies. */
+  suggestedLossCents: number;
   items: OrderItem[]; payments: { id: string; on: string; amountCents: number; note: string }[];
   totals: { totalCents: number; commissionCents: number; costCents: number; profitCents: number; paidCents: number; owedCents: number };
   supplies: OrderSupplyView[]; suppliesCostCents: number;
@@ -53,7 +55,7 @@ export const ordersApi = {
   reassign: (id: string, input: { assignments: { lineItemId: string; printerId: string }[] }) => request<OrderDetail>('POST', `/orders/${enc(id)}/reassign-printers`, input),
   ready: (id: string) => request<OrderDetail>('POST', `/orders/${enc(id)}/ready`),
   deliver: (id: string, input: { on: string; collectCents?: number }) => request<{ order: OrderDetail; saleId: string }>('POST', `/orders/${enc(id)}/deliver`, input),
-  cancel: (id: string, input: { reason: string; refundCents?: number }) => request<OrderDetail>('POST', `/orders/${enc(id)}/cancel`, input),
+  cancel: (id: string, input: { reason: string; refundCents?: number; lossCents?: number }) => request<OrderDetail>('POST', `/orders/${enc(id)}/cancel`, input),
   pay: (id: string, input: { on: string; amountCents: number; note?: string }) => request<OrderDetail>('POST', `/orders/${enc(id)}/payments`, input),
   removePayment: (id: string, paymentId: string) => request<OrderDetail>('DELETE', `/orders/${enc(id)}/payments/${enc(paymentId)}`),
   remove: (id: string) => request<void>('DELETE', `/orders/${enc(id)}`),

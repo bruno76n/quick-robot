@@ -78,7 +78,8 @@ function Order({ o, runner, tab: asked }: { o: OrderDetail; runner: StepRunner; 
               <p className="status bad"><Icon name="warn" size={16} /><span>{[
                 c.reason ? t('screens.order.cancelledReason', { date: date(c.on), reason: c.reason }) : t('screens.order.cancelledOn', { date: date(c.on) }),
                 c.refundCents > 0 ? t('screens.order.refunded', { amount: centsTotal(c.refundCents) }) : '',
-                T.paidCents > 0 ? t('screens.order.kept', { amount: centsTotal(T.paidCents) }) : '', L.notSale].filter(Boolean).join(' ')}</span></p>
+                c.retainedCents ? t('screens.order.cancelRetained', { amount: centsTotal(c.retainedCents) }) : T.paidCents > 0 ? t('screens.order.kept', { amount: centsTotal(T.paidCents) }) : '',
+                c.lossCents ? t('screens.order.cancelLossSaved', { amount: centsTotal(c.lossCents) }) : '', L.notSale].filter(Boolean).join(' ')}</span></p>
             ) : <Steps label={L.stepperAria} current={fin ? STEPS.length : k} steps={steps} />}
             <Figures o={o} runner={runner} tab={tab} />
           </section>

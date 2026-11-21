@@ -82,35 +82,6 @@ export function DeliverDialog({ id, onClose }: { id: string; onClose: () => void
   );
 }
 
-export function CancelDialog({ id, onClose }: { id: string; onClose: () => void }) {
-  const o = useOrder(id).data;
-  const [reason, setReason] = useState('');
-  const [refund, setRefund] = useState<string | null>(null);
-  const paid = o?.totals.paidCents ?? 0;
-  const save = useWrite(() => ordersApi.cancel(id, { reason: reason.trim(), refundCents: Math.min(paid, Math.max(0, toCents(refund ?? fmt(paid)))) }), {
-    touches: [...ORDER_TOUCHES], ok: (out) => t('toast.order.cancelled', { folio: out.number }), onDone: onClose,
-  });
-  if (!o) return null;
-  const frees = o.status === 'ready' ? Object.values(o.stockReserved ?? {}).reduce((a, n) => a + n, 0) : o.status === 'accepted' || o.status === 'in_production' ? fromStockOf(o) : 0;
-  return (
-    <Dialog open title={t('screens.order.cancelTitle', { folio: o.number })} submitLabel={L.cancelOrder} cancelLabel={L.back} busy={save.isPending} onClose={onClose} onSubmit={() => save.mutate(undefined)}>
-      <p><b>{customerName(o)}</b> · {itemsTxt(o.items, 3)} · <b>{centsTotal(o.totals.totalCents)}</b></p>
-      <ul className="effects">
-        <li>{L.cancelEffect}</li>
-        {frees ? <li>{t('screens.order.cancelFrees', { count: frees })}</li> : null}
-        {o.status === 'in_production' ? <li>{L.cancelQueue}</li> : null}
-        {o.filamentDeducted ? <li>{L.cancelFilament}</li> : null}
-      </ul>
-      <div className="grid2 mt">
-        <Field label={L.reason}><input name="motivo" placeholder={L.reasonPlaceholder} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
-        <Field label={L.refund} hint={paid > 0 ? t('screens.order.refundHint', { amount: centsTotal(paid) }) : L.refundNone}>
-          <UnitInput unit="$" name="reembolso" inputMode="decimal" value={refund ?? fmt(paid)} onChange={(e) => setRefund(e.target.value)} />
-        </Field>
-      </div>
-    </Dialog>
-  );
-}
-
 /** Poner en producción / Cambiar impresoras: one printer per item that has something to print, fastest distribution proposed. */
 export function ProductionDialog({ id, reassign, onClose }: { id: string; reassign: boolean; onClose: () => void }) {
   const o = useOrder(id).data;

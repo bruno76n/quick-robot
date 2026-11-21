@@ -381,3 +381,15 @@ Armar pedido de 25 piezas → en el artículo, «Poner los del laminador» con 6
 
 **I. Fallo de impresión sin pedido, ligado después (ronda 6)**
 Producción → *Registrar impresión* con motivo Pedido y «Todavía no hay pedido» (`logPrintRun` con resultado Fallida; el servidor guarda `loss_cents`) → la fila dice «Sin pedido · Ligar a un pedido» y Reportes resta la pérdida a la ganancia neta («después de $X de fallos sin pedido») → se arma el pedido → *Ligar a un pedido* (`linkPrintRun`): la reserva por fallos del pedido cubre primero y solo lo que pase baja su ganancia → el pedido muestra «Fallos de impresión (1)» y su panel, con «Desligar» → al entregar, la venta copia la reserva y el exceso y Reportes compara el costo real contra la reserva cobrada. Prueba: `e2e/flow-i-failures.spec.ts` (el segundo caso entrega el pedido y compara las cifras del panel de Reportes con las del servidor: costo real, reserva cobrada, Faltó/Sobró y ganancia neta).
+
+
+## 18. Ronda 7 · Corregir sin parches (`mejoras/ronda-7.md §5`, maquetas en `reference/ronda-7/`)
+
+- **Insumos:** «Dividir un insumo» (3 pasos: Partes, Lo ya gastado, Revisar; Siguiente solo si la suma cuadra con lo pagado; se aplica todo junto).
+- **Pedido y venta:** «Corregido» con el costo y la ganancia de antes; panel «Insumos gastados» y «Corregir lo gastado» (también en entregados, nunca en cancelados).
+- **Producto:** al guardar con otros insumos, aviso de cambio de receta («Solo hacia adelante» o «También corregir lo ya hecho», con fecha).
+- **Ajustes › Correcciones:** historial con «Deshacer» (solo la más reciente que toca lo mismo).
+- **Pedidos › Cotizaciones** (`/pedidos/cotizaciones`, `/pedidos/cotizacion`): lista con folio C-n y vigencia; editor con color y horas solo para la cotización, «Comparar colores», texto y hoja para el cliente (sin costo ni ganancia) y «Cliente aceptó» → crea el pedido.
+- **Cancelar pedido:** qué pasó con el anticipo (devuelto, retenido o en parte) y si lo ya gastado cuenta como pérdida; el efecto en la ganancia se ve al elegir.
+- **Registrar impresión › Sin pieza:** prueba, desperdicio o fallo, con costo real y pedido o «todavía sin pedido».
+- **Reportes:** «Anticipos retenidos» en la ganancia bruta, «Pedidos cancelados, lo ya gastado» entre los fallos.

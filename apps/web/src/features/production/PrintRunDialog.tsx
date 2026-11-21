@@ -20,7 +20,8 @@ import { spoolPicks, SpoolUse, type SpoolChoice } from '../filament/SpoolUse';
 import { useOrderList } from '../orders/api';
 import { productionApi, type PrintRunInput } from './api';
 import { FailureCostBlock, FailureNotice, OPEN_FOR_FAILURES, OrderPick } from './FailureParts';
-import { previewFailure } from './failures';
+import { buildNoPiece, previewFailure } from './failures';
+import type { PrintRunKind } from './api';
 import { useWriteWithWarnings, warningTexts } from './write';
 
 const L = es.screens.production;
@@ -57,6 +58,14 @@ function PrintRunForm({ productId, onClose, onDone, filaments, products, printer
   const [testFil, setTestFil] = useState(withSpools[0]?.id ?? '');
   const [testGrams, setTestGrams] = useState('');
   const [result, setResult] = useState<'ok' | 'fail'>('ok');
+  // Ronda 7 §2.8: a print without a piece (test, waste or failure) with its own name, filaments and order.
+  const [noPiece, setNoPiece] = useState(false);
+  const [npName, setNpName] = useState('');
+  const [npKind, setNpKind] = useState<PrintRunKind>('test');
+  const [npHours, setNpHours] = useState('0');
+  const [npPrinter, setNpPrinter] = useState<string | null>(null);
+  const [npRows, setNpRows] = useState<{ filamentId: string; grams: string }[]>([{ filamentId: withSpools[0]?.id ?? '', grams: '' }]);
+  const [npOrder, setNpOrder] = useState<string | null>(null);
   const [photo, setPhoto] = useState<{ id: string; url: string } | null>(null);
   const [uploading, setUploading] = useState(false);
   // What the person typed wins only for the piece and quantity it was typed for; otherwise the proposal of the
@@ -97,13 +106,18 @@ function PrintRunForm({ productId, onClose, onDone, filaments, products, printer
   const typedFilaments = test ? [{ filamentId: testFil, grams: parseNumber(testGrams) }] : (ready?.filaments ?? []).map((f) => ({ filamentId: f.filamentId, grams: parseNumber(gramsOf(f.filamentId)) }));
   const cost = result === 'fail' && settings ? previewFailure({ hours: parseNumber(hours), printerId, filaments: typedFilaments }, printers, (id) => fil(id)?.costPerGram ?? 0, settings) : null;
 
+  const npPrinterId = npPrinter ?? printers[0]?.id ?? '';
+  const npCost = noPiece && settings ? previewFailure({ hours: parseNumber(npHours), printerId: npPrinterId, filaments: npRows.map((r) => ({ filamentId: r.filamentId, grams: parseNumber(r.grams) })) }, printers, (id) => fil(id)?.costPerGram ?? 0, settings) : null;
+  const npOrders = noPiece ? openOrders : [];
+  const npOrderId = npOrder !== null && npOrders.some((o) => o.id === npOrder) ? npOrder : null;
+
   const save = useWriteWithWarnings((input: PrintRunInput) => productionApi.create(input), {
     touches: ['printRuns', 'filaments', 'stock', 'supplies', 'printers', 'purchases', 'home', 'products'],
     ok: (out, ws, input) => {
       // «Se descontaron» = what the spools actually lost: with purge, without what was missing (ronda 4 · D).
       const head = t(input.reason === 'test' ? 'toast.printRun.testRecorded' : 'toast.printRun.recorded', { grams: fmtGrams(out.returnGrams) });
-      const after = input.reason === 'test' ? '' : input.result === 'ok'
-        ? `${t('screens.production.piecesAdded', { count: input.qty })}${ready && !ready.tracksStock ? ` ${L.nowTracks}` : ''}`
+      const after = input.reason === 'test' || input.kind ? '' : input.result === 'ok'
+        ? `${t('screens.production.piecesAdded', { count: input.qty ?? 1 })}${ready && !ready.tracksStock ? ` ${L.nowTracks}` : ''}`
         : L.failedNoAddShort;
       return [head, after, ...warningTexts(ws)].filter(Boolean).join(' ');
     },
@@ -111,6 +125,15 @@ function PrintRunForm({ productId, onClose, onDone, filaments, products, printer
   });
 
   const submit = () => {
+    if (noPiece) {
+      const built = buildNoPiece({
+        name: npName, kind: npKind, printerId: npPrinterId, hours: parseNumber(npHours), orderId: npOrderId,
+        rows: npRows.map((r) => ({ filamentId: r.filamentId, grams: parseNumber(r.grams), ...(spoolPicks(fil(r.filamentId), choices[r.filamentId]) ? { spools: spoolPicks(fil(r.filamentId), choices[r.filamentId])! } : {}) })),
+      }, todayLocal());
+      if ('error' in built) { toast(built.error === 'name' ? es.fields['printRun.text.required'] : built.error === 'grams' ? es.fields['spoolMovement.grams.required'] : L.printerNeeded); return; }
+      save.mutate(built.input);
+      return;
+    }
     const base = { on: todayLocal(), printerId: printerId || null, result, hours: Math.max(0, parseNumber(hours)), ...(photo ? { photoFileId: photo.id } : {}) };
     if (test) {
       const g = parseNumber(testGrams);
@@ -132,6 +155,50 @@ function PrintRunForm({ productId, onClose, onDone, filaments, products, printer
 
   return (
     <Dialog open wide className="sheet r4w" title={L.register} submitLabel={L.register} onClose={onClose} onSubmit={submit} busy={save.isPending}>
+      <div className="fld">
+        <span>{L.whatPrinted}</span>
+        <div className="seg wide">
+          <label className="rad"><input type="radio" name="que" value="pieza" checked={!noPiece} onChange={() => setNoPiece(false)} /><span>{L.onePiece}</span></label>
+          <label className="rad"><input type="radio" name="que" value="sin-pieza" checked={noPiece} onChange={() => setNoPiece(true)} /><span>{L.noPiece}</span></label>
+        </div>
+      </div>
+      {noPiece ? (
+        <>
+          <Field label={L.noPieceName}><input name="np-nombre" maxLength={80} value={npName} onChange={(e) => setNpName(e.target.value)} placeholder={L.noPieceNamePlaceholder} data-autofocus="" /></Field>
+          <div className="fld">
+            <span>{L.kind}</span>
+            <div className="seg wide">
+              {(['test', 'waste', 'fail'] as const).map((k) => <label key={k} className="rad"><input type="radio" name="np-tipo" value={k} checked={npKind === k} onChange={() => setNpKind(k)} /><span>{es.status.printRunKind[k]}</span></label>)}
+            </div>
+          </div>
+          <div className="grid2">
+            <Field label={L.printer}><select name="np-imp" value={npPrinterId} onChange={(e) => setNpPrinter(e.target.value)}><option value="">{L.noPrinter}</option>{printers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
+            <Field label={L.realTime}><UnitInput unit="h" name="np-horas" inputMode="decimal" value={npHours} onChange={(e) => setNpHours(e.target.value)} /></Field>
+          </div>
+          <div className="fsecs">
+            {npRows.map((r, i) => {
+              const x = fil(r.filamentId);
+              const set = (patch: Partial<{ filamentId: string; grams: string }>) => setNpRows(npRows.map((y, j) => (j === i ? { ...y, ...patch } : y)));
+              const input = <UnitInput unit="g" className="g" name={`np-gramos-${i}`} inputMode="decimal" value={r.grams} onChange={(e) => set({ grams: e.target.value })} aria-label={t('screens.production.gramsOf', { name: x ? `${x.material} ${x.color}` : '' })} />;
+              return (
+                <div key={i} className="np-row">
+                  <Field label={L.filament}><select name={`np-fil-${i}`} value={r.filamentId} onChange={(e) => set({ filamentId: e.target.value })}>{withSpools.map((f) => <option key={f.id} value={f.id}>{t('screens.production.filamentOption', { name: `${f.material} ${f.color}`, grams: fmtGrams(f.remainingGrams) })}</option>)}</select></Field>
+                  {x ? <SpoolUse f={x} grams={parseNumber(r.grams)} purgePct={purge} choice={choices[r.filamentId]} onChange={choose(r.filamentId)} gramsInput={input} /> : null}
+                  {npRows.length > 1 ? <Button size="sm" variant="ghost" onClick={() => setNpRows(npRows.filter((_, j) => j !== i))}>{L.removeFilament}</Button> : null}
+                </div>
+              );
+            })}
+            {npRows.length < withSpools.length ? <div><Button size="sm" icon="plus" onClick={() => setNpRows([...npRows, { filamentId: withSpools.find((f) => !npRows.some((r) => r.filamentId === f.id))?.id ?? withSpools[0]?.id ?? '', grams: '' }])}>{L.addFilament}</Button></div> : null}
+          </div>
+          <div className="fsec-o">
+            <div className="fsec-oh"><b>{L.noPieceOrder}</b><span className="meta">{L.noPieceOrderMeta}</span></div>
+            <OrderPick orders={npOrders} value={npOrderId} onChange={setNpOrder} none noneLabel={L.noOrderLoose} noneMeta={L.noOrderLooseMeta} />
+          </div>
+          {npCost ? <FailureCostBlock cost={npCost} title={L.spentCost}><FailureNotice orderId={npOrderId} loss={npCost.total} forOrder={false} /></FailureCostBlock> : null}
+          <p className="meta">{L.noPieceNotice}</p>
+        </>
+      ) : (
+        <>
       <div className="fld">
         <span>{L.reason}</span>
         <div className="seg wide">
@@ -183,6 +250,8 @@ function PrintRunForm({ productId, onClose, onDone, filaments, products, printer
         <small>{L.gramsHint}</small>
       </div>
       {cost ? <FailureCostBlock cost={cost}><FailureNotice orderId={orderId} loss={cost.total} forOrder={forOrder} /></FailureCostBlock> : null}
+        </>
+      )}
       <div className="fld">
         <span>{L.photoOptional}</span>
         <div className="btnrow">

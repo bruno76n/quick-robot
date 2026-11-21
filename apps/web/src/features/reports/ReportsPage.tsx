@@ -17,7 +17,7 @@ import { useSettings } from '../../lib/queries';
 import { Delta } from './Delta';
 import { useReport, type ApiPeriod, type Report } from './api';
 import { C100Bar } from './Brief';
-import { FailuresPanel } from './Failures';
+import { FailuresPanel, RetainedPanel } from './Failures';
 import { at, bucketColumns, bucketLabel, deltaPct, rangeText } from './buckets';
 import { allBold, rt } from './text';
 import './reports.css';
@@ -92,10 +92,10 @@ function Figures({ R }: { R: Report }) {
   return (
     <div className="rep-k" data-testid="brief"><Kpis label={L.briefLabel} items={[
       { label: L.kSales, value: centsTotal(T.incomeCents), sub: A ? <Delta value={deltaPct(T.incomeCents, A.incomeCents)} /> : t('screens.reports.kCount', { count: T.count }) },
-      { label: L.kGross, value: centsTotal(T.profitCents), ...(A ? { sub: <Delta value={deltaPct(T.profitCents, A.profitCents)} /> } : {}) },
+      { label: L.kGross, value: centsTotal(R.grossProfitCents), ...(R.retained.cents > 0 ? { sub: t('screens.reports.grossRetained', { amount: cents(R.retained.cents) }) } : A ? { sub: <Delta value={deltaPct(T.profitCents, A.profitCents)} /> } : {}) },
       { label: L.kExpenses, value: centsTotal(R.expensesCents), ...(R.hasExpenses && A && R.previousExpensesCents ? { sub: <Delta value={deltaPct(R.expensesCents, R.previousExpensesCents)} good={false} /> } : {}) },
       { label: L.kNet, value: centsTotal(R.netProfitCents), tone: R.netProfitCents < 0 ? 'bad' : 'net', ...(R.failures.withoutOrderCents > 0 ? { sub: t('screens.reports.fail.netAfter', { amount: cents(R.failures.withoutOrderCents) }) } : {}) },
-      { label: L.kMargin, value: T.incomeCents > 0 ? pct((R.netProfitCents / T.incomeCents) * 100) : '—' },
+      { label: L.kMargin, value: T.incomeCents + R.retained.cents > 0 ? pct(R.netMarginPct) : '—' },
     ]} /></div>
   );
 }
@@ -172,6 +172,7 @@ function ReportBody({ R }: { R: Report }) {
       <div className="rp-grid">
         <Panel title={t('screens.reports.salesBy', { unit })}>{chart}</Panel>
         <Panel title={L.per100}>{T.count && T.incomeCents > 0 ? <Per100 R={R} /> : empty}</Panel>
+        <RetainedPanel R={R} />
         <FailuresPanel R={R} reservePct={reservePct} />
         <Panel title={L.byPiece}>{pieces}</Panel>
         <Panel title={L.channels}>{T.count ? <ChannelTable R={R} /> : empty}</Panel>
