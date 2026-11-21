@@ -64,13 +64,16 @@ export const startProductionInput = z.object({
   batches: z.array(z.object({ lineItemId: id, printBatches })).max(LIMITS.itemsPerDocument).optional(),
 });
 export const deliverInput = z.object({ on: calendarDate, collectCents: cents().optional(), note: note.optional() });
-export const cancelInput = z.object({ reason: note, refundCents: cents().optional() });
+/** `refundCents`: what was given back of the deposit (0 = «Me lo quedé»); `lossCents`: filament already spent that counts as a loss (ronda-7 §2.6). */
+export const cancelInput = z.object({ reason: note, refundCents: cents().optional(), lossCents: cents().optional() });
 
 // ---------- Production ----------
 export const printRunQuery = pageQuery.extend({ reason: z.enum(['stock', 'order', 'test']).optional() });
+/** A print without a piece (ronda-7 §2.8): a test, waste or a failure with a name instead of a piece; it always counts as a loss. */
+export const printRunKind = z.enum(['test', 'waste', 'fail']);
 export const printRunInput = z.object({
-  on: calendarDate, productId: id.nullable().optional(), text: z.string().trim().max(LIMITS.name).optional(), qty, printerId: id.nullable().optional(),
-  result: z.enum(['ok', 'fail']), hours: z.number().min(0).max(LIMITS.hours), reason: z.enum(['stock', 'order', 'test']),
+  on: calendarDate, productId: id.nullable().optional(), text: z.string().trim().max(LIMITS.name).optional(), qty: qty.optional(), printerId: id.nullable().optional(),
+  result: z.enum(['ok', 'fail']).optional(), hours: z.number().min(0).max(LIMITS.hours), reason: z.enum(['stock', 'order', 'test']).optional(),
   filaments: z.array(z.object({
     filamentId: id, grams: grams(LIMITS.movementGrams),
     /** Chosen spools (ronda-4 §2.5): grams with purge from each; without grams, all it has up to what is still needed. */
@@ -78,8 +81,25 @@ export const printRunInput = z.object({
   })).max(LIMITS.filamentsPerProduct), photoFileId: id.nullable().optional(),
   /** Only a failed print for an order can be charged to one; null = "todavía no hay pedido" (ronda-6 §2.2). */
   orderId: id.nullable().optional(),
-}).refine((x) => x.reason === 'test' || !!x.productId, { path: ['productId'], message: 'required' })
-  .refine((x) => !x.orderId || (x.result === 'fail' && x.reason === 'order'), { path: ['orderId'], message: 'invalid' });
+  /** Present = a print without a piece: `text` is its name (1–80), no `productId`, `qty`, `result` or `reason`. */
+  kind: printRunKind.optional(),
+}).superRefine((x, ctx) => {
+  const bad = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+  if (x.kind) {
+    if (x.productId) bad('productId', 'invalid');
+    if (x.qty !== undefined) bad('qty', 'invalid');
+    if (x.result !== undefined && x.result !== 'fail') bad('result', 'invalid');
+    if (x.reason !== undefined && x.reason !== 'test' && x.reason !== 'order') bad('reason', 'invalid');
+    if (x.text && x.text.length > 80) bad('text', 'too_long');
+    if (x.hours > 0 && !x.printerId) bad('printerId', 'required');
+    return;
+  }
+  if (x.qty === undefined) bad('qty', 'required');
+  if (x.result === undefined) bad('result', 'required');
+  if (x.reason === undefined) bad('reason', 'required');
+  else if (x.reason !== 'test' && !x.productId) bad('productId', 'required');
+  if (x.orderId && !(x.result === 'fail' && x.reason === 'order')) bad('orderId', 'invalid');
+});
 /** Links a failed print to an order, or lets it go (`null`) (ronda-6 §4). */
 export const linkPrintRunInput = z.object({ orderId: id.nullable() }).strict();
 

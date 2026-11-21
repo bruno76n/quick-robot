@@ -16,6 +16,7 @@ import type { Deps } from '../../deps';
 import { displayNames, loadCostingContext, supplyIdsOf } from '../../views/costing';
 import { notFound } from '../../http';
 import { originalCosts, spentByItem } from '../corrections/views';
+import { spentWithoutRuns, suggestedCancelLoss } from './cancellation';
 import { buildItems, cents, childrenOf, commissionOf, itemsText, lineItemData, loadStock, orderData, partsOfRow, pruneRow } from './common';
 import { applyOrderSupplies, applyStartBatches, useOrderSupplies } from './order-extras';
 import { assertSpoolPicks, deductFilament, shortfall, useSupplies } from './material';
@@ -126,6 +127,8 @@ export async function orderDetail(deps: Deps, ex: Executor, ctx: Ctx, id: string
     queue: [...queues].flatMap(([printerId, list]) => list.map((q) => ({ ...q, printerId, printerName: printers.get(printerId) ?? '' }))),
     material: { needs: Object.entries(mat).map(([filamentId, grams]) => ({ filamentId, grams: Math.round(grams * 10) / 10 })), shortfall: (warn?.details?.items as unknown[]) ?? [] },
     nextStep: nextStep(d),
+    // What the dialog proposes if the order is cancelled now: filament already spent without logging its prints (ronda 7 §2.6).
+    suggestedLossCents: isActive(o.status as OrderStatus) ? cents(await suggestedCancelLoss(ex, ctx, o, ch.items(id))) : 0,
   };
 }
 
@@ -165,22 +168,25 @@ async function reserve(tx: Executor, ctx: Ctx, orderId: string, items: readonly 
   return warnings;
 }
 
+/** Creates an order inside the caller's transaction (also used when a quote is accepted). */
+export async function createOrderIn(deps: Deps, tx: Executor, ctx: Ctx, input: OrderInput): Promise<{ id: string; warnings: Warning[] }> {
+  await assertRefs(tx, ctx, input);
+  const id = deps.ids.next();
+  const notices: Warning[] = [];
+  const items = await buildItems(tx, ctx, input.items, () => deps.ids.next(), { keepFromStock: true, warnings: notices });
+  const number = await nextOrderNumber(tx, ctx);
+  const status = input.accepted ? 'accepted' : 'quoted';
+  await insertOrder(tx, ctx, { id, number, customerId: input.customerId!, status, channelId: input.channelId, note: input.note?.trim() ?? '', createdOn: input.createdOn, dueOn: input.dueOn });
+  if (input.supplies?.length) await applyOrderSupplies(tx, ctx, { id, number, status }, input.supplies, () => deps.ids.next(), deps.clock.today());
+  const rows = await insertLineItems(tx, ctx, items.map((it) => ({ ...it, parentKind: 'order', parentId: id })));
+  const total = items.reduce((a, it) => a + it.qty * it.priceCents, 0);
+  const deposit = Math.min(total, input.depositCents ?? 0);
+  if (deposit > 0) await insertPayments(tx, ctx, [{ id: deps.ids.next(), parentKind: 'order', parentId: id, on: input.createdOn, amountCents: deposit, note: 'Anticipo' }]);
+  return { id, warnings: [...notices, ...(input.accepted ? await reserve(tx, ctx, id, rows) : [])] };
+}
+
 export async function createOrder(deps: Deps, ctx: Ctx, input: OrderInput): Promise<Result<Awaited<ReturnType<typeof orderDetail>>>> {
-  const { id, warnings } = await transaction(deps.db, async (tx) => {
-    await assertRefs(tx, ctx, input);
-    const id = deps.ids.next();
-    const notices: Warning[] = [];
-    const items = await buildItems(tx, ctx, input.items, () => deps.ids.next(), { keepFromStock: true, warnings: notices });
-    const number = await nextOrderNumber(tx, ctx);
-    const status = input.accepted ? 'accepted' : 'quoted';
-    await insertOrder(tx, ctx, { id, number, customerId: input.customerId!, status, channelId: input.channelId, note: input.note?.trim() ?? '', createdOn: input.createdOn, dueOn: input.dueOn });
-    if (input.supplies?.length) await applyOrderSupplies(tx, ctx, { id, number, status }, input.supplies, () => deps.ids.next(), deps.clock.today());
-    const rows = await insertLineItems(tx, ctx, items.map((it) => ({ ...it, parentKind: 'order', parentId: id })));
-    const total = items.reduce((a, it) => a + it.qty * it.priceCents, 0);
-    const deposit = Math.min(total, input.depositCents ?? 0);
-    if (deposit > 0) await insertPayments(tx, ctx, [{ id: deps.ids.next(), parentKind: 'order', parentId: id, on: input.createdOn, amountCents: deposit, note: 'Anticipo' }]);
-    return { id, warnings: [...notices, ...(input.accepted ? await reserve(tx, ctx, id, rows) : [])] };
-  });
+  const { id, warnings } = await transaction(deps.db, (tx) => createOrderIn(deps, tx, ctx, input));
   return { data: await orderDetail(deps, deps.db, ctx, id), warnings };
 }
 
@@ -349,18 +355,27 @@ export async function deliverOrder(deps: Deps, ctx: Ctx, id: string, input: Deli
   return { order: await orderDetail(deps, deps.db, ctx, id), saleId };
 }
 
+/**
+ * Cancel from any active state (ronda 7 §2.6). What was paid and not given back is kept by the business (`retainedCents`, income with no
+ * cost); filament already spent without logging its prints may count as a loss (`lossCents`, proposed in `suggestedLossCents`).
+ */
 export async function cancelOrder(deps: Deps, ctx: Ctx, id: string, input: CancelInput) {
-  await transaction(deps.db, async (tx) => {
+  const out = await transaction(deps.db, async (tx) => {
     const { o, items, payments } = await load(tx, ctx, id);
     assertState(o, 'cancel', items);
     const paid = cents(orderPaid(orderData(o, items, payments, 0)));
     const refund = input.refundCents ?? 0;
     if (refund > paid) throw new BusinessError('REFUND_EXCEEDS_PAID', { paidCents: paid });
+    if (input.lossCents !== undefined && !spentWithoutRuns(o)) throw new BusinessError('CANCEL_LOSS_NOT_APPLICABLE');
+    const suggestedLossCents = cents(await suggestedCancelLoss(tx, ctx, o, items));
+    const lossCents = input.lossCents ?? 0;
+    const retainedCents = paid - refund;
     await dequeue(tx, ctx, { orderId: id }, deps.clock.now());
     if (refund > 0) await insertPayments(tx, ctx, [{ id: deps.ids.next(), parentKind: 'order', parentId: id, on: deps.clock.today(), amountCents: -refund, note: 'Reembolso' }]);
-    await updateOrder(tx, ctx, id, { status: 'cancelled', cancellation: { on: deps.clock.today(), reason: input.reason.trim(), refundCents: refund } });
+    await updateOrder(tx, ctx, id, { status: 'cancelled', cancellation: { on: deps.clock.today(), reason: input.reason.trim(), refundCents: refund, retainedCents, lossCents } });
+    return { retainedCents, suggestedLossCents };
   });
-  return orderDetail(deps, deps.db, ctx, id);
+  return { ...(await orderDetail(deps, deps.db, ctx, id)), ...out };
 }
 
 export async function recordOrderPayment(deps: Deps, ctx: Ctx, id: string, input: PaymentInput) {

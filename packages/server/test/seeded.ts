@@ -7,7 +7,7 @@ export interface Ids {
   filament: Record<string, string>; spool: string; supplier: Record<string, string>; supply: Record<string, string>;
   printer: Record<string, string>; task: string; product: Record<string, string>; collection: Record<string, string>; channel: Record<string, string>; file: string;
   customer: Record<string, string>; order: Record<number, string>; sale: string; salePayment: string; saleWithPayment: string; orderPayment: string; orderWithPayment: string;
-  printRun: string; expense: string; queue: { printerId: string; entryId: string }; correction: string;
+  printRun: string; expense: string; queue: { printerId: string; entryId: string }; correction: string; quote: string;
 }
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 73, 72, 68, 82]);
@@ -33,6 +33,7 @@ export async function idsOf(h: Harness, token: string): Promise<Ids> {
     channel: byName(settings.channels, (c) => c.name),
     file: ((await up.json()) as { data: { fileId: string } }).data.fileId,
     ...(await sellIds(get, printers)),
+    quote: ((await h.call('POST', '/api/v1/quotes', { token, body: { customerName: 'Cliente', items: [{ name: 'Pieza', quantity: 1, priceCents: 100, overrides: { hours: 0 } }] } })).json as { data: { id: string } }).data.id,
     correction: (await insertCorrection(h.db, token === 'token-a' ? h.A : h.B, { id: h.deps.ids.next(), kind: 'order_consumption', reason: 'count', note: null, summary: {}, createdBy: (token === 'token-a' ? h.A : h.B).userId })).id,
   };
 }

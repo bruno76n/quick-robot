@@ -8,11 +8,11 @@ import { workspace } from './workspace';
 
 /** What changes in one item only for this quote; the product is not touched. */
 export interface QuoteOverrides {
-  filaments?: { filamentId: string; grams: number }[];
-  hours?: number;
-  printerId?: string | null;
-  extrasCents?: number;
-  supplies?: { supplyId: string; quantity: number }[];
+  filaments?: { filamentId: string; grams: number }[] | undefined;
+  hours?: number | undefined;
+  printerId?: string | null | undefined;
+  extrasCents?: number | undefined;
+  supplies?: { supplyId: string; quantity: number }[] | undefined;
 }
 
 export const quote = pgTable('quote', {

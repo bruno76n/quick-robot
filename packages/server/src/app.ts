@@ -17,6 +17,7 @@ import { productRoutes } from './routes/products';
 import { fileRoutes } from './routes/files';
 import { sellRoutes } from './routes/sell';
 import { correctionRoutes } from './routes/corrections';
+import { quoteRoutes } from './routes/quotes';
 import { workspaceRoutes } from './routes/workspace';
 import './usecases/sell/wire';
 import { serveWeb } from './static';
@@ -57,6 +58,7 @@ export function createApp(deps: Deps, opts: AppOptions = {}) {
   fileRoutes(r);
   sellRoutes(r);
   correctionRoutes(r);
+  quoteRoutes(r);
   workspaceRoutes(r);
 
   app.all('/api/*', () => { throw new BusinessError('NOT_FOUND', { entity: 'route' }, 'Route not found'); });
