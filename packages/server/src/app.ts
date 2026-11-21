@@ -52,12 +52,12 @@ export function createApp(deps: Deps, opts: AppOptions = {}) {
   systemRoutes(r);
   filamentRoutes(r);
   settingsRoutes(r);
+  correctionRoutes(r);
   supplyRoutes(r);
   printerRoutes(r);
   productRoutes(r);
   fileRoutes(r);
   sellRoutes(r);
-  correctionRoutes(r);
   quoteRoutes(r);
   workspaceRoutes(r);
 

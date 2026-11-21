@@ -152,6 +152,7 @@ Un renglón por código de `12 §2`. Entre llaves, los parámetros de `details`.
 | `QUOTE_ALREADY_ACCEPTED` | Esta cotización ya es el pedido #{folio}. |
 | `QUOTE_NEEDS_CUSTOMER` | Elegir el cliente para crear el pedido. |
 | `QUOTE_ITEM_NOT_PRODUCT` | Guardar este artículo como variante o producto antes de crear el pedido. |
+| `RECALC_NOTHING_TO_DO` | No hay diferencias que corregir: todo cuadra con los pedidos. |
 | `SPLIT_TOTAL_MISMATCH` | La suma de las partes no coincide con lo que se pagó: {diffCents}. |
 | `SUPPLY_ARCHIVED` | Ese insumo se dividió: usar sus partes. |
 | `ORDER_NOT_CORRECTABLE` | Un pedido cancelado no se puede corregir. |

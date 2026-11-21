@@ -193,7 +193,7 @@ function normalizeRonda7(tables: Record<string, Record<string, unknown>[]>) {
   const supplies = idsOf('supply');
   const quotes = idsOf('quote');
   const known = (set: Set<unknown>, v: unknown) => v === undefined || v === null || set.has(v);
-  for (const [i, r] of (tables.correction ?? []).entries()) if (!['split_supply', 'order_consumption', 'recipe_change'].includes(r.kind as string)) throw invalid(`value:correction.kind#${i}`);
+  for (const [i, r] of (tables.correction ?? []).entries()) if (!['split_supply', 'order_consumption', 'recipe_change', 'recalc_consumption'].includes(r.kind as string)) throw invalid(`value:correction.kind#${i}`);
   for (const [i, r] of (tables.supply_movement ?? []).entries()) {
     if (!known(corrections, r.correctionId) || !known(corrections, r.supersededBy)) throw invalid(`correction-ref:supply_movement#${i}`);
   }

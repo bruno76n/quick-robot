@@ -79,7 +79,7 @@ El folio del pedido (`order.number`) se asigna con un contador por negocio dentr
 
 | Tabla | Columnas principales | Notas |
 |---|---|---|
-| `correction` | `workspace_id`, `kind` (`split_supply` \| `order_consumption` \| `recipe_change`), `reason?`, `note?`, `summary` (jsonb: lo que se mostró al confirmar y lo que hace falta para deshacer), `created_by`, `created_at`, `undone_at?`, `undone_by?` | Una fila por acción de la persona; se deshace marcándola, nunca se borra |
+| `correction` | `workspace_id`, `kind` (`split_supply` \| `order_consumption` \| `recipe_change` \| `recalc_consumption`), `reason?`, `note?`, `summary` (jsonb: lo que se mostró al confirmar y lo que hace falta para deshacer), `created_by`, `created_at`, `undone_at?`, `undone_by?` | Una fila por acción de la persona; se deshace marcándola, nunca se borra |
 | `cost_revision` | `workspace_id`, `correction_id`, `line_item_id`, `sale_item_id?`, `before_cents`, `after_cents` (numeric(14,4), como `line_item.cost_cents`) | El costo unitario de un artículo del pedido y de su copia en la venta, antes y después |
 | `supply_movement` | + `correction_id?` (la que lo creó), `superseded_by?` (la que lo reemplazó), `line_item_id?` (artículo que gastó, sin FK) | Un movimiento no se borra: se reemplaza; `stock = Σ` ignora los reemplazados |
 | `supply` | + `archived_at?` (se dividió: no sale en listas ni selectores, conserva su historial), `split_from?` (en cada parte) | `cost_cents` pasa a numeric(14,4): una parte puede costar $0.885 |
@@ -87,6 +87,8 @@ El folio del pedido (`order.number`) se asigna con un contador por negocio dentr
 | `order.cancellation` (jsonb) | + `retainedCents`, `lossCents` | Los pedidos cancelados antes de la ronda no los traen (se leen como 0) |
 | `print_run` | + `kind?` (`test` \| `waste` \| `fail`; solo sin pieza) | El nombre de una impresión sin pieza es `text` |
 | `quote`, `quote_item` | Ver `mejoras/ronda-7.md §3` | Una cotización no es un pedido; folio propio `C-n` |
+
+Migración `0012_correction_kind_recalc` (ajuste): solo ensancha la comprobación de `correction.kind` con `recalc_consumption`; sin datos nuevos.
 
 Migración `0011_corrections_quotes`: solo agrega tablas y columnas nulas, ensancha dos columnas de costo de entero a numeric (sin pérdida) y reemplaza la vista `supply_levels`. La copia de seguridad se exporta e importa con las tablas nuevas (opcionales); una referencia a algo que no está en el archivo es `IMPORT_INVALID_FILE`.
 

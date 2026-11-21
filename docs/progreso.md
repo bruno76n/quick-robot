@@ -122,5 +122,5 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Parte | Fase | Estado | Notas |
 |---|---|---|---|
 | Revisión, auditoría de costos y reglas | A | terminada | [`mejoras/informe-ronda7aj-a.md`](mejoras/informe-ronda7aj-a.md): `core/src/recalc.ts` (casos 2.1a–f), `frozen-costs.test.ts` (caso 2.2a) |
-| Recalcular lo gastado y `correctCost` | B | no iniciada | |
+| Recalcular lo gastado y `correctCost` | B | terminada | [`mejoras/informe-ronda7aj-b.md`](mejoras/informe-ronda7aj-b.md): migración `0012`, `previewRecalcConsumption`, `recalcConsumption`, deshacer del tipo nuevo, `correctCost` en `splitSupply`; casos 2.1a–f |
 | Pantallas | C | no iniciada | |
