@@ -43,8 +43,10 @@ test('business rule (409): the text of docs/13 and the form stays open; disk ful
 
 test('a write in progress disables its button with "Guardando…"', async ({ page }) => {
   const dialog = await openExpenseDialog(page);
+  // The gate exists before the click: the route handler may run after the button already says «Guardando…».
   let release: () => void = () => undefined;
-  await page.route('**/api/v1/expenses', async (r) => { if (r.request().method() !== 'POST') return r.continue(); await new Promise<void>((ok) => { release = ok; }); await r.continue(); });
+  const gate = new Promise<void>((ok) => { release = ok; });
+  await page.route('**/api/v1/expenses', async (r) => { if (r.request().method() !== 'POST') return r.continue(); await gate; await r.continue(); });
   await dialog.getByRole('button', { name: 'Guardar' }).click();
   await expect(dialog.getByRole('button', { name: 'Guardando…' })).toBeDisabled();
   release();

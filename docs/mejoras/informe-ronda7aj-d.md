@@ -24,4 +24,6 @@ Se compararon con Playwright a 1440, 820 y 390 `insumos-recalcular`, `recalcular
 - **Verificación:** ver «Pruebas» (10 corridas solas y 3 completas).
 
 ## Pruebas
-Ver el final de este informe, que se completa con la corrida de la compuerta.
+- Unidades: 97 archivos, 1092 pruebas en verde; `pnpm lint` 0 errores; `pnpm typecheck` ok; `pnpm security` en verde; `pnpm size` 258.4 KB de 350.
+- `flow-h-batch-order` sola, 10 de 10 (antes de la corrección fallaba al correr los specs anteriores en orden).
+- Corrida completa de e2e, 3 veces: 145 de 145 en las corridas 2 y 3; en la 1 falló una sola prueba, `failure-states › a write in progress…`, por una carrera de la propia prueba (`release` se asignaba cuando corría el manejador de la ruta; si el botón «Guardando…» aparecía antes, no hacía nada). Corregida creando la compuerta antes del clic.
