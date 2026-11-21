@@ -194,11 +194,11 @@ describe('case 13.1 · Reportes', () => {
     await call('POST', `/orders/${delivered.id}/ready`);
     await call('POST', `/orders/${delivered.id}/deliver`, { on: '2025-05-05' });
     const r = await report('2025-05-01', '2025-05-31');
-    expect(r.failures).toEqual({ realCents: 1707 + 1707, reserveChargedCents: 90, withoutOrderCents: 1707, inOrdersCents: 1707, openOrdersCents: 1707 });
+    expect(r.failures).toEqual({ realCents: 1707 + 1707, reserveChargedCents: 90, withoutOrderCents: 1707, inOrdersCents: 1707, openOrdersCents: 1707, cancelledOrdersCents: 0 }); // ronda 7 adds the cancelled-orders row, 0 here
     expect(r.failures.realCents - r.failures.reserveChargedCents).toBe(3324); // "faltó"
     // net = gross profit (the delivered order, already with its excess) − expenses − failures without an order
     expect(r.netProfitCents).toBe(r.totals.profitCents - r.expensesCents - 1707);
-    expect(base.failures).toEqual({ realCents: 0, reserveChargedCents: 0, withoutOrderCents: 0, inOrdersCents: 0, openOrdersCents: 0 });
+    expect(base.failures).toEqual({ realCents: 0, reserveChargedCents: 0, withoutOrderCents: 0, inOrdersCents: 0, openOrdersCents: 0, cancelledOrdersCents: 0 });
   });
 
   it('a failure of a cancelled order counts as without order, by the date of the print', async () => {

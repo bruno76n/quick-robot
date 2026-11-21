@@ -145,6 +145,13 @@ Un renglón por código de `12 §2`. Entre llaves, los parámetros de `details`.
 | `PRINT_RUN_LOCKED` · `order_history` | Este registro se creó solo al terminar un pedido. Se conserva como historial. |
 | `PRINT_RUN_LOCKED` · `order_delivered` | Este fallo ya cuenta en el costo de un pedido entregado. Se conserva como historial. |
 | `PRINT_RUN_NOT_FAILED` | Solo una impresión fallida se puede ligar a un pedido. |
+| `CANCEL_LOSS_NOT_APPLICABLE` | Este pedido no gastó filamento: no hay pérdida que registrar. |
+| `PRINT_RUN_NEEDS_PIECE_OR_LABEL` | Escribir una pieza o un nombre para la impresión. |
+| `QUOTE_NOT_EDITABLE` | Esta cotización ya se aceptó y no se puede cambiar. |
+| `QUOTE_ITEM_INVALID` | Revisar los artículos de la cotización. |
+| `QUOTE_ALREADY_ACCEPTED` | Esta cotización ya es el pedido #{folio}. |
+| `QUOTE_NEEDS_CUSTOMER` | Elegir el cliente para crear el pedido. |
+| `QUOTE_ITEM_NOT_PRODUCT` | Guardar este artículo como variante o producto antes de crear el pedido. |
 | `SPLIT_TOTAL_MISMATCH` | La suma de las partes no coincide con lo que se pagó: {diffCents}. |
 | `SUPPLY_ARCHIVED` | Ese insumo se dividió: usar sus partes. |
 | `ORDER_NOT_CORRECTABLE` | Un pedido cancelado no se puede corregir. |

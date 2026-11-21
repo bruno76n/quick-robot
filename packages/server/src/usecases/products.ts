@@ -129,6 +129,14 @@ async function writeParts(deps: Deps, tx: Executor, ctx: Ctx, id: string, input:
   await replaceProductParts(tx, ctx, id, fil, sup);
 }
 
+/** A new original piece, inside the caller's transaction (also used when a quote with an estimated piece is accepted). */
+export async function createProductIn(deps: Deps, tx: Executor, ctx: Ctx, input: SaveProductInput): Promise<{ id: string }> {
+  await checkRefs(tx, ctx, input);
+  const p = await insertProduct(tx, ctx, { id: deps.ids.next(), parentId: null, ...productRow(input) });
+  await writeParts(deps, tx, ctx, p.id, input);
+  return { id: p.id };
+}
+
 /** saveProduct · POST /products and PUT /products/:id. Costs are never taken from the client. */
 export async function saveProduct(deps: Deps, ctx: Ctx, input: SaveProductInput, id?: string): Promise<ProductDetail> {
   return transaction(deps.db, async (tx) => {
@@ -145,9 +153,9 @@ export async function saveProduct(deps: Deps, ctx: Ctx, input: SaveProductInput,
       }
       await updateProduct(tx, ctx, id, { ...productRow(input), ...(before.parentId && input.variantLabel ? { variantLabel: tidyName(input.variantLabel) } : {}) });
     } else {
-      productId = (await insertProduct(tx, ctx, { id: deps.ids.next(), parentId: null, ...productRow(input) })).id;
+      productId = (await createProductIn(deps, tx, ctx, input)).id;
     }
-    await writeParts(deps, tx, ctx, productId!, input);
+    if (id) await writeParts(deps, tx, ctx, productId!, input);
     const detail = await productDetail(deps, tx, ctx, productId!);
     const after = recipeBefore && (await getProduct(tx, ctx, productId!))!;
     if (!recipeBefore || !after || sameRecipe(recipeBefore, after.supplies)) return detail;
@@ -160,16 +168,21 @@ export async function saveProduct(deps: Deps, ctx: Ctx, input: SaveProductInput,
  * A copy with parent_id = the root original (docs/06 §3, one level): from a variant, it goes up to its original.
  * The label is required (mejoras/ronda-2.md §3.1).
  */
+export async function saveVariantIn(deps: Deps, tx: Executor, ctx: Ctx, sourceId: string, input: SaveProductAsVariantInput): Promise<{ id: string }> {
+  const source = await getProduct(tx, ctx, sourceId);
+  if (!source) throw notFound('product');
+  const parent = source.parentId ? await getProduct(tx, ctx, source.parentId) : undefined;
+  const rootId = parent ? parent.id : source.id;
+  await checkRefs(tx, ctx, input);
+  const p = await insertProduct(tx, ctx, { id: deps.ids.next(), parentId: rootId, ...productRow(input), variantLabel: tidyName(input.variantLabel) });
+  await writeParts(deps, tx, ctx, p.id, input);
+  return { id: p.id };
+}
+
 export async function saveProductAsVariant(deps: Deps, ctx: Ctx, sourceId: string, input: SaveProductAsVariantInput): Promise<ProductDetail> {
   return transaction(deps.db, async (tx) => {
-    const source = await getProduct(tx, ctx, sourceId);
-    if (!source) throw notFound('product');
-    const parent = source.parentId ? await getProduct(tx, ctx, source.parentId) : undefined;
-    const rootId = parent ? parent.id : source.id;
-    await checkRefs(tx, ctx, input);
-    const p = await insertProduct(tx, ctx, { id: deps.ids.next(), parentId: rootId, ...productRow(input), variantLabel: tidyName(input.variantLabel) });
-    await writeParts(deps, tx, ctx, p.id, input);
-    return productDetail(deps, tx, ctx, p.id);
+    const { id } = await saveVariantIn(deps, tx, ctx, sourceId, input);
+    return productDetail(deps, tx, ctx, id);
   });
 }
 

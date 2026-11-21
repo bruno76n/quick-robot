@@ -15,8 +15,8 @@ import { cents, childrenOf, commissionOf, factSale, itemsText, lineItemData, ord
 import { queueViews } from './queue';
 import { grossProfitAndExpensesFast, totalsOf } from './fast';
 // Reportes › taller y estado actual (agent D).
-import { orderPaid, orderProfit, orderTotal, spoolCostPerGram } from '@app/core';
-import { collectionLines, correctedSalesInRange, failureReserveInRange, failureRunsInRange, firstSaleOn, listPrintRuns, productLines, saleFacts, saleTotals, searchOrders, spoolUseByFilament, type SaleTotalsRow } from '@app/db';
+import { netMarginPct, orderPaid, orderProfit, orderTotal, spoolCostPerGram } from '@app/core';
+import { cancelledInRange, collectionLines, correctedSalesInRange, failureReserveInRange, failureRunsInRange, firstSaleOn, listPrintRuns, productLines, saleFacts, saleTotals, searchOrders, spoolUseByFilament, type SaleTotalsRow } from '@app/db';
 import { priceOf } from '../../views/costing';
 import { toSpoolInput } from '../../views/filament-view';
 import { loadStock } from './common';
@@ -191,6 +191,11 @@ export async function report(deps: Deps, ex: Executor, ctx: Ctx, q: { period?: '
   // Failed prints (ronda-6 §2.4–2.5), summed in cents: without an order they cut the net profit; in delivered orders they are already in the cost.
   const fv = failuresReport((await failureRunsInRange(ex, ctx, from, to)).map((r) => ({ loss: r.lossCents, bucket: failureBucket(r.orderStatus) })), await failureReserveInRange(ex, ctx, from, to));
   const corrected = await correctedSalesInRange(ex, ctx, from, to);
+  const cancelled = await cancelledInRange(ex, ctx, from, to);
+  // Deposits the business kept are income with no cost; the filament spent on a cancelled order is a loss without an order (ronda 7 §2.6).
+  const withoutOrderCents = fv.withoutOrder + cancelled.lossCents;
+  const grossProfitCents = T.profitCents + cancelled.retainedCents;
+  const netProfitCents = grossProfitCents - expensesCents - withoutOrderCents;
   const prevExpensesCents = prevRange ? cents(expensesInRange(exps.map(expenseData), addDays(from, -days), addDays(from, -1))) : null;
   return {
     range: { from, to, days, unit, period: q.from && q.to ? 'custom' : q.period ?? '30' },
@@ -200,8 +205,9 @@ export async function report(deps: Deps, ex: Executor, ctx: Ctx, q: { period?: '
     byCollection: byCollection.map((x) => ({ id: x.id, name: x.name, qty: x.qty, incomeCents: Math.round(x.incomeCents), costCents: Math.round(x.costCents), profitCents: Math.round(x.profitCents) })),
     byCustomer: byCustomerRows.map(({ r, t }) => ({ id: r.key, name: r.key ? customers.get(r.key) ?? '' : '', count: t.count, incomeCents: t.incomeCents, profitCents: t.profitCents, owedCents: r.key ? Math.round(t.owedCents + W.owedByCustomer(r.key) * 100) : 0 })),
     costConcepts: { materialCents: cents(k.M), powerCents: cents(k.L), machineCents: cents(k.Q), extrasCents: cents(k.E), failureReserveCents: cents(k.F) },
-    buckets, expensesCents, netProfitCents: T.profitCents - expensesCents - fv.withoutOrder,
-    failures: { realCents: fv.realCost, reserveChargedCents: fv.reserveCharged, withoutOrderCents: fv.withoutOrder, inOrdersCents: fv.inOrders, openOrdersCents: fv.openOrders },
+    buckets, expensesCents, grossProfitCents, netProfitCents, netMarginPct: Math.round(netMarginPct(netProfitCents, T.incomeCents, cancelled.retainedCents) * 10) / 10,
+    retained: { cents: cancelled.retainedCents, count: cancelled.retainedOrders },
+    failures: { realCents: fv.realCost, reserveChargedCents: fv.reserveCharged, withoutOrderCents, inOrdersCents: fv.inOrders, openOrdersCents: fv.openOrders, cancelledOrdersCents: cancelled.lossCents },
     investmentRecovered: { equipmentCents: cents(inv.equipment), hours: inv.hours, netCents: cents(inv.net), recoveredPct: Math.round(inv.recoveredPct * 10) / 10 },
     periodSales: T.count,
     // Sales whose cost a correction changed: Reportes already uses the corrected cost (ronda 7 §2.10).

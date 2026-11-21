@@ -113,6 +113,6 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 |---|---|---|---|
 | Reglas en `core`, `04 §2, §7, §8, §9` | A | terminada | [`mejoras/informe-ronda7-a.md`](mejoras/informe-ronda7-a.md): `corrections.ts`, `cancellation.ts` y `quotes.ts`; casos 2.2a, 2.4a, 2.5a, 2.6a–b, 2.7a–b, 2.8a, 2.9a |
 | Migración `0011` y operaciones de correcciones | B | terminada | [`mejoras/informe-ronda7-b.md`](mejoras/informe-ronda7-b.md): migración `0011` aditiva, `splitSupply`, `correctOrderConsumption`, `applyRecipeChange` (con `recipeImpact` en `saveProduct`), `undoCorrection` e historial; costo corregido en pedido, venta y Reportes; respaldo con las tablas nuevas; casos 2.2a, 2.4a, 2.5a |
-| Cancelar con anticipo, cotizaciones, filamento sin pieza | C | no iniciada | |
+| Cancelar con anticipo, cotizaciones, filamento sin pieza | C | terminada | [`mejoras/informe-ronda7-c.md`](mejoras/informe-ronda7-c.md): `cancelOrder` con anticipo y pérdida propuesta, cotizaciones (`/quotes`, aceptar en una transacción, variantes y productos nuevos), `logPrintRun` sin pieza, `GET /reports` con anticipos retenidos; casos 2.6a–b, 2.7a–b, 2.8a, 2.9a |
 | Pantallas | D | no iniciada | |
 | Revisión y flujos nuevos | E | no iniciada | |

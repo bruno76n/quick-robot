@@ -18,6 +18,7 @@ import { correctOrderConsumption } from '../../src/usecases/corrections/consumpt
 import { undoCorrection } from '../../src/usecases/corrections/history';
 import { applyRecipeChange } from '../../src/usecases/corrections/recipe';
 import { splitSupply } from '../../src/usecases/corrections/split';
+import { acceptQuote, createQuote, deleteQuote, restoreQuote, setQuoteStatus, updateQuote } from '../../src/usecases/quotes';
 import { createCustomer, deleteCustomer, removeCustomerLogo, restoreCustomer, updateCustomerUc } from '../../src/usecases/sell/customers';
 import {
   acceptOrder, cancelOrder, createOrder, deleteOrder, deleteOrderPayment, deliverOrder, markOrderReady, reassignPrinters, recordOrderPayment, restoreOrder,
@@ -270,6 +271,22 @@ WRITE_ROUTES['POST /api/v1/products/:id/recipe-change'] = {
 WRITE_ROUTES['POST /api/v1/corrections/:id/undo'] = {
   setup: async (c) => { const r = await readyOrderItem(c); return (await correctOrderConsumption(d0(), c, r.orderId, consumption(r.lineItemId))).correction!.id; },
   run: (d, c, t) => undoCorrection(d, c, t),
+};
+// Ronda 7: quotes and a print without a piece.
+const quoteBody = (hours?: number) => ({ customerId: first(s.a.customer), items: [{ productId: first(s.a.product), quantity: 2, priceCents: 100, ...(hours === undefined ? {} : { overrides: { hours } }) }] });
+const newQuote = async (c: Ctx) => (await createQuote(d0(), c, quoteBody())).id;
+WRITE_ROUTES['POST /api/v1/quotes'] = { run: (d, c) => createQuote(d, c, quoteBody()) };
+WRITE_ROUTES['PATCH /api/v1/quotes/:id'] = { setup: newQuote, run: (d, c, t) => updateQuote(d, c, t, { ...quoteBody(), note: 'Otra' }) };
+WRITE_ROUTES['POST /api/v1/quotes/:id/status'] = { setup: newQuote, run: (d, c, t) => setQuoteStatus(d, c, t, { status: 'sent' }) };
+WRITE_ROUTES['DELETE /api/v1/quotes/:id'] = { setup: newQuote, run: (d, c, t) => deleteQuote(d, c, t) };
+WRITE_ROUTES['POST /api/v1/quotes/:id/restore'] = { setup: deleted(newQuote, deleteQuote), run: (d, c, t) => restoreQuote(d, c, t) };
+WRITE_ROUTES['POST /api/v1/quotes/:id/accept'] = {
+  setup: async (c) => { const q = await createQuote(d0(), c, quoteBody(77)); return `${q.id}|${q.items[0]!.id}`; },
+  run: (d, c, t) => { const [id, itemId] = split(t); return acceptQuote(d, c, id, { depositCents: 50, variants: [{ itemId, label: uniq('Etiqueta') }] }); },
+};
+WRITE_ROUTES['POST /api/v1/print-runs (without a piece, charged to an order)'] = {
+  setup: (c) => orderOf(c, 'accepted'),
+  run: (d, c, t) => logPrintRun(d, c, { on: '2026-11-01', kind: 'test', text: uniq('Prueba'), hours: 1, printerId: pr(), orderId: t, filaments: [{ filamentId: first(s.a.filament), grams: 1 }] }),
 };
 // The cases that replace or clear the whole business run last (the ones above use its seeded data).
 for (const key of ['POST /api/v1/workspace/import', 'POST /api/v1/workspace/clear', 'POST /api/v1/backups', 'POST /api/v1/backups/:id/restore']) {

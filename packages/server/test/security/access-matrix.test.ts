@@ -91,6 +91,13 @@ const SAMPLES: Record<string, { path: () => string; body?: () => unknown }> = {
   'POST /api/v1/products/:id/recipe-change': { path: () => `/api/v1/products/${first(s.b.product)}/recipe-change`, body: () => ({ includeDone: true }) },
   'POST /api/v1/corrections/:id/undo': { path: () => `/api/v1/corrections/${s.b.correction}/undo` },
   'GET /api/v1/corrections/:id': { path: () => `/api/v1/corrections/${s.b.correction}` },
+  // Ronda 7: quotes of B.
+  'GET /api/v1/quotes/:id': { path: () => `/api/v1/quotes/${s.b.quote}` },
+  'PATCH /api/v1/quotes/:id': { path: () => `/api/v1/quotes/${s.b.quote}`, body: () => ({ items: [{ name: 'x', quantity: 1, priceCents: 1 }] }) },
+  'POST /api/v1/quotes/:id/status': { path: () => `/api/v1/quotes/${s.b.quote}/status`, body: () => ({ status: 'sent' }) },
+  'POST /api/v1/quotes/:id/accept': { path: () => `/api/v1/quotes/${s.b.quote}/accept`, body: () => ({ variants: [] }) },
+  'DELETE /api/v1/quotes/:id': { path: () => `/api/v1/quotes/${s.b.quote}` },
+  'POST /api/v1/quotes/:id/restore': { path: () => `/api/v1/quotes/${s.b.quote}/restore` },
   // Backups are per business: B has today's backup (made in beforeAll), A asking for it gets 404.
   'POST /api/v1/backups/:id/restore': { path: () => '/api/v1/backups/2026-11-01/restore', body: () => ({ confirm: true }) },
 };
@@ -110,6 +117,14 @@ const BODY_REFS: { method: string; path: () => string; body: () => unknown }[] =
   { method: 'POST', path: () => '/api/v1/sales', body: () => ({ on: '2026-11-01', channelId: first(s.a.channel), items: [{ kind: 'set', collectionId: first(s.b.collection), qty: 1, priceCents: 1 }] }) },
   { method: 'POST', path: () => '/api/v1/orders', body: () => ({ customerId: first(s.b.customer), channelId: first(s.a.channel), createdOn: '2026-11-01', dueOn: '2026-11-02', accepted: false, items: [{ kind: 'piece', productId: first(s.a.product), qty: 1, priceCents: 1 }] }) },
   { method: 'POST', path: () => '/api/v1/print-runs', body: () => ({ on: '2026-11-01', productId: first(s.b.product), qty: 1, result: 'ok', hours: 1, reason: 'stock', filaments: [] }) },
+  // Ronda 7: a quote of A with a customer, a product, a filament, a printer or a supply of B; a print without a piece charged to an order of B.
+  { method: 'POST', path: () => '/api/v1/quotes', body: () => ({ customerId: first(s.b.customer), items: [{ name: 'x', quantity: 1, priceCents: 1 }] }) },
+  { method: 'POST', path: () => '/api/v1/quotes', body: () => ({ items: [{ productId: first(s.b.product), quantity: 1, priceCents: 1 }] }) },
+  { method: 'POST', path: () => '/api/v1/quotes', body: () => ({ items: [{ name: 'x', quantity: 1, priceCents: 1, overrides: { filaments: [{ filamentId: first(s.b.filament), grams: 1 }] } }] }) },
+  { method: 'POST', path: () => '/api/v1/quotes', body: () => ({ items: [{ name: 'x', quantity: 1, priceCents: 1, overrides: { printerId: first(s.b.printer) } }] }) },
+  { method: 'POST', path: () => '/api/v1/quotes', body: () => ({ items: [{ name: 'x', quantity: 1, priceCents: 1, overrides: { supplies: [{ supplyId: first(s.b.supply), quantity: 1 }] } }] }) },
+  { method: 'POST', path: () => '/api/v1/print-runs', body: () => ({ on: '2026-11-01', kind: 'test', text: 'x', hours: 0, orderId: s.b.order[6], filaments: [] }) },
+  { method: 'POST', path: () => '/api/v1/print-runs', body: () => ({ on: '2026-11-01', kind: 'test', text: 'x', hours: 1, printerId: first(s.b.printer), filaments: [] }) },
   { method: 'POST', path: () => '/api/v1/print-runs', body: () => ({ on: '2026-11-01', productId: first(s.a.product), qty: 1, printerId: first(s.b.printer), result: 'ok', hours: 1, reason: 'stock', filaments: [] }) },
   { method: 'POST', path: () => '/api/v1/print-runs', body: () => ({ on: '2026-11-01', text: 'x', qty: 1, result: 'ok', hours: 1, reason: 'test', filaments: [{ filamentId: first(s.b.filament), grams: 1 }] }) },
   // Ronda 6: a failed print charged to an order of B, and a print of B or A linked to an order of the other business.

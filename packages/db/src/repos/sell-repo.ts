@@ -285,6 +285,21 @@ export async function failureRunsInRange(ex: Executor, ctx: Ctx, from: string, t
   return rows.map((r) => ({ id: r.id, lossCents: r.lossCents ?? 0, orderStatus: r.status && !r.orderDeleted ? r.status : null }));
 }
 
+export interface CancelledInRange { retainedCents: number; retainedOrders: number; lossCents: number; lossOrders: number }
+/** Orders cancelled in a period: the deposit the business kept and the loss of the filament already spent (ronda 7 §2.6). */
+export async function cancelledInRange(ex: Executor, ctx: Ctx, from: string, to: string): Promise<CancelledInRange> {
+  const retained = sql`coalesce((${order.cancellation}->>'retainedCents')::bigint, 0)`;
+  const loss = sql`coalesce((${order.cancellation}->>'lossCents')::bigint, 0)`;
+  const [r] = await ex.select({
+    retained: sql<string>`coalesce(sum(${retained}), 0)`, retainedOrders: sql<number>`count(*) filter (where ${retained} > 0)::int`,
+    loss: sql<string>`coalesce(sum(${loss}), 0)`, lossOrders: sql<number>`count(*) filter (where ${loss} > 0)::int`,
+  }).from(order).where(and(
+    inWorkspace(order.workspaceId, ctx), isNull(order.deletedAt), eq(order.status, 'cancelled'),
+    sql`${order.cancellation}->>'on' >= ${from}`, sql`${order.cancellation}->>'on' <= ${to}`,
+  ));
+  return { retainedCents: Number(r?.retained ?? 0), retainedOrders: r?.retainedOrders ?? 0, lossCents: Number(r?.loss ?? 0), lossOrders: r?.lossOrders ?? 0 };
+}
+
 /** Failure reserve charged in the sales of a period (returned sales do not count). */
 export async function failureReserveInRange(ex: Executor, ctx: Ctx, from: string, to: string): Promise<number> {
   const [r] = await ex.select({ n: sql<string>`coalesce(sum(${sale.failureReserveCents}), 0)` }).from(sale)

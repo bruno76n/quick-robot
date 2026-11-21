@@ -29,7 +29,7 @@ export async function printRunList(_deps: Deps, ex: Executor, ctx: Ctx, f: { rea
     const fs = byRun.get(r.id) ?? [];
     return {
       id: r.id, on: r.on, productId: r.productId, name: r.productId ? products.get(r.productId) ?? '' : r.text, text: r.text, qty: r.qty, printerId: r.printerId,
-      printerName: r.printerId ? printers.get(r.printerId) ?? null : null, result: r.result, hours: r.hours, reason: r.reason, orderId: r.orderId, orderNumber: r.orderId ? orders.get(r.orderId) ?? null : null, lossCents: r.lossCents,
+      printerName: r.printerId ? printers.get(r.printerId) ?? null : null, result: r.result, hours: r.hours, reason: r.reason, kind: r.kind, orderId: r.orderId, orderNumber: r.orderId ? orders.get(r.orderId) ?? null : null, lossCents: r.lossCents,
       photoUrl: r.photoFileId ? `/api/v1/files/${r.photoFileId}` : null, grams: Math.round(fs.reduce((a, x) => a + x.grams, 0) * 10) / 10,
       filaments: fs.map((x) => ({ filamentId: x.filamentId, name: fils.get(x.filamentId) ? `${fils.get(x.filamentId)!.material} ${fils.get(x.filamentId)!.color}` : '', hex: fils.get(x.filamentId)?.hex ?? '#c9c9d1', grams: x.grams })),
     };
@@ -92,11 +92,16 @@ export async function logPrintRun(deps: Deps, ctx: Ctx, input: PrintRunInput) {
     if (used.some((id) => !spools.some((s) => s.filamentId === id))) throw new BusinessError('NO_SPOOLS');
     const warn = await shortfall(tx, ctx, grams);
     const id = deps.ids.next();
-    const reason = input.reason;
+    // Without a piece (ronda 7 §2.8) the print is always a loss; with an order it is charged to it, without one it stays loose.
+    const withoutPiece = input.kind !== undefined;
+    if (!p && !input.text?.trim()) throw new BusinessError('PRINT_RUN_NEEDS_PIECE_OR_LABEL');
+    const qty = withoutPiece ? 1 : input.qty!;
+    const result = withoutPiece ? 'fail' : input.result!;
+    const reason = withoutPiece ? (input.orderId ? 'order' : 'test') : input.reason!;
     if (input.orderId) await assertOpenOrder(tx, ctx, input.orderId);
     // Real cost of a failure (ronda-6 §2.1): what was spent, with purge, power and machine; frozen now, always computed here.
     let lossCents: number | null = null;
-    if (input.result === 'fail') {
+    if (result === 'fail') {
       const c = await loadCostingContext(tx, ctx);
       lossCents = Math.round(failureCost({
         hours: Math.round(input.hours * 100) / 100, printer: input.printerId ? c.printers.get(input.printerId) ?? null : null,
@@ -104,17 +109,17 @@ export async function logPrintRun(deps: Deps, ctx: Ctx, input: PrintRunInput) {
       }, c.allPrinters, c.settings).total * 100);
     }
     await insertPrintRun(tx, ctx, {
-      id, on: input.on, productId: p?.id ?? null, qty: input.qty, printerId: input.printerId ?? null, result: input.result, hours: Math.round(input.hours * 100) / 100,
-      reason, text: input.text?.trim() ?? '', orderId: input.orderId ?? null, photoFileId: input.photoFileId ?? null, lossCents,
+      id, on: input.on, productId: p?.id ?? null, qty, printerId: input.printerId ?? null, result, hours: Math.round(input.hours * 100) / 100,
+      reason, text: input.text?.trim() ?? '', orderId: input.orderId ?? null, photoFileId: input.photoFileId ?? null, lossCents, kind: withoutPiece ? input.kind! : null,
     });
     await insertPrintRunFilaments(tx, ctx, used.map((filamentId) => ({ id: deps.ids.next(), printRunId: id, filamentId, grams: Math.round(grams[filamentId]! * 10) / 10 })));
-    const note = p ? `${input.qty} × ${p.name}` : input.text?.trim() || 'Prueba';
+    const note = p ? `${qty} × ${p.name}` : input.text?.trim() || 'Prueba';
     await deductFilament(tx, ctx, grams, { on: input.on, note, refId: id, nextId: () => deps.ids.next(), picks });
     if (p) {
       // Mockup printDlg + docs/04 §8: good pieces printed for stock enter Existencias; a piece that did not track stock starts tracking it.
-      const startsTracking = !p.tracksStock && input.result === 'ok' && reason === 'stock';
+      const startsTracking = !p.tracksStock && result === 'ok' && reason === 'stock';
       if (startsTracking) await updateProduct(tx, ctx, p.id, { tracksStock: true });
-      const fx = printRunEffects({ result: input.result, reason, qty: input.qty, tracksStock: p.tracksStock || startsTracking }, p.supplies.map((s) => ({ supplyId: s.supplyId, qty: s.qty })));
+      const fx = printRunEffects({ result, reason, qty, tracksStock: p.tracksStock || startsTracking }, p.supplies.map((s) => ({ supplyId: s.supplyId, qty: s.qty })));
       if (fx.stockQty) await insertStockMovements(tx, ctx, [{ id: deps.ids.next(), productId: p.id, on: input.on, kind: 'print', qty: fx.stockQty, note: 'Impresión para existencias', refId: id }]);
       await useSupplies(tx, ctx, fx.supplyUse, { on: input.on, note, refId: id, nextId: () => deps.ids.next() });
     }

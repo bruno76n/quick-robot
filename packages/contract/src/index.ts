@@ -7,4 +7,5 @@ export * from './schemas/corrections';
 export * from './schemas/printers';
 export * from './schemas/products';
 export * from './schemas/sell';
+export * from './schemas/quotes';
 export * from './schemas/stock-home';
