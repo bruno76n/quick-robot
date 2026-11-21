@@ -62,3 +62,11 @@ export type ApplyRecipeChangeInput = z.infer<typeof applyRecipeChangeInput>;
 export type CorrectionEffect = z.infer<typeof correctionEffect>;
 export type CorrectionView = z.infer<typeof correctionView>;
 export type CorrectionResult = z.infer<typeof correctionResult>;
+
+/** GET /supplies/:id/split-preview: what the split dialog asks about (docs/12 › Correcciones). */
+export interface SplitPreview {
+  supplyId: string; name: string; unit: string; stock: number; costCents: number;
+  purchases: { purchaseId: string; on: string; qty: number }[];
+  items: { orderId: string; number: number; status: string; on: string | null; lineItemId: string; name: string; qty: number; taken: number }[];
+  others: { movementId: string; on: string; kind: string; qty: number; note: string }[];
+}

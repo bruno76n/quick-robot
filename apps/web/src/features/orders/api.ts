@@ -23,6 +23,8 @@ export interface OrderItem {
   extrasCents: number; totalCents: number; parts: OrderPart[]; fromStock: Record<string, number>; toPrint: number; printerId: string | null; printerName: string | null;
   /** The slicer's time and grams of what is printed (ronda 5); empty = the pieces' own. */
   printBatches: { productId: string; n: number; minutes: number; grams: { filamentId: string; grams: number }[] }[];
+  /** Ronda 7: the cost was corrected (costBeforeCents is the original unit cost) and what the item spent, or its recipe asks for. */
+  costRevised: boolean; costBeforeCents: number | null; spentSupplies: { supplyId: string; name: string; unit: string; quantity: number }[];
 }
 export interface OrderSupplyView { supplyId: string; name: string; unit: string; quantity: number; unitCostCents: number }
 export interface OrderQueueEntry {

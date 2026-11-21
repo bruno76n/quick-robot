@@ -82,6 +82,18 @@ describe('the scenario before correcting', () => {
   });
 });
 
+describe('split preview', () => {
+  it('lists the items of the orders that spent the supply with what each took', async () => {
+    const r = await call('GET', `/supplies/${packId}/split-preview`);
+    expect(r.status).toBe(200);
+    expect(r.data.purchases).toHaveLength(1);
+    const byOrder = new Map((r.data.items as J[]).map((i) => [i.orderId, i]));
+    expect(byOrder.get(orderNombre.id)?.taken).toBe(20);
+    expect(byOrder.get(orderTaza.id)?.taken).toBe(50);
+    expect((await call('GET', `/supplies/${packId}/split-preview`, undefined, B_TOKEN)).status).toBe(404);
+  });
+});
+
 describe('case 2.4a · split a supply', () => {
   it('a sum that does not add up to what was paid is SPLIT_TOTAL_MISMATCH with the difference; nothing is written', async () => {
     const r = await split({ parts: parts(100) });

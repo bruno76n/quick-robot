@@ -758,6 +758,10 @@ Textos nuevos de pantalla de la fase C (`es.ts › screens.production`, `screens
 | `netAfter` | después de {amount} de fallos sin pedido |
 | `none` | Sin fallos con costo en el periodo. |
 
+## 9.7 Textos de la ronda 7 · correcciones (`mejoras/ronda-7.md §5`, fase D parte 1)
+
+Viven en `es.ts › screens.corrections`. Insumos: «Dividir un insumo» (botón y ayuda), pasos «Partes · Lo ya gastado · Revisar», «Suma {a} de {b}: cuadra con la compra.» / «faltan {x}.» / «sobran {x}.», «Siguiente», «Atrás», «Aplicar corrección», «Se aplica todo junto: existencias, pedidos y ventas. Si algo falla, no queda nada a medias. Después se puede deshacer desde Ajustes › Correcciones.» Pedido y venta: «Corregido», «antes {monto} · {fecha} · {razón}», «Insumos gastados», «Corregir lo gastado», «En el sistema», «Real», «Razón» (La receta usa otra cantidad · Conteo real · Pérdida o daño · Otra razón), «Guardar corrección», «Cambia la ganancia». Cambio de receta: «Pedidos abiertos · Se recalculan solos», «Pedidos ya producidos o entregados · ¿Desde cuándo vale el cambio?», «Solo hacia adelante», «También corregir lo ya hecho», «Guardar y corregir». Ajustes: «Correcciones», «Deshacer» (sin poder: el texto de `CORRECTION_NOT_LAST`), «Deshacer devuelve existencias, costo y ganancia a como estaban antes de esa corrección.» Avisos: «Corrección aplicada. Se puede deshacer en Ajustes › Correcciones.» · «Corrección deshecha.»
+
 ## 9.3 Vocabulario de la ronda 3 (`mejoras/ronda-3.md §5`)
 
 Palabras de un sistema en lugar de frases coloquiales. Los valores internos (`free`, `reserved`, `few`, …) no cambian. `04` describe las reglas con los nombres anteriores (Poco, Se acaba, Pocas, Todo apartado, libres…): son los mismos estados con su valor interno; en la interfaz se leen como dice esta tabla.

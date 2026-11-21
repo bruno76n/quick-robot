@@ -1,5 +1,5 @@
 // Calculadora (docs/06 §3.1): the piece form and its live breakdown. Save sends the inputs; the server costs it.
-import type { ChannelView, ProductDetail, SaveProductInput } from '@app/contract';
+import type { ChannelView, CorrectionEffect, ProductDetail, SaveProductInput } from '@app/contract';
 import { PRICE_TAGS } from '@app/core';
 import { useQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
@@ -24,6 +24,7 @@ import { useFilaments } from '../filament/api';
 import { SpoolDialog } from '../filament/SpoolDialog';
 import { CostInfo } from '../filament/spools';
 import { draftHours, num, previewCost, priceOf, type Catalog, type Draft } from './costing';
+import { RecipeNotice } from '../corrections/RecipeNotice';
 import { PieceResult } from './PieceResult';
 import { PhotoField } from './PhotoField';
 import { QuoteDialog } from './QuoteDialog';
@@ -112,11 +113,17 @@ function PieceForm({ initial, parent, root, c, channels, editId, fromId }: { ini
   useEffect(() => { if (newOf) labelRef.current?.focus(); }, [newOf]);
   // A new piece opens with its name focused (ronda-2 §12, D2).
   useEffect(() => { if (!editId && !fromId) nameRef.current?.focus(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- on open only
-  const touches = ['products', 'collections', 'supplies', 'stock'] as const;
+  const touches = ['products', 'collections', 'supplies', 'stock', 'orders', 'home', 'reports'] as const;
   const save = useWrite((input: SaveProductInput) => (newOf ? api.products.variant(fromId ?? editId!, { ...input, variantLabel: d.variantLabel.trim() }) : editId ? api.products.update(editId, input) : api.products.create(input)), {
     touches: [...touches], ok: () => (newOf ? es.toast['product.variantSaved'] : es.toast['product.saved']),
-    onDone: (out) => go(newOf ? `/productos?abierta=${out.parentId ?? newOf.id}` : '/productos'),
+    onDone: (out) => {
+      // The supplies of the piece changed (ronda 7 §2.5): say which orders it touches before leaving.
+      const imp = out.recipeImpact;
+      if (!newOf && imp && (imp.openOrders.length || imp.doneOrders.length)) { setNotice({ id: out.id, name: out.name, open: imp.openOrders, done: imp.doneOrders }); return; }
+      go(newOf ? `/productos?abierta=${out.parentId ?? newOf.id}` : '/productos');
+    },
   });
+  const [notice, setNotice] = useState<{ id: string; name: string; open: CorrectionEffect['orders']; done: CorrectionEffect['orders'] } | null>(null);
   const del = useWrite(() => api.products.remove(editId!), {
     touches: [...touches], ok: () => es.toast['product.deleted'], onDone: () => go('/productos'),
     undo: () => () => api.products.restore(editId!),
@@ -243,6 +250,7 @@ function PieceForm({ initial, parent, root, c, channels, editId, fromId }: { ini
         </aside>
       </div>
       {spoolFor !== null ? <SpoolDialog filaments={c.filaments} onClose={() => setSpoolFor(null)} onAdded={(id) => { const i = spoolFor; setSpoolFor(null); if (i >= 0) fil(i, { filamentId: id }); else set({ filaments: [...d.filaments, { filamentId: id, grams: '' }] }); }} /> : null}
+      {notice ? <RecipeNotice productId={notice.id} name={notice.name} open={notice.open} done={notice.done} onClose={() => setNotice(null)} onDone={() => go('/productos')} /> : null}
       {quote ? <QuoteDialog name={isVariant && root ? `${root.name} · ${d.variantLabel.trim()}` : d.name} price={price} colors={d.filaments.map((f) => c.filaments.find((x) => x.id === f.filamentId)?.color.toLocaleLowerCase('es') ?? '').filter(Boolean)} attendedBy={c.settings.business.name} onClose={() => setQuote(false)} /> : null}
     </>
   );

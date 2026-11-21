@@ -20,13 +20,14 @@ import { errorText } from '../../lib/errors';
 import { money2d } from '../../lib/format';
 import { parseNumber } from '../../lib/input';
 import { invalidate, usePrinters, useSettings } from '../../lib/queries';
+import { CorrectionsSection } from '../corrections/CorrectionsSection';
 import { BackupSection, ClearSection } from './BackupSection';
 import { CsvExport } from './CsvExport';
 import './settings.css';
 
 const L = es.screens.settings;
 /** The index on the left: the id of each section and its title. */
-const SECTIONS: [string, string][] = [['set-costs', L.costs], ['set-channels', L.channels], ['set-docs', L.documents], ['set-backup', es.screens.backup.title], ['set-export', L.exportTitle], ['set-clear', es.screens.backup.clearTitle]];
+const SECTIONS: [string, string][] = [['set-costs', L.costs], ['set-channels', L.channels], ['set-docs', L.documents], ['set-corrections', es.screens.corrections.title], ['set-backup', es.screens.backup.title], ['set-export', L.exportTitle], ['set-clear', es.screens.backup.clearTitle]];
 type CostKey = 'kwhPriceCents' | 'failurePct' | 'purgePct' | 'minMarginPct' | 'formulaMarginPct';
 
 export function SettingsPage() {
@@ -139,6 +140,7 @@ export function SettingsPage() {
               <div className="mt"><Field label={L.footer} hint={L.footerHint}><textarea name="b-footer" rows={2} defaultValue={s.business.footer} key={`f-${s.business.footer}`} /></Field></div>
             </Panel>
           </form>
+          <CorrectionsSection />
           <BackupSection />
           <CsvExport />
           <ClearSection />

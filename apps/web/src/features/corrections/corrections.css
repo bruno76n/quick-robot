@@ -1,0 +1,49 @@
+/* Ronda 7 · correcciones (reference/ronda-7/correc.css). Colors only from tokens.css: gris = costo, verde = ganancia. */
+.wiz { list-style: none; margin: -6px 0 0; padding: 0 0 12px; display: flex; gap: 14px; flex-wrap: wrap; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
+.wiz li { display: flex; align-items: center; gap: 6px; }
+.wiz .sn { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line-2); font-size: 12px; }
+.wiz .on { color: var(--ink); font-weight: 600; }
+.wiz .on .sn { background: var(--ink); color: var(--on-dark); border-color: var(--ink); }
+.wiz .done .sn { background: var(--soft-2); border-color: var(--line-2); color: var(--ink); }
+.dlg-intro { margin: 0; font-size: 13.5px; }
+.prts, .gas, .rc-open { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.prt { display: grid; grid-template-columns: minmax(0, 1fr) 130px 130px auto; gap: 12px; align-items: end; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-in); }
+.prt-s { display: grid; justify-items: end; gap: 2px; min-width: 70px; padding-bottom: 4px; }
+.prt-x { font-size: 12px; color: var(--ink-2); text-decoration: underline; }
+.paid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.ga { padding: 12px; border: 1px solid var(--line); border-radius: var(--r-in); display: grid; gap: 8px; }
+.ga-h { display: grid; gap: 2px; }
+.ga p { margin: 0; }
+.f3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 14px; }
+.fsec { display: grid; gap: 8px; }
+.fsec-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.fsec-h b { font-size: 13.5px; }
+.fsec .tbl td, .fsec .tbl th { white-space: normal; }
+.fsec .tx { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.rc-open li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-in); font-size: 13.5px; }
+.cg td, .cg th { vertical-align: middle; }
+.cg .cg-in { width: 150px; }
+.cg .cg-in .unit input { min-height: 28px; }
+.fcost-l { margin: 0; display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-panel); }
+.fcost-l > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; font-size: 13.5px; }
+.fcost-l dt { color: var(--ink-2); }
+.fcost-l dd { margin: 0; text-align: right; }
+.fcost-l .cst { color: var(--cost); }
+.fcost-l .tot { padding-top: 8px; border-top: 1px solid var(--line); }
+.fcost-l .tot dt, .fcost-l .tot dd { color: var(--ink); font-weight: 600; }
+.fcost-l .tot dd.pos { color: var(--green-d); }
+.fcost-l .tot dd.neg { color: var(--red); }
+.rev-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 0; }
+.sp-item + .sp-item { margin-top: 10px; }
+.sp-h { margin: 0 0 4px; }
+.rev-row dd { text-align: left; }
+.cor-t td { padding-top: 12px; padding-bottom: 12px; }
+.cor-t td:first-child, .cor-t th:first-child { padding-left: 0; }
+.cor-t td:last-child, .cor-t th:last-child { padding-right: 0; }
+.cor-undone { color: var(--ink-3t); }
+.cor-undone b { font-weight: 500; }
+@media (max-width: 560px) {
+  .prt { grid-template-columns: 1fr 1fr; }
+  .prt-n, .prt-s { grid-column: 1 / -1; justify-items: start; padding-bottom: 0; }
+  .paid { grid-template-columns: 1fr; }
+}

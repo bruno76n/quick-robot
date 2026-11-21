@@ -87,6 +87,7 @@ const SAMPLES: Record<string, { path: () => string; body?: () => unknown }> = {
   'POST /api/v1/expenses/:id/restore': { path: () => `/api/v1/expenses/${s.b.expense}/restore` },
   // Ronda 7: corrections of B's supplies, orders, products and history.
   'POST /api/v1/supplies/:id/split': { path: () => `/api/v1/supplies/${first(s.b.supply)}/split`, body: () => ({ parts: [{ name: 'A', quantity: 1, unitCostCents: 1 }, { name: 'B', quantity: 1, unitCostCents: 1 }] }) },
+  'GET /api/v1/supplies/:id/split-preview': { path: () => `/api/v1/supplies/${first(s.b.supply)}/split-preview` },
   'POST /api/v1/orders/:id/consumption': { path: () => `/api/v1/orders/${s.b.order[6]}/consumption`, body: () => ({ lineItemId: first(s.a.product), supplies: [], reason: 'count' }) },
   'POST /api/v1/products/:id/recipe-change': { path: () => `/api/v1/products/${first(s.b.product)}/recipe-change`, body: () => ({ includeDone: true }) },
   'POST /api/v1/corrections/:id/undo': { path: () => `/api/v1/corrections/${s.b.correction}/undo` },

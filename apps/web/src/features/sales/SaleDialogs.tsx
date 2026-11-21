@@ -18,6 +18,7 @@ import { parseNumber, todayLocal } from '../../lib/input';
 import { useWrite } from '../../lib/mutate';
 import { go } from '../../lib/nav';
 import { keys, useProducts, useSettings } from '../../lib/queries';
+import { RevisedNote } from '../corrections/OrderSpent';
 import { CustomerDialog } from '../customers/CustomerDialog';
 import { customersApi } from '../customers/api';
 import { salesApi, type SaleDetail } from './api';
@@ -70,6 +71,7 @@ function SaleDialog({ s, onClose, open }: { s: SaleDetail; onClose: () => void; 
       <dl className="kv">
         <div><dt>{L.kTotal}</dt><dd>{dv ? <s className="mut">{money2d(gross)}</s> : money2d(income)}{!dv && list - income > 0.5 ? <small>{t('screens.sales.kDiscount', { amount: centsTotal((list - income) * 100), list: centsTotal(list * 100) })}</small> : !dv && income - list > 0.5 ? <small>{t('screens.sales.kSurcharge', { amount: centsTotal((income - list) * 100), list: centsTotal(list * 100) })}</small> : null}</dd></div>
         <div><dt>{L.kCost}</dt><dd>{money2d(T.costCents / 100)}</dd></div>
+        {s.items.some((i) => i.costRevised) ? <div className="rev-row"><dt className="sr">{es.screens.corrections.order.revised}</dt><dd><RevisedNote items={s.items} orderId={s.orderId} saleId={s.id} costCents={T.costCents} /></dd></div> : null}
         {T.commissionCents > 0 ? <div><dt>{t('screens.sales.kCommission', { channel: s.channel })}</dt><dd>{money2d(T.commissionCents / 100)}</dd></div> : null}
         <div className={`gan${profit < 0 ? ' neg' : ''}`}><dt>{L.kProfit}</dt><dd>{money2d(profit)}<small>{income > 0 ? t('screens.sales.kMargin', { pct: (profit / income) * 100 }) : ''}</small></dd></div>
       </dl>

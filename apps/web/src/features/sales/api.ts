@@ -15,6 +15,8 @@ export interface SalePart { productId: string; name: string; qty: number; listCe
 export interface SaleItem {
   id: string; kind: 'piece' | 'set'; productId: string | null; collectionId: string | null; name: string; qty: number;
   priceCents: number; listCents: number; costCents: number; extrasCents: number; totalCents: number; parts: SalePart[];
+  /** Ronda 7: the cost was corrected; costBeforeCents is the original unit cost. */
+  costRevised: boolean; costBeforeCents: number | null;
 }
 export interface SaleReturn { on: string; restock: boolean; refundCents: number; note: string }
 export interface SaleDetail {
