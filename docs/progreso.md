@@ -104,3 +104,15 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 6` · `t
 | Revisión y flujo nuevo | D | terminada | [`mejoras/informe-ronda6-d.md`](mejoras/informe-ronda6-d.md): comparación visual completa a 1440/820/390 con datos de aspecto real; flujo I ampliado (entrega y cifras de Reportes contra el servidor); seguridad de lo nuevo (`security/ronda6.test.ts`, 26 pruebas); textos y documentos. **Ronda 6 terminada** (resumen final en el informe) |
 
 **Ronda 6 terminada** (2026-11-20): A–D en verde; la rama `ronda6-d-revision` queda fusionada en `main`.
+
+## Ronda 7 (`mejoras/ronda-7.md`)
+
+Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `terminada`.
+
+| Parte | Fase | Estado | Notas |
+|---|---|---|---|
+| Reglas en `core`, `04 §2, §7, §8, §9` | A | terminada | [`mejoras/informe-ronda7-a.md`](mejoras/informe-ronda7-a.md): `corrections.ts`, `cancellation.ts` y `quotes.ts`; casos 2.2a, 2.4a, 2.5a, 2.6a–b, 2.7a–b, 2.8a, 2.9a |
+| Migración `0011` y operaciones de correcciones | B | no iniciada | |
+| Cancelar con anticipo, cotizaciones, filamento sin pieza | C | no iniciada | |
+| Pantallas | D | no iniciada | |
+| Revisión y flujos nuevos | E | no iniciada | |

@@ -520,5 +520,11 @@ Al entregar `reference/ronda-3/` la persona pidió adoptar el diseño nuevo **co
 - **Flujo I2:** fecha los fallos con el «hoy» del propio Reportes (el reloj del servidor de e2e es el de la semilla); con la fecha real quedaban en el futuro y no contaban. Comprueba relaciones entre las cifras del servidor y de la pantalla, no importes fijos (esos están en `core` y en `ronda6.test.ts`).
 - **Seguridad:** `security/ronda6.test.ts` cubre ids de otro negocio, `orderId` hostil, cuerpo estricto, costo del servidor y límites de lo nuevo; sin hallazgos que cambiar en el código.
 
+## 2026-11-21 · Ronda 7 · Fase A · Corregir sin parches
+- **Reglas de dinero e inventario decididas por el dueño** (`docs/mejoras/ronda-7.md §2`): el costo de un artículo solo cambia por una corrección explícita con el original guardado; dividir un insumo reemplaza movimientos (nunca se borran); un cambio de receta corrige lo ya hecho solo si se elige; el anticipo retenido es ingreso sin costo ni comisión; las cotizaciones no son pedidos; una impresión sin pieza tiene pérdida completa. Sin correcciones, cancelaciones con anticipo retenido, cotizaciones ni impresiones sin pieza todo se calcula como antes: ningún caso ni `golden/` cambió.
+- Implementación: `core/src/corrections.ts` (`correctedItemCost`, `consumptionMovement`, `splitCheck`, `recipeNeed`), `cancellation.ts` (`cancelOutcome`, `netMarginPct`) y `quotes.ts` (`quoteTotals`, `colorOptions`). La pérdida sin pieza y la de cancelar reutilizan `failureCost`, `failureReserve` y `failureExcess` (misma fórmula de la ronda 6): no hay función nueva.
+- Decisión de forma: el costo corregido se calcula como `costo_antes + (E_nuevo − E_antes) / (1 − fallos)`; es igual a la fórmula de §2.2 y no necesita guardar M, L y Q por separado.
+- *(Para revisión, `ronda-7.md §10`)* Se aplican tal cual los nueve puntos; en particular el costo unitario de los insumos al corregir es el **actual** de cada insumo.
+
 ## 2026-11-19 · Mac · Actualización de la app de escritorio a 0.6.0
 - Rondas 5 y 6 en `main`; cascarón 0.5.0 → **0.6.0** (convención: cada actualización de la Mac lleva versión nueva). Resultado: `apps/desktop/out/Quick Robot-0.6.0-arm64.dmg` (124 MB, sin firmar, arm64); el 0.5.0 queda como punto de regreso. Al abrirla corren las migraciones 0009 y 0010 sobre los datos reales: sacar antes la copia de seguridad.
