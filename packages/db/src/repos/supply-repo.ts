@@ -38,7 +38,7 @@ export async function setSupplierDeleted(ex: Executor, ctx: Ctx, id: string, del
 const supplyWithStock = { s: supply, stock: supplyLevels.stock };
 
 export async function listSupplies(ex: Executor, ctx: Ctx, opts: { q?: string | undefined; page: number; pageSize: number }) {
-  const where = and(inWorkspace(supply.workspaceId, ctx), isNull(supply.deletedAt), opts.q ? or(ilike(supply.name, likePattern(opts.q)), ilike(supply.note, likePattern(opts.q))) : undefined);
+  const where = and(inWorkspace(supply.workspaceId, ctx), isNull(supply.deletedAt), isNull(supply.archivedAt), opts.q ? or(ilike(supply.name, likePattern(opts.q)), ilike(supply.note, likePattern(opts.q))) : undefined);
   const [total] = await ex.select({ n: count() }).from(supply).where(where);
   const rows = await ex.select(supplyWithStock).from(supply)
     .innerJoin(supplyLevels, and(eq(supplyLevels.workspaceId, supply.workspaceId), eq(supplyLevels.supplyId, supply.id)))
@@ -51,7 +51,7 @@ export async function getSupply(ex: Executor, ctx: Ctx, id: string, opts: { dele
   if (opts.forUpdate) await ex.select({ id: supply.id }).from(supply).where(where).for('update');
   const [r] = await ex.select({ s: supply }).from(supply).where(where);
   if (!r) return undefined;
-  const all = await ex.select({ q: supplyMovement.qty }).from(supplyMovement).where(and(eq(supplyMovement.workspaceId, ctx.workspaceId), eq(supplyMovement.supplyId, id)));
+  const all = await ex.select({ q: supplyMovement.qty }).from(supplyMovement).where(and(eq(supplyMovement.workspaceId, ctx.workspaceId), eq(supplyMovement.supplyId, id), isNull(supplyMovement.supersededBy)));
   return { ...r.s, stock: Math.round(all.reduce((a, m) => a + Number(m.q), 0) * 100) / 100 };
 }
 
@@ -61,7 +61,7 @@ export async function getSuppliesByIds(ex: Executor, ctx: Ctx, ids: readonly str
 }
 
 export async function findSupplyByKey(ex: Executor, ctx: Ctx, nameKey: string, exceptId?: string) {
-  const [r] = await ex.select().from(supply).where(and(inWorkspace(supply.workspaceId, ctx), eq(supply.nameKey, nameKey), isNull(supply.deletedAt), exceptId ? ne(supply.id, exceptId) : undefined));
+  const [r] = await ex.select().from(supply).where(and(inWorkspace(supply.workspaceId, ctx), eq(supply.nameKey, nameKey), isNull(supply.deletedAt), isNull(supply.archivedAt), exceptId ? ne(supply.id, exceptId) : undefined));
   return r;
 }
 

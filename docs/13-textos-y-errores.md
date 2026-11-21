@@ -145,6 +145,12 @@ Un renglón por código de `12 §2`. Entre llaves, los parámetros de `details`.
 | `PRINT_RUN_LOCKED` · `order_history` | Este registro se creó solo al terminar un pedido. Se conserva como historial. |
 | `PRINT_RUN_LOCKED` · `order_delivered` | Este fallo ya cuenta en el costo de un pedido entregado. Se conserva como historial. |
 | `PRINT_RUN_NOT_FAILED` | Solo una impresión fallida se puede ligar a un pedido. |
+| `SPLIT_TOTAL_MISMATCH` | La suma de las partes no coincide con lo que se pagó: {diffCents}. |
+| `SUPPLY_ARCHIVED` | Ese insumo se dividió: usar sus partes. |
+| `ORDER_NOT_CORRECTABLE` | Un pedido cancelado no se puede corregir. |
+| `CORRECTION_INVALID` | Revisar las cantidades y la razón de la corrección. |
+| `CORRECTION_NOT_LAST` | Primero hay que deshacer la corrección más reciente que toca lo mismo. |
+| `CORRECTION_ALREADY_UNDONE` | Esa corrección ya se deshizo. |
 | `PRINT_RUN_LOCKED` · `pieces_unavailable` | Esta impresión sumó {pieces} {pieces\|pieza\|piezas} a Existencias y ya no hay {pieces\|esa pieza disponible\|tantas disponibles}: se vendieron o están apartadas. Primero debe corregirse Existencias. |
 
 ### Negocio y datos

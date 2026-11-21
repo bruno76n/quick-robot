@@ -23,7 +23,7 @@ export async function supplyDetailView(ex: Executor, ctx: Ctx, id: string): Prom
   const sup = s.supplierId ? await getSupplier(ex, ctx, s.supplierId) : undefined;
   return {
     ...supplyListView(s, sup),
-    movements: (await listSupplyMovements(ex, ctx, id)).map((m) => ({ id: m.id, on: m.on, kind: m.kind as 'purchase', qty: m.qty, note: m.note, refId: m.refId ?? null, reason: (m.reason ?? null) as 'other' | null })),
+    movements: (await listSupplyMovements(ex, ctx, id)).map((m) => ({ id: m.id, on: m.on, kind: m.kind as 'purchase', qty: m.qty, note: m.note, refId: m.refId ?? null, reason: (m.reason ?? null) as 'other' | null, replaced: m.supersededBy !== null })),
     products: (await productsUsingSupply(ex, ctx, id)).map((p) => ({ id: p.id, name: p.name, qty: Number(p.qty) })),
   };
 }

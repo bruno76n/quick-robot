@@ -5,6 +5,7 @@ import {
   deletePayment, getChannel, getCustomer, getSale, getSettings, insertLineItems, insertPayments, insertSale, insertStockMovements, listChannels, listCustomers,
   listOrders, listProducts, saleFacts, saleTotals, setSaleDeleted, stockMovementsByRef, transaction, updateSale, type Ctx, type Executor, type SaleFilter, type SaleRow,
 } from '@app/db';
+import { originalCosts } from '../corrections/views';
 import type { Deps } from '../../deps';
 import { notFound } from '../../http';
 import { displayNames } from '../../views/costing';
@@ -49,13 +50,14 @@ export async function saleDetail(_deps: Deps, ex: Executor, ctx: Ctx, id: string
   const folios = await numbers([s.orderId]);
   const ch = await childrenOf(ex, ctx, 'sale', [id]);
   const d = saleData(s, ch.items(id), ch.payments(id), commissionOf(channels, s.channelId));
+  const original = await originalCosts(ex, ctx, ch.items(id).map((r) => r.id));
   return {
     id: s.id, on: s.on, channelId: s.channelId, channel: channelName(s.channelId), commissionPct: d.commissionPct, customerId: s.customerId,
     customer: s.customerId ? customers.get(s.customerId) ?? '' : '', orderId: s.orderId, orderNumber: s.orderId ? folios.get(s.orderId) ?? null : null, note: s.note, tracksPayments: s.tracksPayments,
     return: s.return,
     items: ch.items(id).map((r) => ({
       id: r.id, kind: r.kind, productId: r.productId, collectionId: r.collectionId, name: r.name, qty: r.qty, priceCents: r.priceCents, listCents: r.listCents,
-      costCents: Math.round(r.costCents), extrasCents: r.extrasCents, totalCents: cents(itemTotal(lineItemData(r))), parts: (r.parts ?? []).map((p) => ({ ...p, costCents: Math.round(p.costCents) })),
+      costCents: Math.round(r.costCents), costRevised: original.has(r.id), costBeforeCents: original.has(r.id) ? Math.round(original.get(r.id)!) : null, extrasCents: r.extrasCents, totalCents: cents(itemTotal(lineItemData(r))), parts: (r.parts ?? []).map((p) => ({ ...p, costCents: Math.round(p.costCents) })),
     })),
     payments: ch.payments(id).map((p) => ({ id: p.id, on: p.on, amountCents: p.amountCents, note: p.note })),
     totals: { grossCents: cents(saleGross(d)), incomeCents: cents(saleIncome(d)), commissionCents: cents(saleCommission(d)), costCents: cents(saleCost(d)), profitCents: cents(saleProfit(d)), paidCents: cents(salePaid(d)), owedCents: cents(saleOwed(d)) },

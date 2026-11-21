@@ -182,6 +182,34 @@ function normalizeRonda6(tables: Record<string, Record<string, unknown>[]>) {
   }
 }
 
+/**
+ * Ronda 7 columns and tables (docs/05, migration 0011). Older backups import as they are (no corrections, no quotes, nothing replaced).
+ * What is there must be valid, or the file is refused before anything is written: a correction, supply, quote or order that an entry
+ * refers to and is not in the file, an unknown kind or status, a cost that is not a number, a quote number repeated.
+ */
+function normalizeRonda7(tables: Record<string, Record<string, unknown>[]>) {
+  const idsOf = (name: string) => new Set((tables[name] ?? []).map((r) => r.id));
+  const corrections = idsOf('correction');
+  const supplies = idsOf('supply');
+  const quotes = idsOf('quote');
+  const known = (set: Set<unknown>, v: unknown) => v === undefined || v === null || set.has(v);
+  for (const [i, r] of (tables.correction ?? []).entries()) if (!['split_supply', 'order_consumption', 'recipe_change'].includes(r.kind as string)) throw invalid(`value:correction.kind#${i}`);
+  for (const [i, r] of (tables.supply_movement ?? []).entries()) {
+    if (!known(corrections, r.correctionId) || !known(corrections, r.supersededBy)) throw invalid(`correction-ref:supply_movement#${i}`);
+  }
+  for (const [i, r] of (tables.supply ?? []).entries()) if (!known(supplies, r.splitFrom)) throw invalid(`supply-ref:supply#${i}`);
+  for (const [i, r] of (tables.cost_revision ?? []).entries()) if (!corrections.has(r.correctionId)) throw invalid(`correction-ref:cost_revision#${i}`);
+  for (const [i, r] of (tables.print_run ?? []).entries()) if (r.kind !== undefined && r.kind !== null && !['test', 'waste', 'fail'].includes(r.kind as string)) throw invalid(`value:print_run.kind#${i}`);
+  const numbers = new Set<unknown>();
+  for (const [i, r] of (tables.quote ?? []).entries()) {
+    if (!['draft', 'sent', 'accepted', 'lost'].includes(r.status as string) || numbers.has(r.number)) throw invalid(`quote#${i}`);
+    numbers.add(r.number);
+    if (!known(idsOf('customer'), r.customerId) || !known(idsOf('order'), r.orderId)) throw invalid(`quote-ref#${i}`);
+  }
+  const products = idsOf('product');
+  for (const [i, r] of (tables.quote_item ?? []).entries()) if (!quotes.has(r.quoteId) || !known(products, r.productId)) throw invalid(`quote-item#${i}`);
+}
+
 export interface ImportResult { format: 'workspace' | 'mockup-v7'; counts: Record<string, number>; differences: string[]; notes: string[]; backupId: string | null }
 
 function parse(bytes: Uint8Array): unknown {
@@ -201,6 +229,7 @@ export async function importWorkspace(deps: Deps, ctx: Ctx, bytes: Uint8Array, o
     normalizeRonda4(valid);
     normalizeRonda5(valid);
     normalizeRonda6(valid);
+    normalizeRonda7(valid);
     // New ids for every row, with every reference remapped (columns and ids inside JSON: parts, fromStock, stockReserved):
     // the file can be restored in place or loaded into another business of the same database.
     const ids = new Map<string, string>();

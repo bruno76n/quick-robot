@@ -16,6 +16,7 @@ import { printerRoutes } from './routes/printers';
 import { productRoutes } from './routes/products';
 import { fileRoutes } from './routes/files';
 import { sellRoutes } from './routes/sell';
+import { correctionRoutes } from './routes/corrections';
 import { workspaceRoutes } from './routes/workspace';
 import './usecases/sell/wire';
 import { serveWeb } from './static';
@@ -55,6 +56,7 @@ export function createApp(deps: Deps, opts: AppOptions = {}) {
   productRoutes(r);
   fileRoutes(r);
   sellRoutes(r);
+  correctionRoutes(r);
   workspaceRoutes(r);
 
   app.all('/api/*', () => { throw new BusinessError('NOT_FOUND', { entity: 'route' }, 'Route not found'); });

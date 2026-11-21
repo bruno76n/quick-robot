@@ -9,9 +9,9 @@ import { inWorkspace } from './scope';
 
 /** Parents first. `membership` (accounts) is not business data and is never exported or wiped. */
 export const WORKSPACE_TABLES: readonly PgTable[] = [
-  s.workspaceSettings, s.salesChannel, s.catalogItem, s.file, s.filament, s.supplier, s.supply, s.spool, s.spoolMovement, s.supplyMovement,
+  s.workspaceSettings, s.salesChannel, s.catalogItem, s.file, s.filament, s.supplier, s.supply, s.spool, s.spoolMovement, s.correction, s.costRevision, s.supplyMovement,
   s.printer, s.maintenanceTask, s.expense, s.product, s.productFilament, s.productSupply, s.collection, s.collectionPart,
-  s.customer, s.order, s.orderSupply, s.sale, s.lineItem, s.payment, s.stockMovement, s.printRun, s.printRunFilament, s.printQueueEntry,
+  s.customer, s.order, s.quote, s.quoteItem, s.orderSupply, s.sale, s.lineItem, s.payment, s.stockMovement, s.printRun, s.printRunFilament, s.printQueueEntry,
 ];
 export const tableName = (t: PgTable) => getTableName(t);
 export const tableByName = new Map(WORKSPACE_TABLES.map((t) => [getTableName(t), t]));

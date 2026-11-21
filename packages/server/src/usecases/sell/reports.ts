@@ -16,7 +16,7 @@ import { queueViews } from './queue';
 import { grossProfitAndExpensesFast, totalsOf } from './fast';
 // Reportes › taller y estado actual (agent D).
 import { orderPaid, orderProfit, orderTotal, spoolCostPerGram } from '@app/core';
-import { collectionLines, failureReserveInRange, failureRunsInRange, firstSaleOn, listPrintRuns, productLines, saleFacts, saleTotals, searchOrders, spoolUseByFilament, type SaleTotalsRow } from '@app/db';
+import { collectionLines, correctedSalesInRange, failureReserveInRange, failureRunsInRange, firstSaleOn, listPrintRuns, productLines, saleFacts, saleTotals, searchOrders, spoolUseByFilament, type SaleTotalsRow } from '@app/db';
 import { priceOf } from '../../views/costing';
 import { toSpoolInput } from '../../views/filament-view';
 import { loadStock } from './common';
@@ -190,6 +190,7 @@ export async function report(deps: Deps, ex: Executor, ctx: Ctx, q: { period?: '
   const W = await reportWorkshopAndState(ex, ctx, from, to, { all: products, c });
   // Failed prints (ronda-6 §2.4–2.5), summed in cents: without an order they cut the net profit; in delivered orders they are already in the cost.
   const fv = failuresReport((await failureRunsInRange(ex, ctx, from, to)).map((r) => ({ loss: r.lossCents, bucket: failureBucket(r.orderStatus) })), await failureReserveInRange(ex, ctx, from, to));
+  const corrected = await correctedSalesInRange(ex, ctx, from, to);
   const prevExpensesCents = prevRange ? cents(expensesInRange(exps.map(expenseData), addDays(from, -days), addDays(from, -1))) : null;
   return {
     range: { from, to, days, unit, period: q.from && q.to ? 'custom' : q.period ?? '30' },
@@ -203,6 +204,8 @@ export async function report(deps: Deps, ex: Executor, ctx: Ctx, q: { period?: '
     failures: { realCents: fv.realCost, reserveChargedCents: fv.reserveCharged, withoutOrderCents: fv.withoutOrder, inOrdersCents: fv.inOrders, openOrdersCents: fv.openOrders },
     investmentRecovered: { equipmentCents: cents(inv.equipment), hours: inv.hours, netCents: cents(inv.net), recoveredPct: Math.round(inv.recoveredPct * 10) / 10 },
     periodSales: T.count,
+    // Sales whose cost a correction changed: Reportes already uses the corrected cost (ronda 7 §2.10).
+    corrected: { sales: corrected.sales, profitDeltaCents: -Math.round(corrected.costDeltaCents) },
     hasExpenses: exps.length > 0, previousExpensesCents: prevExpensesCents,
     workshop: W.workshop, inventory: W.inventory, ordersNow: W.ordersNow,
   };

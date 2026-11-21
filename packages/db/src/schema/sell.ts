@@ -46,7 +46,8 @@ export const customer = pgTable('customer', {
   foreignKey({ name: 'customer_logo_fk', columns: [t.workspaceId, t.logoFileId], foreignColumns: [file.workspaceId, file.id] }),
 ]);
 
-export interface Cancellation { on: string; reason: string; refundCents: number }
+/** retainedCents and lossCents are absent on orders cancelled before ronda 7 (read as 0). */
+export interface Cancellation { on: string; reason: string; refundCents: number; retainedCents?: number; lossCents?: number }
 export interface SaleReturnData { on: string; restock: boolean; refundCents: number; note: string }
 
 export const order = pgTable('order', {
@@ -171,6 +172,8 @@ export const printRun = pgTable('print_run', {
   photoFileId: uuid('photo_file_id'),
   /** Real cost of a failed print, frozen when it was logged (ronda 6 §2.1); null on good prints and on failures before ronda 6. */
   lossCents: integer('loss_cents'),
+  /** Only on a print without a piece (its name is `text`): test, waste or fail (ronda 7 §2.8). */
+  kind: text('kind'),
   ...timestamps,
 }, (t) => [
   unique('print_run_ws_id').on(t.workspaceId, t.id),
@@ -182,6 +185,7 @@ export const printRun = pgTable('print_run', {
   check('print_run_result', sql`${t.result} in ('ok', 'fail')`),
   check('print_run_reason', sql`${t.reason} in ('stock', 'order', 'test')`),
   check('print_run_loss', sql`${t.lossCents} is null or ${t.lossCents} >= 0`),
+  check('print_run_kind', sql`${t.kind} is null or ${t.kind} in ('test', 'waste', 'fail')`),
 ]);
 
 export const printRunFilament = pgTable('print_run_filament', {
@@ -221,7 +225,7 @@ export const orderSupply = pgTable('order_supply', {
   orderId: uuid('order_id').notNull(),
   supplyId: uuid('supply_id').notNull(),
   quantity: numericNumber('quantity', { precision: 12, scale: 2 }).notNull(),
-  unitCostCents: integer('unit_cost_cents').notNull(),
+  unitCostCents: numericNumber('unit_cost_cents', { precision: 14, scale: 4 }).notNull(),
   ...timestamps,
 }, (t) => [
   unique('order_supply_ws_order_supply').on(t.workspaceId, t.orderId, t.supplyId),

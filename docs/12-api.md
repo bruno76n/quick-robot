@@ -117,6 +117,12 @@ Los nombres de los casos de uso son los de `06 §16`. Los textos en español de 
 | `COUNT_UNCHANGED` | 422 | — | Ajuste cuyo conteo coincide con el actual |
 | `PRINTER_HAS_QUEUE` | 409 | `name`, `jobs` | Eliminar una impresora con trabajos en cola |
 | `PRINT_RUN_NOT_FAILED` | 422 | `runId` | Ligar a un pedido una impresión que no es fallida (ronda 6) |
+| `SPLIT_TOTAL_MISMATCH` | 422 | `purchaseId`, `diffCents` | La suma de las partes de un insumo no da lo pagado, a un centavo (ronda 7; `diffCents` > 0 falta, < 0 sobra) |
+| `SUPPLY_ARCHIVED` | 409 | `supplyId` | Usar o dividir un insumo que ya se dividió (ronda 7) |
+| `ORDER_NOT_CORRECTABLE` | 409 | `status` | Corregir lo gastado de un pedido cancelado (ronda 7) |
+| `CORRECTION_INVALID` | 422 | `supplyId`, `field` (`quantity` \| `reason` \| `duplicate` \| `lineItemId` \| `consumption` \| `purchases` \| `usedIn` \| `part`) | Cantidades, razón o partes inválidas, o nada que corregir (ronda 7) |
+| `CORRECTION_NOT_LAST` | 409 | `blockedBy[]` | Deshacer una corrección mientras otra posterior toca lo mismo (ronda 7) |
+| `CORRECTION_ALREADY_UNDONE` | 409 | — | Deshacer una corrección ya deshecha (ronda 7) |
 | `PRINT_RUN_LOCKED` | 409 | `reason` (`order_history` \| `order_delivered` \| `pieces_unavailable`), `pieces` | Eliminar un registro que no se puede deshacer (`04 §8`) |
 | `CONFIRMATION_REQUIRED` | 422 | — | Operación destructiva sin `confirm: true` |
 | `IMPORT_INVALID_FILE` | 422 | `reason` | Copia ilegible, truncada o con datos inválidos |
@@ -285,6 +291,22 @@ Los catálogos (material, color, marca, tipo de cliente, categoría de gasto) **
 | `updateSupplier` · `PATCH /suppliers/:id` | Los mismos campos | Proveedor | — |
 | `deleteSupplier` · `DELETE /suppliers/:id` | — | 204 (borrado suave). Los insumos y rollos que tenía se muestran sin proveedor mientras esté borrado; conservan el vínculo y lo recuperan al restaurar | — |
 | `restoreSupplier` · `POST /suppliers/:id/restore` | — | Proveedor | — |
+
+### Correcciones (ronda 7)
+
+Ver `mejoras/ronda-7.md §2–§4`. Cada corrección es **una transacción**: se aplica entera o no se aplica. Con `dryRun: true` se hace todo, se lee el efecto y se revierte (`applied: false`, `correction: null`). Todas responden `{ applied, correction, effect }`, con `effect { stock[{ supplyId, name, before, after }], orders[{ orderId, number, saleId, costBeforeCents, costAfterCents, profitBeforeCents, profitAfterCents }], profitDeltaCents }`. Un movimiento de insumo **nunca se borra**: se reemplaza (`replaced: true` en `GET /supplies/:id`) y no cuenta en la existencia.
+
+| Operación | Entrada | Salida | Errores |
+|---|---|---|---|
+| `splitSupply` · `POST /supplies/:id/split` | `{ parts[{ name, unit?, quantity > 0, unitCostCents }] (2 a 10; el costo admite medio centavo), purchases?[{ purchaseId, paidCents }] (lo que se pagó; por omisión cantidad × costo), consumption[{ lineItemId, parts[{ part, quantity }] }] (lo real de cada artículo de pedido que gastó el insumo; `part` es la posición en `parts`), other?[{ movementId, part }] (a qué parte pasa cada otro movimiento; la primera por omisión), note?, dryRun? }`. Las partes heredan proveedor, mínimo, nota y «Se usa en»; las compras y los usos del viejo se reemplazan; el viejo se archiva | `{ applied, correction, effect }` | `SPLIT_TOTAL_MISMATCH`, `SUPPLY_ARCHIVED`, `SUPPLY_NAME_EXISTS`, `CORRECTION_INVALID` (`consumption` si falta un artículo, `purchases` si no hay compras, `usedIn` si el insumo es de pedidos), 404 |
+| `correctOrderConsumption` · `POST /orders/:id/consumption` | `{ lineItemId, supplies[{ supplyId, quantity }] (0 a 100,000, dos decimales; el que no se manda no cambia), reason (`recipe` \| `count` \| `lost` \| `other`), note?, dryRun? }`. Solo artículos de una pieza (no sets). Si el pedido ya gastó insumos, la diferencia es un `use` o un `adjustment` positivo ligado al artículo; antes solo cambia el costo | `{ applied, correction, effect }` | `ORDER_NOT_CORRECTABLE`, `CORRECTION_INVALID` (`quantity`, `reason`, `duplicate`, `lineItemId`; también si no hay nada que cambiar), `SUPPLY_ARCHIVED`, 404 |
+| `saveProduct` (cambia) | Si cambian los insumos de una pieza que ya existía, la respuesta trae `recipeImpact { openOrders[], doneOrders[] }` (filas como `effect.orders`). Los pedidos **abiertos** (cotizado, aceptado, en producción) ya se recalcularon con la receta nueva; los **hechos** (listo, entregado) solo se ven | Pieza | + `SUPPLY_ARCHIVED` |
+| `applyRecipeChange` · `POST /products/:id/recipe-change` | `{ includeDone, since? (fecha), note?, dryRun? }`. Sin `includeDone` no toca nada («Solo hacia adelante»); con él corrige los pedidos listos o entregados desde `since` con la receta de hoy × lo que imprimen | `{ applied, correction, effect }` | 404 |
+| `undoCorrection` · `POST /corrections/:id/undo` | — | La corrección | `CORRECTION_NOT_LAST`, `CORRECTION_ALREADY_UNDONE`, 404 |
+| `GET /corrections` | — | `{ items[{ id, kind, reason, note, createdAt, createdBy, undoneAt, canUndo, profitDeltaCents, summary }] }`, la más reciente primero | — |
+| `GET /corrections/:id` | — | La corrección con sus `revisions[{ lineItemId, saleItemId, beforeCents, afterCents }]` | 404 |
+
+`GET /orders/:id` y `GET /sales/:id`: cada artículo trae `costRevised` y `costBeforeCents` (el original, o `null`); el pedido trae además `spentSupplies[]` por artículo (lo que gastó, o lo que pide su receta si aún no gasta). `GET /reports` trae `corrected { sales, profitDeltaCents }`: las ventas del periodo con una corrección vigente y cuánto cambió su ganancia.
 
 ### Impresoras y mantenimiento
 

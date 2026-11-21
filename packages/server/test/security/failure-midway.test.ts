@@ -14,6 +14,10 @@ import { deleteSpool, finishSpool, recordSpoolMovement, restoreSpool, updateSpoo
 import { createSupplier, deleteSupplier, restoreSupplier, updateSupplier } from '../../src/usecases/suppliers';
 import { createSupply, deleteSupply, recordSupplyMovement, recordSupplyPurchase, restoreSupply, updateSupply } from '../../src/usecases/supplies';
 import { uploadFile } from '../../src/usecases/files';
+import { correctOrderConsumption } from '../../src/usecases/corrections/consumption';
+import { undoCorrection } from '../../src/usecases/corrections/history';
+import { applyRecipeChange } from '../../src/usecases/corrections/recipe';
+import { splitSupply } from '../../src/usecases/corrections/split';
 import { createCustomer, deleteCustomer, removeCustomerLogo, restoreCustomer, updateCustomerUc } from '../../src/usecases/sell/customers';
 import {
   acceptOrder, cancelOrder, createOrder, deleteOrder, deleteOrderPayment, deliverOrder, markOrderReady, reassignPrinters, recordOrderPayment, restoreOrder,
@@ -238,6 +242,34 @@ WRITE_ROUTES['DELETE /api/v1/print-runs/:id (failed, charged to an order)'] = {
 WRITE_ROUTES['POST /api/v1/orders/:id/deliver (with failures)'] = {
   setup: async (c) => { const o = await orderOf(c, 'ready', true); await failedRun(o)(c); return o; },
   run: (d, c, t) => deliverOrder(d, c, t, { on: '2026-11-02' }),
+};
+// Ronda 7: corrections. An order of the seed's piece spends the seed's supply, so there is something to correct.
+const readyOrderItem = async (c: Ctx) => {
+  const id = await orderOf(c, 'ready');
+  const { orderDetail } = await import('../../src/usecases/sell/orders');
+  const o = await orderDetail(d0(), d0().db, c, id);
+  return { orderId: id, lineItemId: o.items[0]!.id, productId: o.items[0]!.productId! };
+};
+const consumption = (lineItemId: string) => ({ lineItemId, supplies: [{ supplyId: first(s.a.supply), quantity: 7 }], reason: 'count' as const, dryRun: false });
+WRITE_ROUTES['POST /api/v1/supplies/:id/split'] = {
+  setup: newSupply,
+  run: (d, c, t) => splitSupply(d, c, t, { parts: [{ name: uniq('Parte'), unit: 'pza', quantity: 5, unitCostCents: 100 }, { name: uniq('Parte'), unit: 'pza', quantity: 5, unitCostCents: 100 }], consumption: [], other: [], dryRun: false }),
+};
+WRITE_ROUTES['POST /api/v1/orders/:id/consumption'] = {
+  setup: async (c) => { const r = await readyOrderItem(c); return `${r.orderId}|${r.lineItemId}`; },
+  run: (d, c, t) => { const [orderId, itemId] = split(t); return correctOrderConsumption(d, c, orderId, consumption(itemId)); },
+};
+WRITE_ROUTES['POST /api/v1/products/:id/recipe-change'] = {
+  setup: async (c) => {
+    const r = await readyOrderItem(c);
+    await saveProduct(d0(), c, { ...product(uniq('Receta')), supplies: [{ supplyId: first(s.a.supply), qty: 2 }] }, r.productId);
+    return r.productId;
+  },
+  run: (d, c, t) => applyRecipeChange(d, c, t, { includeDone: true, dryRun: false }),
+};
+WRITE_ROUTES['POST /api/v1/corrections/:id/undo'] = {
+  setup: async (c) => { const r = await readyOrderItem(c); return (await correctOrderConsumption(d0(), c, r.orderId, consumption(r.lineItemId))).correction!.id; },
+  run: (d, c, t) => undoCorrection(d, c, t),
 };
 // The cases that replace or clear the whole business run last (the ones above use its seeded data).
 for (const key of ['POST /api/v1/workspace/import', 'POST /api/v1/workspace/clear', 'POST /api/v1/backups', 'POST /api/v1/backups/:id/restore']) {
