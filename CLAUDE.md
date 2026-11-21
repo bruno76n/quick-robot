@@ -2,7 +2,7 @@
 
 Sistema para negocios de impresión 3D: costeo, ventas, pedidos, producción, inventarios y reportes. Es **un solo producto**: aplicación web con cuentas y suscripción; la app de escritorio (Electron) es solo una cáscara para uso personal en Mac. Documentación completa en `docs/` (empieza por `docs/README.md`). Prompts por fase en `docs/prompts.md`.
 
-**Dónde está cada cosa:** reglas de negocio → `04` · datos → `05` · pantallas y flujos → `06` · contrato de la API (entrada, salida, errores) → `12` · textos y mensajes en español → `13` · convenciones y pruebas → `14` · rendimiento, límites y fallos → `15` · seguridad → `11` · plan por fase → `10` · **mejoras tras el uso real (ronda 2: variantes agrupadas, Existencias, Inicio, panel neutro, menos clics) → `docs/mejoras/ronda-2.md`** · **ronda 3 (diseño visual del sistema) → `docs/mejoras/ronda-3.md` y `reference/ronda-3/`** · **ronda 4 (rollos de filamento, costo por gramo de las últimas compras) → `docs/mejoras/ronda-4.md` y `reference/ronda-4/`** · **ronda 5 (tiempo y gramos del laminador por pedido, insumos del pedido, «Se usa en») → `docs/mejoras/ronda-5.md` y `reference/ronda-5/`** · **ronda 6 (fallos de impresión con costo real, ligados a un pedido) → `docs/mejoras/ronda-6.md` y `reference/ronda-6/`**.
+**Dónde está cada cosa:** reglas de negocio → `04` · datos → `05` · pantallas y flujos → `06` · contrato de la API (entrada, salida, errores) → `12` · textos y mensajes en español → `13` · convenciones y pruebas → `14` · rendimiento, límites y fallos → `15` · seguridad → `11` · plan por fase → `10` · **mejoras tras el uso real (ronda 2: variantes agrupadas, Existencias, Inicio, panel neutro, menos clics) → `docs/mejoras/ronda-2.md`** · **ronda 3 (diseño visual del sistema) → `docs/mejoras/ronda-3.md` y `reference/ronda-3/`** · **ronda 4 (rollos de filamento, costo por gramo de las últimas compras) → `docs/mejoras/ronda-4.md` y `reference/ronda-4/`** · **ronda 5 (tiempo y gramos del laminador por pedido, insumos del pedido, «Se usa en») → `docs/mejoras/ronda-5.md` y `reference/ronda-5/`** · **ronda 6 (fallos de impresión con costo real, ligados a un pedido) → `docs/mejoras/ronda-6.md` y `reference/ronda-6/`** · **ronda 7 (corregir sin parches: dividir insumos, corregir lo gastado, cancelar con anticipo, cotizaciones, filamento sin pieza) → `docs/mejoras/ronda-7.md` y `reference/ronda-7/`**.
 
 ## Lo que no se negocia
 
@@ -15,7 +15,7 @@ Sistema para negocios de impresión 3D: costeo, ventas, pedidos, producción, in
 7. **Ningún `if (mode === 'cloud')` en reglas ni casos de uso.** Las diferencias entre local y nube se resuelven eligiendo dependencias (`AuthProvider`, `FileStore`, `Entitlements`, `Mailer`, `BackupStore`) en `apps/desktop` / `apps/cloud`.
 8. **Cada pantalla funciona sin funciones nativas.** Lo nativo (`window.desktop`) mejora; nunca habilita.
 9. **Inventarios = libros de movimientos** (filamento, piezas terminadas, insumos). Nunca se escribe "hay 7": se suma.
-10. **Los artículos vendidos guardan la foto del momento** (precio, lista, costo). Cambiar un precio hoy no reescribe el historial.
+10. **Los artículos vendidos guardan la foto del momento** (precio, lista, costo). Cambiar un precio hoy no reescribe el historial: el costo solo cambia por una corrección explícita, con el original guardado (`docs/mejoras/ronda-7.md`).
 
 ## Stack (decidido)
 
@@ -93,7 +93,7 @@ Anotar siempre la decisión en `docs/decisiones.md` (formato en ese archivo). Nu
 
 **Al cerrar cada fase:** escribir `docs/informe-fase-N.md` con lo hecho, qué pasó las pruebas, las decisiones tomadas, lo que quedó bloqueado o dudoso y qué conviene que revise la persona; actualizar `docs/progreso.md`; dejar la rama lista para fusionar. **Ninguna fase se fusiona con pruebas rojas.**
 
-**Excepción: las rondas 2 a 6** (`docs/mejoras/ronda-2.md §1`, `ronda-3.md §1`, `ronda-4.md §6`, `ronda-5.md §6`, `ronda-6.md §6`). Sus cuatro fases se fusionan a la rama principal **sin pedir permiso** al cerrar cada una en verde, con etiqueta `antes-ronda<N>-<letra>` como punto de regreso; si el entorno no deja publicar en la principal, se deja la rama lista y la fase siguiente se apila encima.
+**Excepción: las rondas 2 a 7** (`docs/mejoras/ronda-2.md §1`, `ronda-3.md §1`, `ronda-4.md §6`, `ronda-5.md §6`, `ronda-6.md §6`, `ronda-7.md §6`). Sus fases se fusionan a la rama principal **sin pedir permiso** al cerrar cada una en verde, con etiqueta `antes-ronda<N>-<letra>` como punto de regreso; si el entorno no deja publicar en la principal, se deja la rama lista y la fase siguiente se apila encima.
 
 **Nunca:** agregar funciones fuera del alcance de `docs/01`; saltarse una prueba para "avanzar"; cambiar un número esperado de `docs/04` o de `golden/` para que la prueba pase; tocar archivos en `reference/`; escribir textos de interfaz fuera de `i18n/es.ts`; cambiar o reutilizar un código de error ya publicado en `docs/12`; mostrar al usuario el `message` técnico de un error; tocar datos reales del negocio (las pruebas usan `reference/mockup-backup-v7.json` o datos generados).
 
