@@ -50,4 +50,30 @@ describe('SplitDialog · Partes', () => {
     expect((document.querySelector('[name="g-i5-0"]') as HTMLInputElement).value).toBe('20');
     expect((document.querySelector('[name="g-i5-1"]') as HTMLInputElement).value).toBe('0');
   });
+
+  it('step 3: «Corregir también el costo» is off, says the orders keep their cost, and the dry run and apply send the same value', async () => {
+    const posts: { dryRun: boolean; correctCost: boolean }[] = [];
+    const effect = { stock: [], orders: [], profitDeltaCents: 0 };
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') { posts.push(JSON.parse(String(init.body))); return new Response(JSON.stringify({ data: { applied: false, correction: null, effect, costChanged: false } }), { status: 200, headers: { 'content-type': 'application/json' } }); }
+      return new Response(JSON.stringify({ data: preview }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }));
+    render(<QueryClientProvider client={new QueryClient()}><SplitDialog supplyId="pack" onClose={() => undefined} /></QueryClientProvider>);
+    await screen.findByText(/una compra de 360/);
+    type('parte-0', 'Argolla'); type('cantidad-0', '180'); type('costo-0', '0.44');
+    type('parte-1', 'Cadena'); type('cantidad-1', '180'); type('costo-1', '0.44');
+    type('pagado-p1', '158.4');
+    fireEvent.click(next());
+    await screen.findByText('Pedido #5 · Llavero con nombre');
+    fireEvent.click(next());
+    const box = (await screen.findByTestId('split-correct-cost')) as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    expect(screen.getByTestId('split-cost-unchanged').textContent).toBe('El costo y la ganancia de los pedidos #5 no cambian. Solo cambian las existencias.');
+    expect(posts).toEqual([expect.objectContaining({ dryRun: true, correctCost: false })]);
+    fireEvent.click(box);
+    await waitFor(() => expect(posts).toHaveLength(2));
+    expect(posts[1]).toMatchObject({ dryRun: true, correctCost: true });
+    await waitFor(() => expect(screen.queryByTestId('split-cost-unchanged')).toBeNull());
+  });
 });
+

@@ -61,7 +61,7 @@ test('correct what a delivered order spent, see «Corregido» and undo it from A
   await expect(page.getByTestId('revised-note')).toHaveCount(0);
 });
 
-test('divide a supply: the sum is checked while typing and the order that spent it is corrected', async ({ page, request }) => {
+test('divide a supply with «Corregir también el costo»: the sum is checked while typing and the order that spent it is corrected', async ({ page, request }) => {
   const s = await seed(request, server.url);
   const { supply, order } = await scenario(request, s, 'B');
   await page.goto(`${server.url}/insumos?i=${supply.id}`);
@@ -83,8 +83,12 @@ test('divide a supply: the sum is checked while typing and the order that spent 
   await dlg.locator(`input[name^="g-"][name$="-1"]`).fill('6');
   await dlg.getByRole('button', { name: 'Siguiente' }).click();
 
-  // Revisar: stock before and after, and the order with its new cost.
+  // Revisar: the cost box is off by default (ajuste §2.2): only the stock changes until the person turns it on.
   await expect(dlg.getByText('Se aplica todo junto')).toBeVisible();
+  await expect(dlg.getByTestId('split-correct-cost')).not.toBeChecked();
+  await expect(dlg.getByTestId('split-cost-unchanged')).toContainText(`#${order.number} no cambian`);
+  await expect(dlg.getByTestId('split-order')).toHaveCount(0);
+  await dlg.getByTestId('split-correct-cost').check();
   await expect(dlg.getByTestId('split-order')).toContainText(`Pedido #${order.number}`);
   await expect(dlg.getByText('archivado')).toBeVisible();
   await dlg.getByRole('button', { name: 'Aplicar corrección' }).click();
@@ -95,6 +99,37 @@ test('divide a supply: the sum is checked while typing and the order that spent 
   expect(list.items.find((x) => x.name === 'Cadena')!.stock).toBe(34);
   await page.goto(`${server.url}/ajustes`);
   await expect(page.getByTestId('correction-row').first()).toContainText('Dividir «Paquete B»');
+  const detail = await api<{ items: { costRevised: boolean }[] }>(request, server.url, 'GET', `/orders/${order.id}`);
+  expect(detail.items[0]!.costRevised).toBe(true);
+});
+
+test('divide a supply with the cost box off: the order keeps its cost, no «Corregido», the history says «Sin efecto en la ganancia»', async ({ page, request }) => {
+  const s = await seed(request, server.url);
+  const { supply, order } = await scenario(request, s, 'D');
+  const before = await api<{ items: { costCents: number }[] }>(request, server.url, 'GET', `/orders/${order.id}`);
+  await page.goto(`${server.url}/insumos?i=${supply.id}`);
+  await page.getByTestId('split-supply').click();
+  const dlg = page.getByRole('dialog');
+  await dlg.locator('input[name=parte-0]').fill('Anillo'); await dlg.locator('input[name=cantidad-0]').fill('60'); await dlg.locator('input[name=costo-0]').fill('0.50');
+  await dlg.locator('input[name=parte-1]').fill('Eslabón'); await dlg.locator('input[name=cantidad-1]').fill('40'); await dlg.locator('input[name=costo-1]').fill('0.50');
+  await dlg.getByRole('button', { name: 'Siguiente' }).click();
+  await dlg.locator(`input[name^="g-"][name$="-0"]`).fill('4');
+  await dlg.locator(`input[name^="g-"][name$="-1"]`).fill('6');
+  await dlg.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(dlg.getByTestId('split-cost-unchanged')).toContainText('Solo cambian las existencias.');
+  await dlg.getByRole('button', { name: 'Aplicar corrección' }).click();
+  await expect(page.getByRole('status')).toContainText('Corrección aplicada');
+
+  const after = await api<{ items: { costCents: number; costRevised: boolean }[] }>(request, server.url, 'GET', `/orders/${order.id}`);
+  expect(after.items[0]!.costCents).toBe(before.items[0]!.costCents);
+  expect(after.items[0]!.costRevised).toBe(false);
+  await page.goto(`${server.url}/pedidos/pedido?id=${order.id}`);
+  await expect(page.getByRole('heading', { name: 'Insumos gastados' })).toBeVisible();
+  await expect(page.getByTestId('revised-note')).toHaveCount(0);
+  await page.goto(`${server.url}/ajustes`);
+  const row = page.getByTestId('correction-row').first();
+  await expect(row).toContainText('Dividir «Paquete D»');
+  await expect(row).toContainText('Sin efecto en la ganancia');
 });
 
 test('changing a recipe asks about the orders it touches and corrects the done ones', async ({ page, request }) => {

@@ -1,6 +1,6 @@
 import type { CorrectionView } from '@app/contract';
 import { describe, expect, it } from 'vitest';
-import { buildConsumption, defaultFill, partsValid, partTotal, resizeFill, revisionOf, sumMessage, sumState, unitCents, type PartDraft } from './helpers';
+import { buildConsumption, defaultFill, partsValid, partTotal, recalcChecked, recalcOrderCount, recalcRows, resizeFill, revisionOf, sumMessage, sumState, unitCents, type PartDraft } from './helpers';
 
 const p = (name: string, qty: string, cost: string): PartDraft => ({ name, unit: 'pza', qty, cost });
 // Case 2.4a: a pack of 360 for $159.00 is 120 argollas at $0.22, 120 cadenas at $0.22 and 120 pieces at $0.885.
@@ -60,4 +60,16 @@ describe('which correction explains an order', () => {
     expect(revisionOf(list, { saleId: 's-o' })?.id).toBe('2');
     expect(revisionOf(list, { orderId: 'x' })).toBeUndefined();
   });
+});
+
+describe('recalc dialog rows', () => {
+  const sup = (id: string, before: number, after: number, orders: string[]) => ({ supplyId: id, name: id, unit: 'pza', stockBefore: before, stockAfter: after, deltaQty: after - before, negative: after < 0, rows: orders.map((o) => ({ orderId: o, orderNumber: 1, lineItemId: `${o}-${id}`, product: 'x', pieces: 1, should: 1, deducted: 0, diff: 1, spentOn: '2026-11-03', lessThanTaken: false })) });
+  const list = [sup('aro', 230, 180, ['o5', 'o7']), sup('cad', 120, 50, ['o5', 'o7']), sup('ari', 120, 50, ['o5'])];
+  it('a supply that is unchecked goes back to «Hoy» and leaves the count', () => {
+    const rows = recalcRows(list, new Set(['ari']));
+    expect(rows.map((r) => [r.on, r.change, r.after])).toEqual([[true, -50, 180], [true, -70, 50], [false, 0, 120]]);
+    expect(recalcChecked(list, new Set(['ari']))).toEqual(['aro', 'cad']);
+    expect(recalcChecked(list, new Set(['aro', 'cad', 'ari']))).toEqual([]);
+  });
+  it('counts each order once', () => { expect(recalcOrderCount(list)).toBe(2); });
 });

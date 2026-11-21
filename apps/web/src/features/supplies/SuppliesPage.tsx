@@ -1,6 +1,6 @@
 // Insumos (docs/06 §7): wide list with stock, minimum, supplier and status, filtered by status in the browser;
 // drawer with movements; purchase and use dialogs. Ronda 3: table and chips of reference/ronda-3/insumos.html.
-import type { SupplyDetail, SupplyListItem } from '@app/contract';
+import type { RecalcPreview, SupplyDetail, SupplyListItem } from '@app/contract';
 import { useQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
 import { go } from '../../lib/nav';
@@ -18,6 +18,9 @@ import { t } from '../../i18n/t';
 import { api } from '../../lib/api';
 import { centsTotal, date, money, number1 } from '../../lib/format';
 import { keys, useSupplies } from '../../lib/queries';
+import { useRecalcPreview } from '../corrections/api';
+import { recalcOrderCount } from '../corrections/helpers';
+import { RecalcDialog } from '../corrections/RecalcDialog';
 import { SplitDialog, SplitPicker } from '../corrections/SplitDialog';
 import { AdjustDialog, PurchaseDialog, SupplyDialog, UseDialog } from './SupplyDialogs';
 import '../filament/filament.css';
@@ -30,13 +33,15 @@ type Filter = 'all' | SupplyListItem['usedIn'] | SupplyListItem['status'];
 const FILTERS: Filter[] = ['all', 'piece', 'order', 'ok', 'low', 'out'];
 const matches = (i: SupplyListItem, k: Filter) => k === 'all' || i.usedIn === k || i.status === k;
 const filterLabel = (k: Filter) => (k === 'all' ? L.all : k === 'piece' ? L.usedInPiece : k === 'order' ? L.usedInOrder : es.status.supply[k]);
-type Dlg = { kind: 'new' } | { kind: 'split'; id: string | null } | { kind: 'edit' | 'purchase' | 'use' | 'adjust'; supply: SupplyDetail } | null;
+type Dlg = { kind: 'new' } | { kind: 'recalc' } | { kind: 'split'; id: string | null } | { kind: 'edit' | 'purchase' | 'use' | 'adjust'; supply: SupplyDetail } | null;
 
 export function SuppliesPage() {
   const { data } = useSupplies();
   const search = useSearch({ strict: false }) as { i?: string; compra?: string };
   const [filter, setFilter] = useState<Filter>('all');
   const [dlg, setDlg] = useState<Dlg>(null);
+  const [recalced, setRecalced] = useState(false);
+  const recalc = useRecalcPreview('', Boolean(data?.items.length)).data;
   const select = (id: string | null) => go(id ? `/insumos?i=${id}` : '/insumos', true);
   // `?i=<id>&compra=1` ("Registrar compra" of a line in Compras): the purchase opens over its drawer (ronda-2 §12, D9).
   const buying = search.compra === '1' && search.i ? search.i : null;
@@ -48,7 +53,11 @@ export function SuppliesPage() {
   return (
     <>
       <PageHead title={L.title} sub={items.length ? t('screens.supplies.sub', { count: items.length, value: centsTotal(value) }) : L.subEmpty}
-        actions={<>{items.length ? <Button onClick={() => setDlg({ kind: 'split', id: search.i ?? null })} data-testid="split-open">{es.screens.corrections.split.button}</Button> : null}<Button variant="primary" icon="plus" onClick={() => setDlg({ kind: 'new' })}>{L.newSupply}</Button></>} />
+        actions={<>{items.length ? <Button onClick={() => setDlg({ kind: 'recalc' })} data-testid="recalc-open">{es.screens.corrections.recalc.button}</Button> : null}{items.length ? <Button onClick={() => setDlg({ kind: 'split', id: search.i ?? null })} data-testid="split-open">{es.screens.corrections.split.button}</Button> : null}<Button variant="primary" icon="plus" onClick={() => setDlg({ kind: 'new' })}>{L.newSupply}</Button></>} />
+      {recalc?.supplies.length ? <RecalcNotice supplies={recalc.supplies} /> : recalced && items.length ? (
+        <p className="note rc-done" data-testid="recalc-done-note"><span>{es.screens.corrections.recalc.doneNotice}</span>
+          <button type="button" className="link" onClick={() => setRecalced(false)}>{es.screens.corrections.recalc.dismiss}</button></p>
+      ) : null}
       {items.length ? (
         <div className="tags ins-f" role="group" aria-label={L.filterAria}>
           {FILTERS.map((k) => (
@@ -81,6 +90,7 @@ export function SuppliesPage() {
       <SupplyDrawer id={search.i ?? null} onClose={() => select(null)} open={(kind, supply) => setDlg({ kind, supply })} split={(sid) => setDlg({ kind: 'split', id: sid })} />
       {dlg?.kind === 'new' || dlg?.kind === 'edit' ? <SupplyDialog supply={dlg.kind === 'edit' ? dlg.supply : null} onClose={() => setDlg(null)} onSaved={(id) => { setDlg(null); select(id); }} onDeleted={() => { setDlg(null); select(null); }} /> : null}
       {dlg?.kind === 'split' ? (dlg.id ? <SplitDialog supplyId={dlg.id} onClose={() => setDlg(null)} /> : <SplitPicker initialId={null} onClose={() => setDlg(null)} />) : null}
+      {dlg?.kind === 'recalc' ? <RecalcDialog onClose={() => setDlg(null)} onApplied={() => { setDlg(null); setRecalced(true); }} /> : null}
       {dlg?.kind === 'purchase' ? <PurchaseDialog supply={dlg.supply} onClose={() => setDlg(null)} /> : null}
       {buying && toBuy && !dlg ? <PurchaseDialog key={buying} supply={toBuy} onClose={() => select(buying)} /> : null}
       {dlg?.kind === 'adjust' ? <AdjustDialog supply={dlg.supply} onClose={() => setDlg(null)} /> : null}
@@ -138,4 +148,11 @@ function SupplyDrawer({ id, onClose, open, split }: { id: string | null; onClose
       ) : <div className="skel" />}
     </Drawer>
   );
+}
+
+/** «No cuadran con los pedidos ya hechos»: from the same preview the dialog uses. */
+function RecalcNotice({ supplies }: { supplies: RecalcPreview['supplies'] }) {
+  const mixed = supplies.some((s) => s.rows.some((r) => r.lessThanTaken));
+  const params = { names: supplies.map((s) => s.name), n: supplies.length, count: recalcOrderCount(supplies) };
+  return <p className="note rc-notice" data-testid="recalc-notice">{t(mixed ? 'screens.corrections.recalc.noticeMixed' : 'screens.corrections.recalc.noticeMore', params)}</p>;
 }

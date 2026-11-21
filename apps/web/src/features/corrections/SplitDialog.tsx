@@ -52,6 +52,8 @@ function SplitSteps({ pv, onClose }: { pv: SplitPreview; onClose: () => void }) 
   const [paid, setPaid] = useState<Record<string, string>>(() => Object.fromEntries(pv.purchases.map((p) => [p.purchaseId, String(Math.round(p.qty * pv.costCents) / 100)])));
   const [fill, setFill] = useState(() => defaultFill(pv.items, 2));
   const [effect, setEffect] = useState<CorrectionEffect | null>(null);
+  // «Corregir también el costo de esos pedidos»: off by default; the dry run and the real apply send the same value.
+  const [correctCost, setCorrectCost] = useState(false);
 
   const paidCents = pv.purchases.reduce((a, p) => a + Math.round(Math.max(0, parseNumber(paid[p.purchaseId])) * 100), 0);
   const sum = sumState(paidCents, parts);
@@ -62,17 +64,17 @@ function SplitSteps({ pv, onClose }: { pv: SplitPreview; onClose: () => void }) 
 
   const setPart = (i: number, patch: Partial<PartDraft>) => setParts(parts.map((p, k) => (k === i ? { ...p, ...patch } : p)));
   const resize = (next: PartDraft[]) => { setParts(next); setFill(resizeFill(fill, pv.items, next.length)); };
-  const request = (dryRun: boolean) => ({
+  const request = (dryRun: boolean, cost = correctCost) => ({
     parts: parts.map((p) => ({ name: p.name.trim(), unit: p.unit.trim(), quantity: Math.round(parseNumber(p.qty) * 100) / 100, unitCostCents: Math.round(parseNumber(p.cost) * 10_000) / 100 })),
     purchases: pv.purchases.map((p) => ({ purchaseId: p.purchaseId, paidCents: Math.round(Math.max(0, parseNumber(paid[p.purchaseId])) * 100) })),
-    consumption: buildConsumption(pv.items, fill), other: [], correctCost: false, dryRun,
+    consumption: buildConsumption(pv.items, fill), other: [], correctCost: cost, dryRun,
   });
-  const review = useWrite(() => correctionsApi.split(pv.supplyId, request(true)), { touches: [], onDone: (out) => { setEffect(out.effect); setStep(3); } });
+  const review = useWrite((cost: boolean) => correctionsApi.split(pv.supplyId, request(true, cost)), { touches: [], onDone: (out) => { setEffect(out.effect); setStep(3); } });
   const apply = useWrite(() => correctionsApi.split(pv.supplyId, request(false)), { touches: [...CORRECTION_TOUCHES], ok: () => es.screens.corrections.applied, onDone: onClose });
 
   const submit = () => {
     if (step === 1) { if (canNext1) setStep(2); else toast(t('errors.SPLIT_TOTAL_MISMATCH', { diffCents: Math.abs(sum.diffCents) })); return; }
-    if (step === 2) { if (fillOk) review.mutate(undefined); return; }
+    if (step === 2) { if (fillOk) review.mutate(correctCost); return; }
     apply.mutate(undefined);
   };
   const intro = pv.purchases.length === 1
@@ -137,12 +139,12 @@ function SplitSteps({ pv, onClose }: { pv: SplitPreview; onClose: () => void }) 
           </ul>
           <p className="meta">{pv.others.length ? t('screens.corrections.split.othersSome', { count: pv.others.length }) : L.othersNone}</p>
         </>
-      ) : effect ? <Review pv={pv} effect={effect} /> : null}
+      ) : effect ? <Review pv={pv} effect={effect} correctCost={correctCost} busy={review.isPending} onToggle={(v) => { setCorrectCost(v); review.mutate(v); }} /> : null}
     </Dialog>
   );
 }
 
-function Review({ pv, effect }: { pv: SplitPreview; effect: CorrectionEffect }) {
+function Review({ pv, effect, correctCost, busy, onToggle }: { pv: SplitPreview; effect: CorrectionEffect; correctCost: boolean; busy: boolean; onToggle: (v: boolean) => void }) {
   const nameOf = new Map(pv.items.map((i) => [i.orderId, i.name]));
   const archivedId = pv.supplyId;
   return (
@@ -160,8 +162,13 @@ function Review({ pv, effect }: { pv: SplitPreview; effect: CorrectionEffect }) 
         </Table>
       </div>
       <div className="fsec">
-        <div className="fsec-h"><b>{L.ordersTitle}</b><span className="meta">{L.ordersSub}</span></div>
-        {effect.orders.length ? (
+        <div className="fsec-h"><b>{L.ordersTitle}</b><span className="meta">{correctCost ? L.ordersSub : L.ordersSubStock}</span></div>
+        {pv.items.length ? (
+          <label className="chk sp-cost"><input type="checkbox" name="corregir-costo" checked={correctCost} disabled={busy} onChange={(e) => onToggle(e.target.checked)} data-testid="split-correct-cost" /><span>{L.correctCost}</span><small>{L.correctCostHint}</small></label>
+        ) : null}
+        {pv.items.length && !correctCost ? (
+          <p className="meta" data-testid="split-cost-unchanged">{t('screens.corrections.split.costUnchanged', { orders: [...new Set(pv.items.map((i) => i.number))].sort((a, b) => a - b).map((n) => `#${n}`) })}</p>
+        ) : effect.orders.length ? (
           <Table small head={<><Th><span className="sr">{es.screens.orders.title}</span></Th><Th r>{L.colCost}</Th><Th r>{L.colProfit}</Th></>}>
             {effect.orders.map((o) => {
               const same = o.costBeforeCents === o.costAfterCents;
@@ -176,7 +183,7 @@ function Review({ pv, effect }: { pv: SplitPreview; effect: CorrectionEffect }) 
             })}
           </Table>
         ) : <p className="meta">{L.noOrders}</p>}
-        <p className="meta">{L.profitNote}</p>
+        {correctCost ? <p className="meta">{L.profitNote}</p> : null}
       </div>
       <p className="note warn">{L.together}</p>
     </>

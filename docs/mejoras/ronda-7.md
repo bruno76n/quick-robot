@@ -1,5 +1,7 @@
 # Ronda 7 · Corregir sin parches
 
+> Ajustada por `ronda-7-ajuste.md` (cuadrar lo gastado; dividir no corrige costos salvo que se pida).
+
 El dueño compró un paquete de 360 piezas por $159 y lo registró como 360 «llaveros» a $0.44. En realidad eran tres cosas: 120 argollas, 120 cadenas y 120 piezas de encaje. Después cambió su producto «Llavero de taza» para que gaste 2 argollas y 1 cadena, pero los pedidos que ya se produjeron o entregaron siguieron con lo que se descontó entonces: el inventario y los costos quedaron lejos de la realidad. Hoy no hay forma de corregirlo: el costo de una venta queda congelado (`CLAUDE.md`, regla 10) y las existencias solo se mueven con movimientos nuevos, pero ninguna operación junta las dos cosas. Cada arreglo manual deja otro descuadre.
 
 El mismo día pidió tres cosas más que nacen de lo mismo: para darle un precio a un cliente tuvo que **crear un pedido** (tres llaveros, uno de ellos un robot que solo existe en blanco aunque va en negro, con otro tiempo) y ese pedido «se queda ahí»; no puede **cancelar** y decidir si el **anticipo** se devolvió o entró a la ganancia, aunque el pedido no se hubiera hecho; y para **probar** el robot en blanco tendría que crear un producto que no existe. Además preguntó si el filamento que se pierde baja la ganancia.

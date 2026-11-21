@@ -9,7 +9,7 @@ import { date } from '../../lib/format';
 import { useWrite } from '../../lib/mutate';
 import { CORRECTION_TOUCHES, correctionsApi, useCorrections } from './api';
 import { signed } from './ConsumptionDialog';
-import { correctionLines } from './helpers';
+import { correctionLines, noProfitEffect } from './helpers';
 import './corrections.css';
 
 const L = es.screens.corrections;
@@ -29,7 +29,7 @@ export function CorrectionsSection() {
               <tr key={c.id} data-testid="correction-row" className={c.undoneAt ? 'cor-undone' : undefined}>
                 <Td className="num nw">{date(c.createdAt.slice(0, 10))}</Td>
                 <Td><b>{title}</b><span className="meta blk">{sub}</span></Td>
-                <Td r hideSm className={`num${c.profitDeltaCents > 0 ? ' pos' : c.profitDeltaCents < 0 ? ' neg' : ''}`}>{c.profitDeltaCents ? t('screens.corrections.effectProfit', { amount: signed(c.profitDeltaCents) }) : L.effectNone}</Td>
+                <Td r hideSm className={`num${c.profitDeltaCents > 0 ? ' pos' : c.profitDeltaCents < 0 ? ' neg' : ''}`}>{c.profitDeltaCents ? t('screens.corrections.effectProfit', { amount: signed(c.profitDeltaCents) }) : noProfitEffect(c) ? L.noProfitEffect : L.effectNone}</Td>
                 <Td r className="nw">
                   {c.undoneAt ? <Pill>{L.undoneTag}</Pill>
                     : <Button size="sm" disabled={!c.canUndo} title={c.canUndo ? undefined : es.errors.CORRECTION_NOT_LAST} aria-label={`${L.undo}: ${title}`} busy={undo.isPending && undo.variables === c.id} onClick={() => undo.mutate(c.id)} data-testid="undo-correction">{L.undo}</Button>}
