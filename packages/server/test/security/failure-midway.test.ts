@@ -17,6 +17,7 @@ import { uploadFile } from '../../src/usecases/files';
 import { correctOrderConsumption } from '../../src/usecases/corrections/consumption';
 import { undoCorrection } from '../../src/usecases/corrections/history';
 import { applyRecipeChange } from '../../src/usecases/corrections/recipe';
+import { recalcConsumption } from '../../src/usecases/corrections/recalc';
 import { splitSupply } from '../../src/usecases/corrections/split';
 import { acceptQuote, createQuote, deleteQuote, restoreQuote, setQuoteStatus, updateQuote } from '../../src/usecases/quotes';
 import { createCustomer, deleteCustomer, removeCustomerLogo, restoreCustomer, updateCustomerUc } from '../../src/usecases/sell/customers';
@@ -254,7 +255,16 @@ const readyOrderItem = async (c: Ctx) => {
 const consumption = (lineItemId: string) => ({ lineItemId, supplies: [{ supplyId: first(s.a.supply), quantity: 7 }], reason: 'count' as const, dryRun: false });
 WRITE_ROUTES['POST /api/v1/supplies/:id/split'] = {
   setup: newSupply,
-  run: (d, c, t) => splitSupply(d, c, t, { parts: [{ name: uniq('Parte'), unit: 'pza', quantity: 5, unitCostCents: 100 }, { name: uniq('Parte'), unit: 'pza', quantity: 5, unitCostCents: 100 }], consumption: [], other: [], dryRun: false }),
+  run: (d, c, t) => splitSupply(d, c, t, { parts: [{ name: uniq('Parte'), unit: 'pza', quantity: 5, unitCostCents: 100 }, { name: uniq('Parte'), unit: 'pza', quantity: 5, unitCostCents: 100 }], consumption: [], other: [], correctCost: false, dryRun: false }),
+};
+// «Recalcular lo gastado»: the seed's piece takes its supply when an order of it is made ready, so a new recipe leaves a difference to write.
+WRITE_ROUTES['POST /api/v1/supplies/recalc-consumption'] = {
+  setup: async (c) => {
+    const r = await readyOrderItem(c);
+    await saveProduct(d0(), c, { ...product(uniq('Receta')), supplies: [{ supplyId: first(s.a.supply), qty: 3 }] }, r.productId);
+    return '';
+  },
+  run: (d, c) => recalcConsumption(d, c, { supplyIds: [first(s.a.supply)], dryRun: false }),
 };
 WRITE_ROUTES['POST /api/v1/orders/:id/consumption'] = {
   setup: async (c) => { const r = await readyOrderItem(c); return `${r.orderId}|${r.lineItemId}`; },

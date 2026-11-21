@@ -64,7 +64,7 @@ const parts = (argolla = 120) => [
   { name: 'Pieza de encaje', unit: 'pza', quantity: 120, unitCostCents: 88.5 },
 ];
 const split = (over: J = {}) => call('POST', `/supplies/${packId}/split`, {
-  parts: parts(), purchases: [{ purchaseId, paidCents: 15900 }], note: 'Eran tres cosas',
+  parts: parts(), purchases: [{ purchaseId, paidCents: 15900 }], note: 'Eran tres cosas', correctCost: true,
   consumption: [
     { lineItemId: orderNombre.items[0].id, parts: [{ part: 0, quantity: 20 }, { part: 1, quantity: 20 }] },
     { lineItemId: orderTaza.items[0].id, parts: [{ part: 0, quantity: 100 }, { part: 1, quantity: 50 }] },

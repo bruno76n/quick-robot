@@ -20,7 +20,7 @@ export const correction = pgTable('correction', {
 }, (t) => [
   unique('correction_ws_id').on(t.workspaceId, t.id),
   index('correction_ws_created').on(t.workspaceId, t.createdAt),
-  check('correction_kind', sql`${t.kind} in ('split_supply', 'order_consumption', 'recipe_change')`),
+  check('correction_kind', sql`${t.kind} in ('split_supply', 'order_consumption', 'recipe_change', 'recalc_consumption')`),
 ]);
 
 /** The unit cost of an order or sale item before and after a correction (4 decimals, like line_item.cost_cents). */

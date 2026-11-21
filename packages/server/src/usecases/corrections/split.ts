@@ -96,17 +96,18 @@ export async function splitSupply(deps: Deps, ctx: Ctx, supplyId: string, input:
     await insertSupplyMovements(tx, ctx, created);
 
     // 5. Costs of the items, the old supply is archived and the effect is read.
-    const sales = await writeRevisions(tx, ctx, deps, correction.id, revisions);
+    // The cost of those orders only changes when the person asks for it (ajuste §2.2): by default only the stock moves.
+    const sales = input.correctCost ? await writeRevisions(tx, ctx, deps, correction.id, revisions) : [];
     await updateSupply(tx, ctx, supplyId, { archivedAt: deps.clock.now() });
     const stock: CorrectionEffect['stock'] = [{ supplyId, name: old.name, before: old.stock, after: 0 }];
     for (const p of parts) stock.push({ supplyId: p.id, name: p.name, before: 0, after: (await getSupply(tx, ctx, p.id))!.stock });
-    const effect = effectOf(before, await pictureOf(tx, ctx, orderIds), stock);
+    const effect = input.correctCost ? effectOf(before, await pictureOf(tx, ctx, orderIds), stock) : { stock, orders: [], profitDeltaCents: 0 };
     const summary = {
-      split: { oldSupplyId: supplyId, oldName: old.name, partIds: parts.map((p) => p.id), paidCents: Math.round(paid * 100) }, sales, effect,
+      split: { oldSupplyId: supplyId, oldName: old.name, partIds: parts.map((p) => p.id), paidCents: Math.round(paid * 100) }, sales, effect, costChanged: input.correctCost,
     };
     return { effect, value: (await setCorrectionSummary(tx, ctx, correction.id, summary))! };
   });
-  return { applied: out.applied, correction: out.value ? await correctionView(deps.db, ctx, out.value) : null, effect: out.effect };
+  return { applied: out.applied, correction: out.value ? await correctionView(deps.db, ctx, out.value) : null, effect: out.effect, costChanged: input.correctCost };
 }
 
 interface SpentGroup { orderId: string; items: LineItemRow[]; entryIds: string[] }

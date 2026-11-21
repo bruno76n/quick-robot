@@ -8,7 +8,7 @@ const quantity = z.number().min(0).max(LIMITS.qtyPerItem).refine((v) => Math.abs
 const unitCents = z.number().min(0).max(LIMITS.unitPriceCents).refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, { message: 'two decimals' });
 
 export const correctionReason = z.enum(['recipe', 'count', 'lost', 'other']);
-export const correctionKind = z.enum(['split_supply', 'order_consumption', 'recipe_change']);
+export const correctionKind = z.enum(['split_supply', 'order_consumption', 'recipe_change', 'recalc_consumption']);
 
 const dryRun = z.boolean().default(false);
 
@@ -21,6 +21,8 @@ export const splitSupplyInput = z.object({
   /** The part that takes each of the other entries (adjustments, waste, uses without an order); the first by default. */
   other: z.array(z.object({ movementId: id, part: z.number().int().min(0).max(9) })).max(1000).default([]),
   note: note.optional(),
+  /** Fix the cost of the orders it corrects too (ajuste §2.2); off by default: only the stock moves. */
+  correctCost: z.boolean().default(false),
   dryRun,
 });
 
@@ -41,6 +43,27 @@ export const applyRecipeChangeInput = z.object({
   dryRun,
 });
 
+/** Recalcular lo gastado (ajuste §2.1): only supplies and orders, never costs. */
+export const recalcInput = z.object({ since: calendarDate.optional(), supplyIds: z.array(id).max(200).optional(), note: note.optional(), dryRun });
+export const recalcQuery = z.object({
+  since: calendarDate.optional(),
+  /** Comma-separated supply ids. */
+  supplyIds: z.string().max(200 * 37).optional().transform((v) => (v ? v.split(',').filter(Boolean) : undefined)).pipe(z.array(id).max(200).optional()),
+});
+export const recalcRow = z.object({
+  orderId: id, orderNumber: z.number().int(), lineItemId: id, product: z.string(), pieces: z.number().int(), should: z.number(), deducted: z.number(), diff: z.number(), spentOn: calendarDate,
+  /** Today's recipe spends less than what was taken. */
+  lessThanTaken: z.boolean(),
+});
+export const recalcPreview = z.object({
+  since: calendarDate.nullable(),
+  supplies: z.array(z.object({ supplyId: id, name: z.string(), unit: z.string(), stockBefore: z.number(), stockAfter: z.number(), deltaQty: z.number(), negative: z.boolean(), rows: z.array(recalcRow) })),
+  /** Supplies that already match what the orders took. */
+  matching: z.array(z.object({ supplyId: id, name: z.string(), unit: z.string(), stock: z.number() })),
+  ordersTouched: z.number().int(),
+  costChangedCents: z.literal(0),
+});
+
 export const costEffect = z.object({
   orderId: id, number: z.number().int(), saleId: id.nullable(),
   costBeforeCents: z.number().int(), costAfterCents: z.number().int(), profitBeforeCents: z.number().int(), profitAfterCents: z.number().int(),
@@ -56,6 +79,9 @@ export const correctionView = z.object({
 });
 export const correctionResult = z.object({ applied: z.boolean(), correction: correctionView.nullable(), effect: correctionEffect });
 
+export type RecalcInput = z.infer<typeof recalcInput>;
+export type RecalcQuery = z.infer<typeof recalcQuery>;
+export type RecalcPreview = z.infer<typeof recalcPreview>;
 export type SplitSupplyInput = z.infer<typeof splitSupplyInput>;
 export type CorrectConsumptionInput = z.infer<typeof correctConsumptionInput>;
 export type ApplyRecipeChangeInput = z.infer<typeof applyRecipeChangeInput>;

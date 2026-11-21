@@ -3,12 +3,12 @@
 import { and, desc, eq, gte, inArray, isNull, lte, ne, or, sql } from 'drizzle-orm';
 import type { Ctx } from '../ctx';
 import type { Executor } from '../db';
-import { correction, costRevision, lineItem, printRun, sale, supplyMovement } from '../schema';
+import { correction, costRevision, lineItem, printRun, sale, supply, supplyMovement } from '../schema';
 import { inWorkspace } from './scope';
 
 export type CorrectionRow = typeof correction.$inferSelect;
 export type CostRevisionRow = typeof costRevision.$inferSelect;
-export type CorrectionKind = 'split_supply' | 'order_consumption' | 'recipe_change';
+export type CorrectionKind = 'split_supply' | 'order_consumption' | 'recipe_change' | 'recalc_consumption';
 
 export async function insertCorrection(ex: Executor, ctx: Ctx, row: Pick<CorrectionRow, 'id' | 'kind' | 'reason' | 'note' | 'summary' | 'createdBy'>): Promise<CorrectionRow> {
   inWorkspace(correction.workspaceId, ctx);
@@ -142,4 +142,9 @@ export async function correctedSalesInRange(ex: Executor, ctx: Ctx, from: string
     .innerJoin(sale, and(eq(sale.workspaceId, lineItem.workspaceId), eq(sale.id, lineItem.parentId)))
     .where(and(inWorkspace(costRevision.workspaceId, ctx), isNull(correction.undoneAt), isNull(sale.deletedAt), gte(sale.on, from), lte(sale.on, to)));
   return { sales: r?.sales ?? 0, costDeltaCents: Number(r?.costDelta ?? 0) };
+}
+
+/** Every supply of the business that is not deleted, archived ones included (the caller decides what to do with them). */
+export async function listSuppliesForRecalc(ex: Executor, ctx: Ctx) {
+  return ex.select({ id: supply.id, name: supply.name, unit: supply.unit, usedIn: supply.usedIn, archivedAt: supply.archivedAt }).from(supply).where(and(inWorkspace(supply.workspaceId, ctx), isNull(supply.deletedAt)));
 }

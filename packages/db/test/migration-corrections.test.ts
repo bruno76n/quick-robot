@@ -100,6 +100,11 @@ describe('migration 0011 · corrections and quotes', () => {
     await c.db.execute(sql`update print_run set kind = 'test' where id = ${runId}`);
   });
 
+  it('migration 0012 admits the correction kind recalc_consumption and still refuses unknown ones', async () => {
+    await c.db.execute(sql`insert into correction (id, workspace_id, kind, created_by) values (${id()}, ${WS}, 'recalc_consumption', ${id()})`);
+    await expect(c.db.execute(sql`insert into correction (id, workspace_id, kind, created_by) values (${id()}, ${WS}, 'magic', ${id()})`)).rejects.toThrow();
+  });
+
   it('a quote belongs to its business: own customer and order only, numbers are unique per business', async () => {
     const q = id();
     await c.db.execute(sql`insert into quote (id, workspace_id, number, customer_id, status, valid_until, created_on) values (${q}, ${WS}, 1, ${customerId}, 'draft', '2026-12-01', '2026-11-21')`);

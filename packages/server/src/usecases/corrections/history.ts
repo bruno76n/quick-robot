@@ -11,9 +11,12 @@ import type { SaleSnapshot } from './shared';
 
 const profitDelta = (c: CorrectionRow) => ((c.summary.effect as { profitDeltaCents?: number } | undefined)?.profitDeltaCents ?? 0);
 
+/** Corrections that move a whole supply (not one item): any later correction on the same supply must go first. */
+const supplyKind = (k: string) => k === 'split_supply' || k === 'recalc_consumption';
+
 /**
  * Later corrections still in force that touch what this one wrote: the same items of orders, entries it created that they
- * replaced and, for a split, any supply of the split.
+ * replaced and, for a split or a recalculation, any supply it moved.
  */
 async function blockers(ex: Executor, ctx: Ctx, all: readonly CorrectionRow[], c: CorrectionRow): Promise<string[]> {
   const later = all.filter((x) => !x.undoneAt && x.id !== c.id && (x.createdAt > c.createdAt || (x.createdAt.getTime() === c.createdAt.getTime() && x.id > c.id)));
@@ -23,7 +26,7 @@ async function blockers(ex: Executor, ctx: Ctx, all: readonly CorrectionRow[], c
   const replacedMine = new Set(await correctionsThatReplaced(ex, ctx, c.id));
   return later.filter((x) => {
     const f = foot.get(x.id)!;
-    return replacedMine.has(x.id) || [...f.itemIds].some((i) => mine.itemIds.has(i)) || (c.kind === 'split_supply' && [...f.supplyIds].some((s) => mine.supplyIds.has(s)));
+    return replacedMine.has(x.id) || [...f.itemIds].some((i) => mine.itemIds.has(i)) || ((supplyKind(c.kind) || supplyKind(x.kind)) && [...f.supplyIds].some((s) => mine.supplyIds.has(s)));
   }).map((x) => x.id);
 }
 

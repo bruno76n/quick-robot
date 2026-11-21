@@ -27,7 +27,7 @@ beforeAll(async () => {
   await call('POST', `/orders/${o.id}/deliver`, { on: '2026-11-03' });
   const split = await call('POST', `/supplies/${packId}/split`, {
     parts: [{ name: 'Argolla', unit: 'pza', quantity: 10, unitCostCents: 50 }, { name: 'Cadena', unit: 'pza', quantity: 10, unitCostCents: 50 }],
-    consumption: [{ lineItemId: o.items[0].id, parts: [{ part: 0, quantity: 20 }, { part: 1, quantity: 0 }] }],
+    consumption: [{ lineItemId: o.items[0].id, parts: [{ part: 0, quantity: 20 }, { part: 1, quantity: 0 }] }], correctCost: true,
   });
   expect(split.status).toBe(200);
   original = JSON.parse(JSON.stringify(await exportData(h.deps, h.A)));

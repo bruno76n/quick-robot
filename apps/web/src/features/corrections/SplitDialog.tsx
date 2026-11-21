@@ -65,7 +65,7 @@ function SplitSteps({ pv, onClose }: { pv: SplitPreview; onClose: () => void }) 
   const request = (dryRun: boolean) => ({
     parts: parts.map((p) => ({ name: p.name.trim(), unit: p.unit.trim(), quantity: Math.round(parseNumber(p.qty) * 100) / 100, unitCostCents: Math.round(parseNumber(p.cost) * 10_000) / 100 })),
     purchases: pv.purchases.map((p) => ({ purchaseId: p.purchaseId, paidCents: Math.round(Math.max(0, parseNumber(paid[p.purchaseId])) * 100) })),
-    consumption: buildConsumption(pv.items, fill), other: [], dryRun,
+    consumption: buildConsumption(pv.items, fill), other: [], correctCost: false, dryRun,
   });
   const review = useWrite(() => correctionsApi.split(pv.supplyId, request(true)), { touches: [], onDone: (out) => { setEffect(out.effect); setStep(3); } });
   const apply = useWrite(() => correctionsApi.split(pv.supplyId, request(false)), { touches: [...CORRECTION_TOUCHES], ok: () => es.screens.corrections.applied, onDone: onClose });
