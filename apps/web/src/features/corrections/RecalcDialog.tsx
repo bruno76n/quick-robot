@@ -7,10 +7,10 @@ import { Pill } from '../../components/Pill';
 import { Table, Td, Th } from '../../components/Table';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
-import { number1 } from '../../lib/format';
+import { date, number1 } from '../../lib/format';
 import { useWrite } from '../../lib/mutate';
 import { CORRECTION_TOUCHES, correctionsApi, useRecalcPreview } from './api';
-import { recalcChecked, recalcRows } from './helpers';
+import { recalcByOrder, recalcChecked, recalcRows } from './helpers';
 import './corrections.css';
 
 const L = es.screens.corrections.recalc;
@@ -30,18 +30,20 @@ export function RecalcDialog({ onClose, onApplied }: { onClose: () => void; onAp
   // Nothing to recalculate at all (no date typed): the short dialog.
   if (!data.supplies.length && !asked && !since) {
     return (
-      <Dialog open title={L.allMatchTitle} onClose={onClose} cancelLabel={L.close}>
-        <p className="dlg-intro" data-testid="recalc-all-match">{L.allMatchBody}</p>
+      <Dialog open title={L.title} onClose={onClose} noCancel submitLabel={L.close} onSubmit={onClose}>
+        <p className="msg ok"><span><b>{L.allMatchTitle}</b> <span data-testid="recalc-all-match">{L.allMatchBody}</span></span></p>
       </Dialog>
     );
   }
 
   const rows = recalcRows(data.supplies, off);
+  const orders = recalcByOrder(data.supplies, off);
   const checked = recalcChecked(data.supplies, off);
   const toggle = (id: string) => setOff((o) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   return (
     <Dialog open wide title={L.title} onClose={onClose} busy={apply.isPending} className="recalc-dlg"
       submitLabel={t('screens.corrections.recalc.apply', { count: checked.length })} submitDisabled={!checked.length} onSubmit={() => { if (checked.length) apply.mutate(checked); }}>
+      <p className="dlg-intro">{L.intro}</p>
       <Field label={L.since} hint={L.sinceHint}><input type="date" name="desde" value={since} onChange={(e) => setSince(e.target.value)} /></Field>
       <div className="fsec">
         <div className="fsec-h"><b>{L.stockTitle}</b><span className="meta">{L.stockSub}</span></div>
@@ -49,7 +51,7 @@ export function RecalcDialog({ onClose, onApplied }: { onClose: () => void; onAp
           {rows.map((s) => (
             <tr key={s.supplyId} className={s.on ? undefined : 'rc-off'} data-testid="recalc-supply" data-on={s.on}>
               <Td>
-                <label className="rc-pick"><input type="checkbox" name={`insumo-${s.supplyId}`} checked={s.on} onChange={() => toggle(s.supplyId)} aria-label={t('screens.corrections.recalc.pickAria', { name: s.name })} /><span>{s.name}</span></label>
+                <label className="rc-pick"><input type="checkbox" name={`insumo-${s.supplyId}`} checked={s.on} onChange={() => toggle(s.supplyId)} aria-label={t('screens.corrections.recalc.pickAria', { name: s.name })} /><b>{s.name}</b></label>
                 {s.on && s.negative ? <small className="blk meta neg-note">{L.negative}</small> : null}
               </Td>
               <Td r className="num nw">{number1(s.stockBefore)}<span className="rc-u"> {s.unit}</span></Td>
@@ -59,9 +61,9 @@ export function RecalcDialog({ onClose, onApplied }: { onClose: () => void; onAp
           ))}
           {data.matching.map((m) => (
             <tr key={m.supplyId} data-testid="recalc-match">
-              <Td><span className="rc-pick rc-nobox"><span>{m.name}</span></span></Td>
+              <Td><span className="rc-pick rc-ro"><input type="checkbox" disabled checked={false} aria-hidden="true" tabIndex={-1} /><b>{m.name}</b></span></Td>
               <Td r className="num nw">{number1(m.stock)}<span className="rc-u"> {m.unit}</span></Td>
-              <Td r className="nw"><span className="meta">{L.matches}</span></Td>
+              <Td r className="nw"><Pill tone="ok">{L.matches}</Pill></Td>
               <Td r className="num nw">{number1(m.stock)}<span className="rc-u"> {m.unit}</span></Td>
             </tr>
           ))}
@@ -69,25 +71,25 @@ export function RecalcDialog({ onClose, onApplied }: { onClose: () => void; onAp
       </div>
       <div className="fsec">
         <div className="fsec-h"><b>{L.ordersTitle}</b><span className="meta">{L.ordersSub}</span></div>
-        {rows.length ? rows.map((s) => (
-          <div key={s.supplyId} className={`rc-sup${s.on ? '' : ' rc-off'}`} data-testid="recalc-orders" data-on={s.on}>
-            <b className="rc-sup-n">{s.name}</b>
-            <Table small head={<><Th>{L.colOrder}</Th><Th r>{L.colShould}</Th><Th r>{L.colTaken}</Th><Th r>{L.colMissing}</Th></>}>
-              {s.rows.map((r) => (
-                <tr key={`${r.lineItemId}`}>
-                  <Td>{t('screens.corrections.recalc.orderLine', { n: r.orderNumber, product: r.product })}
-                    {r.lessThanTaken ? <small className="blk meta">{L.lessThanTaken}</small> : null}</Td>
-                  <Td r className="num nw">{number1(r.should)}</Td>
-                  <Td r className="num nw">{number1(r.deducted)}</Td>
-                  <Td r className="num nw"><b>{signed(r.diff)}</b></Td>
+        {orders.length ? <ul className="gas">{orders.map((o) => (
+          <li key={o.orderId} className="ga" data-testid="recalc-orders">
+            <div className="ga-h"><b>{t('screens.corrections.recalc.orderLine', { n: o.orderNumber, product: o.product })}</b><span className="meta">{t('screens.corrections.recalc.orderMeta', { pieces: o.pieces, date: date(o.spentOn) })}</span></div>
+            <Table small head={<><Th>{L.colSupply}</Th><Th r>{L.colShould}</Th><Th r>{L.colTaken}</Th><Th r>{L.colMissing}</Th></>}>
+              {o.lines.map((l) => (
+                <tr key={l.key} className={l.on ? undefined : 'rc-off'} data-on={l.on} data-supply={l.supplyId}>
+                  <Td>{l.name}<span className="meta blk">{t('screens.corrections.recalc.perPiece', { qty: number1(l.perPiece) })}</span>
+                    {l.lessThanTaken ? <small className="blk meta">{L.lessThanTaken}</small> : null}</Td>
+                  <Td r className="num nw">{number1(l.should)}</Td>
+                  <Td r className="num nw">{number1(l.deducted)}</Td>
+                  <Td r className="num nw"><b>{l.diff ? signed(l.diff) : L.noMissing}</b></Td>
                 </tr>
               ))}
             </Table>
-          </div>
-        )) : <p className="meta">{L.noDiffs}</p>}
+          </li>
+        ))}</ul> : <p className="meta">{L.noDiffs}</p>}
       </div>
-      <p className="note"><b>{L.costNote}</b> <span className="blk">{L.costNoteSub}</span></p>
-      <p className="meta">{L.together}</p>
+      <p className="msg ok"><span><b>{L.costNote}</b> {L.costNoteSub}</span></p>
+      <p className="msg warn"><span>{L.together}</span></p>
     </Dialog>
   );
 }

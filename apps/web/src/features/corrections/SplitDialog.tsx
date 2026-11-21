@@ -147,6 +147,8 @@ function SplitSteps({ pv, onClose }: { pv: SplitPreview; onClose: () => void }) 
 function Review({ pv, effect, correctCost, busy, onToggle }: { pv: SplitPreview; effect: CorrectionEffect; correctCost: boolean; busy: boolean; onToggle: (v: boolean) => void }) {
   const nameOf = new Map(pv.items.map((i) => [i.orderId, i.name]));
   const archivedId = pv.supplyId;
+  const archivedBefore = effect.stock.find((s) => s.supplyId === archivedId)?.before ?? 0;
+  const stockAfter = effect.stock.filter((s) => s.supplyId !== archivedId).reduce((a, s) => a + s.after, 0);
   return (
     <>
       <div className="fsec">
@@ -160,14 +162,15 @@ function Review({ pv, effect, correctCost, busy, onToggle }: { pv: SplitPreview;
             </tr>
           ))}
         </Table>
+        {Math.round((stockAfter - archivedBefore) * 100) !== 0 ? <p className="meta" data-testid="split-real-stock">{t('screens.corrections.split.realStock', { before: number1(archivedBefore), unit: pv.unit, after: number1(stockAfter) })}</p> : null}
       </div>
       <div className="fsec">
-        <div className="fsec-h"><b>{L.ordersTitle}</b><span className="meta">{correctCost ? L.ordersSub : L.ordersSubStock}</span></div>
+        <div className="fsec-h"><b>{L.ordersTitle}</b><span className="meta">{L.ordersSub}</span></div>
         {pv.items.length ? (
           <label className="chk sp-cost"><input type="checkbox" name="corregir-costo" checked={correctCost} disabled={busy} onChange={(e) => onToggle(e.target.checked)} data-testid="split-correct-cost" /><span>{L.correctCost}</span><small>{L.correctCostHint}</small></label>
         ) : null}
         {pv.items.length && !correctCost ? (
-          <p className="meta" data-testid="split-cost-unchanged">{t('screens.corrections.split.costUnchanged', { orders: [...new Set(pv.items.map((i) => i.number))].sort((a, b) => a - b).map((n) => `#${n}`) })}</p>
+          <p className="msg ok" data-testid="split-cost-unchanged"><span>{t('screens.corrections.split.costUnchanged', { orders: [...new Set(pv.items.map((i) => i.number))].sort((a, b) => a - b).map((n) => `#${n}`) })}</span></p>
         ) : effect.orders.length ? (
           <Table small head={<><Th><span className="sr">{es.screens.orders.title}</span></Th><Th r>{L.colCost}</Th><Th r>{L.colProfit}</Th></>}>
             {effect.orders.map((o) => {
@@ -185,7 +188,7 @@ function Review({ pv, effect, correctCost, busy, onToggle }: { pv: SplitPreview;
         ) : <p className="meta">{L.noOrders}</p>}
         {correctCost ? <p className="meta">{L.profitNote}</p> : null}
       </div>
-      <p className="note warn">{L.together}</p>
+      <p className="msg warn"><span>{L.together}</span></p>
     </>
   );
 }

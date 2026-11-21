@@ -53,7 +53,7 @@ describe('SplitDialog · Partes', () => {
 
   it('step 3: «Corregir también el costo» is off, says the orders keep their cost, and the dry run and apply send the same value', async () => {
     const posts: { dryRun: boolean; correctCost: boolean }[] = [];
-    const effect = { stock: [], orders: [], profitDeltaCents: 0 };
+    const effect = { stock: [{ supplyId: 'pack', name: 'Llavero (paquete)', before: 290, after: 0 }, { supplyId: 'a', name: 'Argolla', before: 0, after: 120 }, { supplyId: 'c', name: 'Cadena', before: 0, after: 50 }], orders: [], profitDeltaCents: 0 };
     vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
       if (init?.method === 'POST') { posts.push(JSON.parse(String(init.body))); return new Response(JSON.stringify({ data: { applied: false, correction: null, effect, costChanged: false } }), { status: 200, headers: { 'content-type': 'application/json' } }); }
       return new Response(JSON.stringify({ data: preview }), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -69,6 +69,7 @@ describe('SplitDialog · Partes', () => {
     const box = (await screen.findByTestId('split-correct-cost')) as HTMLInputElement;
     expect(box.checked).toBe(false);
     expect(screen.getByTestId('split-cost-unchanged').textContent).toBe('El costo y la ganancia de los pedidos #5 no cambian. Solo cambian las existencias.');
+    expect(screen.getByTestId('split-real-stock').textContent).toBe('El sistema decía 290 pza; en realidad quedan 170. Si no coincide con lo que tienes, se ajusta después con «Ajustar existencias».');
     expect(posts).toEqual([expect.objectContaining({ dryRun: true, correctCost: false })]);
     fireEvent.click(box);
     await waitFor(() => expect(posts).toHaveLength(2));

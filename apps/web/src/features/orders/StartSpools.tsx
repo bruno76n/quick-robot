@@ -104,11 +104,12 @@ function Split({ f, plan, shared }: { f: FilamentListItem; plan: SpoolPlan; shar
 }
 
 /** The filaments of every piece an order prints (product details, cached like the calculator's). */
-export function usePieceFilaments(items: readonly OrderItem[]): FilamentsOf {
+/** The filaments of each piece of the items; `loading` is true until every piece has been read (before that nothing is known to be needed). */
+export function usePieceFilaments(items: readonly OrderItem[]): FilamentsOf & { loading: boolean } {
   const ids = [...new Set(items.flatMap((it) => [...(it.productId ? [it.productId] : []), ...it.parts.map((p) => p.productId)]))];
   const qs = useQueries({ queries: ids.map((id) => ({ queryKey: [...keys.products, 'detail', id], queryFn: async () => (await api.products.get(id)).data })) });
   const map = new Map(qs.flatMap((q) => (q.data ? [[q.data.id, q.data.filaments] as const] : [])));
-  return (pid) => map.get(pid) ?? [];
+  return Object.assign((pid: string) => map.get(pid) ?? [], { loading: qs.some((q) => q.isLoading) });
 }
 
 /** State of «Empezar con el rollo» in a dialog: the plan, the picks and what each assignment sends. */

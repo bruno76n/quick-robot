@@ -66,6 +66,8 @@ test('H: order of 25 with the slicer batch → production fixing the time → re
   await pbox.getByTestId('batch-h').fill('6');
   await pbox.getByTestId('batch-m').fill('0');
   await pbox.getByRole('button', { name: 'Cerrar' }).click();
+  // The filament is deducted (and the printer hours logged at ready) only when the dialog knows what the order needs.
+  await expect(dlg.getByTestId('deduct')).toBeChecked();
   await dlg.getByRole('button', { name: 'Poner en producción' }).click();
   await expect(page.locator('.ph .chip')).toHaveText('En producción');
   const prod = await api<{ totals: { costCents: number }; items: { printBatches: { minutes: number }[] }[]; queue: { minutes: number }[] }>(request, server.url, 'GET', `/orders/${order.id}`);

@@ -3,7 +3,7 @@ import type { CorrectionView, RecalcPreview, SplitPreview } from '@app/contract'
 import { splitCheck } from '@app/core';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
-import { listOf } from '../../lib/format';
+import { date, listOf, number1 } from '../../lib/format';
 import { parseNumber } from '../../lib/input';
 
 /** What the person types for one part of a split: pesos for the unit cost (up to three decimals: $0.885). */
@@ -79,14 +79,20 @@ export function reasonText(c: CorrectionView): string {
   if (c.kind === 'split_supply') return t('screens.corrections.reasonSplit', { name: String((c.summary.split as { oldName?: string } | undefined)?.oldName ?? '') });
   if (c.kind === 'recipe_change') return R.reasonsShort.recipe;
   if (c.kind === 'recalc_consumption') return R.kindRecalc;
-  return c.reason ? R.reasonsShort[c.reason] : '';
+  return c.reason ? R.reasons[c.reason] : '';
 }
+
+const signedQty = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${number1(Math.abs(n))}`;
 
 /** The two lines a correction has in the history: what it was and what it touched. */
 export function correctionLines(c: CorrectionView): { title: string; sub: string } {
-  const s = c.summary as { recalc?: { supplies?: { name: string }[]; orders?: unknown[] }; split?: { oldName?: string }; orderNumber?: number; itemName?: string; productName?: string; effect?: { stock?: { name: string }[]; orders?: unknown[] } };
+  const s = c.summary as { recalc?: { since?: string | null; supplies?: { name: string; deltaQty?: number }[]; orders?: unknown[] }; split?: { oldName?: string }; orderNumber?: number; itemName?: string; productName?: string; effect?: { stock?: { name: string }[]; orders?: unknown[] } };
   const orders = s.effect?.orders?.length ?? 0;
-  if (c.kind === 'recalc_consumption') return { title: es.screens.corrections.kindRecalc, sub: t('screens.corrections.kindRecalcSub', { supplies: listOf((s.recalc?.supplies ?? []).map((x) => x.name)), count: s.recalc?.orders?.length ?? 0 }) };
+  if (c.kind === 'recalc_consumption') return { title: es.screens.corrections.kindRecalc, sub: t('screens.corrections.kindRecalcSub', {
+    supplies: listOf((s.recalc?.supplies ?? []).map((x) => x.name)), count: s.recalc?.orders?.length ?? 0,
+    since: s.recalc?.since ? t('screens.corrections.kindRecalcSince', { date: date(s.recalc.since) }) : '',
+    changes: listOf((s.recalc?.supplies ?? []).map((x) => signedQty(x.deltaQty ?? 0))),
+  }) };
   if (c.kind === 'split_supply') return { title: t('screens.corrections.kindSplit', { name: s.split?.oldName ?? '' }), sub: t('screens.corrections.kindSplitSub', { parts: listOf((s.effect?.stock ?? []).slice(1).map((x) => x.name)), count: orders }) };
   if (c.kind === 'order_consumption') return { title: t('screens.corrections.kindConsumption', { n: s.orderNumber ?? '' }), sub: t('screens.corrections.kindConsumptionSub', { item: s.itemName ?? '', reason: c.reason ? es.screens.corrections.reasons[c.reason] : '' }) };
   return { title: t('screens.corrections.kindRecipe', { name: s.productName ?? '' }), sub: t('screens.corrections.kindRecipeSub', { count: orders }) };
@@ -108,3 +114,16 @@ export const recalcOrderCount = (supplies: readonly RecalcSupply[]) => new Set(s
 
 /** A correction that moved stock but left costs and profit alone (a recalculation; a split without the cost box). */
 export const noProfitEffect = (c: CorrectionView) => c.kind === 'recalc_consumption' || (c.kind === 'split_supply' && c.summary.costChanged === false);
+
+/** «Por pedido»: the same rows grouped by order (as the mockup does), each line keeping its supply so unchecked ones can dim. */
+export function recalcByOrder(supplies: readonly RecalcSupply[], off: ReadonlySet<string>) {
+  const orders = new Map<string, { orderId: string; orderNumber: number; product: string; pieces: number; spentOn: string; lines: { key: string; supplyId: string; name: string; perPiece: number; should: number; deducted: number; diff: number; on: boolean; lessThanTaken: boolean }[] }>();
+  for (const s of supplies) {
+    for (const r of s.rows) {
+      const o = orders.get(r.orderId) ?? { orderId: r.orderId, orderNumber: r.orderNumber, product: r.product, pieces: r.pieces, spentOn: r.spentOn, lines: [] };
+      o.lines.push({ key: `${r.lineItemId}-${s.supplyId}`, supplyId: s.supplyId, name: s.name, perPiece: r.pieces ? Math.round((r.should / r.pieces) * 100) / 100 : 0, should: r.should, deducted: r.deducted, diff: r.diff, on: !off.has(s.supplyId), lessThanTaken: r.lessThanTaken });
+      orders.set(r.orderId, o);
+    }
+  }
+  return [...orders.values()].sort((a, b) => a.orderNumber - b.orderNumber);
+}
