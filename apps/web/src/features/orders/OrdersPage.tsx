@@ -15,6 +15,7 @@ import { centsTotal, date, daysBetween, queueDuration, relativeDay } from '../..
 import { todayLocal } from '../../lib/input';
 import { go } from '../../lib/nav';
 import { keys } from '../../lib/queries';
+import { PedidosTabs } from '../quotes/Tabs';
 import { isActive, ordersApi, STATUS_CLASS, useOrderList, type OrderListItem, type OrderStatus } from './api';
 import { NextStepButton, StepDialogs, useStepRunner } from './OrderSteps';
 import { itemRows, originsOf, originLabel } from './origins';
@@ -37,7 +38,7 @@ export function OrdersPage() {
   const empty = board.data && !board.data.items.length;
   return (
     <>
-      <PageHead title={L.title} sub={board.data && active.length ? t('screens.orders.inProgress', { count: active.length }) : undefined} actions={<Button variant="primary" icon="plus" onClick={() => go('/armar?modo=pedido')}>{L.newOrder}</Button>} />
+      <PageHead title={L.title} sub={board.data && active.length ? t('screens.orders.inProgress', { count: active.length }) : undefined} actions={<><PedidosTabs active="orders" /><Button variant="primary" icon="plus" onClick={() => go('/armar?modo=pedido')}>{L.newOrder}</Button></>} />
       {empty ? (
         <div className="empty-box"><Mascot size={56} /><p>{L.empty}</p><Button variant="primary" onClick={() => go('/armar?modo=pedido')}>{L.emptyButton}</Button></div>
       ) : board.data ? (
