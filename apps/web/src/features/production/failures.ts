@@ -1,7 +1,8 @@
 // Failed prints on screen (docs/06 §9, ronda-6 §5): the real cost of a failure while it is typed and what it does to an
 // order. Money comes from `core`; the server recalculates and saves its own number (loss_cents).
-import { failureCost, failureExcess, type FailureCostBreakdown } from '@app/core';
+import { failureCost, failureExcess, type FailureCostBreakdown, type SpoolPick } from '@app/core';
 import type { PrinterView } from '@app/contract';
+import type { PrintRunInput, PrintRunKind } from './api';
 import { toPrinterCost } from '../products/costing';
 
 export interface FailureSettings { kwhPriceCents: number; purgePct: number; failurePct: number }
@@ -25,4 +26,19 @@ export function effectOnOrder(o: { failureReserveCents: number; failures: readon
   const before = failureExcess(others, reserve);
   const after = failureExcess([...others, loss], reserve);
   return { reserve, others: others.reduce((a, x) => a + x, 0), before, after, drop: after - before };
+}
+
+export interface NoPieceDraft {
+  name: string; kind: PrintRunKind; printerId: string; hours: number; orderId: string | null;
+  rows: readonly { filamentId: string; grams: number; spools?: SpoolPick[] }[];
+}
+/** Validates a print without a piece (ronda 7 §2.8) and builds what is sent: no productId, qty, result or reason. */
+export function buildNoPiece(d: NoPieceDraft, on: string): { error: 'name' | 'grams' | 'printer' } | { input: PrintRunInput } {
+  const name = d.name.trim();
+  if (!name || name.length > 80) return { error: 'name' };
+  const filaments = d.rows.filter((r) => r.grams > 0).map((r) => ({ filamentId: r.filamentId, grams: r.grams, ...(r.spools ? { spools: r.spools } : {}) }));
+  if (!filaments.length) return { error: 'grams' };
+  const hours = Math.max(0, d.hours);
+  if (hours > 0 && !d.printerId) return { error: 'printer' };
+  return { input: { on, kind: d.kind, text: name, hours, printerId: d.printerId || null, filaments, orderId: d.orderId } };
 }

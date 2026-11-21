@@ -325,6 +325,7 @@ Ver `mejoras/ronda-7.md §2–§4`. Cada corrección es **una transacción**: se
 | `saveProduct` (cambia) | Si cambian los insumos de una pieza que ya existía, la respuesta trae `recipeImpact { openOrders[], doneOrders[] }` (filas como `effect.orders`). Los pedidos **abiertos** (cotizado, aceptado, en producción) ya se recalcularon con la receta nueva; los **hechos** (listo, entregado) solo se ven | Pieza | + `SUPPLY_ARCHIVED` |
 | `applyRecipeChange` · `POST /products/:id/recipe-change` | `{ includeDone, since? (fecha), note?, dryRun? }`. Sin `includeDone` no toca nada («Solo hacia adelante»); con él corrige los pedidos listos o entregados desde `since` con la receta de hoy × lo que imprimen | `{ applied, correction, effect }` | 404 |
 | `undoCorrection` · `POST /corrections/:id/undo` | — | La corrección | `CORRECTION_NOT_LAST`, `CORRECTION_ALREADY_UNDONE`, 404 |
+| `GET /supplies/:id/split-preview` | — | `{ supplyId, name, unit, stock, costCents, purchases[{ purchaseId, on, qty }], items[{ orderId, number, status, on, lineItemId, name, qty, taken }] (artículos de pedidos que gastaron el insumo y cuánto tomó cada uno), others[{ movementId, on, kind, qty, note }] (los demás movimientos) }`. Solo lectura: lo que pregunta el diálogo «Dividir un insumo» | 404 |
 | `GET /corrections` | — | `{ items[{ id, kind, reason, note, createdAt, createdBy, undoneAt, canUndo, profitDeltaCents, summary }] }`, la más reciente primero | — |
 | `GET /corrections/:id` | — | La corrección con sus `revisions[{ lineItemId, saleItemId, beforeCents, afterCents }]` | 404 |
 

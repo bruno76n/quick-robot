@@ -13,6 +13,8 @@ import { SalesPage } from '../features/sales/SalesPage';
 import { BuilderPage } from '../features/builder/BuilderPage';
 import { OrdersPage } from '../features/orders/OrdersPage';
 import { OrderPage } from '../features/orders/OrderPage';
+import { QuotePage } from '../features/quotes/QuotePage';
+import { QuotesPage } from '../features/quotes/QuotesPage';
 import { ProductionPage } from '../features/production/ProductionPage';
 import { StockPage } from '../features/stock/StockPage';
 import { PurchasesPage } from '../features/purchases/PurchasesPage';
@@ -53,6 +55,8 @@ const extra = [
   route('/productos/pieza', ProductEditor, (s) => ({ ...idSearch('id')(s), ...idSearch('variante')(s) })),
   route('/productos/coleccion', CollectionEditor, idSearch('id')),
   route('/pedidos/pedido', OrderPage, (s) => ({ ...idSearch('id')(s), ...(['articulos', 'pagos', 'produccion', 'datos'].includes(String(s.tab)) ? { tab: String(s.tab) } : {}) })),
+  route('/pedidos/cotizaciones', QuotesPage),
+  route('/pedidos/cotizacion', QuotePage, idSearch('id')),
   route('/clientes/cliente', CustomerPage, idSearch('id')),
   route('/armar', BuilderPage, (s) => ({ ...(s.modo === 'pedido' ? { modo: 'pedido' } : { modo: 'venta' }), ...idSearch('id')(s), ...idSearch('cliente')(s), ...idSearch('pieza')(s), ...idSearch('coleccion')(s) })),
 ];

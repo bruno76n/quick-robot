@@ -19,7 +19,7 @@ import { usePrintRuns, type PrintRunReason } from './api';
 import { PrintRunDetailDialog } from './PrintRunDetailDialog';
 import { LinkRunDialog } from './LinkRunDialog';
 import { PrintRunDialog } from './PrintRunDialog';
-import { orderHref, reasonLabel, ResultPill, runName } from './runs';
+import { canLink, orderHref, reasonLabel, ResultPill, runName } from './runs';
 import './failures.css';
 import './production.css';
 
@@ -70,7 +70,7 @@ export function ProductionPage() {
           {list.map((r) => (
             <tr key={r.id} className="click" tabIndex={0} onClick={() => setOpen(r.id)} onKeyDown={(e) => { if (e.key === 'Enter') setOpen(r.id); }} data-testid="print-run-row">
               <Td className="num nw">{date(r.on)}</Td>
-              <Td><b>{runName(r)}</b><span className="meta blk">{r.result === 'fail' && r.reason === 'order' && !r.orderId ? <>{L.noOrder} · <button type="button" className="run-link" onClick={(e) => { e.stopPropagation(); setLinking(r.id); }} onKeyDown={(e) => e.stopPropagation()}>{L.linkOrder}</button></> : reasonLabel(r)}</span></Td>
+              <Td><b>{runName(r)}</b><span className="meta blk">{canLink(r) ? <>{L.noOrder} · <button type="button" className="run-link" onClick={(e) => { e.stopPropagation(); setLinking(r.id); }} onKeyDown={(e) => e.stopPropagation()}>{L.linkOrder}</button></> : reasonLabel(r)}</span></Td>
               <Td hideSm>{r.printerId ? r.printerName ?? <span className="mut">{L.printerDeleted}</span> : ''}</Td>
               <Td r className="num nw"><span className="swstack">{r.filaments.map((f) => <Swatch key={f.filamentId} hex={f.hex} />)}</span>{grams(r.grams)}</Td>
               <Td r hideSm className="num">{t('screens.production.hoursShort', { h: number1(r.hours) })}</Td>

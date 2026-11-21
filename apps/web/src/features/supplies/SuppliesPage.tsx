@@ -18,6 +18,7 @@ import { t } from '../../i18n/t';
 import { api } from '../../lib/api';
 import { centsTotal, date, money, number1 } from '../../lib/format';
 import { keys, useSupplies } from '../../lib/queries';
+import { SplitDialog, SplitPicker } from '../corrections/SplitDialog';
 import { AdjustDialog, PurchaseDialog, SupplyDialog, UseDialog } from './SupplyDialogs';
 import '../filament/filament.css';
 import './supplies.css';
@@ -29,7 +30,7 @@ type Filter = 'all' | SupplyListItem['usedIn'] | SupplyListItem['status'];
 const FILTERS: Filter[] = ['all', 'piece', 'order', 'ok', 'low', 'out'];
 const matches = (i: SupplyListItem, k: Filter) => k === 'all' || i.usedIn === k || i.status === k;
 const filterLabel = (k: Filter) => (k === 'all' ? L.all : k === 'piece' ? L.usedInPiece : k === 'order' ? L.usedInOrder : es.status.supply[k]);
-type Dlg = { kind: 'new' } | { kind: 'edit' | 'purchase' | 'use' | 'adjust'; supply: SupplyDetail } | null;
+type Dlg = { kind: 'new' } | { kind: 'split'; id: string | null } | { kind: 'edit' | 'purchase' | 'use' | 'adjust'; supply: SupplyDetail } | null;
 
 export function SuppliesPage() {
   const { data } = useSupplies();
@@ -47,7 +48,7 @@ export function SuppliesPage() {
   return (
     <>
       <PageHead title={L.title} sub={items.length ? t('screens.supplies.sub', { count: items.length, value: centsTotal(value) }) : L.subEmpty}
-        actions={<Button variant="primary" icon="plus" onClick={() => setDlg({ kind: 'new' })}>{L.newSupply}</Button>} />
+        actions={<>{items.length ? <Button onClick={() => setDlg({ kind: 'split', id: search.i ?? null })} data-testid="split-open">{es.screens.corrections.split.button}</Button> : null}<Button variant="primary" icon="plus" onClick={() => setDlg({ kind: 'new' })}>{L.newSupply}</Button></>} />
       {items.length ? (
         <div className="tags ins-f" role="group" aria-label={L.filterAria}>
           {FILTERS.map((k) => (
@@ -76,8 +77,10 @@ export function SuppliesPage() {
         </Panel>
       ) : null}
       {items.length ? <p className="hint ins-foot">{L.footNote}</p> : null}
-      <SupplyDrawer id={search.i ?? null} onClose={() => select(null)} open={(kind, supply) => setDlg({ kind, supply })} />
+      {items.length ? <p className="hint ins-foot">{es.screens.corrections.split.help}</p> : null}
+      <SupplyDrawer id={search.i ?? null} onClose={() => select(null)} open={(kind, supply) => setDlg({ kind, supply })} split={(sid) => setDlg({ kind: 'split', id: sid })} />
       {dlg?.kind === 'new' || dlg?.kind === 'edit' ? <SupplyDialog supply={dlg.kind === 'edit' ? dlg.supply : null} onClose={() => setDlg(null)} onSaved={(id) => { setDlg(null); select(id); }} onDeleted={() => { setDlg(null); select(null); }} /> : null}
+      {dlg?.kind === 'split' ? (dlg.id ? <SplitDialog supplyId={dlg.id} onClose={() => setDlg(null)} /> : <SplitPicker initialId={null} onClose={() => setDlg(null)} />) : null}
       {dlg?.kind === 'purchase' ? <PurchaseDialog supply={dlg.supply} onClose={() => setDlg(null)} /> : null}
       {buying && toBuy && !dlg ? <PurchaseDialog key={buying} supply={toBuy} onClose={() => select(buying)} /> : null}
       {dlg?.kind === 'adjust' ? <AdjustDialog supply={dlg.supply} onClose={() => setDlg(null)} /> : null}
@@ -86,7 +89,7 @@ export function SuppliesPage() {
   );
 }
 
-function SupplyDrawer({ id, onClose, open }: { id: string | null; onClose: () => void; open: (kind: 'edit' | 'purchase' | 'use' | 'adjust', s: SupplyDetail) => void }) {
+function SupplyDrawer({ id, onClose, open, split }: { id: string | null; onClose: () => void; open: (kind: 'edit' | 'purchase' | 'use' | 'adjust', s: SupplyDetail) => void; split: (id: string) => void }) {
   const { data: s } = useQuery({ queryKey: [...keys.supplies, 'detail', id], queryFn: async () => (await api.supplies.get(id!)).data, enabled: Boolean(id) });
   const unit = s?.unit || L.pza;
   return (
@@ -109,6 +112,7 @@ function SupplyDrawer({ id, onClose, open }: { id: string | null; onClose: () =>
             <Button variant="primary" onClick={() => open('purchase', s)}>{L.recordPurchase}</Button>
             <Button onClick={() => open('use', s)}>{L.useOrAdjust}</Button>
             <Button onClick={() => open('adjust', s)}>{L.adjust}</Button>
+            {s.usedIn === 'piece' ? <Button onClick={() => split(s.id)} data-testid="split-supply">{es.screens.corrections.split.button}</Button> : null}
             <Button variant="ghost" onClick={() => open('edit', s)}>{es.common.edit}</Button>
           </div>
           {s.usedIn === 'order' ? <p className="meta">{L.noOrdersUse}</p> : <h3 className="lbl">{L.piecesWithIt}</h3>}

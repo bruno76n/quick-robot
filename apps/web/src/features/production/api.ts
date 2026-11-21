@@ -4,9 +4,11 @@ import { qs, request } from '../../lib/api';
 import { keys } from '../../lib/queries';
 
 export type PrintRunReason = 'stock' | 'order' | 'test';
+/** Ronda 7 §2.8: a print without a piece is a test, waste or a failure. */
+export type PrintRunKind = 'test' | 'waste' | 'fail';
 export interface PrintRunView {
   id: string; on: string; productId: string | null; name: string; text: string; qty: number; printerId: string | null; printerName: string | null;
-  result: 'ok' | 'fail'; hours: number; reason: PrintRunReason; orderId: string | null; orderNumber: number | null; photoUrl: string | null; grams: number;
+  result: 'ok' | 'fail'; hours: number; reason: PrintRunReason; kind: PrintRunKind | null; orderId: string | null; orderNumber: number | null; photoUrl: string | null; grams: number;
   /** Real cost of a failed print, frozen when it was registered; null in good prints and in failures from before ronda 6. */
   lossCents: number | null;
   filaments: { filamentId: string; name: string; hex: string; grams: number }[];
@@ -16,7 +18,9 @@ export interface PrintRunDetail extends PrintRunView {
 }
 export interface PrintRunList { items: PrintRunView[]; page: number; pageSize: number; total: number; totals: { pieces: number; hours: number; grams: number; failed: number } }
 export interface PrintRunInput {
-  on: string; productId?: string | null; text?: string; qty: number; printerId?: string | null; result: 'ok' | 'fail'; hours: number; reason: PrintRunReason;
+  on: string; productId?: string | null; text?: string; qty?: number; printerId?: string | null; result?: 'ok' | 'fail'; hours: number; reason?: PrintRunReason;
+  /** Present = a print without a piece: `text` is its name and there is no productId, qty, result or reason. */
+  kind?: PrintRunKind;
   filaments: { filamentId: string; grams: number }[]; photoFileId?: string | null;
   /** Only a failed print for an order (ronda 6); null = «todavía no hay pedido». */
   orderId?: string | null;

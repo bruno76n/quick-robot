@@ -21,7 +21,7 @@ test('D: cancel with reason and full refund', async ({ page, request }) => {
   await expect(dlg.getByRole('heading', { name: `Cancelar pedido #${order.number}` })).toBeVisible();
   await expect(dlg.getByText('2 piezas apartadas pasan a disponibles en Existencias.')).toBeVisible();
   await dlg.locator('input[name=motivo]').fill('Cambió el diseño');
-  await expect(dlg.locator('input[name=reembolso]')).toHaveValue('200');
+  await expect(dlg.getByLabel(/Se devolvió todo/)).toBeChecked();
   await dlg.getByRole('button', { name: 'Cancelar pedido' }).click();
   await expect(page.getByRole('status')).toHaveText(`Pedido #${order.number} cancelado.`);
   await expect(page.locator('.ph .chip')).toHaveText('Cancelado');

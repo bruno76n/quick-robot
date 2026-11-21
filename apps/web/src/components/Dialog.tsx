@@ -14,6 +14,8 @@ export interface DialogProps {
   /** Keeps the save button off (e.g. nothing to adjust). */
   submitDisabled?: boolean;
   wide?: boolean;
+  /** Steps (ronda 7): the first footer button goes back a step instead of closing (Esc still closes). */
+  back?: { label: string; onClick: () => void };
   /** Extra class of the <dialog>: `sheet` makes it a sheet from the bottom on a phone (ronda-4 §5, spools.css). */
   className?: string;
   children: ReactNode;
@@ -31,7 +33,7 @@ export function initialFocus(d: HTMLElement): HTMLElement | undefined {
     .find((el) => !el.disabled && !(el instanceof HTMLInputElement && SKIP.includes(el.type)) && !el.hidden && visible(el));
 }
 
-export function Dialog({ open, title, onClose, onSubmit, submitLabel, cancelLabel, busy, submitDisabled, wide, className, children }: DialogProps) {
+export function Dialog({ open, title, onClose, onSubmit, submitLabel, cancelLabel, busy, submitDisabled, wide, back, className, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -50,7 +52,7 @@ export function Dialog({ open, title, onClose, onSubmit, submitLabel, cancelLabe
         <h2 className="dlg-t">{title}</h2>
         <div className="dlg-b">{children}</div>
         <div className="dlg-f">
-          <Button variant="ghost" onClick={onClose}>{cancelLabel ?? es.common.cancel}</Button>
+          <Button variant="ghost" onClick={back ? back.onClick : onClose}>{back ? back.label : cancelLabel ?? es.common.cancel}</Button>
           {onSubmit ? <Button type="submit" variant="primary" busy={busy ?? false} busyLabel={es.common.saving} disabled={submitDisabled ?? false}>{submitLabel ?? es.common.save}</Button> : null}
         </div>
       </form>

@@ -23,3 +23,4 @@
 .pp-fail { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .pp-fail li { display: grid; gap: 4px; }
 .pp-fail .pp-h { display: flex; justify-content: space-between; gap: 8px; }
+.np-row { display: grid; gap: 8px; }

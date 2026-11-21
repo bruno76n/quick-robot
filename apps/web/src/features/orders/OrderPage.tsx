@@ -29,6 +29,7 @@ import { NextStepButton, StepDialogs, useStepRunner, type StepRunner } from './O
 import { dueText } from './OrdersPage';
 import { countTags, countText, itemRows, sumCounts, type PieceRow } from './origins';
 import { Capas, CapasLegend, StatusChip, Where } from './parts';
+import { RevisedNote, SpentPanel, costDelta } from '../corrections/OrderSpent';
 import '../production/failures.css';
 import './orders.css';
 
@@ -77,7 +78,8 @@ function Order({ o, runner, tab: asked }: { o: OrderDetail; runner: StepRunner; 
               <p className="status bad"><Icon name="warn" size={16} /><span>{[
                 c.reason ? t('screens.order.cancelledReason', { date: date(c.on), reason: c.reason }) : t('screens.order.cancelledOn', { date: date(c.on) }),
                 c.refundCents > 0 ? t('screens.order.refunded', { amount: centsTotal(c.refundCents) }) : '',
-                T.paidCents > 0 ? t('screens.order.kept', { amount: centsTotal(T.paidCents) }) : '', L.notSale].filter(Boolean).join(' ')}</span></p>
+                c.retainedCents ? t('screens.order.cancelRetained', { amount: centsTotal(c.retainedCents) }) : T.paidCents > 0 ? t('screens.order.kept', { amount: centsTotal(T.paidCents) }) : '',
+                c.lossCents ? t('screens.order.cancelLossSaved', { amount: centsTotal(c.lossCents) }) : '', L.notSale].filter(Boolean).join(' ')}</span></p>
             ) : <Steps label={L.stepperAria} current={fin ? STEPS.length : k} steps={steps} />}
             <Figures o={o} runner={runner} tab={tab} />
           </section>
@@ -94,11 +96,13 @@ function Order({ o, runner, tab: asked }: { o: OrderDetail; runner: StepRunner; 
             <dl className={`ped-kv${o.failures.length ? ' two' : ''}`}>
               <div><dt>{L.cost}</dt><dd className="num">{centsTotal(T.costCents - o.failureExcessCents)}</dd></div>
               {o.failures.length ? <div data-testid="order-failure-row"><dt>{t('screens.order.failuresRow', { count: o.failures.length })}<small className="blk meta">{t('screens.order.failuresRowMeta', { real: cents(o.failures.reduce((a, f) => a + f.lossCents, 0)), reserve: cents(o.failures.reduce((a, f) => a + f.lossCents, 0) - o.failureExcessCents) })}</small></dt><dd className="num">{cents(o.failureExcessCents)}</dd></div> : null}
-              <div><dt>{L.profit}{o.failureExcessCents > 0 ? <small className="blk meta">{t('screens.order.profitWithout', { count: o.failures.length, amount: centsTotal(T.profitCents + o.failureExcessCents) })}</small> : null}</dt><dd className={`num ${T.profitCents >= 0 ? 'g' : 'bad'}`}>{centsTotal(T.profitCents)}</dd></div>
+              <div><dt>{L.profit}{o.failureExcessCents > 0 ? <small className="blk meta">{t('screens.order.profitWithout', { count: o.failures.length, amount: centsTotal(T.profitCents + o.failureExcessCents) })}</small> : null}{costDelta(o.items) !== 0 ? <small className="blk meta" data-testid="profit-before">{t('screens.corrections.order.before', { amount: centsTotal(T.profitCents - costDelta(o.items)) })}</small> : null}</dt><dd className={`num ${T.profitCents >= 0 ? 'g' : 'bad'}`}>{centsTotal(T.profitCents)}</dd></div>
               <div><dt>{L.margin}</dt><dd className="num">{pct(T.totalCents > 0 ? (T.profitCents / T.totalCents) * 100 : 0)}</dd></div>
             </dl>
+            <RevisedNote items={o.items} orderId={o.id} costCents={T.costCents - o.failureExcessCents} />
             <p className="meta">{T.commissionCents > 0 ? t('screens.order.plusCommission', { amount: centsTotal(T.commissionCents), channel: o.channel }) : L.costParts}{batched(o).length ? ` · ${t('screens.order.costBatch', { pieces: batched(o).map((it) => it.name).join(', ') })}` : ''}</p>
           </Panel>
+          <SpentPanel o={o} />
           <FailuresPanel o={o} />
           {canc ? null : <Panel title={L.documents}><div className="btnrow"><Button icon="copy" onClick={() => setDoc(fin ? 'order_note' : 'quote')} data-testid="doc-open">{fin ? L.saleNote : L.quote}</Button></div></Panel>}
         </div>

@@ -66,3 +66,4 @@ export type QuoteOverridesInput = z.infer<typeof quoteOverrides>;
 export type QuoteStatusInput = z.infer<typeof quoteStatusInput>;
 export type AcceptQuoteInput = z.infer<typeof acceptQuoteInput>;
 export type QuoteView = z.infer<typeof quoteView>;
+export type QuoteItemView = z.infer<typeof quoteItemView>;

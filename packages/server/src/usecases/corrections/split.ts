@@ -131,3 +131,25 @@ async function ordersThatSpent(tx: Executor, ctx: Ctx, ledger: readonly LedgerEn
   }
   return out;
 }
+
+/** What a split needs to ask (ronda 7 §5, dividir-2): the items of orders that spent the supply with what each took, and the other entries. */
+export async function splitPreview(deps: Deps, ctx: Ctx, supplyId: string) {
+  const tx = deps.db;
+  const old = await getSupply(tx, ctx, supplyId);
+  if (!old) throw notFound('supply');
+  const ledger = await liveSupplyLedger(tx, ctx, supplyId);
+  const groups = await ordersThatSpent(tx, ctx, ledger);
+  const products = new Map((await listProducts(tx, ctx)).map((p) => [p.id, p]));
+  const items: { orderId: string; number: number; status: string; on: string | null; lineItemId: string; name: string; qty: number; taken: number }[] = [];
+  const replaced = new Set<string>();
+  for (const g of groups) {
+    const o = await getOrder(tx, ctx, g.orderId);
+    if (!o) continue;
+    g.entryIds.forEach((id) => replaced.add(id));
+    const taken = await takenByItem(tx, ctx, o, await listLineItems(tx, ctx, 'order', [g.orderId]), () => [], products);
+    for (const i of g.items) items.push({ orderId: o.id, number: o.number, status: o.status, on: o.deliveredOn ?? o.readyOn ?? null, lineItemId: i.id, name: i.name, qty: i.qty, taken: taken.get(i.id)?.get(supplyId) ?? 0 });
+  }
+  const others = ledger.filter((m) => m.kind !== 'purchase' && !replaced.has(m.id)).map((m) => ({ movementId: m.id, on: m.on, kind: m.kind, qty: m.qty, note: m.note }));
+  const purchases = ledger.filter((m) => m.kind === 'purchase' && m.qty > 0).map((m) => ({ purchaseId: m.id, on: m.on, qty: m.qty }));
+  return { supplyId, name: old.name, unit: old.unit, stock: old.stock, costCents: old.costCents, purchases, items, others };
+}

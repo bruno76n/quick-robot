@@ -1,7 +1,7 @@
 // The failed-print preview of Registrar impresión and the effect on an order use the numbers of docs/04 (cases 2.1a, 2.3a, 2.3b).
 import type { PrinterView } from '@app/contract';
 import { describe, expect, it } from 'vitest';
-import { effectOnOrder, previewFailure } from './failures';
+import { buildNoPiece, effectOnOrder, previewFailure } from './failures';
 
 const settings = { kwhPriceCents: 300, purgePct: 5, failurePct: 5 };
 // Bambu Lab A1 mini: $5,600 over 4,000 h + $0.40/h = $1.80/h, 0.08 kW.
@@ -41,5 +41,19 @@ describe('effectOnOrder', () => {
   it('a failure already linked does not count twice when it is moved or re-linked', () => {
     const o = { failureReserveCents: 736, failures: [{ runId: 'r1', lossCents: 563 }] };
     expect(effectOnOrder(o, 5.63, 'r1').drop).toBe(0);
+  });
+});
+
+describe('buildNoPiece (ronda 7 §2.8)', () => {
+  const base = { name: ' Llavero robot, prueba en blanco ', kind: 'test' as const, printerId: 'a1', hours: 1.5, orderId: 'o12', rows: [{ filamentId: 'pla', grams: 18 }, { filamentId: 'pet', grams: 0 }] };
+  it('sends kind, text, hours, printer, filaments and order — never productId, qty, result or reason', () => {
+    expect(buildNoPiece(base, '2026-11-21')).toEqual({ input: { on: '2026-11-21', kind: 'test', text: 'Llavero robot, prueba en blanco', hours: 1.5, printerId: 'a1', filaments: [{ filamentId: 'pla', grams: 18 }], orderId: 'o12' } });
+  });
+  it('needs a name of 1–80 characters, some grams, and a printer when there are hours', () => {
+    expect(buildNoPiece({ ...base, name: '  ' }, 'd')).toEqual({ error: 'name' });
+    expect(buildNoPiece({ ...base, name: 'x'.repeat(81) }, 'd')).toEqual({ error: 'name' });
+    expect(buildNoPiece({ ...base, rows: [{ filamentId: 'pla', grams: 0 }] }, 'd')).toEqual({ error: 'grams' });
+    expect(buildNoPiece({ ...base, printerId: '' }, 'd')).toEqual({ error: 'printer' });
+    expect('input' in buildNoPiece({ ...base, printerId: '', hours: 0, orderId: null }, 'd')).toBe(true);
   });
 });

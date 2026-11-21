@@ -14,9 +14,9 @@ import { toast } from './Toast';
 
 export type DocumentKind = 'quote' | 'order_note' | 'sale_note';
 
-interface DocItem { kind: 'piece' | 'set'; name: string; qty: number; priceCents: number; parts: { name: string; qty: number }[] }
-interface DocSource { number: number | null; on: string; customerId: string | null; customerName: string; items: DocItem[]; totalCents: number; paidCents: number; owedCents: number; dueOn: string | null; note: string }
-interface Business { name: string; trade: string; phone: string; email: string; city: string; quoteValidDays: number; footer: string }
+export interface DocItem { kind: 'piece' | 'set'; name: string; qty: number; priceCents: number; parts: { name: string; qty: number }[] }
+export interface DocSource { number: number | null; /** A folio that is not a number (a quote's «C-5»): shown instead of «Pedido #n». */ ref?: string; /** The exact validity of a quote; without it, the date plus the days of Ajustes. */ validUntil?: string; on: string; customerId: string | null; customerName: string; items: DocItem[]; totalCents: number; paidCents: number; owedCents: number; dueOn: string | null; note: string }
+export interface Business { name: string; trade: string; phone: string; email: string; city: string; quoteValidDays: number; footer: string }
 
 const L = es.screens.documents;
 const enc = encodeURIComponent;
@@ -35,15 +35,15 @@ const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00
 const includes = (it: DocItem) => (it.kind === 'set' && it.parts.length ? t('screens.documents.includes', { parts: it.parts.map((p) => (p.qty * it.qty > 1 ? `${p.qty * it.qty} × ` : '') + p.name).join(', ') }) : '');
 const pesos = (c: number) => money(c / 100);
 
-function Sheet({ kind, d, b, phone }: { kind: DocumentKind; d: DocSource; b: Business; phone: string }) {
+export function Sheet({ kind, d, b, phone }: { kind: DocumentKind; d: DocSource; b: Business; phone: string }) {
   const quote = kind === 'quote';
   const contact = [b.phone, b.email].filter(Boolean).join(' · ');
-  const valid = quote && b.quoteValidDays > 0 ? longDate(addDays(d.on, b.quoteValidDays)) : '';
+  const valid = quote && d.validUntil ? longDate(d.validUntil) : quote && b.quoteValidDays > 0 ? longDate(addDays(d.on, b.quoteValidDays)) : '';
   return (
     <article className="doc" data-testid="document">
       <header className="doc-h">
         <div className="doc-b"><b>{b.name || L.myBusiness}</b>{b.trade ? <small>{b.trade}</small> : null}{b.city ? <small>{b.city}</small> : null}{contact ? <small>{contact}</small> : null}</div>
-        <div className="doc-t"><b>{quote ? L.quote : L.saleNote}</b>{d.number ? <small>{t('screens.documents.orderRef', { folio: d.number })}</small> : null}<small>{longDate(d.on)}</small></div>
+        <div className="doc-t"><b>{quote ? L.quote : L.saleNote}</b>{d.ref ? <small>{d.ref}</small> : d.number ? <small>{t('screens.documents.orderRef', { folio: d.number })}</small> : null}<small>{longDate(d.on)}</small></div>
       </header>
       <div className="doc-m">
         <div><small>{L.customer}</small><b>{d.customerName || L.publicCustomer}</b>{phone ? <small>{phone}</small> : null}</div>
@@ -71,12 +71,13 @@ export function documentText(kind: DocumentKind, d: DocSource, b: Business): str
   const business = b.name || L.myBusiness;
   const k = quote ? L.quote : L.saleNote;
   const lines = d.items.map((it) => t(it.kind === 'set' ? 'screens.documents.txtLineSet' : 'screens.documents.txtLine', { qty: it.qty, name: it.name, price: pesos(it.priceCents), amount: pesos(it.qty * it.priceCents) }) + (includes(it) ? `\n    ${includes(it)}` : ''));
-  const out = [d.number ? t('screens.documents.txtFolio', { business, kind: k, folio: d.number }) : t('screens.documents.txtHead', { business, kind: k })];
+  const out = [d.ref ? t('screens.documents.txtFolioRef', { business, kind: k, ref: d.ref }) : d.number ? t('screens.documents.txtFolio', { business, kind: k, folio: d.number }) : t('screens.documents.txtHead', { business, kind: k })];
   if (d.customerName) out.push(t('screens.documents.txtCustomer', { name: d.customerName }));
   out.push('', ...lines, '', t('screens.documents.txtTotal', { amount: pesos(d.totalCents) }));
   if (d.dueOn) out.push(t('screens.documents.txtDue', { date: date(d.dueOn) }));
   if (d.paidCents > 0) out.push(t(quote ? 'screens.documents.txtPaidQuote' : 'screens.documents.txtPaid', { amount: pesos(d.paidCents) }), t('screens.documents.txtOwed', { amount: pesos(d.owedCents) }));
-  if (quote && b.quoteValidDays > 0) out.push(t('screens.documents.txtValid', { days: b.quoteValidDays }));
+  if (quote && d.validUntil) out.push(t('screens.documents.txtValidUntil', { date: date(d.validUntil) }));
+  else if (quote && b.quoteValidDays > 0) out.push(t('screens.documents.txtValid', { days: b.quoteValidDays }));
   if (quote && b.footer) out.push(b.footer);
   out.push('', L.thanks);
   return out.join('\n');
@@ -87,9 +88,10 @@ async function copy(text: string) {
 }
 
 /** Opens the document of an order (quote / order note) or a sale (sale note), with print and copy as text. */
-export function DocumentDialog({ kind, id, onClose }: { kind: DocumentKind; id: string; onClose: () => void }) {
-  const src = useQuery({ queryKey: [...(kind === 'sale_note' ? keys.sales : keys.orders), 'document', id], queryFn: () => load(kind, id) });
-  const custId = src.data?.customerId ?? null;
+export function DocumentDialog({ kind, id, source, onClose }: { kind: DocumentKind; id: string; /** A document that is not an order or a sale (a quote, ronda 7): already loaded. */ source?: DocSource; onClose: () => void }) {
+  const loaded = useQuery({ queryKey: [...(kind === 'sale_note' ? keys.sales : keys.orders), 'document', id], queryFn: () => load(kind, id), enabled: !source });
+  const doc = source ?? loaded.data;
+  const custId = doc?.customerId ?? null;
   const cust = useQuery({ queryKey: [...keys.customers, 'detail', custId], queryFn: async () => (await request<{ phone: string }>('GET', `/customers/${enc(custId!)}`)).data, enabled: !!custId, retry: false });
   const b = useSettings().data?.settings.business;
   // The sheet is also rendered in #printdoc, the only thing the print stylesheet shows (mockup imprimirDoc).
@@ -105,13 +107,13 @@ export function DocumentDialog({ kind, id, onClose }: { kind: DocumentKind; id: 
     toast(es.toast['print.hint']);
     try { window.print(); } catch { done(); }
   };
-  const ready = src.data && b;
-  const sheet = ready ? <Sheet kind={kind} d={src.data} b={b} phone={cust.data?.phone ?? ''} /> : null;
+  const ready = doc && b;
+  const sheet = ready ? <Sheet kind={kind} d={doc} b={b} phone={cust.data?.phone ?? ''} /> : null;
   return (
     <Dialog open wide title={kind === 'quote' ? L.quote : L.saleNote} cancelLabel={es.common.close} onClose={onClose}>
       {sheet ?? <p className="muted">{L.loading}</p>}
       {ready ? <div className="btnrow doc-a">
-        <Button icon="copy" onClick={() => void copy(documentText(kind, src.data, b))}>{L.copyText}</Button>
+        <Button icon="copy" onClick={() => void copy(documentText(kind, doc, b))}>{L.copyText}</Button>
         <Button variant="primary" onClick={print}>{L.print}</Button>
       </div> : null}
       <p className="hint">{L.hint}</p>

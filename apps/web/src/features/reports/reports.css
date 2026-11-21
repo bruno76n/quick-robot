@@ -74,3 +74,4 @@
 /* change against the previous period under a figure */
 .rep-k .kp dd small .up { color: var(--green-d); font-weight: 600; }
 .rep-k .kp dd small .down { color: var(--red); font-weight: 600; }
+.rkx .v.pos { color: var(--green-d); }

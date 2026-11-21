@@ -15,8 +15,10 @@ export interface Report {
   topProducts: { productId: string; name: string; hexes: string[]; qty: number; incomeCents: number; costCents: number; profitCents: number; times: number }[];
   byCollection: { id: string; name: string; qty: number; incomeCents: number; costCents: number; profitCents: number }[];
   byCustomer: { id: string | null; name: string; count: number; incomeCents: number; profitCents: number; owedCents: number }[];
-  costConcepts: CostConcepts; buckets: Bucket[]; expensesCents: number; netProfitCents: number;
-  failures: { realCents: number; reserveChargedCents: number; withoutOrderCents: number; inOrdersCents: number; openOrdersCents: number };
+  costConcepts: CostConcepts; buckets: Bucket[]; expensesCents: number; grossProfitCents: number; netProfitCents: number; netMarginPct: number;
+  /** Ronda 7 §2.6: deposits kept from cancelled orders; income with no cost, inside grossProfitCents. */
+  retained: { cents: number; count: number };
+  failures: { realCents: number; reserveChargedCents: number; withoutOrderCents: number; inOrdersCents: number; openOrdersCents: number; cancelledOrdersCents: number };
   investmentRecovered: { equipmentCents: number; hours: number; netCents: number; recoveredPct: number };
   periodSales: number; hasExpenses: boolean; previousExpensesCents: number | null;
   workshop: {
