@@ -29,10 +29,12 @@ export const supplyMovementInput = z.object({
 });
 
 export const supplyListItem = z.object({
-  id, name: z.string(), unit: z.string(), costCents: z.number().int(), stock: z.number(), minimum: z.number(), status: supplyStatus,
+  id, name: z.string(), unit: z.string(), costCents: z.number(), stock: z.number(), minimum: z.number(), status: supplyStatus,
   note: z.string(), usedIn: supplyUsedIn, supplier: z.object({ id, name: z.string() }).nullable(),
 });
-export const supplyMovementView = z.object({ id, on: calendarDate, kind: supplyMovementKind, qty: z.number(), note: z.string(), refId: z.string().nullable(), reason: supplyMovementReason.nullable() });
+export const supplyMovementView = z.object({ id, on: calendarDate, kind: supplyMovementKind, qty: z.number(), note: z.string(), refId: z.string().nullable(), reason: supplyMovementReason.nullable(),
+  /** A correction replaced this entry: it is history and no longer counts in the stock (ronda 7 §2.1). */
+  replaced: z.boolean() });
 export const supplyDetail = supplyListItem.extend({ movements: z.array(supplyMovementView), products: z.array(z.object({ id, name: z.string(), qty: z.number() })) });
 
 export type SupplierInput = z.infer<typeof supplierInput>;

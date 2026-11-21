@@ -1,4 +1,5 @@
 // Pieces and collections (docs/12 §5).
+import { recipeImpact } from './corrections';
 import { z } from 'zod';
 import { cents, grams, id, LIMITS, name, note, pct } from './common';
 
@@ -40,6 +41,8 @@ export const productDetail = productListItem.extend({
   filaments: z.array(z.object({ filamentId: id, grams: z.number() })), supplies: z.array(z.object({ supplyId: id, qty: z.number() })),
   breakdown, suggestedCents: z.number().int(), profitByChannel: z.array(z.object({ channelId: id, name: z.string(), commissionPct: z.number(), suggestedCents: z.number().int(), profitCents: z.number().int() })),
   stock: z.object({ physical: z.number(), reserved: z.number(), free: z.number() }),
+  /** Only in the answer of saving a piece whose supplies changed (ronda 7 §2.5). */
+  recipeImpact: recipeImpact.optional(),
 });
 
 // Families (docs/12 §5): a page counts families; each family is its original plus its live variants.

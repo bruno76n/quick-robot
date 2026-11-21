@@ -10,6 +10,7 @@ import {
   type Ctx, type Executor, type ProductFull,
 } from '@app/db';
 import type { Deps } from '../deps';
+import { previewDone, recostOpenOrders, sameRecipe, type Recipe } from './corrections/recipe';
 import { notFound } from '../http';
 import { collectionDetailView, collectionListView, loadCostingContext, materialOf, productDetailView, productListView, supplyIdsOf, type CostingContext, type ProductExtras } from '../views/costing';
 
@@ -106,6 +107,7 @@ async function checkRefs(tx: Executor, ctx: Ctx, input: SaveProductInput) {
   for (const s of input.supplies) {
     const sup = await getSupply(tx, ctx, s.supplyId);
     if (!sup) throw notFound('supply');
+    if (sup.archivedAt) throw new BusinessError('SUPPLY_ARCHIVED', { supplyId: s.supplyId });
     if (sup.usedIn !== 'piece') throw new BusinessError('SUPPLY_NOT_FOR_PIECES', { supplyId: s.supplyId });
   }
   if (input.photoFileId) {
@@ -132,9 +134,11 @@ export async function saveProduct(deps: Deps, ctx: Ctx, input: SaveProductInput,
   return transaction(deps.db, async (tx) => {
     await checkRefs(tx, ctx, input);
     let productId = id;
+    let recipeBefore: Recipe[] | null = null;
     if (id) {
       const before = await getProduct(tx, ctx, id, { forUpdate: true });
       if (!before) throw notFound('product');
+      recipeBefore = before.supplies.map((r) => ({ supplyId: r.supplyId, qty: r.qty }));
       if (before.tracksStock && !input.tracksStock) {
         const onHand = (await productHooks.stock(tx, ctx, [id])).get(id)?.physical ?? 0;
         if (onHand > 0) throw new BusinessError('STOCK_TRACKING_HAS_STOCK', { onHand });
@@ -144,7 +148,11 @@ export async function saveProduct(deps: Deps, ctx: Ctx, input: SaveProductInput,
       productId = (await insertProduct(tx, ctx, { id: deps.ids.next(), parentId: null, ...productRow(input) })).id;
     }
     await writeParts(deps, tx, ctx, productId!, input);
-    return productDetail(deps, tx, ctx, productId!);
+    const detail = await productDetail(deps, tx, ctx, productId!);
+    const after = recipeBefore && (await getProduct(tx, ctx, productId!))!;
+    if (!recipeBefore || !after || sameRecipe(recipeBefore, after.supplies)) return detail;
+    // The supplies changed (ronda 7 §2.5): orders that have not spent them are recosted; the done ones are only previewed.
+    return { ...detail, recipeImpact: { openOrders: await recostOpenOrders(tx, ctx, after, recipeBefore), doneOrders: await previewDone(deps, tx, ctx, after) } };
   });
 }
 

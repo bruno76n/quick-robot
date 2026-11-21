@@ -57,6 +57,12 @@ export const errors = {
   "CHANNEL_NAME_EXISTS": "Ya existe un canal llamado “{name}”.",
   "CHANNEL_IN_USE": "“{name}” tiene {sales} {sales|venta|ventas} y {orders} {orders|pedido|pedidos}. No se puede quitar; se puede renombrar.",
   "LAST_CHANNEL": "Debe quedar al menos un canal de venta.",
+  "SPLIT_TOTAL_MISMATCH": "La suma de las partes no coincide con lo que se pagó: {diffCents}.",
+  "SUPPLY_ARCHIVED": "Ese insumo se dividió: usar sus partes.",
+  "ORDER_NOT_CORRECTABLE": "Un pedido cancelado no se puede corregir.",
+  "CORRECTION_INVALID": "Revisar las cantidades y la razón de la corrección.",
+  "CORRECTION_NOT_LAST": "Primero hay que deshacer la corrección más reciente que toca lo mismo.",
+  "CORRECTION_ALREADY_UNDONE": "Esa corrección ya se deshizo.",
   "IMPORT_INVALID_FILE": "No se pudo leer la copia. No se cambió ningún dato.",
   "IMPORT_UNSUPPORTED_VERSION": "Esta copia es de una versión que esta aplicación no entiende ({found}). Actualizar la aplicación e intentar de nuevo."
 } as const;

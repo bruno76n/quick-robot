@@ -15,6 +15,7 @@ import {
 import type { Deps } from '../../deps';
 import { displayNames, loadCostingContext, supplyIdsOf } from '../../views/costing';
 import { notFound } from '../../http';
+import { originalCosts, spentByItem } from '../corrections/views';
 import { buildItems, cents, childrenOf, commissionOf, itemsText, lineItemData, loadStock, orderData, partsOfRow, pruneRow } from './common';
 import { applyOrderSupplies, applyStartBatches, useOrderSupplies } from './order-extras';
 import { assertSpoolPicks, deductFilament, shortfall, useSupplies } from './material';
@@ -96,6 +97,8 @@ export async function orderDetail(deps: Deps, ex: Executor, ctx: Ctx, id: string
   const queues = await queueViews(ex, ctx, { orderId: id }, deps.clock.now());
   const st = await loadStock(ex, ctx, products);
   const mat = materialOf(ch.items(id), products);
+  const original = await originalCosts(ex, ctx, ch.items(id).map((r) => r.id));
+  const spent = await spentByItem(ex, ctx, o, ch.items(id));
   const warn = o.status === 'accepted' || o.status === 'quoted' ? await shortfall(ex, ctx, mat) : null;
   return {
     id: o.id, number: o.number, status: o.status, customerId: o.customerId, customer: customer ? { id: customer.id, name: customer.name, phone: customer.phone, type: customer.type, hasLogo: customer.hasLogo, logoUrl: customer.logoFileId ? `/api/v1/files/${customer.logoFileId}` : null } : null,
@@ -107,7 +110,8 @@ export async function orderDetail(deps: Deps, ex: Executor, ctx: Ctx, id: string
       const toPrint = itemToPrintCount(it);
       return {
         id: r.id, kind: r.kind, productId: r.productId, collectionId: r.collectionId, name: r.name, qty: r.qty, priceCents: r.priceCents, listCents: r.listCents,
-        costCents: Math.round(r.costCents), extrasCents: r.extrasCents, totalCents: r.qty * r.priceCents, parts: (r.parts ?? []).map((p) => ({ ...p, costCents: Math.round(p.costCents) })),
+        costCents: Math.round(r.costCents), costRevised: original.has(r.id), costBeforeCents: original.has(r.id) ? Math.round(original.get(r.id)!) : null, spentSupplies: spent.get(r.id) ?? [],
+        extrasCents: r.extrasCents, totalCents: r.qty * r.priceCents, parts: (r.parts ?? []).map((p) => ({ ...p, costCents: Math.round(p.costCents) })),
         fromStock: r.fromStock ?? {}, toPrint, printBatches: (r.printBatches ?? []).map((b) => ({ productId: b.productId, n: b.n, minutes: b.minutes, grams: Object.entries(b.grams).map(([filamentId, grams]) => ({ filamentId, grams })) })),
         printerId: r.printerId, printerName: r.printerId ? printers.get(r.printerId) ?? null : null,
         freeNow: Object.fromEntries(Object.keys({ ...(r.productId ? { [r.productId]: 1 } : {}), ...Object.fromEntries((r.parts ?? []).map((p) => [p.productId, 1])) }).map((pid) => [pid, st.free(pid, id)])),

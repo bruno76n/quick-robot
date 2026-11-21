@@ -39,7 +39,7 @@ describe('migration 0009 · print batches, order supplies, "Se usa en" and the a
   const orderIds: string[] = [];
   const supplyIds: string[] = [];
   const snapshot = async (conn: Connection) => JSON.stringify({
-    supply: await rows(conn, sql`select id, name, cost_cents, minimum::text, deleted_at::text from supply order by id`),
+    supply: await rows(conn, sql`select id, name, round(cost_cents)::int as cost_cents, minimum::text, deleted_at::text from supply order by id`),
     movement: await rows(conn, sql`select id, supply_id, kind, qty::text, note from supply_movement order by id`),
     items: await rows(conn, sql`select id, parent_id, qty, price_cents, cost_cents::text from line_item order by id`),
     sales: await rows(conn, sql`select id, "on"::text, channel_id from sale order by id`),
