@@ -24,4 +24,4 @@ vitest de la cuenta y el atenuado de casillas, el botón deshabilitado, los dos 
 Con sus datos reales: el aviso en Insumos, la vista previa pedido por pedido, aplicar y ver que costo y ganancia no cambian, deshacer y volver a aplicar, y luego ajustar cada insumo a lo que tiene con «Ajustar existencias».
 
 ## Bloqueado o dudoso
-Nada bloqueado.
+Nada bloqueado. En la corrida completa de e2e (10 min) `flow-h-batch-order` falló dos veces (horas de la impresora 0 en vez de 6) y pasa sola, junto a `flow-d` y en la secuencia `flow-a`…`flow-h`; no toca nada de la ronda 7 ni del ajuste. Queda como prueba intermitente por tiempo para revisar.
