@@ -32,13 +32,26 @@ describe('RecalcDialog', () => {
     expect(screen.getByText('Quedaría en negativo: ajustar después.')).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Aplicar a 2 insumos' }) as HTMLButtonElement).disabled).toBe(false);
   });
+  it('groups «Por pedido» by order, each with its supplies, per-piece quantity and «—» where nothing is missing', async () => {
+    mount({ ...withDiffs, supplies: [...withDiffs.supplies, sup('cad', 'Cadenita', 120, 120, [row('o5', 5, 'Llavero con nombre', 20, 20)])] });
+    await screen.findByRole('heading', { name: 'Recalcular lo gastado' });
+    const cards = screen.getAllByTestId('recalc-orders');
+    expect(cards).toHaveLength(2);
+    expect(within(cards[0]!).getByText('Pedido #5 · Llavero con nombre')).toBeTruthy();
+    expect(within(cards[0]!).getByText('20 piezas · 3 nov')).toBeTruthy();
+    expect(within(cards[0]!).getAllByText('1 por pieza')).toHaveLength(2);
+    expect(within(cards[0]!).getByText('—')).toBeTruthy();
+    expect(within(cards[1]!).getByText('Pedido #7 · Llavero de taza')).toBeTruthy();
+  });
   it('unchecking dims the supply, counts the checked ones and disables the button with none', async () => {
     mount(withDiffs);
     await screen.findByRole('heading', { name: 'Recalcular lo gastado' });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Cuadrar Arito' }));
     const arito = screen.getAllByTestId('recalc-supply')[1]!;
     expect(arito.getAttribute('data-on')).toBe('false');
-    expect(screen.getAllByTestId('recalc-orders')[1]!.getAttribute('data-on')).toBe('false');
+    const rowsOf = (id: string) => [...document.querySelectorAll(`[data-supply="${id}"]`)];
+    expect(rowsOf('ari').map((r) => r.getAttribute('data-on'))).toEqual(['false', 'false']);
+    expect(rowsOf('aro').map((r) => r.getAttribute('data-on'))).toEqual(['true']);
     expect(screen.queryByText('Quedaría en negativo: ajustar después.')).toBeNull();
     expect(screen.getByRole('button', { name: 'Aplicar a 1 insumo' })).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Cuadrar Aro' }));
@@ -54,7 +67,8 @@ describe('RecalcDialog', () => {
   it('says «Todo cuadra» with only «Cerrar» when there is nothing to recalculate', async () => {
     mount(allMatch);
     expect((await screen.findByTestId('recalc-all-match')).textContent).toBe('Lo que gastaron los pedidos ya hechos coincide con la receta de hoy. No hay nada que recalcular.');
-    expect(screen.getByRole('heading', { name: 'Todo cuadra.' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Recalcular lo gastado' })).toBeTruthy();
+    expect(screen.getByText('Todo cuadra.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Cerrar' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Aplicar/ })).toBeNull();
   });

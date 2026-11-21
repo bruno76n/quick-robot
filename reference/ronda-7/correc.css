@@ -60,3 +60,18 @@
   .qi-n { grid-column: 1 / -1; }
 }
 .ui-btn { text-decoration: none; }
+
+/* Ajuste de la ronda 7 · recalcular lo gastado, interruptor del costo al dividir */
+button.chk { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+button.chk:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.chk.tp { align-items: flex-start; margin: 4px 0 10px; }
+.chk.tp .box { margin-top: 2px; flex: none; }
+.chk-b { display: grid; gap: 2px; }
+.chk.ro { color: var(--ink-2); }
+.chk .box.off { background: #f4f4f6; border-color: var(--u-line); }
+.chk .box:not(.on) svg { display: none; }
+tr[data-rc].off td { color: var(--ink-3); }
+tr[data-rc].off [data-o="d"] { text-decoration: line-through; }
+tr[data-sup].off td { opacity: .4; }
+.dlg-b .msg + .msg { margin-top: 8px; }
+.dlg-b .msg { margin-top: 12px; }

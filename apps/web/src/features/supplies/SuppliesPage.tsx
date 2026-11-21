@@ -16,7 +16,7 @@ import { Table, Td, Th } from '../../components/Table';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { api } from '../../lib/api';
-import { centsTotal, date, money, number1 } from '../../lib/format';
+import { centsTotal, date, listOf, money, number1 } from '../../lib/format';
 import { keys, useSupplies } from '../../lib/queries';
 import { useRecalcPreview } from '../corrections/api';
 import { recalcOrderCount } from '../corrections/helpers';
@@ -54,10 +54,6 @@ export function SuppliesPage() {
     <>
       <PageHead title={L.title} sub={items.length ? t('screens.supplies.sub', { count: items.length, value: centsTotal(value) }) : L.subEmpty}
         actions={<>{items.length ? <Button onClick={() => setDlg({ kind: 'recalc' })} data-testid="recalc-open">{es.screens.corrections.recalc.button}</Button> : null}{items.length ? <Button onClick={() => setDlg({ kind: 'split', id: search.i ?? null })} data-testid="split-open">{es.screens.corrections.split.button}</Button> : null}<Button variant="primary" icon="plus" onClick={() => setDlg({ kind: 'new' })}>{L.newSupply}</Button></>} />
-      {recalc?.supplies.length ? <RecalcNotice supplies={recalc.supplies} /> : recalced && items.length ? (
-        <p className="note rc-done" data-testid="recalc-done-note"><span>{es.screens.corrections.recalc.doneNotice}</span>
-          <button type="button" className="link" onClick={() => setRecalced(false)}>{es.screens.corrections.recalc.dismiss}</button></p>
-      ) : null}
       {items.length ? (
         <div className="tags ins-f" role="group" aria-label={L.filterAria}>
           {FILTERS.map((k) => (
@@ -84,6 +80,11 @@ export function SuppliesPage() {
             {!shown.length ? <tr><td colSpan={6} className="empty-td">{L.noMatch}</td></tr> : null}
           </Table>
         </Panel>
+      ) : null}
+      {recalc?.supplies.length ? <RecalcNotice supplies={recalc.supplies} onOpen={() => setDlg({ kind: 'recalc' })} /> : recalced && items.length ? (
+        <p className="msg ok rc-done" data-testid="recalc-done-note"><span><b>{es.screens.corrections.recalc.doneTitle}</b> {es.screens.corrections.recalc.doneNotice}{' '}
+          <button type="button" className="lnk" onClick={() => go('/ajustes')}>{es.screens.corrections.recalc.seeCorrection}</button></span>
+          <button type="button" className="link" onClick={() => setRecalced(false)}>{es.screens.corrections.recalc.dismiss}</button></p>
       ) : null}
       {items.length ? <p className="hint ins-foot">{L.footNote}</p> : null}
       {items.length ? <p className="hint ins-foot">{es.screens.corrections.split.help}</p> : null}
@@ -151,8 +152,12 @@ function SupplyDrawer({ id, onClose, open, split }: { id: string | null; onClose
 }
 
 /** «No cuadran con los pedidos ya hechos»: from the same preview the dialog uses. */
-function RecalcNotice({ supplies }: { supplies: RecalcPreview['supplies'] }) {
+function RecalcNotice({ supplies, onOpen }: { supplies: RecalcPreview['supplies']; onOpen: () => void }) {
   const mixed = supplies.some((s) => s.rows.some((r) => r.lessThanTaken));
-  const params = { names: supplies.map((s) => s.name), n: supplies.length, count: recalcOrderCount(supplies) };
-  return <p className="note rc-notice" data-testid="recalc-notice">{t(mixed ? 'screens.corrections.recalc.noticeMixed' : 'screens.corrections.recalc.noticeMore', params)}</p>;
+  const params = { n: supplies.length, count: recalcOrderCount(supplies) };
+  const R = es.screens.corrections.recalc;
+  return (
+    <p className="msg warn rc-notice" data-testid="recalc-notice"><span><b>{listOf(supplies.map((s) => s.name))}</b> {t(mixed ? 'screens.corrections.recalc.noticeMixed' : 'screens.corrections.recalc.noticeMore', params)}{' '}
+      <button type="button" className="lnk" onClick={onOpen}>{R.link}</button> {t('screens.corrections.recalc.noticeEnd', params)}</span></p>
+  );
 }

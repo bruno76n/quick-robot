@@ -1,6 +1,6 @@
 import type { CorrectionView } from '@app/contract';
 import { describe, expect, it } from 'vitest';
-import { buildConsumption, defaultFill, partsValid, partTotal, recalcChecked, recalcOrderCount, recalcRows, resizeFill, revisionOf, sumMessage, sumState, unitCents, type PartDraft } from './helpers';
+import { buildConsumption, defaultFill, partsValid, partTotal, recalcChecked, recalcOrderCount, recalcRows, reasonText, resizeFill, revisionOf, sumMessage, sumState, unitCents, type PartDraft } from './helpers';
 
 const p = (name: string, qty: string, cost: string): PartDraft => ({ name, unit: 'pza', qty, cost });
 // Case 2.4a: a pack of 360 for $159.00 is 120 argollas at $0.22, 120 cadenas at $0.22 and 120 pieces at $0.885.
@@ -72,4 +72,10 @@ describe('recalc dialog rows', () => {
     expect(recalcChecked(list, new Set(['aro', 'cad', 'ari']))).toEqual([]);
   });
   it('counts each order once', () => { expect(recalcOrderCount(list)).toBe(2); });
+});
+
+describe('why the cost changed', () => {
+  const c = (kind: CorrectionView['kind'], reason: CorrectionView['reason']) => ({ id: 'c', kind, reason, note: null, createdAt: '2026-11-21T00:00:00Z', createdBy: 'u', undoneAt: null, canUndo: true, profitDeltaCents: 0, summary: {} }) as CorrectionView;
+  it('«Corregir lo gastado» with the recipe reason says «La receta usa otra cantidad»', () => { expect(reasonText(c('order_consumption', 'recipe'))).toBe('La receta usa otra cantidad'); });
+  it('a recipe change keeps «Cambio de receta»', () => { expect(reasonText(c('recipe_change', null))).toBe('Cambio de receta'); });
 });

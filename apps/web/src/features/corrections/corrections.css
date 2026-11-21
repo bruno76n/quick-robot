@@ -51,15 +51,14 @@
 /* Ajuste de la ronda 7 · «Recalcular lo gastado» y la casilla de dividir. */
 .rc-pick { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 .rc-pick input { width: 16px; height: 16px; margin: 0; }
-.rc-nobox { padding-left: 24px; cursor: default; }
-.rc-sup { display: grid; gap: 4px; }
-.rc-sup-n { font-size: 13px; }
+.rc-ro { cursor: default; color: var(--ink-2); }
+.rc-ro input { opacity: .45; }
 .rc-off { opacity: .5; }
 .rc-off .rc-pick span, .rc-off td { text-decoration: none; }
 .recalc-dlg .rc-stock td, .recalc-dlg .rc-stock th { white-space: normal; }
 .sp-cost { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-in); }
-.rc-done { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
-.rc-notice { margin: 0 0 14px; }
+.rc-done { justify-content: space-between; gap: 12px; margin: 14px 0 0; }
+.rc-notice { margin: 14px 0 0; }
 @media (max-width: 560px) {
   .recalc-dlg .rc-u { display: none; }
   .recalc-dlg .fsec { padding-left: 10px; padding-right: 10px; }
@@ -70,3 +69,12 @@
 @media (max-width: 560px) {
   .recalc-dlg .rc-sup .tbl td, .recalc-dlg .rc-sup .tbl th { font-size: 12px; }
 }
+
+/* Avisos de la maqueta (.msg): borde izquierdo verde o ámbar, fondo blanco. */
+.msg { display: flex; align-items: flex-start; margin: 0; padding: 8px 10px; border-left: 3px solid var(--green); border-radius: 0 var(--r-pill) var(--r-pill) 0; background: var(--bg); font-size: 13px; }
+.msg.warn { border-left-color: var(--amber); }
+.msg.ok { border-left-color: var(--green); }
+.dlg-b .msg { margin-top: 2px; }
+.lnk { color: var(--ink); text-decoration: underline; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.gas .ga .tbl td:first-child { padding-left: 0; }
+.msg.rc-notice, .msg.rc-done { margin: 14px 0 0; }

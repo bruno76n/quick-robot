@@ -55,7 +55,7 @@ test('recalculate what was spent: uncheck one supply, apply, see the stock, undo
   // Keep only the shop's three (and none of the seed's): the button counts the checked ones.
   for (let i = 0; i < total; i++) {
     const row = rows.nth(i);
-    const name = (await row.locator('label span').textContent()) ?? '';
+    const name = (await row.locator('label b').textContent()) ?? '';
     if (!ours.includes(name)) await row.getByRole('checkbox').uncheck();
   }
   await expect(dlg.getByRole('button', { name: 'Aplicar a 3 insumos' })).toBeEnabled();

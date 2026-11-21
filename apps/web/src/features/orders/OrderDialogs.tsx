@@ -107,8 +107,10 @@ function ProductionForm({ o, printers, reassign, onClose }: { o: OrderDetail; pr
   const hoursBy = new Map((useProducts().data?.items ?? []).map((p) => [p.id, p.hours]));
   const hoursOf = (pid: string) => hoursBy.get(pid) ?? 0;
   const filamentsOf = usePieceFilaments(o.items);
-  const filamentList = useFilaments().data?.items ?? [];
-  const failurePct = useSettings().data?.settings.failurePct ?? 0;
+  const filamentsQuery = useFilaments();
+  const filamentList = filamentsQuery.data?.items ?? [];
+  const settingsQuery = useSettings();
+  const failurePct = settingsQuery.data?.settings.failurePct ?? 0;
   // The slicer's time and grams (ronda 5): what the person puts or fixes here goes first to the plan, the queue and the material.
   const [edits, setEdits] = useState<Record<string, Record<string, BatchDraft | null>>>({});
   const draftOf = (it: OrderItem, pid: string): BatchDraft | undefined => {
@@ -138,6 +140,9 @@ function ProductionForm({ o, printers, reassign, onClose }: { o: OrderDetail; pr
   const mat = useMaterial(needs);
   const [deduct, setDeduct] = useState(true);
   const g = mat.total;
+  // Until the pieces, the filaments and the settings are read, how much filament the order needs is unknown: confirming now would start
+  // production without deducting it (and without the printers' hours), with the box still saying there is no filament.
+  const materialLoading = !reassign && (filamentsOf.loading || filamentsQuery.isLoading || settingsQuery.isLoading);
   const deEx = fromStockOf(o);
   const spools = useStartSpools(its, lineData, mat.purge, !reassign && deduct && g > 0); // ronda 4: «Empezar con el rollo»
   const assignments = its.map((it, k) => ({ lineItemId: it.id, printerId: chosen[k]!, ...spools.startSpools(it.id) }));
@@ -153,7 +158,7 @@ function ProductionForm({ o, printers, reassign, onClose }: { o: OrderDetail; pr
   const totalH = itemH.reduce((a, h) => a + h, 0);
   return (
     <Dialog open wide className="sheet r4w" title={t(reassign ? 'screens.order.reassignTitle' : 'screens.order.startTitle', { folio: o.number })} submitLabel={reassign ? L.reassignSubmit : L.startSubmit}
-      busy={save.isPending} onClose={onClose} onSubmit={() => save.mutate(undefined)}>
+      busy={save.isPending} submitDisabled={materialLoading} onClose={onClose} onSubmit={() => save.mutate(undefined)}>
       <p><b>{customerName(o)}</b> · {t('screens.order.startIntro', { date: date(o.dueOn), rel: relativeDay(o.dueOn, todayLocal()) })}</p>
       {deEx ? <p className="status good"><Icon name="store" size={16} /><span>{tb('screens.order.fromStockNote', { count: deEx })}</span></p> : null}
       {o.supplies.length ? <p className="note" data-testid="start-supplies">{t('screens.order.suppliesAtReady', { list: o.supplies.map((x) => t('screens.order.supplyLine', { name: x.name, qty: x.quantity, unit: x.unit || es.screens.supplies.pza })).join(', ') })}</p> : null}
