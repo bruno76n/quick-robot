@@ -1,0 +1,110 @@
+// Ronda 9 · measure → build → measure (docs/mejoras/ronda-9.md §6): runs every measure of §6.1 that is not the full test run and
+// writes docs/mejoras/medidas-ronda9/<phase>-<when>.json with what each one found.
+//   node scripts/measure-ronda9.mjs <phase> <antes|despues> [--units "<N> tests"] [--e2e "<N> passed"]
+// The full `pnpm test` and the full e2e are the lead's gate: pass their result with --units and --e2e (otherwise they stay null).
+// Steps: numbers (vitest) · bodies, shots, load (Playwright) · clicks and a11y (Playwright) · size (pnpm size).
+// Exit code 0 when every step passed; the JSON is written either way.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const argv = process.argv.slice(2);
+const flag = (name) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] ?? null : null; };
+const [phase, when] = argv.filter((a, i) => !a.startsWith('--') && !argv[i - 1]?.startsWith('--'));
+if (!phase || !['antes', 'despues'].includes(when ?? '')) {
+  console.error('usage: node scripts/measure-ronda9.mjs <phase> <antes|despues> [--units "<N> tests"] [--e2e "<N> passed"]');
+  process.exit(2);
+}
+
+const ROOT = process.cwd();
+const REL = 'docs/mejoras/medidas-ronda9';
+const tag = `${phase}-${when}`;
+const dir = join(ROOT, REL, tag);
+const capturesDir = join(ROOT, REL, 'capturas', tag);
+rmSync(dir, { recursive: true, force: true });
+rmSync(capturesDir, { recursive: true, force: true });
+mkdirSync(dir, { recursive: true });
+
+const phaseEnv = { R9_PHASE: phase, R9_WHEN: when };
+let skipBuild = false; // the first Playwright run builds the interface (global setup); the others reuse it
+
+/** Runs a command, keeps its output, prints a one-line verdict. */
+function run(label, cmd, args, env = {}) {
+  const t0 = Date.now();
+  process.stdout.write(`${label} ... `);
+  const r = spawnSync(cmd, args, { cwd: ROOT, env: { ...process.env, ...env }, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  const ms = Date.now() - t0;
+  const out = `${r.stdout ?? ''}${r.stderr ?? ''}`;
+  console.log(`${r.status === 0 ? 'ok' : 'FAILED'} (${(ms / 1000).toFixed(1)} s)`);
+  return { ok: r.status === 0, ms, out };
+}
+
+/** Playwright with the JSON reporter on the side: counts and the titles of what failed. */
+function playwright(label, specs, env = {}) {
+  const report = join(tmpdir(), `r9-${tag}-${label.replace(/\W/g, '')}.json`);
+  rmSync(report, { force: true });
+  const r = run(label, 'pnpm', ['exec', 'playwright', 'test', ...specs, '--reporter=list,json'], { ...env, ...(skipBuild ? { E2E_SKIP_BUILD: '1' } : {}), PLAYWRIGHT_JSON_OUTPUT_NAME: report });
+  skipBuild = true;
+  const result = { ok: r.ok, ms: r.ms, passed: 0, failed: 0, skipped: 0, failures: [], identityChecks: 0 };
+  if (!existsSync(report)) { result.ok = false; result.failures.push(r.out.split('\n').slice(-15).join('\n')); return result; }
+  const json = JSON.parse(readFileSync(report, 'utf8'));
+  result.passed = json.stats.expected; result.failed = json.stats.unexpected + json.stats.flaky; result.skipped = json.stats.skipped;
+  const walk = (suite, path) => {
+    const here = suite.title && !suite.title.endsWith('.ts') ? [...path, suite.title] : path;
+    for (const spec of suite.specs ?? []) {
+      if (!spec.ok) result.failures.push([suite.file ?? '', ...here, spec.title].filter(Boolean).join(' › '));
+      if (spec.title.includes('identical to the baseline')) result.identityChecks += 1; // the pixel-identity checks of the shots spec
+    }
+    for (const s of suite.suites ?? []) walk(s, here);
+  };
+  for (const s of json.suites) walk(s, []);
+  if (!result.identityChecks) delete result.identityChecks;
+  rmSync(report, { force: true });
+  return result;
+}
+
+const readJson = (p) => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
+const steps = {};
+
+// 1. The numbers of the screens (compared with numeros-base.json; R9_ALLOW_ADDED passes through).
+{
+  const r = run('numbers', 'pnpm', ['exec', 'vitest', 'run', '--project', 'server', 'packages/server/test/ronda9-numbers.test.ts'], { R9_OUT: `${REL}/${tag}/numeros.json` });
+  const numbers = readJson(join(dir, 'numeros.json'));
+  steps.numbers = { ok: r.ok, ms: r.ms, file: `${REL}/${tag}/numeros.json`, differences: r.ok ? [] : r.out.split('\n').filter((l) => /^(changed|missing|added)\s/.test(l.trim())).slice(0, 40), ...(numbers ? { datasets: Object.keys(numbers).filter((k) => k !== 'clock'), reports30Days: Object.fromEntries(['seed', 'mockupV7'].map((k) => [k, numbers[k].reports['30'].headline])) } : {}) };
+}
+
+// 2. Bodies of the forms, 3. captures, 4. load times.
+{
+  const b = playwright('bodies', ['e2e/ronda9-bodies.spec.ts'], phaseEnv);
+  const bodies = readJson(join(dir, 'cuerpos.json'));
+  steps.bodies = { ...b, file: `${REL}/${tag}/cuerpos.json`, forms: bodies ? Object.keys(bodies).length : 0, requests: bodies ? Object.values(bodies).flat().length : 0 };
+  const s = playwright('shots', ['e2e/ronda9-shots.spec.ts'], phaseEnv);
+  steps.shots = { ...s, captures: `${REL}/capturas/${tag}`, captureCount: existsSync(capturesDir) ? readdirSync(capturesDir).length : 0 };
+  const l = playwright('load', ['e2e/ronda9-load.spec.ts'], phaseEnv);
+  const times = readJson(join(dir, 'tiempos.json'));
+  steps.load = { ...l, file: `${REL}/${tag}/tiempos.json`, dataset: times?.dataset ?? null, medianMs: times ? Object.fromEntries(Object.entries(times.screens).map(([k, v]) => [k, v.medianMs])) : null, minMs: times ? Object.fromEntries(Object.entries(times.screens).map(([k, v]) => [k, v.minMs])) : null };
+}
+
+// 5. Clicks against budget.ts and accessibility.
+steps.clicksAndA11y = playwright('clicks + a11y', ['e2e/clicks', 'e2e/a11y.spec.ts']);
+
+// 6. Size of the initial JavaScript (pnpm size builds the interface itself).
+{
+  const r = run('size', 'pnpm', ['size']);
+  const kb = r.out.match(/initial JS \(gzip\): ([\d.]+) KB/);
+  steps.size = { ok: r.ok, ms: r.ms, initialJsKb: kb ? Number(kb[1]) : null, limitKb: 350 };
+}
+
+const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8' }).trim();
+const summary = {
+  phase, when, date: new Date().toISOString(), commit: git('rev-parse', '--short', 'HEAD'), dirty: git('status', '--porcelain', '--', 'apps', ...['core', 'contract', 'db', 'server'].map((p) => `packages/${p}/src`)).length > 0, // product code not committed
+  ok: Object.values(steps).every((s) => s.ok),
+  units: flag('units'), e2eFull: flag('e2e'),
+  steps,
+  files: { numbers: steps.numbers.file, bodies: steps.bodies.file, captures: steps.shots.captures, loadTimes: steps.load.file },
+};
+writeFileSync(join(ROOT, REL, `${tag}.json`), `${JSON.stringify(summary, null, 2)}\n`);
+console.log(`\n${summary.ok ? 'all steps passed' : 'SOME STEPS FAILED'} · ${REL}/${tag}.json`);
+for (const [name, s] of Object.entries(steps)) if (!s.ok) console.log(`  ${name}: ${[...(s.failures ?? []), ...(s.differences ?? [])].slice(0, 8).join('\n    ') || 'see the step output'}`);
+process.exit(summary.ok ? 0 : 1);

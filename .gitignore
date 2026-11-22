@@ -9,3 +9,8 @@ playwright-report/
 .env.*
 *.log
 .DS_Store
+
+# Ronda 9 measures: only the baseline and the final capture sets are committed (about 10 MB each); the ones in between stay local.
+docs/mejoras/medidas-ronda9/capturas/*
+!docs/mejoras/medidas-ronda9/capturas/0-antes/
+!docs/mejoras/medidas-ronda9/capturas/f-despues/
