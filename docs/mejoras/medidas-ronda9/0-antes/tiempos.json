@@ -1,0 +1,66 @@
+{
+  "dataset": "reference/mockup-backup-v7.json restored into an empty workspace",
+  "loads": 9,
+  "screens": {
+    "filamentos": {
+      "medianMs": 118,
+      "minMs": 106,
+      "samplesMs": [
+        227,
+        114,
+        111,
+        106,
+        107,
+        118,
+        120,
+        121,
+        123
+      ]
+    },
+    "insumos": {
+      "medianMs": 126,
+      "minMs": 118,
+      "samplesMs": [
+        124,
+        231,
+        125,
+        131,
+        135,
+        118,
+        126,
+        126,
+        122
+      ]
+    },
+    "gastos": {
+      "medianMs": 88,
+      "minMs": 47,
+      "samplesMs": [
+        47,
+        112,
+        97,
+        89,
+        80,
+        87,
+        74,
+        96,
+        88
+      ]
+    },
+    "reportes": {
+      "medianMs": 117,
+      "minMs": 101,
+      "samplesMs": [
+        163,
+        155,
+        148,
+        129,
+        111,
+        117,
+        105,
+        101,
+        117
+      ]
+    }
+  }
+}

@@ -5,7 +5,8 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './e2e',
   timeout: 90_000,
-  expect: { timeout: 10_000 },
+  // Ronda 9 · phase 0: the pixel baselines of the screens that must never change live with the measures (e2e/ronda9-shots.spec.ts).
+  expect: { timeout: 10_000, toHaveScreenshot: { pathTemplate: 'docs/mejoras/medidas-ronda9/base-png/{arg}{ext}' } },
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],

@@ -17,6 +17,7 @@
     "security": "node scripts/security.mjs",
     "size": "node scripts/size-check.mjs",
     "perf": "cross-env PERF=1 vitest run packages/server/test/perf",
+    "measure:r9": "node scripts/measure-ronda9.mjs",
     "import:mockup": "tsx tools/import-mockup.ts",
     "desktop:dev": "pnpm --filter @app/desktop dev",
     "desktop:dist": "pnpm --filter @app/desktop dist",

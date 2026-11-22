@@ -131,3 +131,9 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Parte | Estado | Notas |
 |---|---|---|
 | `GET /orders/deleted`, pestaña «Eliminados» y «Restaurar» | terminada | `deletedOrderList`, `listDeletedOrders`; pruebas `sell.test.ts`, `tenancy-sell.test.ts`, `e2e/ronda7-deleted-orders.spec.ts`; `docs/06`, `12`, `13`, `decisiones.md` |
+
+## Ronda 9 · Simplificar pantallas y pasos (`mejoras/ronda-9.md`)
+
+| Parte | Fase | Estado | Notas |
+|---|---|---|---|
+| Línea base y herramientas de medida | 0 | terminada | [`mejoras/informe-ronda9-0.md`](mejoras/informe-ronda9-0.md): números con seed y v7, cuerpos de 19 formularios, capturas e identidad de píxeles, tiempos; `pnpm measure:r9` |

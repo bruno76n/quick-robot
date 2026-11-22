@@ -572,3 +572,7 @@ Al entregar `reference/ronda-3/` la persona pidió adoptar el diseño nuevo **co
 - **Borrar un pedido no regresa el filamento y es correcto:** el borrado es suave, los movimientos de filamento y las impresiones quedan, y el pedido restaurado los conserva (`filamentDeducted`, `runsLogged`). Lo prueba `sell.test.ts` comparando los gramos antes y después de borrar y restaurar. Nada de dinero ni inventario cambia.
 - Solo pedidos: las cotizaciones borradas no se listan (su «Deshacer» sigue siendo el único camino). *Para revisión:* si se quiere lo mismo para cotizaciones, ventas o clientes, es una vista parecida.
 - Tope de 100 pedidos en la lista, sin paginar; con más se necesitaría paginación.
+
+## 2026-11-22 · Ronda 9 · Fase 0 · «Pedido · Bien» y capturas
+- `ronda-9.md §2.5` lista «Una pieza · Pedido · Bien → motivo `pedido`, `bien`», pero hoy con motivo Pedido el resultado queda forzado a «Falló». La regla de oro («guarda lo mismo que hoy», cada formulario manda el mismo cuerpo) manda: en la fase D, con «Pedido» el segundo selector queda en «Falló» y «Bien» deshabilitado. *Para revisión:* si se quisiera registrar un «bien» de pedido desde Registrar impresión, cambia la regla de producción de pedidos.
+- Solo se versionan los juegos de capturas `0-antes` y `f-despues` (unos 10 MB cada uno) para no inflar el repositorio; los demás se guardan en el disco.
