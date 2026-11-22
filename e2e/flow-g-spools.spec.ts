@@ -33,12 +33,14 @@ async function testPrint(page: Page, grams: string): Promise<{ dlg: Locator; sec
   await page.goto(`${server.url}/produccion`);
   await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
   const dlg = page.getByRole('dialog');
-  await dlg.getByRole('radio', { name: 'Prueba de material' }).check();
+  await dlg.getByRole('radio', { name: 'Prueba', exact: true }).check();
   await dlg.locator('input[name=texto]').fill('Calibración');
   const label = await dlg.locator('select[name=fil] option', { hasText: 'PLA Negro' }).first().textContent();
   await dlg.locator('select[name=fil]').selectOption({ label: label! });
   await dlg.locator('input[name=gt]').fill(grams);
-  return { dlg, sec: dlg.getByTestId('spool-use') };
+  const sec = dlg.getByTestId('spool-use');
+  await sec.getByRole('button', { name: 'Cambiar rollo' }).click(); // the suggested spool is one line; the choice opens here (ronda 9 · D)
+  return { dlg, sec };
 }
 
 test('G: add 2 spools, print choosing a spool, split between two, weigh and finish — the numbers add up at every step', async ({ page }) => {

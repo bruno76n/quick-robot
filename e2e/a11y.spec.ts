@@ -84,8 +84,16 @@ for (const width of [1440, 390]) {
     await expect(page.locator('dialog[open]')).toBeVisible();
     found.push(...await violations(page, 'Registrar impresión'));
     await page.getByRole('dialog').locator('select[name=prod]').selectOption({ label: 'Hulk · puño' }); // PLA Blanco: two spools
+    await page.getByRole('dialog').getByRole('button', { name: 'Cambiar rollo' }).first().click();
     await page.getByRole('dialog').getByRole('button', { name: 'Repartir entre dos rollos' }).first().click();
     found.push(...await violations(page, 'Registrar impresión · repartir'));
+    // Ronda 9 · D: the states of the two questions: a failed piece (Pérdida and Se carga a) and «Otra cosa».
+    await page.getByRole('dialog').getByRole('radio', { name: 'Falló', exact: true }).check();
+    await expect(page.getByRole('dialog').getByTestId('failure-cost')).toBeVisible();
+    found.push(...await violations(page, 'Registrar impresión · falló'));
+    await page.getByRole('dialog').getByRole('radio', { name: 'Otra cosa', exact: true }).check();
+    await expect(page.getByRole('dialog').locator('input[name=np-nombre]')).toBeVisible();
+    found.push(...await violations(page, 'Registrar impresión · otra cosa'));
     await open(page, '/pedidos');
     await page.getByTestId('next-step').filter({ hasText: 'Poner en producción' }).first().click();
     await expect(page.getByTestId('start-spool').first()).toBeVisible();
@@ -98,3 +106,32 @@ for (const width of [1440, 390]) {
     expect(found).toEqual([]);
   });
 }
+
+// Ronda 9 · D: «¿Qué imprimiste?», «¿Para qué?» and «¿Cómo salió?» are radio groups of the app's `seg wide`: the arrow keys move inside each one.
+test('the questions of Registrar impresión are radio groups that the arrow keys move', async ({ page }) => {
+  await open(page, '/produccion');
+  await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+  const dlg = page.getByRole('dialog');
+  const radio = (name: string) => dlg.getByRole('radio', { name, exact: true });
+  await expect(radio('Existencias')).toBeChecked();
+  await radio('Existencias').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(radio('Pedido')).toBeChecked();
+  await expect(radio('Pedido')).toBeFocused();
+  await expect(radio('Falló')).toBeChecked(); // an order is always a failure
+  await page.keyboard.press('ArrowRight');
+  await expect(radio('Prueba')).toBeChecked();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(radio('Existencias')).toBeChecked();
+  await radio('Falló').focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(radio('Bien')).toBeChecked();
+  await radio('Una pieza').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(radio('Otra cosa')).toBeChecked();
+  await expect(radio('Prueba')).toBeChecked(); // the type of «Otra cosa»: Prueba · Desperdicio · Fallo
+  await radio('Prueba').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(radio('Desperdicio')).toBeChecked();
+});

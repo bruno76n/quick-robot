@@ -76,8 +76,8 @@ test('H: order of 25 with the slicer batch → production fixing the time → re
   // the server recalculated the cost with the corrected time: 360 min is cheaper than 381
   expect(prod.totals.costCents).toBeLessThan(saved.totals.costCents);
 
-  // 4. Marked ready from the printers: hours of the printer are the batch's (6 h), not 25 × the piece.
-  await page.goto(`${server.url}/impresoras`);
+  // 4. Marked ready from Producción: hours of the printer are the batch's (6 h), not 25 × the piece.
+  await page.goto(`${server.url}/produccion`);
   const toast = page.getByRole('status');
   let ready = false;
   for (let i = 0; i < 12 && !ready; i++) {

@@ -31,6 +31,11 @@ export const BUDGET = {
   // Existencias, Producción, Filamentos, Insumos, Compras
   printRun: { today: 4, fieldsClicked: 1 },
   printRunFromPiece: { today: 3, fieldsClicked: 0 },
+  // Ronda 9 · D (Registrar impresión with two questions), measured with the dialog of before and kept: a failed piece from Producción (open, Falló, send),
+  // «Otra cosa» (open, the question, send; the name and the grams are two fields to click) and a failure for the order that has the piece (open, Pedido, send).
+  printFail: { today: 3, fieldsClicked: 0 },
+  printOther: { today: 3, fieldsClicked: 2 },
+  printFailOrder: { today: 3, fieldsClicked: 0 },
   adjustStock: { today: 4, fieldsClicked: 1 },
   enableStock: { today: 4, fieldsClicked: 1 },
   addSpoolExisting: { today: 3, fieldsClicked: 0 },

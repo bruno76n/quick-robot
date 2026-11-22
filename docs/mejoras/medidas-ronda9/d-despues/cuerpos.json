@@ -1,0 +1,374 @@
+{
+  "add-spool": [
+    {
+      "method": "POST",
+      "path": "/spools",
+      "body": {
+        "brand": "eSUN",
+        "costCents": 36000,
+        "filamentId": "<id1>",
+        "grams": 1000,
+        "noCost": false,
+        "purchasedOn": "2026-11-01",
+        "quantity": 2,
+        "shippingCents": 1000
+      }
+    }
+  ],
+  "buy-supply": [
+    {
+      "method": "POST",
+      "path": "/supplies/<id1>/purchases",
+      "body": {
+        "costCents": 15000,
+        "note": "Compra de prueba",
+        "on": "2026-11-01",
+        "qty": 100
+      }
+    }
+  ],
+  "adjust-supply-count": [
+    {
+      "method": "POST",
+      "path": "/supplies/<id1>/movements",
+      "body": {
+        "kind": "adjustment",
+        "mode": "count",
+        "note": "Conteo del taller",
+        "on": "2026-11-01",
+        "reason": "count",
+        "value": 13
+      }
+    }
+  ],
+  "recalc-spent": [
+    {
+      "method": "POST",
+      "path": "/supplies/recalc-consumption",
+      "body": {
+        "supplyIds": [
+          "<id1>",
+          "<id2>",
+          "<id3>"
+        ]
+      }
+    }
+  ],
+  "fix-order-spent": [
+    {
+      "method": "POST",
+      "path": "/orders/<id1>/consumption",
+      "body": {
+        "dryRun": false,
+        "lineItemId": "<id2>",
+        "reason": "count",
+        "supplies": [
+          {
+            "quantity": 20,
+            "supplyId": "<id3>"
+          }
+        ]
+      }
+    }
+  ],
+  "undo-correction": [
+    {
+      "method": "POST",
+      "path": "/corrections/<id1>/undo",
+      "body": null
+    }
+  ],
+  "split-supply": [
+    {
+      "method": "POST",
+      "path": "/supplies/<id1>/split",
+      "body": {
+        "consumption": [
+          {
+            "lineItemId": "<id2>",
+            "parts": [
+              {
+                "part": 0,
+                "quantity": 4
+              },
+              {
+                "part": 1,
+                "quantity": 6
+              }
+            ]
+          }
+        ],
+        "correctCost": false,
+        "dryRun": false,
+        "other": [],
+        "parts": [
+          {
+            "name": "Argolla",
+            "quantity": 60,
+            "unit": "pza",
+            "unitCostCents": 50
+          },
+          {
+            "name": "Cadena",
+            "quantity": 40,
+            "unit": "pza",
+            "unitCostCents": 50
+          }
+        ],
+        "purchases": [
+          {
+            "paidCents": 5000,
+            "purchaseId": "<id3>"
+          }
+        ]
+      }
+    }
+  ],
+  "split-supply-correct-cost": [
+    {
+      "method": "POST",
+      "path": "/supplies/<id1>/split",
+      "body": {
+        "consumption": [
+          {
+            "lineItemId": "<id2>",
+            "parts": [
+              {
+                "part": 0,
+                "quantity": 4
+              },
+              {
+                "part": 1,
+                "quantity": 6
+              }
+            ]
+          }
+        ],
+        "correctCost": true,
+        "dryRun": false,
+        "other": [],
+        "parts": [
+          {
+            "name": "Anillo",
+            "quantity": 60,
+            "unit": "pza",
+            "unitCostCents": 50
+          },
+          {
+            "name": "Eslabón",
+            "quantity": 40,
+            "unit": "pza",
+            "unitCostCents": 50
+          }
+        ],
+        "purchases": [
+          {
+            "paidCents": 5000,
+            "purchaseId": "<id3>"
+          }
+        ]
+      }
+    }
+  ],
+  "finish-job": [
+    {
+      "method": "POST",
+      "path": "/printers/<id1>/queue/<id2>/finish",
+      "body": null
+    }
+  ],
+  "print-piece-stock-ok": [
+    {
+      "method": "POST",
+      "path": "/print-runs",
+      "body": {
+        "filaments": [
+          {
+            "filamentId": "<id1>",
+            "grams": 120
+          }
+        ],
+        "hours": 12.6,
+        "on": "2026-11-01",
+        "printerId": "<id2>",
+        "productId": "<id3>",
+        "qty": 3,
+        "reason": "stock",
+        "result": "ok"
+      }
+    }
+  ],
+  "print-piece-stock-fail": [
+    {
+      "method": "POST",
+      "path": "/print-runs",
+      "body": {
+        "filaments": [
+          {
+            "filamentId": "<id1>",
+            "grams": 80
+          }
+        ],
+        "hours": 8.4,
+        "on": "2026-11-01",
+        "printerId": "<id2>",
+        "productId": "<id3>",
+        "qty": 2,
+        "reason": "stock",
+        "result": "fail"
+      }
+    }
+  ],
+  "print-piece-order-fail": [
+    {
+      "method": "POST",
+      "path": "/print-runs",
+      "body": {
+        "filaments": [
+          {
+            "filamentId": "<id1>",
+            "grams": 45
+          }
+        ],
+        "hours": 2.5,
+        "on": "2026-11-01",
+        "orderId": "<id2>",
+        "printerId": "<id3>",
+        "productId": "<id4>",
+        "qty": 1,
+        "reason": "order",
+        "result": "fail"
+      }
+    }
+  ],
+  "print-piece-test-ok": [
+    {
+      "method": "POST",
+      "path": "/print-runs",
+      "body": {
+        "filaments": [
+          {
+            "filamentId": "<id1>",
+            "grams": 40
+          }
+        ],
+        "hours": 1.5,
+        "on": "2026-11-01",
+        "printerId": "<id2>",
+        "qty": 1,
+        "reason": "test",
+        "result": "ok",
+        "text": "Torre de temperatura"
+      }
+    }
+  ],
+  "print-piece-test-fail": [
+    {
+      "method": "POST",
+      "path": "/print-runs",
+      "body": {
+        "filaments": [
+          {
+            "filamentId": "<id1>",
+            "grams": 40
+          }
+        ],
+        "hours": 1.5,
+        "on": "2026-11-01",
+        "printerId": "<id2>",
+        "qty": 1,
+        "reason": "test",
+        "result": "fail",
+        "text": "Torre de temperatura"
+      }
+    }
+  ],
+  "print-other-test": [
+    {
+      "method": "POST",
+      "path": "/print-runs",
+      "body": {
+        "filaments": [
+          {
+            "filamentId": "<id1>",
+            "grams": 18
+          }
+        ],
+        "hours": 1.5,
+        "kind": "test",
+        "on": "2026-11-01",
+        "orderId": null,
+        "printerId": "<id2>",
+        "text": "Llavero robot, prueba en blanco"
+      }
+    }
+  ],
+  "print-other-waste": [
+    {
+      "method": "POST",
+      "path": "/print-runs",
+      "body": {
+        "filaments": [
+          {
+            "filamentId": "<id1>",
+            "grams": 25
+          }
+        ],
+        "hours": 0.5,
+        "kind": "waste",
+        "on": "2026-11-01",
+        "orderId": null,
+        "printerId": "<id2>",
+        "text": "Soporte que se desperdició"
+      }
+    }
+  ],
+  "print-other-fail": [
+    {
+      "method": "POST",
+      "path": "/print-runs",
+      "body": {
+        "filaments": [
+          {
+            "filamentId": "<id1>",
+            "grams": 60
+          }
+        ],
+        "hours": 2,
+        "kind": "fail",
+        "on": "2026-11-01",
+        "orderId": null,
+        "printerId": "<id2>",
+        "text": "Placa que se despegó"
+      }
+    }
+  ],
+  "new-expense": [
+    {
+      "method": "POST",
+      "path": "/expenses",
+      "body": {
+        "amountCents": 18000,
+        "category": "Herramientas",
+        "concept": "Lija y pegamento",
+        "endsOn": null,
+        "on": "2026-11-01",
+        "recurring": false
+      }
+    }
+  ],
+  "new-expense-monthly": [
+    {
+      "method": "POST",
+      "path": "/expenses",
+      "body": {
+        "amountCents": 25000,
+        "category": "Servicios",
+        "concept": "Suscripción del laminador",
+        "endsOn": null,
+        "on": "2026-11-01",
+        "recurring": true
+      }
+    }
+  ]
+}

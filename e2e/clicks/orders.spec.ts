@@ -89,9 +89,9 @@ test('entregar y cobrar (from the Tablero card, the balance is proposed)', async
   await c.expectBudget(BUDGET.deliverAndCharge);
 });
 
-test('terminó este trabajo (Impresoras, first job of the queue)', async ({ page }) => {
+test('terminó este trabajo (Producción, first job of the queue)', async ({ page }) => {
   const c = await countedPage(page);
-  await c.start(`${server.url}/impresoras`);
+  await c.start(`${server.url}/produccion`);
   await page.getByTestId('queue-finish').first().click();
   await expect(status(page)).toHaveText(/terminó|Trabajo terminado/);
   await c.expectBudget(BUDGET.finishJob);
