@@ -1,0 +1,64 @@
+/* Quick Cerebro · ronda 9 · Simplificar pantallas y pasos. Usa ronda-3 (ui, app), ronda-4 (rollos) y ronda-7 (correc). Nada de aquí cambia el aspecto de lo que ya existe. */
+[hidden] { display: none !important; }
+/* Las secciones de una pantalla usan el switch de siempre (ui-seg), igual que «Piezas · Colecciones» en Productos */
+.ui-seg.tabseg a { font-size: 12.5px; padding: 0 10px; line-height: 24px; border-radius: 6px; color: var(--ink-2); white-space: nowrap; text-decoration: none; }
+.ui-seg.tabseg a:hover { color: var(--ink); }
+.ui-seg.tabseg a.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(18, 18, 20, .1); }
+.ui-seg.tabseg a:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.mn { position: relative; display: inline-block; }
+.mn-p { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: min(380px, calc(100vw - 32px)); background: #fff; border: 1px solid var(--u-line); border-radius: 12px; box-shadow: 0 8px 28px rgba(18, 18, 20, .14); padding: 6px; display: none; }
+.mn.open .mn-p { display: grid; }
+.mn-p a { display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px; color: inherit; text-decoration: none; }
+.mn-p a:hover, .mn-p a:focus-visible { background: var(--u-app); outline: 0; }
+.mn-p a b { font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mn-p .mn-h { margin-top: 4px; border-top: 1px solid var(--u-line); border-radius: 0 0 8px 8px; }
+.mn-p .ui-meta { line-height: 1.35; }
+.ant { width: 100%; }
+.ant td:first-child { width: 44%; color: var(--ink-2); }
+.ant td:last-child { font-weight: 500; }
+.ant s { color: var(--ink-2); text-decoration: none; }
+.run { display: grid; gap: 10px; padding: 4px 16px 14px; }
+.run-r { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--u-line); border-radius: 12px; }
+.run-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.run-f { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pc-go { margin: 10px 0 0; }
+.ui-btn.pc-fin { justify-self: start; }
+.dis-l { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+[data-gasto], [data-imp], div[data-w] { display: grid; gap: 12px; align-content: start; }
+.dlg-b p.ui-meta, .dlg-b .msg { margin: 0; }
+.fil-l { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--u-line); border-radius: 12px; }
+.fil-l .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.lk { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: var(--ink); text-decoration: underline; cursor: pointer; }
+.ui-seg button { font: inherit; font-size: 12.5px; padding: 0 10px; line-height: 24px; border: 0; background: none; border-radius: 6px; color: var(--ink-2); white-space: nowrap; cursor: pointer; }
+.ui-seg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(18, 18, 20, .1); }
+.ui-seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.fsec .ui-seg { justify-self: start; max-width: 100%; flex-wrap: wrap; }
+.ui-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+@media (max-width: 640px) {
+  .ui-seg button { line-height: 30px; }
+}
+
+.ant strong { display: inline; font-weight: 600; color: var(--ink); }
+
+/* Cajón de Filamentos: cerrado de entrada (la lista ocupa todo el ancho); se abre al tocar un rollo */
+.dr-grid.r4:not(.open) { grid-template-columns: minmax(0, 1fr); }
+.dr-grid.r4:not(.open) > .drawer { display: none; }
+.rr[role="button"] { cursor: pointer; }
+.rr[role="button"]:hover { background: var(--u-app); }
+.rr[role="button"]:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.dr-r { display: flex; align-items: center; gap: 8px; flex: none; }
+.dr-x { width: 28px; height: 28px; border: 0; border-radius: 8px; background: none; color: var(--ink-2); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.dr-x:hover { background: var(--u-app); color: var(--ink); }
+.dr-x:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.toolbar > .ui-chips:first-child { margin-left: 1px; }
+
+/* Nuevo gasto: la categoría es una lista de siempre */
+.ui-input.sel { position: relative; }
+.ui-input.sel select { appearance: none; -webkit-appearance: none; background: none; border: 0; font: inherit; color: inherit; width: 100%; padding-right: 18px; cursor: pointer; }
+.ui-input.sel em { position: absolute; right: 10px; pointer-events: none; }
+/* Gastos y Reportes: un subtítulo dentro del mismo panel y cifras dentro de un panel */
+.ui-ph.sub { margin: 16px 0 12px; padding-top: 14px; border-top: 1px solid var(--u-line); }
+.rp-sec { margin: 22px 0 16px; }
+.rp-sec > .ui-ph { margin-bottom: 10px; }
+.toolbar.tabbar + * { margin-top: 14px; }
+@media (max-width: 640px) { .mn-p { right: auto; left: 0; } }
