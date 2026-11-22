@@ -8,6 +8,7 @@ import { grams } from '../../lib/format';
 import { go } from '../../lib/nav';
 import { useSettings } from '../../lib/queries';
 import { useFilaments } from '../filament/api';
+import { materialsHref } from '../../lib/materials';
 import { tbc } from './parts';
 
 const L = es.screens.order;
@@ -44,7 +45,7 @@ export function Shortfall({ lines, onAdd }: { lines: readonly MatLine[]; onAdd?:
       {L.shortLead}{' '}
       {lines.map((l, i) => <Fragment key={l.filamentId}>{i ? ` ${L.shortAnd} ` : ''}{tbc('screens.order.shortItem', { missing: grams(l.need - l.left), name: l.name, available: grams(l.left) }, {}, ['name', 'available'])}</Fragment>)}
       . {L.canStart}<br />
-      {lines.map((l, i) => <Fragment key={l.filamentId}>{i ? ' · ' : ''}<button type="button" className="link" onClick={() => { onAdd?.(); go(`/filamentos?f=${l.filamentId}`); }}>{t('screens.order.addSpoolOf', { name: l.name })}</button></Fragment>)}
+      {lines.map((l, i) => <Fragment key={l.filamentId}>{i ? ' · ' : ''}<button type="button" className="link" onClick={() => { onAdd?.(); go(materialsHref('filamentos', { f: l.filamentId })); }}>{t('screens.order.addSpoolOf', { name: l.name })}</button></Fragment>)}
     </span></p>
   );
 }

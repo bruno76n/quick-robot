@@ -79,7 +79,7 @@ test('D9: Cancelar of a purchase opened from Compras leaves the drawer of the su
   const dlg = page.getByRole('dialog');
   await expect(dlg.locator('input[name=n]')).toBeFocused();
   await dlg.getByRole('button', { name: 'Cancelar' }).click();
-  await expect(page).toHaveURL(/\/insumos\?i=[^&]+$/);
+  await expect(page).toHaveURL(/\/materiales\?tab=insumos&i=[^&]+$/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const drawer = page.getByRole('complementary', { name: 'Detalle' });
   await expect(drawer.getByRole('heading', { name: 'Caja de regalo' })).toBeVisible();

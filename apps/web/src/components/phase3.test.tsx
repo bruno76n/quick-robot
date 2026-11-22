@@ -38,7 +38,7 @@ describe('command palette', () => {
     const hits = filterItems(local, remote, 'ventas');
     expect(hits[0]!.title).toBe('Ventas');
     remote.forEach((r) => r.run());
-    expect(went).toEqual(['/productos/pieza?id=p1', '/productos/coleccion?id=c1', '/clientes/cliente?id=u1', '/pedidos/pedido?id=o1', '/ventas?v=s1', '/filamentos?f=f1', '/insumos?i=i1']);
+    expect(went).toEqual(['/productos/pieza?id=p1', '/productos/coleccion?id=c1', '/clientes/cliente?id=u1', '/pedidos/pedido?id=o1', '/ventas?v=s1', '/materiales?tab=filamentos&f=f1', '/materiales?tab=insumos&i=i1']);
   });
   it('the "new expense" intent waits for the page or calls it at once', () => {
     requestNewExpense();

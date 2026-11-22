@@ -1,4 +1,4 @@
-// Filamentos (docs/06 §6, reference/ronda-4/filamentos.html): each filament (material + color) with its numbered spools below.
+// Materiales › Filamentos (docs/06 §6, reference/ronda-4/filamentos.html): each filament (material + color) with its numbered spools below.
 // Tapping a filament opens its drawer (summary and every movement); tapping a spool opens the drawer of that spool (exception 2).
 import type { FilamentListItem, Spool } from '@app/contract';
 import { useSearch } from '@tanstack/react-router';
@@ -7,12 +7,13 @@ import { Button } from '../../components/Button';
 import { Kpis } from '../../components/Kpis';
 import { Mascot } from '../../components/Mascot';
 import { Meter } from '../../components/Meter';
-import { PageHead } from '../../components/PageHead';
 import { Pill, Swatch } from '../../components/Pill';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { centsTotal, date, grams, number1 } from '../../lib/format';
 import { go } from '../../lib/nav';
+import { materialsHref } from '../../lib/materials';
+import type { SectionHead } from '../materials/SectionHead';
 import { useFilaments } from './api';
 import { FilamentDrawer } from './FilamentDrawer';
 import { FinishDialog, SpoolDrawer } from './SpoolDrawer';
@@ -24,18 +25,17 @@ import './filament.css';
 const L = es.screens.filaments;
 type Action = 'pesar' | 'movimientos';
 
-export function FilamentList() {
+export function FilamentList({ head }: { head: SectionHead }) {
   const { data, isLoading } = useFilaments();
   const search = useSearch({ strict: false }) as { f?: string; r?: string; a?: Action };
   const [dialog, setDialog] = useState<{ filamentId?: string; spoolId?: string } | null>(null);
   const [finish, setFinish] = useState<Spool | null>(null);
   const filamentId = search.f ?? null;
   const spoolId = search.r ?? null;
-  const openFilament = (id: string | null) => go(id ? `/filamentos?f=${id}` : '/filamentos', true);
-  const openSpool = (id: string, a?: Action) => go(`/filamentos?r=${id}${a ? `&a=${a}` : ''}`, true);
+  const openFilament = (id: string | null) => go(materialsHref('filamentos', id ? { f: id } : {}), true);
+  const openSpool = (id: string, a?: Action) => go(materialsHref('filamentos', { r: id, ...(a ? { a } : {}) }), true);
   const items = [...(data?.items ?? [])].sort((a, b) => a.material.localeCompare(b.material, 'es') || a.color.localeCompare(b.color, 'es'));
   const totalGrams = items.reduce((a, f) => a + f.remainingGrams, 0);
-  const spools = items.reduce((a, f) => a + f.spoolCount, 0);
   const value = items.reduce((a, f) => a + f.valueCents, 0);
   const low = items.filter((f) => f.status === 'low' || f.status === 'ending' || f.status === 'out').length;
   const noCost = items.reduce((a, f) => a + f.noCostSpools, 0);
@@ -49,11 +49,7 @@ export function FilamentList() {
   };
   return (
     <>
-      <PageHead
-        title={L.title}
-        sub={data ? t('screens.filaments.sub', { filaments: items.length, spools }) : null}
-        actions={<Button variant="primary" icon="plus" onClick={() => setDialog({})}>{L.addSpool}</Button>}
-      />
+      {head(<Button variant="primary" icon="plus" onClick={() => setDialog({})}>{L.addSpool}</Button>)}
       {data && items.length ? (
         <Kpis label={L.kpisAria} className="fil-k" items={[
           { label: L.available, value: t('screens.filaments.kg', { kg: number1(totalGrams / 1000) }) },

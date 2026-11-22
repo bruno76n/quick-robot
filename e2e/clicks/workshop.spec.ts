@@ -140,7 +140,7 @@ test('registrar compra from Compras (the purchase opens directly, its drawer beh
   const c = await countedPage(page);
   await c.start(`${server.url}/compras`);
   await page.getByTestId('purchase-line').filter({ hasText: 'Caja de regalo' }).getByRole('button', { name: 'Registrar compra' }).click();
-  await expect(page).toHaveURL(/\/insumos\?i=[^&]+&compra=1$/);
+  await expect(page).toHaveURL(/\/materiales\?tab=insumos&i=[^&]+&compra=1$/);
   const dlg = page.getByRole('dialog');
   await expect(dlg).toContainText('Caja de regalo');
   await expect(dlg.locator('input[name=n]')).toBeFocused();

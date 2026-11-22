@@ -235,10 +235,10 @@ describe('app frame (ronda-3 C1)', () => {
   });
 
   it('menu counters (D-6): grey number with a spoken label, only when there is something', async () => {
-    await frame(<p>vista</p>, '/inicio', { '/pedidos': 6, '/compras': 0 });
+    await frame(<p>vista</p>, '/inicio', { '/pedidos': 6, '/materiales': 0 });
     const orders = screen.getByRole('link', { name: /Pedidos/ });
     expect(orders.querySelector('.cnt')?.textContent).toBe('66 en curso');
     expect(orders.querySelector('.cnt [aria-hidden]')?.textContent).toBe('6');
-    expect(screen.getByRole('link', { name: /Compras/ }).querySelector('.cnt')).toBeNull();
+    expect(screen.getByRole('link', { name: /Materiales/ }).querySelector('.cnt')).toBeNull();
   });
 });

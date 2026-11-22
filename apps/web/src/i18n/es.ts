@@ -11,8 +11,8 @@ export const es = {
     picker: { search: 'Buscar', placeholder: 'Escribir para buscar…', none: 'Sin resultados.' },
   },
   nav: {
-    home: 'Inicio', products: 'Productos', sales: 'Ventas', orders: 'Pedidos', filaments: 'Filamentos', supplies: 'Insumos',
-    printers: 'Impresoras', production: 'Producción', stock: 'Existencias', purchases: 'Compras', customers: 'Clientes',
+    home: 'Inicio', products: 'Productos', sales: 'Ventas', orders: 'Pedidos', materials: 'Materiales',
+    printers: 'Impresoras', production: 'Producción', stock: 'Existencias', customers: 'Clientes',
     expenses: 'Gastos', reports: 'Reportes', settings: 'Ajustes', groupSell: 'Vender', groupWorkshop: 'Taller', groupBusiness: 'Negocio',
     newPiece: 'Nueva pieza', ordersCount: '{count} en curso', purchasesCount: '{count} {count|artículo|artículos} por comprar',
   },
@@ -189,9 +189,11 @@ export const es = {
       startWith: 'Empezar con el rollo', endsThen: 'Al terminarse el {ended} sigue el {next}.', filamentAfter: '{name}: {beforeGrams} → {afterGrams}.',
       allItems: 'Es el reparto de todos los artículos con este filamento.', take: '−{takenGrams}',
     },
+    materials: {
+      title: 'Materiales', sub: 'Filamentos, insumos y lo que hay que comprar', tabsAria: 'Secciones de Materiales',
+      tabs: { filamentos: 'Filamentos', insumos: 'Insumos', comprar: 'Por comprar' }, shortcut: 'Materiales · {section}',
+    },
     filaments: {
-      title: 'Filamentos',
-      sub: '{filaments} {filaments|filamento|filamentos} · {spools} {spools|rollo|rollos}',
       kpisAria: 'Resumen de filamentos', kg: '{kg} kg', inventoryValue: 'Valor del inventario',
       addSpool: 'Agregar rollo',
       colFilament: 'Filamento', colPerGram: 'Por gramo', colAvailable: 'Disponible', colStatus: 'Estado',
@@ -330,8 +332,7 @@ export const es = {
       acceptNote: 'Se crea el pedido como Aceptado y la cotización queda como Aceptada, ligada a él. El costo del pedido se calcula con los precios de hoy.', createOrder: 'Crear pedido', created: 'Pedido #{folio} creado desde la cotización {quote}.',
     },
     supplies: {
-      title: 'Insumos', summary: '{count} {count|insumo|insumos} · Valor en inventario: {value} · Por reponer: {low}.', subEmpty: 'Lo que se gasta al producir y se cuenta por unidad: argollas, cajas, imanes, cola.',
-      sub: '{count} {count|insumo|insumos} · lo que se gasta al producir y se cuenta por unidad · Valor en inventario: {value}', filterAria: 'Filtrar por estado', all: 'Todos', noMatch: 'No hay insumos con ese estado.',
+      summary: '{count} {count|insumo|insumos} · Valor en inventario: {value} · Por reponer: {low}.', filterAria: 'Filtrar por estado', all: 'Todos', noMatch: 'No hay insumos con ese estado.',
       colSupply: 'Insumo', colStock: 'Existencia', colMinimum: 'Mínimo', colCost: 'Costo', colStatus: 'Estado',
       newSupply: 'Nuevo insumo', pza: 'pza', perUnit: '{cost} por {unit}', available: 'Disponible', availableUnits: '{unit} disponibles', warnAt: 'aviso en {min}',
       empty: 'Aquí van las cosas que no son filamento pero cuestan y se acaban: argollas, cajas, imanes, bolsas. Al ligarlas a una pieza, su costo entra solo en el precio.',
@@ -842,7 +843,7 @@ export const es = {
       enabledTotal: ': total {count}.', enabledNone: '. Sin piezas por ahora: registrar una impresión para existencias.',
     },
     purchases: {
-      title: 'Compras', newSupplier: 'Nuevo proveedor', sub: '{count} {count|artículo sugerido|artículos sugeridos}',
+      newSupplier: 'Nuevo proveedor',
       suggested: 'Compras sugeridas', suggestedMeta: '{count} {count|artículo|artículos} · costo estimado {amount}', urgentTag: 'Urgente',
       allStocked: 'Todo está surtido. Cuando un filamento o un insumo baje de su aviso, o un pedido aceptado necesite más material, aparece aquí lo que hay que comprar.',
       noSupplier: 'Sin proveedor', noSupplierHint: 'Asignar un proveedor al insumo o registrar la marca en un proveedor.', copyList: 'Copiar lista',

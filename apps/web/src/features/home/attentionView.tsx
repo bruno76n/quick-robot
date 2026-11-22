@@ -5,6 +5,7 @@ import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { centsTotal, date, grams, money, number1 } from '../../lib/format';
 import type { Attention } from '../reports/api';
+import { materialsHref } from '../../lib/materials';
 import { allBold, rt } from '../reports/text';
 
 const L = es.screens.home;
@@ -16,9 +17,9 @@ export function attentionView(a: Attention): { text: ReactNode; button: string; 
   const id = a.target.id ?? '';
   switch (a.kind) {
     case 'order_filament_short':
-      return { text: rt(`${A}order_filament_short`, { number: `#${p.number}`, customer: p.customer ?? '', missing: grams(Number(p.missingGrams)), filament: p.filament ?? '', available: grams(Number(p.availableGrams ?? 0)) }, allBold('number', 'customer', 'missing')), button: L.btn.addSpool, href: p.filamentId ? `/filamentos?f=${p.filamentId}` : `/pedidos/pedido?id=${id}` };
+      return { text: rt(`${A}order_filament_short`, { number: `#${p.number}`, customer: p.customer ?? '', missing: grams(Number(p.missingGrams)), filament: p.filament ?? '', available: grams(Number(p.availableGrams ?? 0)) }, allBold('number', 'customer', 'missing')), button: L.btn.addSpool, href: p.filamentId ? materialsHref('filamentos', { f: String(p.filamentId) }) : `/pedidos/pedido?id=${id}` };
     case 'filament_low':
-      return { text: rt(`${A}filament_low`, { name: p.name ?? '', grams: grams(Number(p.grams)) }, allBold('name')), button: L.btn.seeFilament, href: `/filamentos?f=${id}` };
+      return { text: rt(`${A}filament_low`, { name: p.name ?? '', grams: grams(Number(p.grams)) }, allBold('name')), button: L.btn.seeFilament, href: materialsHref('filamentos', { f: id }) };
     case 'order_due': {
       const d = Number(p.days);
       const when = d < 0 ? t(`${A}dueLate`, { days: -d }) : d === 0 ? L.att.dueToday : d === 1 ? L.att.dueTomorrow : t(`${A}dueIn`, { days: d });
@@ -38,7 +39,7 @@ export function attentionView(a: Attention): { text: ReactNode; button: string; 
     case 'supply_low': {
       const stock = Number(p.stock);
       const state = stock <= 0 ? L.att.supplyOut : t(`${A}supplyLeft`, { qty: number1(stock), unit: p.unit || es.screens.supplies.pza });
-      return { text: rt(`${A}supply_low`, { name: p.name ?? '', state }, allBold('name')), button: L.btn.seeSupply, href: `/insumos?i=${id}` };
+      return { text: rt(`${A}supply_low`, { name: p.name ?? '', state }, allBold('name')), button: L.btn.seeSupply, href: materialsHref('insumos', { i: id }) };
     }
     case 'backup':
     default:

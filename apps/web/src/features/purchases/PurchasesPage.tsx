@@ -1,7 +1,6 @@
-// Compras (docs/06 §11, docs/04 §9): calculated list grouped by supplier, "Copiar lista" per supplier, suppliers and latest purchases.
+// Materiales › Por comprar (docs/06 §11, docs/04 §9): calculated list grouped by supplier, "Copiar lista" per supplier, suppliers and latest purchases.
 import type { SupplierView } from '@app/contract';
 import { useState } from 'react';
-import { PageHead } from '../../components/PageHead';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { Panel } from '../../components/Panel';
@@ -13,6 +12,8 @@ import { t } from '../../i18n/t';
 import { centsTotal, date, number1 } from '../../lib/format';
 import { go } from '../../lib/nav';
 import { useSuppliers, useSupplies } from '../../lib/queries';
+import { materialsHref } from '../../lib/materials';
+import type { SectionHead } from '../materials/SectionHead';
 import { usePurchases, type PurchaseGroup, type PurchaseLine } from './api';
 import { SupplierDialog } from './SupplierDialog';
 import './purchases.css';
@@ -35,7 +36,7 @@ export function copyText(g: PurchaseGroup): string {
   return `${head}\n\n${g.lines.map((x) => t('screens.purchases.copyLine', { qty: qtyText(x), name: x.name }) + (x.brand ? t('screens.purchases.copyBrand', { brand: x.brand }) : '')).join('\n')}`;
 }
 
-export function PurchasesPage() {
+export function PurchasesPage({ head }: { head: SectionHead }) {
   const { data } = usePurchases();
   // In the order they were added (ids are time-ordered), like the mockup.
   const suppliers = [...(useSuppliers().data ?? [])].sort((a, b) => a.id.localeCompare(b.id));
@@ -47,7 +48,7 @@ export function PurchasesPage() {
   };
   const edit = (id: string) => setDlg({ supplier: suppliers.find((s) => s.id === id) ?? null });
   // A supply line opens its purchase directly, with its drawer behind (ronda-2 §12, D9); a filament opens its drawer.
-  const goBuy = (x: PurchaseLine) => go(x.kind === 'filament' ? `/filamentos?f=${x.id}` : `/insumos?i=${x.id}&compra=1`);
+  const goBuy = (x: PurchaseLine) => go(x.kind === 'filament' ? materialsHref('filamentos', { f: x.id }) : materialsHref('insumos', { i: x.id, compra: '1' }));
   const supplierSub = (g: PurchaseGroup) => {
     if (!g.supplier) return L.noSupplierHint;
     const full = suppliers.find((s) => s.id === g.supplier!.id);
@@ -56,7 +57,7 @@ export function PurchasesPage() {
   const meta = data?.count ? t('screens.purchases.suggestedMeta', { count: data.count, amount: centsTotal(data.estimatedCents) }) : '';
   return (
     <>
-      <PageHead title={L.title} sub={data?.count ? t('screens.purchases.sub', { count: data.count }) : null} actions={<Button icon="plus" onClick={() => setDlg({ supplier: null })}>{L.newSupplier}</Button>} />
+      {head(<Button icon="plus" onClick={() => setDlg({ supplier: null })}>{L.newSupplier}</Button>)}
       <div className="cp-grid">
         <Panel title={L.suggested} className="cp-s">
           {data ? <p className="meta cp-m">{data.count ? meta : L.allStocked}</p> : null}

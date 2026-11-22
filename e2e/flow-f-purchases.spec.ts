@@ -28,7 +28,7 @@ test('F: list, copy per supplier, buy the supply → it leaves the list', async 
 
   await group.getByTestId('purchase-line').filter({ hasText: 'Caja de regalo' }).getByRole('button', { name: 'Registrar compra' }).click();
   // Ronda 2 · D9: the purchase opens directly, with the drawer of the supply behind it.
-  await expect(page).toHaveURL(/\/insumos\?i=[^&]+&compra=1$/);
+  await expect(page).toHaveURL(/\/materiales\?tab=insumos&i=[^&]+&compra=1$/);
   const drawer = page.getByRole('complementary', { name: 'Detalle' });
   await expect(drawer.getByRole('heading', { name: 'Caja de regalo' })).toBeVisible();
   const dlg = page.getByRole('dialog');
@@ -36,7 +36,7 @@ test('F: list, copy per supplier, buy the supply → it leaves the list', async 
   await dlg.locator('input[name=n]').fill('20');
   await dlg.getByRole('button', { name: 'Registrar' }).click();
   await expect(page.getByRole('status')).toHaveText('Compra registrada');
-  await expect(page).toHaveURL(/\/insumos\?i=[^&]+$/);
+  await expect(page).toHaveURL(/\/materiales\?tab=insumos&i=[^&]+$/);
   await expect(drawer.getByRole('heading', { name: 'Caja de regalo' })).toBeVisible();
 
   await page.goto(`${server.url}/compras`);

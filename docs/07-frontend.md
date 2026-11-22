@@ -40,6 +40,12 @@ features/orders/
   schemas.ts          reexporta lo de contract que usa
 ```
 
+## Rutas
+
+Una pantalla = una ruta, con direcciones en español (`/productos`, `/pedidos/pedido?id=…`). Los parámetros de la dirección se validan en el borde con `lib/search.ts` (`idSearch`: solo un id con forma de id; `flag`: `?compra=1`); un valor inválido se descarta.
+
+**Materiales** (ronda 9 · fase B, `06 §1`): `/materiales?tab=filamentos|insumos|comprar` (sin `tab`, Filamentos). Una sola ruta (`features/materials/MaterialsPage.tsx`) pone el encabezado y el switch de siempre (`.seg`, el de Productos) y dibuja la sección de la dirección; cada sección (`FilamentList`, `SuppliesPage`, `PurchasesPage`) recibe `head` y lo llama donde antes dibujaba su `PageHead`. Los parámetros de cada sección y sus direcciones están en `lib/materials.ts` (`materialsHref(tab, params)`); todo enlace interno a una sección pasa por ahí. Las rutas de antes (`/filamentos`, `/insumos`, `/compras`) siguen registradas y **redirigen con sus parámetros válidos** en `beforeLoad`; ya no están en el menú (`NAV` tiene 12 entradas). Las teclas `g` + letra aceptan una dirección con parámetros (`GOTO` de `components/Shortcuts.tsx`).
+
 ## Sistema de diseño (tomado del mockup)
 
 **Una sola apariencia: modo claro. Una sola tipografía: Geist.** Se conservan los valores del mockup como tokens de Tailwind/CSS:

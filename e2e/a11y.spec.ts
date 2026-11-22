@@ -9,7 +9,7 @@ let server: LocalServer;
 test.beforeAll(async () => { server = await startServer(); });
 test.afterAll(async () => { await server.stop(); });
 
-const SCREENS = ['/inicio', '/productos', '/ventas', '/pedidos', '/filamentos', '/insumos', '/impresoras', '/produccion', '/existencias', '/compras', '/clientes', '/gastos', '/reportes', '/ajustes'];
+const SCREENS = ['/inicio', '/productos', '/ventas', '/pedidos', '/materiales?tab=filamentos', '/materiales?tab=insumos', '/materiales?tab=comprar', '/impresoras', '/produccion', '/existencias', '/clientes', '/gastos', '/reportes', '/ajustes'];
 
 /** Serious and critical violations of the page as it is now, one line each (rule · first targets). */
 async function violations(page: Page, where: string) {

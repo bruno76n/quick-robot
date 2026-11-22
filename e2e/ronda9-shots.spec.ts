@@ -3,7 +3,7 @@
 // (b) Always: the screens that must never change (Productos, una pieza, Ventas, Pedidos, Existencias, Clientes) are compared pixel by pixel
 //     with docs/mejoras/medidas-ronda9/base-png/ (0 pixels of difference; the menu and the top bar are the only thing masked).
 //     The baseline is made with `pnpm e2e e2e/ronda9-shots.spec.ts --update-snapshots`.
-// The routes are the old ones; a phase that moves a screen keeps the old URL as a redirect, or changes its line in SCREENS. Doors: support/ronda9-doors.ts.
+// Phase B moved Filamentos, Insumos and Compras into Materiales (`?tab=`); the captures keep their names so the phases compare. Doors: support/ronda9-doors.ts.
 import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './support/test';
@@ -21,12 +21,12 @@ const SCREENS: { name: string; path: string | ((ids: Ids) => string); identical?
   { name: 'ventas', path: '/ventas', identical: true },
   { name: 'pedidos', path: '/pedidos', identical: true },
   { name: 'pedido', path: (ids) => `/pedidos/pedido?id=${ids.order}` },
-  { name: 'filamentos', path: '/filamentos' },
-  { name: 'insumos', path: '/insumos' },
+  { name: 'filamentos', path: '/materiales?tab=filamentos' },
+  { name: 'insumos', path: '/materiales?tab=insumos' },
   { name: 'impresoras', path: '/impresoras' },
   { name: 'produccion', path: '/produccion' },
   { name: 'existencias', path: '/existencias', identical: true },
-  { name: 'compras', path: '/compras' },
+  { name: 'compras', path: '/materiales?tab=comprar' },
   { name: 'clientes', path: '/clientes', identical: true },
   { name: 'gastos', path: '/gastos' },
   { name: 'reportes', path: '/reportes' },

@@ -35,7 +35,7 @@ Variables de entorno:
 - `R9_PHASE=<fase> R9_WHEN=<antes|despues>` hacen que cuerpos, capturas y tiempos se guarden en las carpetas de arriba.
 - `R9_ALLOW_ADDED=1` (números) permite llaves nuevas; la fase E agrega campos a Reportes y Gastos. Una llave que cambia o desaparece sigue fallando.
 
-Las **puertas** (dónde se abre cada formulario hoy) están en `e2e/support/ronda9-doors.ts`; una fase que mueve un formulario cambia la puerta, no el cuerpo que se espera. Las pantallas (rutas viejas) están en la lista `SCREENS` de `e2e/ronda9-shots.spec.ts`.
+Las **puertas** (dónde se abre cada formulario hoy) están en `e2e/support/ronda9-doors.ts`; una fase que mueve un formulario cambia la puerta, no el cuerpo que se espera. Las pantallas están en la lista `SCREENS` de `e2e/ronda9-shots.spec.ts` (desde la fase B, Filamentos, Insumos y Compras son `/materiales?tab=filamentos|insumos|comprar`; las capturas conservan sus nombres para poder comparar fases).
 
 ## El recolector
 
