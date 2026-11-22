@@ -1,13 +1,17 @@
 // Phase 1 flow: add a spool in the browser and it stays saved in the local data file after a restart.
-import { expect, test } from './support/test';
+import { expect, test, type Page } from './support/test';
 import { startServer } from './support/server';
+
+// Ronda 9 · phase B: the header says «Materiales» with a fixed line; the number of filaments is the count of the switch, the spools are the rows.
+const filamentCount = (page: Page) => page.getByRole('group', { name: 'Secciones de Materiales' }).getByRole('button', { name: /^Filamentos/ });
 
 test('add spool → appears in the list → survives a restart', async ({ page }) => {
   let server = await startServer();
   try {
     await page.goto(`${server.url}/filamentos`);
-    await expect(page.getByRole('heading', { name: 'Filamentos' })).toBeVisible();
-    await expect(page.getByText('7 filamentos · 8 rollos', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Materiales' })).toBeVisible();
+    await expect(filamentCount(page)).toHaveText(/^Filamentos\s*7$/);
+    await expect(page.getByTestId('spool-row')).toHaveCount(8);
     await expect(page.locator('dl.fil-k')).toContainText('Disponible4.9 kg');
     await expect(page.locator('dl.fil-k')).toContainText('Valor del inventario$2,044');
 
@@ -29,7 +33,8 @@ test('add spool → appears in the list → survives a restart', async ({ page }
     await expect(page.getByRole('status')).toHaveText('Rollo #9 agregado a PETG Verde. Disponible: 1,000 g.');
     const drawer = page.getByRole('complementary', { name: 'Detalle' });
     await expect(drawer.getByRole('heading', { name: 'PETG Verde' })).toBeVisible();
-    await expect(page.getByText('8 filamentos · 9 rollos', { exact: true })).toBeVisible();
+    await expect(filamentCount(page)).toHaveText(/^Filamentos\s*8$/);
+    await expect(page.getByTestId('spool-row')).toHaveCount(9);
     await expect(page.locator('dl.fil-k')).toContainText('Disponible5.9 kg');
     await expect(page.locator('dl.fil-k')).toContainText('Valor del inventario$2,494');
 
@@ -46,7 +51,8 @@ test('add spool → appears in the list → survives a restart', async ({ page }
     await server.stop({ keepData: true });
     server = await startServer({ dataDir: server.dataDir, cleanup: true });
     await page.goto(`${server.url}/filamentos`);
-    await expect(page.getByText('8 filamentos · 10 rollos', { exact: true })).toBeVisible();
+    await expect(filamentCount(page)).toHaveText(/^Filamentos\s*8$/);
+    await expect(page.getByTestId('spool-row')).toHaveCount(10);
     await expect(page.locator('dl.fil-k')).toContainText('Disponible6.9 kg');
     await expect(page.getByTestId('filament-row').filter({ hasText: 'PETG Verde' })).toContainText('1 rollo · Polymaker');
   } finally {

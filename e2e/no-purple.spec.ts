@@ -11,7 +11,7 @@ let server: LocalServer;
 test.beforeAll(async () => { server = await startServer(); });
 test.afterAll(async () => { await server.stop(); });
 
-const MENU = ['/inicio', '/productos', '/ventas', '/pedidos', '/filamentos', '/insumos', '/impresoras', '/produccion', '/existencias', '/compras', '/clientes', '/gastos', '/reportes', '/ajustes'];
+const MENU = ['/inicio', '/productos', '/ventas', '/pedidos', '/materiales?tab=filamentos', '/materiales?tab=insumos', '/materiales?tab=comprar', '/impresoras', '/produccion', '/existencias', '/clientes', '/gastos', '/reportes', '/ajustes'];
 // #6b3fd4, #efe9fd, #4c28a8, #9b7de6, #c4b2f2, #e0d7f8 (the brand purple and its layers), #b9a8ee (timeline lavender)
 // and the tinted shadows rgba(32, 26, 54), rgba(20, 12, 40), rgba(25, 12, 60) (informe-ronda2-a §3.1).
 const RGB = ['107, 63, 212', '239, 233, 253', '76, 40, 168', '155, 125, 230', '196, 178, 242', '224, 215, 248', '185, 168, 238', '32, 26, 54', '20, 12, 40', '25, 12, 60'];

@@ -21,6 +21,7 @@ import { centsTotal, date, pct } from '../../lib/format';
 import { parseNumber, todayLocal } from '../../lib/input';
 import { useWrite } from '../../lib/mutate';
 import { useSettings, useSupplies } from '../../lib/queries';
+import { materialsHref } from '../../lib/materials';
 import { go } from '../../lib/nav';
 import { similarSupply } from './similar';
 import { useReport } from '../reports/api';
@@ -159,7 +160,7 @@ export function ExpenseDialog({ expense, onClose }: { expense: ExpenseView | nul
       {example ? <p className="note" data-testid="expense-example">{category}: {example}.</p> : null}
       {similar ? (
         <div className="note" role="note" data-testid="expense-is-supply">
-          <b>{L.isSupplyTitle}</b> {t('screens.expenses.isSupplyBody', { name: similar.name })} <a className="lnk" href={`/insumos?i=${similar.id}`} onClick={(e) => { e.preventDefault(); onClose(); go(`/insumos?i=${similar.id}`); }}>{L.goSupplies}</a>
+          <b>{L.isSupplyTitle}</b> {t('screens.expenses.isSupplyBody', { name: similar.name })} <a className="lnk" href={materialsHref('insumos', { i: similar.id })} onClick={(e) => { e.preventDefault(); onClose(); go(materialsHref('insumos', { i: similar.id })); }}>{L.goSupplies}</a>
         </div>
       ) : null}
       <div className="grid2">

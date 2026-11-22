@@ -18,14 +18,14 @@ export const NAV: readonly (readonly [string | null, readonly NavItem[]])[] = [
   [null, [{ to: '/inicio', label: es.nav.home, icon: 'home' }]],
   [es.nav.groupSell, [{ to: '/productos', label: es.nav.products, icon: 'box' }, { to: '/ventas', label: es.nav.sales, icon: 'coin' }, { to: '/pedidos', label: es.nav.orders, icon: 'list' }]],
   [es.nav.groupWorkshop, [
-    { to: '/filamentos', label: es.nav.filaments, icon: 'spool' }, { to: '/insumos', label: es.nav.supplies, icon: 'nut' }, { to: '/impresoras', label: es.nav.printers, icon: 'printer' },
-    { to: '/produccion', label: es.nav.production, icon: 'layers' }, { to: '/existencias', label: es.nav.stock, icon: 'store' }, { to: '/compras', label: es.nav.purchases, icon: 'cart' }]],
+    { to: '/materiales', label: es.nav.materials, icon: 'spool' }, { to: '/impresoras', label: es.nav.printers, icon: 'printer' },
+    { to: '/produccion', label: es.nav.production, icon: 'layers' }, { to: '/existencias', label: es.nav.stock, icon: 'store' }]],
   [es.nav.groupBusiness, [{ to: '/clientes', label: es.nav.customers, icon: 'users' }, { to: '/gastos', label: es.nav.expenses, icon: 'wallet' }, { to: '/reportes', label: es.nav.reports, icon: 'chart' }, { to: '/ajustes', label: es.nav.settings, icon: 'gear' }]],
 ];
 
-/** Grey counters of the menu by path (D-6): orders in progress and suggested purchases. */
+/** Grey counters of the menu by path (D-6): orders in progress and suggested purchases (they live in Materiales › Por comprar). */
 export type NavCounts = Partial<Record<string, number>>;
-const COUNT_TEXT: Record<string, string> = { '/pedidos': 'nav.ordersCount', '/compras': 'nav.purchasesCount' };
+const COUNT_TEXT: Record<string, string> = { '/pedidos': 'nav.ordersCount', '/materiales': 'nav.purchasesCount' };
 
 export function AppShell({ businessName, trade, known = true, banner, counts, onNewPiece, onSearch, children }: { businessName: string; trade: string; known?: boolean; banner?: ReactNode; counts?: NavCounts | undefined; onNewPiece?: () => void; onSearch?: () => void; children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });

@@ -102,11 +102,11 @@ for (const width of [1440, 390]) {
 
     test('each attention button still goes to its element', async ({ page }) => {
       const cases: [string, RegExp][] = [
-        ['Agregar rollo', /\/filamentos\?f=/],
+        ['Agregar rollo', /\/materiales\?tab=filamentos&f=/],
         ['Abrir pedido', /\/pedidos\/pedido\?id=/],
         ['Registrar abono', /\/ventas\?v=[^&]+&abono=1$/],
-        ['Ver filamento', /\/filamentos\?f=/],
-        ['Ver insumo', /\/insumos\?i=/],
+        ['Ver filamento', /\/materiales\?tab=filamentos&f=/],
+        ['Ver insumo', /\/materiales\?tab=insumos&i=/],
         ['Ver impresoras', /\/impresoras$/],
         ['Hacer copia', /\/ajustes$/],
       ];

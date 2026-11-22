@@ -10,7 +10,7 @@ export const keys = {
 };
 
 export const useSettings = () => useQuery({ queryKey: keys.settings, queryFn: async () => (await api.settings.get()).data });
-export const useSupplies = () => useQuery({ queryKey: [...keys.supplies, 'list'], queryFn: async ({ signal }) => (await api.supplies.list(signal)).data });
+export const useSupplies = (enabled = true) => useQuery({ queryKey: [...keys.supplies, 'list'], queryFn: async ({ signal }) => (await api.supplies.list(signal)).data, enabled });
 export const useSuppliers = () => useQuery({ queryKey: keys.suppliers, queryFn: async () => (await api.suppliers.list()).data });
 export const usePrinters = () => useQuery({ queryKey: keys.printers, queryFn: async () => (await api.printers.list()).data });
 /** Flat catalog for pickers (every piece, ordered by family): GET /products/options. */

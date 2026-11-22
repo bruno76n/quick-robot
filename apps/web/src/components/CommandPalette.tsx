@@ -7,6 +7,7 @@ import { es } from '../i18n/es';
 import { t } from '../i18n/t';
 import { qs, request } from '../lib/api';
 import { centsTotal, date, grams, number1 } from '../lib/format';
+import { materialsHref, TABS } from '../lib/materials';
 import { go } from '../lib/nav';
 import { keys } from '../lib/queries';
 import { NAV } from './AppShell';
@@ -48,6 +49,8 @@ export function localItems(): PalItem[] {
     item('action', L.newExpense, '', () => { requestNewExpense(); go('/gastos'); }),
     item('action', L.shortcuts, L.shortcutsSub, openShortcuts),
     ...NAV.flatMap(([, items]) => items.map((n) => item('screen', n.label, '', () => go(n.to)))),
+    // The three sections of Materiales are found by their own names, as the screens they were.
+    ...TABS.map((k) => item('screen', es.screens.materials.tabs[k], es.nav.materials, () => go(materialsHref(k)))),
   ];
 }
 
@@ -60,8 +63,8 @@ export function remoteItems(r: SearchResult): PalItem[] {
     ...r.customers.map((c) => item('customer', c.name, [c.type, c.phone].filter(Boolean).join(' · '), () => go(`/clientes/cliente?id=${c.id}`))),
     ...r.orders.map((o) => item('order', t('screens.palette.orderTitle', { number: o.number, customer: o.customer }), [es.status.order[o.status] ?? '', two(o.itemsText)].filter(Boolean).join(' · '), () => go(`/pedidos/pedido?id=${o.id}`))),
     ...r.sales.map((s) => item('sale', s.totalCents !== undefined ? t('screens.palette.saleTitle', { date: date(s.on), total: centsTotal(s.totalCents) }) : date(s.on), [s.customer, two(s.itemsText)].filter(Boolean).join(' · '), () => go(`/ventas?v=${s.id}`))),
-    ...r.filaments.map((f) => item('filament', f.name, f.remainingGrams !== undefined ? grams(f.remainingGrams) : '', () => go(`/filamentos?f=${f.id}`))),
-    ...(r.supplies ?? []).map((x) => item('supply', x.name, `${number1(x.stock)} ${x.unit || es.screens.supplies.pza}`, () => go(`/insumos?i=${x.id}`))),
+    ...r.filaments.map((f) => item('filament', f.name, f.remainingGrams !== undefined ? grams(f.remainingGrams) : '', () => go(materialsHref('filamentos', { f: f.id })))),
+    ...(r.supplies ?? []).map((x) => item('supply', x.name, `${number1(x.stock)} ${x.unit || es.screens.supplies.pza}`, () => go(materialsHref('insumos', { i: x.id })))),
   ];
 }
 

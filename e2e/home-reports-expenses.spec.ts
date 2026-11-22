@@ -25,8 +25,8 @@ test('Inicio shows the brief and the attentions; each button goes to its element
   await expect(att).toContainText('Pedido #5 de Tacos El Güero: faltan 535 g de PLA Negro (disponible 410 g).');
 
   const cases: [string, RegExp][] = [
-    ['Agregar rollo', /\/filamentos\?f=/],
-    ['Ver filamento', /\/filamentos\?f=/],
+    ['Agregar rollo', /\/materiales\?tab=filamentos&f=/],
+    ['Ver filamento', /\/materiales\?tab=filamentos&f=/],
     ['Abrir pedido', /\/pedidos\/pedido\?id=/],
     ['Registrar abono', /\/ventas\?v=[^&]+&abono=1$/],
     ['Ver impresoras', /\/impresoras$/],

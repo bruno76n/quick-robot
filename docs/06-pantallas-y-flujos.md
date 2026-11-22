@@ -18,15 +18,27 @@ Para cada pantalla: qué muestra, qué botones tiene, qué hace cada uno (caso d
 
 | Elemento | Qué hace |
 |---|---|
-| **Barra lateral** | Arriba: la **mascota** con el **nombre y el giro del negocio** (datos de Ajustes; el mockup los traía fijos como “Quick Robot · Impresión 3D”: ya no, el texto sale de Ajustes; la mascota se conserva por decisión de la persona del 2026-11-13, `mejoras/ronda-2.md §2`). Sin nombre ni giro, “Mi negocio” y “Giro del negocio” en gris. Después: Inicio · *Vender*: Productos, Ventas, Pedidos · *Taller*: Filamentos, Insumos, Impresoras, Producción, Existencias, Compras · *Negocio*: Clientes, Gastos, Reportes, Ajustes. En pantallas pequeñas se oculta tras un botón de menú |
-| **Buscar** (⌘/Ctrl + K) | Paleta de comandos: busca piezas, clientes, pedidos, ventas, filamentos y acciones; Enter abre el resultado |
-| **Atajos** (`?`) | Muestra la lista. `g` + letra navega (ir a pantalla); `⌘/Ctrl+Z` deshace; `⇧⌘Z` rehace |
-| **Cajón lateral** | Detalle de un elemento de una lista ancha (filamento, insumo, pieza de existencias) sin salir de la lista; Esc o clic fuera lo cierra |
+| **Barra lateral** | Arriba: la **mascota** con el **nombre y el giro del negocio** (datos de Ajustes; el mockup los traía fijos como “Quick Robot · Impresión 3D”: ya no, el texto sale de Ajustes; la mascota se conserva por decisión de la persona del 2026-11-13, `mejoras/ronda-2.md §2`). Sin nombre ni giro, “Mi negocio” y “Giro del negocio” en gris. Después, **12 entradas** (ronda 9 · fase B): Inicio · *Vender*: Productos, Ventas, Pedidos · *Taller*: **Materiales**, Impresoras, Producción, Existencias · *Negocio*: Clientes, Gastos, Reportes, Ajustes. Materiales junta Filamentos, Insumos y Compras («Por comprar»); lleva la insignia gris que tenía Compras (artículos por comprar) y Pedidos conserva la suya. En pantallas pequeñas se oculta tras un botón de menú |
+| **Buscar** (⌘/Ctrl + K) | Paleta de comandos: busca piezas, clientes, pedidos, ventas, filamentos, insumos y acciones; Enter abre el resultado. Un filamento o un insumo abre su cajón en su sección de Materiales; las tres secciones (Filamentos, Insumos, Por comprar) se encuentran también por su nombre |
+| **Atajos** (`?`) | Muestra la lista. `g` + letra navega (ir a pantalla); `⌘/Ctrl+Z` deshace; `⇧⌘Z` rehace. Se conservan las letras de siempre: `g f` abre Materiales › Filamentos, `g n` Materiales › Insumos y `g o` Materiales › Por comprar (la lista los llama «Materiales · Filamentos», etc.) |
+| **Cajón lateral** | Detalle de un elemento de una lista ancha (filamento, rollo, insumo, pieza de existencias) sin salir de la lista. La lista ocupa todo el ancho y **el cajón entra cerrado**: se abre al elegir una fila (con los datos de esa fila) y se cierra con Esc, con la × o con un clic fuera; nunca queda fijo a un lado (ronda 9 · §2.1) |
+| **Materiales** (`/materiales`, ronda 9 · fase B) | Una pantalla con tres secciones bajo un solo encabezado: título «Materiales», la línea «Filamentos, insumos y lo que hay que comprar» y, a la derecha, los botones de la sección. Debajo, el **switch de siempre** (la barra gris con la opción elegida en blanco, como «Piezas · Colecciones» en Productos) con el número de cada sección: **Filamentos** · **Insumos** · **Por comprar**. La sección va en la dirección (`?tab=`) y no se guarda como preferencia; al cambiar de sección no viajan los parámetros de la otra. Cada sección es **la misma pantalla de antes** (§6, §7 y §11), sin cambiar filtros, cifras, cajones, diálogos ni botones |
 | **Diálogos** | Formularios cortos de alta/edición y confirmaciones; se cierran con Esc. **Foco al abrir** (ronda 2 · T1): el campo marcado como el útil (`data-autofocus`); si no hay, el primer campo visible que no sea radio, casilla ni fecha. Marcados: “Cantidad impresa” cuando la pieza viene elegida (Registrar impresión), “Costo” del rollo cuando el filamento ya viene elegido, “Cantidad” en Usar o ajustar (insumo) y “Costo de piezas” en Mantenimiento hecho |
 | **Selector con búsqueda** (`components/Picker.tsx`, ronda 2 · D1) | Lo usan las filas de filamentos e insumos de la calculadora y las piezas de una colección. Un botón con el valor elegido abre una lista (`role=listbox`) con un campo “Escribir para buscar…” arriba. Teclado: Enter, Espacio o ↓ abren (escribir una letra sobre el botón abre con esa letra buscada); ↑ ↓ Inicio Fin se mueven; Enter o clic eligen; Esc cierra y devuelve el foco al botón; Tab cierra sin elegir. Al elegir, el foco pasa al campo siguiente de la fila (gramos o cantidad). Una fila nueva creada con “Agregar …” nace con la lista abierta y el foco dentro |
 | **Aviso emergente** | Confirma lo hecho; si fue una eliminación, trae "Deshacer" (devolver una venta y cancelar un pedido no se deshacen: mueven dinero y existencias, `D32`) |
 
 *Producto:* "Deshacer/Rehacer" por historial de estados no se porta tal cual. En el producto, toda eliminación es suave (`deleted_at`) y el aviso llama a `restore<Entidad>` (`12`). El rehacer general queda fuera de la primera versión. Las eliminaciones y cancelaciones piden **confirmación en dos toques** (el botón cambia a "Toca de nuevo para eliminar", `13 §7`), no un cuadro de diálogo.
+
+**Direcciones de Materiales y las de antes** (las de antes siguen funcionando y redirigen **con sus parámetros**; un valor inválido se descarta como antes):
+
+| Dirección | Sección | Parámetros |
+|---|---|---|
+| `/materiales?tab=filamentos` (la de por omisión, también sin `tab`) | Filamentos | `f` = filamento (abre su cajón), `r` = rollo (abre su cajón), `a` = `pesar` o `movimientos` (con `r`) |
+| `/materiales?tab=insumos` | Insumos | `i` = insumo (abre su cajón), `compra=1` (con `i`: abre además «Registrar compra») |
+| `/materiales?tab=comprar` | Por comprar | — |
+| `/filamentos`, `/insumos`, `/compras` | redirigen a la sección de arriba | `?f`, `?r`, `?a` · `?i`, `?compra=1` |
+
+Los enlaces de Inicio, de «Registrar compra» (Por comprar), del pedido («Agregar rollo de …»), de Gastos («¿Es un insumo?») y de la búsqueda (⌘K) van directo a la dirección nueva. Pruebas: `e2e/ronda9-materials.spec.ts` y `features/materials/materials.test.tsx`.
 
 ---
 
@@ -181,6 +193,8 @@ Tras guardar un pedido nuevo se vuelve al Tablero.
 
 ## 6. Filamentos
 
+**Ronda 9 · fase B:** es la sección **Filamentos** de Materiales (`/materiales?tab=filamentos`; `/filamentos` redirige con `?f`, `?r` y `?a`). El encabezado es el de Materiales, con «Agregar rollo» a la derecha y el switch debajo; el resto es lo de siempre y el cajón entra cerrado (§1).
+
 **Muestra** (ronda 4, `reference/ronda-4/filamentos.html`): franja de cuatro cifras — **Disponible** (kg), **Valor del inventario** («lo que costó cada rollo», `04 §1` caso 1.4), **Stock bajo o crítico** (filamentos en Stock bajo, Crítico o Agotado) y **Rollos sin costo** («no entran al promedio») — y cada filamento (material + color) como un bloque con su encabezado y **sus rollos abajo**:
 - *Encabezado:* color, nombre, «N rollos · marcas», gramos disponibles, **costo por gramo** con tres decimales (`$0.250/g`) y de dónde sale («promedio de #3, #5 y #9», «promedio de PLA», «precio de referencia» o «sin costo de referencia», `04 §1`), y el estado (Sin rollos · Agotado · Crítico · Stock bajo · Nuevo · Normal).
 - *Rollo:* número (`#7`, la etiqueta del contenedor), marca, fecha de compra, lo que costó o «Sin costo», barra, «x g de y g», estado del rollo (En uso · Nuevo · Vacío) y su menú **···** (Pesar, Terminar rollo, Editar, Movimientos). Los rollos vacíos se ocultan: «N rollo(s) vacío(s) oculto(s)» los muestra al tocarlo.
@@ -199,6 +213,8 @@ Tras guardar un pedido nuevo se vuelve al Tablero.
 **Agregar rollo** (`reference/ronda-4/rollo-nuevo.html`): un rollo = una compra; **nunca suma gramos a un rollo que existe**. Campos: Material, Color, Marca (de las listas, «Otro…» agrega uno); Gramos por rollo, **Cantidad** (1–20: crea esa cantidad de rollos iguales con números consecutivos), Fecha; Precio por rollo, **Envío del pedido** (se reparte entre los rollos), Proveedor (propone el del último rollo); el interruptor **Sin costo (regalo o incluido con la impresora)**. Si el filamento ya existe lo dice en verde («PLA Blanco ya existe: el rollo se agrega como uno nuevo, no se suma a los que ya hay.»); si no, «Filamento nuevo: …». Abajo, **Resultado**: los números que se crean («#17 Rollo nuevo de PLA Blanco · Bambu Lab · 1,000 g · $250»), los rollos del filamento con lo que les queda (los sin costo lo dicen) y el **costo para piezas antes → después** con de qué compras sale y qué rollos sin costo no cuentan (vista previa con `core`; el servidor recalcula). El número de la vista previa es `nextSpoolNumber` de `GET /filaments` (cuenta los rollos borrados). Con Sin costo y sin forma de calcular el costo (`04 §1`: sin compras con costo del filamento ni de su material ni precio de referencia) aparece **Precio de referencia por kilo**; si el servidor responde `REFERENCE_COST_REQUIRED`, el campo aparece con el foco. El botón dice el número («Agregar rollo #17», «Agregar 2 rollos») y el aviso lo repite («Rollo #17 agregado a …»). **Editar rollo** usa el mismo diálogo sin Cantidad ni Precio de referencia (el número no cambia).
 
 ## 7. Insumos
+
+**Ronda 9 · fase B:** es la sección **Insumos** de Materiales (`/materiales?tab=insumos`; `/insumos` redirige con `?i` y `?compra=1`). El encabezado es el de Materiales, con «Recalcular lo gastado», «Dividir un insumo» y «Nuevo insumo» a la derecha; la línea de cifras que traía el encabezado se quitó (el valor de cada insumo sigue en su cajón). El cajón entra cerrado (§1).
 
 **Muestra:** lista ancha con columna y filtro **Se usa en** (Piezas · Pedidos), existencia, mínimo, proveedor y estado; nota al pie «Renta, servicios, herramientas que duran y mantenimiento … van en Gastos.». Cajón con movimientos (los ajustes dicen su razón). En la pieza, el selector de insumos solo lista los de uso Piezas (ronda 5).
 | Botón | Caso de uso |
@@ -262,11 +278,13 @@ Tras guardar un pedido nuevo se vuelve al Tablero.
 
 ## 11. Compras
 
+**Ronda 9 · fase B:** es la sección **Por comprar** de Materiales (`/materiales?tab=comprar`; `/compras` redirige). El encabezado es el de Materiales, con «Nuevo proveedor» a la derecha; su número en el switch y en la insignia del menú es el de artículos sugeridos.
+
 **Muestra:** lista calculada de lo que conviene comprar (filamento e insumos), agrupada por proveedor, con cantidad y costo estimado; proveedores con teléfono.
 | Botón | Caso de uso |
 |---|---|
 | Copiar lista | Texto para mandar por mensaje (por proveedor) |
-| Registrar compra (en una línea) | De un **insumo**: abre Insumos con su cajón y el diálogo de la compra **ya abierto** (`/insumos?i=<id>&compra=1`); al guardar o cancelar queda el cajón (ronda 2 · D9). De un **filamento**: abre su cajón en Filamentos |
+| Registrar compra (en una línea) | De un **insumo**: abre Materiales › Insumos con su cajón y el diálogo de la compra **ya abierto** (`/materiales?tab=insumos&i=<id>&compra=1`); al guardar o cancelar queda el cajón (ronda 2 · D9). De un **filamento**: abre su cajón en Materiales › Filamentos (`/materiales?tab=filamentos&f=<id>`) |
 | Nuevo / Editar proveedor | `createSupplier` / `updateSupplier` |
 | Eliminar proveedor | `deleteSupplier` |
 

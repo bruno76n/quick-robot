@@ -1,11 +1,12 @@
-// Insumos (docs/06 §7): wide list with stock, minimum, supplier and status, filtered by status in the browser;
+// Materiales › Insumos (docs/06 §7): wide list with stock, minimum, supplier and status, filtered by status in the browser;
 // drawer with movements; purchase and use dialogs. Ronda 3: table and chips of reference/ronda-3/insumos.html.
 import type { RecalcPreview, SupplyDetail, SupplyListItem } from '@app/contract';
 import { useQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
 import { go } from '../../lib/nav';
+import { materialsHref } from '../../lib/materials';
+import type { SectionHead } from '../materials/SectionHead';
 import { useState, type CSSProperties } from 'react';
-import { PageHead } from '../../components/PageHead';
 import { Button } from '../../components/Button';
 import { Drawer } from '../../components/Drawer';
 import { Icon } from '../../components/Icon';
@@ -16,7 +17,7 @@ import { Table, Td, Th } from '../../components/Table';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { api } from '../../lib/api';
-import { centsTotal, date, listOf, money, number1 } from '../../lib/format';
+import { date, listOf, money, number1 } from '../../lib/format';
 import { keys, useSupplies } from '../../lib/queries';
 import { useRecalcPreview } from '../corrections/api';
 import { recalcOrderCount } from '../corrections/helpers';
@@ -35,25 +36,23 @@ const matches = (i: SupplyListItem, k: Filter) => k === 'all' || i.usedIn === k 
 const filterLabel = (k: Filter) => (k === 'all' ? L.all : k === 'piece' ? L.usedInPiece : k === 'order' ? L.usedInOrder : es.status.supply[k]);
 type Dlg = { kind: 'new' } | { kind: 'recalc' } | { kind: 'split'; id: string | null } | { kind: 'edit' | 'purchase' | 'use' | 'adjust'; supply: SupplyDetail } | null;
 
-export function SuppliesPage() {
+export function SuppliesPage({ head }: { head: SectionHead }) {
   const { data } = useSupplies();
   const search = useSearch({ strict: false }) as { i?: string; compra?: string };
   const [filter, setFilter] = useState<Filter>('all');
   const [dlg, setDlg] = useState<Dlg>(null);
   const [recalced, setRecalced] = useState(false);
   const recalc = useRecalcPreview('', Boolean(data?.items.length)).data;
-  const select = (id: string | null) => go(id ? `/insumos?i=${id}` : '/insumos', true);
+  const select = (id: string | null) => go(materialsHref('insumos', id ? { i: id } : {}), true);
   // `?i=<id>&compra=1` ("Registrar compra" of a line in Compras): the purchase opens over its drawer (ronda-2 §12, D9).
   const buying = search.compra === '1' && search.i ? search.i : null;
   const { data: toBuy } = useQuery({ queryKey: [...keys.supplies, 'detail', buying], queryFn: async () => (await api.supplies.get(buying!)).data, enabled: Boolean(buying) });
   const items = data?.items ?? [];
-  const value = items.reduce((a, i) => a + Math.max(0, i.stock) * i.costCents, 0);
   const shown = items.filter((i) => matches(i, filter));
   const unitOf = (i: SupplyListItem) => i.unit || L.pza;
   return (
     <>
-      <PageHead title={L.title} sub={items.length ? t('screens.supplies.sub', { count: items.length, value: centsTotal(value) }) : L.subEmpty}
-        actions={<>{items.length ? <Button onClick={() => setDlg({ kind: 'recalc' })} data-testid="recalc-open">{es.screens.corrections.recalc.button}</Button> : null}{items.length ? <Button onClick={() => setDlg({ kind: 'split', id: search.i ?? null })} data-testid="split-open">{es.screens.corrections.split.button}</Button> : null}<Button variant="primary" icon="plus" onClick={() => setDlg({ kind: 'new' })}>{L.newSupply}</Button></>} />
+      {head(<>{items.length ? <Button onClick={() => setDlg({ kind: 'recalc' })} data-testid="recalc-open">{es.screens.corrections.recalc.button}</Button> : null}{items.length ? <Button onClick={() => setDlg({ kind: 'split', id: search.i ?? null })} data-testid="split-open">{es.screens.corrections.split.button}</Button> : null}<Button variant="primary" icon="plus" onClick={() => setDlg({ kind: 'new' })}>{L.newSupply}</Button></>)}
       {items.length ? (
         <div className="tags ins-f" role="group" aria-label={L.filterAria}>
           {FILTERS.map((k) => (

@@ -576,3 +576,10 @@ Al entregar `reference/ronda-3/` la persona pidió adoptar el diseño nuevo **co
 ## 2026-11-22 · Ronda 9 · Fase 0 · «Pedido · Bien» y capturas
 - `ronda-9.md §2.5` lista «Una pieza · Pedido · Bien → motivo `pedido`, `bien`», pero hoy con motivo Pedido el resultado queda forzado a «Falló». La regla de oro («guarda lo mismo que hoy», cada formulario manda el mismo cuerpo) manda: en la fase D, con «Pedido» el segundo selector queda en «Falló» y «Bien» deshabilitado. *Para revisión:* si se quisiera registrar un «bien» de pedido desde Registrar impresión, cambia la regla de producción de pedidos.
 - Solo se versionan los juegos de capturas `0-antes` y `f-despues` (unos 10 MB cada uno) para no inflar el repositorio; los demás se guardan en el disco.
+
+## 2026-11-22 · Ronda 9 · Fase B · Menú y Materiales
+- Materiales (`/materiales?tab=filamentos|insumos|comprar`) junta las tres pantallas con **el switch `seg` de siempre**; no hay componente de pestañas nuevo. Cada sección es la pantalla de antes y dibuja `head(actions)` donde estaba su encabezado. Los cajones no cambian: entran cerrados.
+- El switch navega con reemplazo; la sección va en la dirección y no se guarda; `?tab=` inválido cae en Filamentos. Las rutas `/filamentos`, `/insumos` y `/compras` redirigen con `f`, `r`, `a`, `i` y `compra=1` (los inválidos se descartan).
+- La línea fija «Filamentos, insumos y lo que hay que comprar» sustituye la de datos de cada sección; el número de cada sección está en el switch. Los contadores de las secciones que no están en pantalla se piden cuando la de pantalla ya cargó.
+- Letras de los atajos `g` conservadas (`f`, `n`, `o` llevan a su sección). ⌘K lista también cada sección como pantalla. A ≤ 480 px el relleno de los botones del switch es 10 px (el de la maqueta) para que quepa a 390.
+- *Para revisión (§10-1 y 2 de la ronda):* el orden de las secciones y cuál abre por omisión (Filamentos), y las letras de los atajos, se dejaron como están.

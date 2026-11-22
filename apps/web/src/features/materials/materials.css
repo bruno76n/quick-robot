@@ -1,0 +1,3 @@
+/* Materiales (ronda-9 §2.2): the switch is the one of always (.seg); on a phone its three options with their counts keep one line,
+   as «Piezas · Colecciones» does in Productos. Nothing else about it changes. */
+@media (max-width: 480px) { .toolbar.mat-tb button { padding-left: 10px; padding-right: 10px; } }

@@ -12,4 +12,4 @@ export interface RecentPurchase { kind: 'filament' | 'supply'; id: string; on: s
 export interface Purchases { groups: PurchaseGroup[]; estimatedCents: number; count: number; urgent: number; recent: RecentPurchase[] }
 
 export const purchasesApi = { get: (signal?: AbortSignal) => request<Purchases>('GET', '/purchases', undefined, signal) };
-export const usePurchases = () => useQuery({ queryKey: keys.purchases, queryFn: async ({ signal }) => (await purchasesApi.get(signal)).data });
+export const usePurchases = (enabled = true) => useQuery({ queryKey: keys.purchases, queryFn: async ({ signal }) => (await purchasesApi.get(signal)).data, enabled });

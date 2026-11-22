@@ -1,4 +1,4 @@
-// Ronda 9 · phase 0 (docs/mejoras/ronda-9.md §6.1, «Rendimiento»): how long Filamentos, Insumos, Gastos and Reportes take to open with the
+// Ronda 9 · phase 0 (docs/mejoras/ronda-9.md §6.1, «Rendimiento»): how long Materiales › Filamentos, Materiales › Insumos, Gastos and Reportes take to open with the
 // workspace restored from reference/mockup-backup-v7.json (the dev seed is the same business, but this is the file a person would restore).
 // «Open» = from asking for the page until its first row of data is on the screen (not until the network is quiet, which would add a fixed
 // half second and hide the differences). Median and minimum of 9 loads (the first one warms the cache; the minimum is the steadier
@@ -11,7 +11,7 @@ import { startServer, type LocalServer } from './support/server';
 import { R9_DIR, r9Run } from './support/ronda9';
 
 /** `ready`: the element that shows the data of the screen has arrived. */
-const SCREENS = [{ name: 'filamentos', path: '/filamentos', ready: 'filament-row' }, { name: 'insumos', path: '/insumos', ready: 'supply-card' }, { name: 'gastos', path: '/gastos', ready: 'expense-list' }, { name: 'reportes', path: '/reportes', ready: 'brief' }];
+const SCREENS = [{ name: 'filamentos', path: '/materiales?tab=filamentos', ready: 'filament-row' }, { name: 'insumos', path: '/materiales?tab=insumos', ready: 'supply-card' }, { name: 'gastos', path: '/gastos', ready: 'expense-list' }, { name: 'reportes', path: '/reportes', ready: 'brief' }];
 const LOADS = 9;
 let server: LocalServer;
 test.beforeAll(async () => { server = await startServer({ seed: false }); });

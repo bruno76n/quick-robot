@@ -1,17 +1,21 @@
 // Keyboard shortcuts (docs/06 §1; mockup atajosDlg and its keydown handler): ⌘/Ctrl+K search, "?" this list,
-// G + letter goes to a screen, ⌘/Ctrl+Z runs the "Deshacer" of the last toast (the product's undo is restoring a deletion).
+// G + letter goes to a screen (or a section of Materiales: the target is an address, query included), ⌘/Ctrl+Z runs the "Deshacer" of the last toast (the product's undo is restoring a deletion).
 import { useEffect } from 'react';
+import { materialsHref } from '../lib/materials';
 import { es } from '../i18n/es';
+import { t } from '../i18n/t';
 import { go } from '../lib/nav';
 import { CommandPalette, openPalette, openShortcuts, usePalette } from './CommandPalette';
 import { Dialog } from './Dialog';
 import { useToast } from './Toast';
 
 const L = es.screens.shortcuts;
+const section = (tab: keyof typeof es.screens.materials.tabs): [string, string] => [materialsHref(tab), t('screens.materials.shortcut', { section: es.screens.materials.tabs[tab] })];
+/** The letter after G → [address, name in the list]. The letters of before are kept; Filamentos, Insumos and Compras now open their section of Materiales. */
 export const GOTO: Record<string, [string, string]> = {
-  i: ['/inicio', es.nav.home], p: ['/productos', es.nav.products], v: ['/ventas', es.nav.sales], d: ['/pedidos', es.nav.orders], f: ['/filamentos', es.nav.filaments],
-  n: ['/insumos', es.nav.supplies], e: ['/existencias', es.nav.stock], c: ['/clientes', es.nav.customers], g: ['/gastos', es.nav.expenses], r: ['/reportes', es.nav.reports],
-  o: ['/compras', es.nav.purchases], a: ['/ajustes', es.nav.settings],
+  i: ['/inicio', es.nav.home], p: ['/productos', es.nav.products], v: ['/ventas', es.nav.sales], d: ['/pedidos', es.nav.orders], f: section('filamentos'),
+  n: section('insumos'), e: ['/existencias', es.nav.stock], c: ['/clientes', es.nav.customers], g: ['/gastos', es.nav.expenses], r: ['/reportes', es.nav.reports],
+  o: section('comprar'), a: ['/ajustes', es.nav.settings],
 };
 
 const inField = (t: EventTarget | null) => t instanceof Element && t.matches('input, textarea, select, [contenteditable], [contenteditable] *');

@@ -631,10 +631,7 @@ Textos nuevos de pantalla de la fase C (`es.ts › screens.builder.batch`, `scre
 | `remove` | Quitar insumo |
 | `includes` | Incluye insumos del pedido: {amount} |
 | `invalid` | Revisar la cantidad del insumo: debe ser mayor que cero. |
-| `title` | Insumos |
 | `summary` | {count} {count\|insumo\|insumos} · Valor en inventario: {value} · Por reponer: {low}. |
-| `subEmpty` | Lo que se gasta al producir y se cuenta por unidad: argollas, cajas, imanes, cola. |
-| `sub` | {count} {count\|insumo\|insumos} · lo que se gasta al producir y se cuenta por unidad · Valor en inventario: {value} |
 | `filterAria` | Filtrar por estado |
 | `all` | Todos |
 | `noMatch` | No hay insumos con ese estado. |
@@ -789,6 +786,22 @@ Viven en `es.ts › screens.corrections` (`recalc`, `split` y las llaves `kindRe
 - **Cuando ya cuadra** (`recalcular-cuadra.html`): título «Recalcular lo gastado», aviso «Todo cuadra.» (negrita) + «Lo que gastaron los pedidos ya hechos coincide con la receta de hoy. No hay nada que recalcular.» y «Cerrar».
 - **Dividir · 3 Revisar** (`dividir-3.html`): casilla «Corregir también el costo de esos pedidos» («Usa el costo de hoy de cada parte. Apagado, el costo y la ganancia de los pedidos no cambian.»), apagada por omisión. Apagada: «El costo y la ganancia de los pedidos {#5 y #7} no cambian. Solo cambian las existencias.» (el título de la sección es siempre «Solo existencias, o también costo»). Si las partes no suman lo que decía el sistema: «El sistema decía {a} {unidad}; en realidad quedan {b}. Si no coincide con lo que tienes, se ajusta después con «Ajustar existencias».» Encendida: la tabla de costo y ganancia de antes y después.
 - **Ajustes › Correcciones:** «Recalcular lo gastado» con «{insumos} · {n} pedidos[ desde el {fecha}] · existencias {−50, −70 y −70}» y «Sin efecto en la ganancia»; dividir sin la casilla también dice «Sin efecto en la ganancia».
+
+## 9.11 Textos de la ronda 9 · Materiales (`mejoras/ronda-9.md §2.2 y §5`, fase B)
+
+Filamentos, Insumos y Compras son **secciones de una sola pantalla**, Materiales, con un solo encabezado. Viven en `es.ts › nav.materials` y `screens.materials`.
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `nav.materials` | Materiales | Menú (Taller), título de la barra superior en tableta y celular; la insignia gris es la de Compras de antes (`nav.purchasesCount`: «{count} artículo(s) por comprar», solo para lectores de pantalla) |
+| `screens.materials.title` | Materiales | Encabezado de la pantalla |
+| `screens.materials.sub` | Filamentos, insumos y lo que hay que comprar | Línea bajo el título (fija; no cambia con la sección) |
+| `screens.materials.tabsAria` | Secciones de Materiales | Nombre del grupo del switch (el gris de siempre, `.seg`) |
+| `screens.materials.tabs.filamentos` · `.insumos` · `.comprar` | Filamentos · Insumos · Por comprar | Las tres opciones del switch, cada una con su número (filamentos, insumos y artículos por comprar) |
+| `screens.materials.shortcut` | Materiales · {section} | Lista de atajos (`?`): `g f` Materiales · Filamentos, `g n` Materiales · Insumos, `g o` Materiales · Por comprar |
+
+- **Búsqueda (⌘K):** además de «Materiales», las tres secciones se encuentran por su nombre («Filamentos», «Insumos», «Por comprar», con «Materiales» como segunda línea).
+- **Se quitan** (el encabezado ya no es el de cada sección): `nav.filaments`, `nav.supplies`, `nav.purchases`, `screens.filaments.title` y `.sub`, `screens.supplies.title`, `.sub` y `.subEmpty`, `screens.purchases.title` y `.sub`. Los botones de cada sección («Agregar rollo»; «Recalcular lo gastado», «Dividir un insumo», «Nuevo insumo»; «Nuevo proveedor») y todos los demás textos de sus pantallas no cambian.
 
 ## 9.3 Vocabulario de la ronda 3 (`mejoras/ronda-3.md §5`)
 

@@ -6,8 +6,8 @@ import { api } from '../../lib/api';
 export const filamentKeys = { all: ['filaments'] as const, list: () => ['filaments', 'list'] as const, detail: (id: string) => ['filaments', 'detail', id] as const };
 
 /** Filaments are a small catalog that feeds selectors: loaded whole (docs/15 §3.1). */
-export function useFilaments() {
-  return useQuery({ queryKey: filamentKeys.list(), queryFn: async ({ signal }) => (await api.filaments.list({ pageSize: 200 }, signal)).data });
+export function useFilaments(enabled = true) {
+  return useQuery({ queryKey: filamentKeys.list(), queryFn: async ({ signal }) => (await api.filaments.list({ pageSize: 200 }, signal)).data, enabled });
 }
 
 export function useFilament(id: string | null) {
