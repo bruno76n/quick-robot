@@ -46,7 +46,9 @@ export interface OrderDetail {
 }
 
 const enc = encodeURIComponent;
+export interface DeletedOrder { id: string; number: number; customer: string; status: OrderStatus; itemsText: string; totalCents: number; deletedAt: string }
 export const ordersApi = {
+  deleted: () => request<{ items: DeletedOrder[] }>('GET', '/orders/deleted'),
   list: (p: { view?: 'board' | 'list' | 'calendar'; month?: string; status?: string; pageSize?: number }) => request<Page<OrderListItem>>('GET', `/orders${qs({ ...p, pageSize: p.pageSize ?? 200 })}`),
   get: (id: string) => request<OrderDetail>('GET', `/orders/${enc(id)}`),
   accept: (id: string) => request<OrderDetail>('POST', `/orders/${enc(id)}/accept`),

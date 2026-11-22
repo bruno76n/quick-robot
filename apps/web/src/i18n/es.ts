@@ -300,7 +300,7 @@ export const es = {
     },
     // Ronda 7 · cotizaciones (reference/ronda-7/cotizaciones.html, cotizacion.html, cotizacion-aceptar.html).
     quotes: {
-      title: 'Cotizaciones', sub: 'Precios para dar a un cliente, sin crear un pedido', tabsAria: 'Pedidos o cotizaciones', tabOrders: 'Pedidos', tabQuotes: 'Cotizaciones', newQuote: 'Nueva cotización',
+      title: 'Cotizaciones', sub: 'Precios para dar a un cliente, sin crear un pedido', tabsAria: 'Pedidos, cotizaciones o eliminados', tabOrders: 'Pedidos', tabQuotes: 'Cotizaciones', tabDeleted: 'Eliminados', newQuote: 'Nueva cotización',
       filterAria: 'Filtrar cotizaciones', fAll: 'Todas', fDraft: 'Borrador', fSent: 'Enviadas', fAccepted: 'Aceptadas', fLost: 'No aceptadas',
       colFolio: 'Folio', colCustomer: 'Cliente', colTotal: 'Total', colProfit: 'Ganancia', colValid: 'Vigencia', colState: 'Estado',
       noCustomer: 'Sin cliente', validUntil: 'hasta {date}', expiredOn: 'venció {date}', orderRef: 'Pedido #{folio}', itemsMore: '+{count} más',
@@ -443,6 +443,10 @@ export const es = {
     },
     orders: {
       title: 'Pedidos', newOrder: 'Nuevo pedido',
+      deleted: {
+        title: 'Pedidos eliminados', sub: 'Un pedido eliminado se puede restaurar: vuelve a Pedidos con sus pagos y su filamento ya descontado.', colOrder: 'Pedido', colCustomer: 'Cliente', colState: 'Estado', colTotal: 'Total', colDeleted: 'Eliminado', restore: 'Restaurar',
+        restoreAria: 'Restaurar el pedido #{folio}', empty: 'No hay pedidos eliminados.', deletedOn: '{date}', noCustomer: 'Sin cliente',
+      },
       inProgress: '{count} en curso', kpisAria: 'Resumen de los pedidos en curso',
       kInProgress: 'En curso', kTotal: 'Total', kOwed: 'Por cobrar', kDue7: 'Entregas en 7 días', kProfit: 'Ganancia estimada',
       empty: 'No hay pedidos registrados. Un pedido calcula costo, material, tiempo y ganancia.', emptyButton: 'Crear el primer pedido',

@@ -183,6 +183,27 @@ describe('orders (docs/12 §7, cases 7.1 and 7.2)', () => {
     await call('POST', `/orders/${o.id}/restore`);
     expect(await queued()).toBe(1);
   });
+  it('GET /orders/deleted lists deleted orders newest first; restoring takes one off the list and keeps its filament deduction', async () => {
+    const id = await newPiece();
+    const first_ = (await call('POST', '/orders', order([piece(id, 1)], { accepted: true }))).data;
+    const second = (await call('POST', '/orders', order([piece(id, 2)]))).data;
+    const filamentLeft = async (): Promise<number> => (await call('GET', '/filaments')).data.items.find((f: J) => f.id === s.a.filament['PLA Negro']).remainingGrams;
+    const untouched = await filamentLeft();
+    await call('POST', `/orders/${first_.id}/start-production`, { assignments: [{ lineItemId: first_.items[0].id, printerId: first(s.a.printer) }], deductFilament: true });
+    const spent = await filamentLeft();
+    expect(spent).toBeLessThan(untouched);
+    await call('DELETE', `/orders/${first_.id}`);
+    await call('DELETE', `/orders/${second.id}`);
+    const listed = (await call('GET', '/orders/deleted')).data.items as J[];
+    expect(listed.map((o) => o.id)).toEqual([second.id, first_.id]);
+    expect(listed[1]).toMatchObject({ number: first_.number, status: 'in_production', totalCents: 7200, customer: expect.any(String), itemsText: expect.any(String), deletedAt: expect.any(String) });
+    expect((await call('GET', '/orders')).data.items.map((o: J) => o.id)).not.toContain(first_.id);
+    expect(await filamentLeft()).toBe(spent);
+    await call('POST', `/orders/${first_.id}/restore`);
+    expect(((await call('GET', '/orders/deleted')).data.items as J[]).map((o) => o.id)).toEqual([second.id]);
+    expect((await call('GET', `/orders/${first_.id}`)).data).toMatchObject({ status: 'in_production', filamentDeducted: true });
+    expect(await filamentLeft()).toBe(spent);
+  });
   it('NO_PRINTERS when the workspace has none', async () => {
     const id = await newPiece();
     const o = (await call('POST', '/orders', order([piece(id, 1)], { accepted: true }))).data;

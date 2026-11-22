@@ -244,6 +244,7 @@ Los que traen **Deshacer** (`undo: true`) llaman a `restore<Entidad>` (`12`). En
 | `order.delivered` | Pedido #{folio} entregado. La venta se registró sola. | |
 | `order.cancelled` | Pedido #{folio} cancelado. |  |
 | `order.deleted` | Pedido #{folio} eliminado. | ✓ |
+| `order.restored` | Pedido #{folio} restaurado. | |
 | `order.paymentRecorded` | Pago registrado | |
 | `order.paymentRemoved` | Pago de {amount} quitado. Saldo del pedido: {balance}. | |
 | `order.printersUpdated` | Impresoras actualizadas | |

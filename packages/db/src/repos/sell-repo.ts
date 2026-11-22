@@ -99,6 +99,11 @@ export async function listOrders(ex: Executor, ctx: Ctx, f: OrderFilter & { limi
   return q;
 }
 
+/** Deleted orders of the workspace, the most recently deleted first (the «Eliminados» view). */
+export async function listDeletedOrders(ex: Executor, ctx: Ctx, limit = 100): Promise<OrderRow[]> {
+  return ex.select().from(order).where(and(inWorkspace(order.workspaceId, ctx), isNotNull(order.deletedAt))).orderBy(desc(order.deletedAt), desc(order.number)).limit(limit);
+}
+
 export async function countOrders(ex: Executor, ctx: Ctx, f: OrderFilter = {}) {
   const [r] = await ex.select({ n: count() }).from(order).where(and(inWorkspace(order.workspaceId, ctx), isNull(order.deletedAt), f.statuses ? inArray(order.status, [...f.statuses]) : undefined, f.customerId ? eq(order.customerId, f.customerId) : undefined));
   return r?.n ?? 0;

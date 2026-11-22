@@ -566,3 +566,9 @@ Al entregar `reference/ronda-3/` la persona pidió adoptar el diseño nuevo **co
 
 ## 2026-11-19 · Mac · Actualización de la app de escritorio a 0.6.0
 - Rondas 5 y 6 en `main`; cascarón 0.5.0 → **0.6.0** (convención: cada actualización de la Mac lleva versión nueva). Resultado: `apps/desktop/out/Quick Robot-0.6.0-arm64.dmg` (124 MB, sin firmar, arm64); el 0.5.0 queda como punto de regreso. Al abrirla corren las migraciones 0009 y 0010 sobre los datos reales: sacar antes la copia de seguridad.
+
+## 2026-11-21 · Vista «Pedidos eliminados»
+- Se borró un pedido por error y el aviso «Deshacer» ya había desaparecido; la ruta `restoreOrder` existía pero la interfaz no tenía por dónde llegar a ella. Se agrega `GET /orders/deleted` y la pestaña «Eliminados» en Pedidos, con «Restaurar» (reutiliza `restoreOrder`, sin reglas nuevas).
+- **Borrar un pedido no regresa el filamento y es correcto:** el borrado es suave, los movimientos de filamento y las impresiones quedan, y el pedido restaurado los conserva (`filamentDeducted`, `runsLogged`). Lo prueba `sell.test.ts` comparando los gramos antes y después de borrar y restaurar. Nada de dinero ni inventario cambia.
+- Solo pedidos: las cotizaciones borradas no se listan (su «Deshacer» sigue siendo el único camino). *Para revisión:* si se quiere lo mismo para cotizaciones, ventas o clientes, es una vista parecida.
+- Tope de 100 pedidos en la lista, sin paginar; con más se necesitaría paginación.
