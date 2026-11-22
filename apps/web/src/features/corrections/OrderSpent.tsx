@@ -11,9 +11,10 @@ import { cents, date, number1 } from '../../lib/format';
 import type { OrderDetail } from '../orders/api';
 import { useCorrections } from './api';
 import { ConsumptionDialog } from './ConsumptionDialog';
+import { materialsHref } from '../../lib/materials';
 import { go } from '../../lib/nav';
 import { reasonText, revisionOf } from './helpers';
-import { isCorrectableItem } from './rules';
+import { isCorrectableItem, isCorrectableOrder } from './rules';
 
 const L = es.screens.corrections.order;
 
@@ -40,7 +41,7 @@ export function SpentPanel({ o }: { o: OrderDetail }) {
   const [open, setOpen] = useState<string | null>(null);
   const list = useCorrections().data;
   const items = o.items.filter(isCorrectableItem);
-  if (o.status === 'cancelled' || !items.length) return null;
+  if (!isCorrectableOrder(o)) return null;
   const revision = items.some((i) => i.costRevised) ? revisionOf(list, { orderId: o.id }) : undefined;
   const spent = items.some((i) => i.spentSupplies.length > 0);
   return (
@@ -56,7 +57,7 @@ export function SpentPanel({ o }: { o: OrderDetail }) {
       {spent && !o.runsLogged && o.status !== 'delivered' ? <p className="hint">{L.recipeNote}</p> : null}
       {revision ? (
         <p className="meta hint" data-testid="spent-revision">{t(`screens.corrections.order.revisedBy.${revision.kind}`, { date: date(revision.createdAt.slice(0, 10)) })}{' '}
-          <button type="button" className="lnk" onClick={() => go('/ajustes')}>{L.seeCorrection}</button></p>
+          <button type="button" className="lnk" onClick={() => go(materialsHref('insumos', { cuadrar: 'historial' }))}>{L.seeCorrection}</button></p>
       ) : null}
       {open ? <ConsumptionDialog o={o} itemId={open} onClose={() => setOpen(null)} /> : null}
     </Panel>

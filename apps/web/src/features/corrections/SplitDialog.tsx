@@ -16,7 +16,9 @@ import { useWrite } from '../../lib/mutate';
 import { keys, useSupplies } from '../../lib/queries';
 import { Table, Td, Th } from '../../components/Table';
 import { CORRECTION_TOUCHES, correctionsApi } from './api';
+import { CheckRow, OrderCards, Section } from './ByOrder';
 import { buildConsumption, defaultFill, partsValid, partTotal, quantityOk, resizeFill, sumMessage, sumState, type PartDraft } from './helpers';
+import { PickDialog } from './PickDialog';
 import './corrections.css';
 
 const L = es.screens.corrections.split;
@@ -28,19 +30,14 @@ export function SplitDialog({ supplyId, onClose }: { supplyId: string; onClose: 
   return <SplitSteps pv={data} onClose={onClose} />;
 }
 
-/** Page-level «Dividir un insumo»: picks the supply first (the one open in the drawer comes selected). */
+/** «Un paquete traía piezas distintas» (Cuadrar): picks the supply first (the one open in the drawer comes selected). */
 export function SplitPicker({ initialId, onClose }: { initialId: string | null; onClose: () => void }) {
   const items = (useSupplies().data?.items ?? []).filter((s) => s.usedIn === 'piece');
-  const [id, setId] = useState(initialId ?? '');
   const [chosen, setChosen] = useState<string | null>(null);
   if (chosen) return <SplitDialog supplyId={chosen} onClose={onClose} />;
   return (
-    <Dialog open title={L.title} onClose={onClose} submitLabel={L.next} submitDisabled={!id} onSubmit={() => { if (id) setChosen(id); }}>
-      {items.length ? (
-        <Field label={L.pickLabel}><select name="insumo" value={id} onChange={(e) => setId(e.target.value)}><option value="">{L.pickChoose}</option>{items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
-      ) : <p className="meta">{L.pickNone}</p>}
-      <p className="meta">{L.help}</p>
-    </Dialog>
+    <PickDialog title={L.title} label={L.pickLabel} placeholder={L.pickChoose} name="insumo" options={items.map((s) => ({ value: s.id, label: s.name }))} none={L.pickNone} help={L.help}
+      initial={initialId} onClose={onClose} onPick={setChosen} />
   );
 }
 
@@ -120,11 +117,11 @@ function SplitSteps({ pv, onClose }: { pv: SplitPreview; onClose: () => void }) 
       ) : step === 2 ? (
         <>
           <p className="meta">{pv.items.length ? t('screens.corrections.split.spentLead', { name: pv.name }) : L.spentNone}</p>
-          <ul className="gas">
-            {pv.items.map((i) => (
-              <li className="ga" key={i.lineItemId} data-testid="split-item">
-                <div className="ga-h"><b>{t('screens.corrections.split.orderLine', { n: i.number, name: i.name })}</b>
-                  <span className="meta">{i.on ? t('screens.corrections.split.itemMetaOn', { qty: i.qty, status: es.status.order[i.status as keyof typeof es.status.order], date: date(i.on) }) : t('screens.corrections.split.itemMeta', { qty: i.qty, status: es.status.order[i.status as keyof typeof es.status.order] })}</span></div>
+          <OrderCards cards={pv.items.map((i) => ({
+            key: i.lineItemId, testId: 'split-item', title: t('screens.corrections.split.orderLine', { n: i.number, name: i.name }),
+            meta: i.on ? t('screens.corrections.split.itemMetaOn', { qty: i.qty, status: es.status.order[i.status as keyof typeof es.status.order], date: date(i.on) }) : t('screens.corrections.split.itemMeta', { qty: i.qty, status: es.status.order[i.status as keyof typeof es.status.order] }),
+            children: (
+              <>
                 <p className="meta">{t('screens.corrections.split.tookLine', { qty: number1(i.taken), name: pv.name })}</p>
                 <div className="f3">
                   {parts.map((p, n) => (
@@ -134,9 +131,9 @@ function SplitSteps({ pv, onClose }: { pv: SplitPreview; onClose: () => void }) 
                     </Field>
                   ))}
                 </div>
-              </li>
-            ))}
-          </ul>
+              </>
+            ),
+          }))} />
           <p className="meta">{pv.others.length ? t('screens.corrections.split.othersSome', { count: pv.others.length }) : L.othersNone}</p>
         </>
       ) : effect ? <Review pv={pv} effect={effect} correctCost={correctCost} busy={review.isPending} onToggle={(v) => { setCorrectCost(v); review.mutate(v); }} /> : null}
@@ -151,8 +148,7 @@ function Review({ pv, effect, correctCost, busy, onToggle }: { pv: SplitPreview;
   const stockAfter = effect.stock.filter((s) => s.supplyId !== archivedId).reduce((a, s) => a + s.after, 0);
   return (
     <>
-      <div className="fsec">
-        <div className="fsec-h"><b>{L.stockTitle}</b><span className="meta">{L.stockSub}</span></div>
+      <Section title={L.stockTitle} sub={L.stockSub}>
         <Table small head={<><Th><span className="sr">{es.screens.supplies.colSupply}</span></Th><Th r>{L.colBefore}</Th><Th r>{L.colAfter}</Th></>}>
           {effect.stock.map((s) => (
             <tr key={s.supplyId}>
@@ -163,11 +159,10 @@ function Review({ pv, effect, correctCost, busy, onToggle }: { pv: SplitPreview;
           ))}
         </Table>
         {Math.round((stockAfter - archivedBefore) * 100) !== 0 ? <p className="meta" data-testid="split-real-stock">{t('screens.corrections.split.realStock', { before: number1(archivedBefore), unit: pv.unit, after: number1(stockAfter) })}</p> : null}
-      </div>
-      <div className="fsec">
-        <div className="fsec-h"><b>{L.ordersTitle}</b><span className="meta">{L.ordersSub}</span></div>
+      </Section>
+      <Section title={L.ordersTitle} sub={L.ordersSub}>
         {pv.items.length ? (
-          <label className="chk sp-cost"><input type="checkbox" name="corregir-costo" checked={correctCost} disabled={busy} onChange={(e) => onToggle(e.target.checked)} data-testid="split-correct-cost" /><span>{L.correctCost}</span><small>{L.correctCostHint}</small></label>
+          <CheckRow className="chk sp-cost" name="corregir-costo" checked={correctCost} disabled={busy} onChange={(e) => onToggle(e.target.checked)} data-testid="split-correct-cost"><span>{L.correctCost}</span><small>{L.correctCostHint}</small></CheckRow>
         ) : null}
         {pv.items.length && !correctCost ? (
           <p className="msg ok" data-testid="split-cost-unchanged"><span>{t('screens.corrections.split.costUnchanged', { orders: [...new Set(pv.items.map((i) => i.number))].sort((a, b) => a - b).map((n) => `#${n}`) })}</span></p>
@@ -187,7 +182,7 @@ function Review({ pv, effect, correctCost, busy, onToggle }: { pv: SplitPreview;
           </Table>
         ) : <p className="meta">{L.noOrders}</p>}
         {correctCost ? <p className="meta">{L.profitNote}</p> : null}
-      </div>
+      </Section>
       <p className="msg warn"><span>{L.together}</span></p>
     </>
   );

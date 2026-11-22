@@ -1,5 +1,5 @@
 // Accessibility (ronda-3 §8): axe finds no serious or critical violation on the 16 screens, the filament and spool drawers,
-// the order page and the most used dialogs (ronda 4: the spool menu, Terminar rollo, splitting a print, Poner en producción), at desktop and phone width (WCAG 2.1 A and AA rules).
+// the order page and the most used dialogs (ronda 4: the spool menu, Terminar rollo, splitting a print, Poner en producción; ronda 9: the Cuadrar menu and its dialogs), at desktop and phone width (WCAG 2.1 A and AA rules).
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
@@ -68,6 +68,17 @@ for (const width of [1440, 390]) {
     await page.getByRole('button', { name: 'Agregar rollo' }).first().click();
     await expect(page.locator('dialog[open]')).toBeVisible();
     found.push(...await violations(page, 'Agregar rollo'));
+    // Ronda 9 · C: «Cuadrar ▾» open, the question of «Corregir un pedido» and the history of corrections.
+    await open(page, '/materiales?tab=insumos');
+    await page.getByRole('button', { name: 'Cuadrar' }).click();
+    await expect(page.getByRole('menu', { name: 'Cuadrar' })).toBeVisible();
+    found.push(...await violations(page, 'Cuadrar menu'));
+    await page.getByRole('menuitem', { name: /^Corregir un pedido/ }).click();
+    await expect(page.locator('dialog[open]')).toBeVisible();
+    found.push(...await violations(page, 'Corregir un pedido'));
+    await open(page, '/materiales?tab=insumos&cuadrar=historial');
+    await expect(page.locator('dialog[open]')).toBeVisible();
+    found.push(...await violations(page, 'Historial de correcciones'));
     await open(page, '/produccion');
     await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
     await expect(page.locator('dialog[open]')).toBeVisible();

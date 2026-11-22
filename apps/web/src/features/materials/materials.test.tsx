@@ -54,6 +54,22 @@ describe('the addresses of Materiales', () => {
     expect([...TABS]).toEqual(['filamentos', 'insumos', 'comprar']);
   });
 
+  it('`cuadrar=historial` (ronda-9 §2.3) is a parameter of Insumos only: it opens the history of corrections on arrival', () => {
+    expect(materialsHref('insumos', { cuadrar: 'historial' })).toBe('/materiales?tab=insumos&cuadrar=historial');
+    expect(materialsHref('insumos', { i: S, cuadrar: 'historial' })).toBe(`/materiales?tab=insumos&i=${S}&cuadrar=historial`);
+    expect(materialsHref('filamentos', { cuadrar: 'historial' })).toBe('/materiales?tab=filamentos');
+    expect(materialsHref('comprar', { cuadrar: 'historial' })).toBe('/materiales?tab=comprar');
+    expect(materialsSearch('insumos', { cuadrar: 'historial' })).toEqual({ cuadrar: 'historial' });
+    expect(materialsSearch('insumos', { i: S, compra: '1', cuadrar: 'historial' })).toEqual({ i: S, compra: '1', cuadrar: 'historial' });
+    // Any other value is dropped, like the rest.
+    expect(materialsSearch('insumos', { cuadrar: 'otro' })).toEqual({});
+    expect(materialsSearch('insumos', { cuadrar: '1' })).toEqual({});
+    expect(materialsSearch('filamentos', { cuadrar: 'historial' })).toEqual({});
+    expect(validateMaterialsSearch({ tab: 'insumos', cuadrar: 'historial' })).toEqual({ tab: 'insumos', cuadrar: 'historial' });
+    expect(validateMaterialsSearch({ tab: 'insumos', cuadrar: 'borrar' })).toEqual({ tab: 'insumos' });
+    expect(validateMaterialsSearch({ tab: 'comprar', cuadrar: 'historial' })).toEqual({ tab: 'comprar' });
+  });
+
   it('/materiales: a bad or missing `tab` is dropped (Filamentos opens) and only that section\'s parameters stay', () => {
     expect(validateMaterialsSearch({})).toEqual({});
     expect(validateMaterialsSearch({ tab: 'insumos', i: S, compra: '1', f: F })).toEqual({ tab: 'insumos', i: S, compra: '1' });
@@ -82,9 +98,22 @@ describe('the old routes redirect with their parameters (through the real router
     ['/filamentos?f=zzz&a=nope', '/materiales?tab=filamentos'],
     [`/insumos?compra=1&i=${F}&otro=1`, `/materiales?tab=insumos&i=${F}&compra=1`],
     ['/compras?f=1', '/materiales?tab=comprar'],
+    // Ronda 9 · phase C: Correcciones left Ajustes; its old address lands on the history in Materiales › Insumos.
+    ['/ajustes#set-corrections', '/materiales?tab=insumos&cuadrar=historial'],
+    [`/insumos?i=${S}&cuadrar=historial`, `/materiales?tab=insumos&i=${S}&cuadrar=historial`],
   ])('%s → %s', async (from, to) => {
     stub();
     expect(await landing(from)).toBe(to);
+  });
+});
+
+describe('Ajustes after Correcciones left (ronda-9 §2.3)', () => {
+  it('only the old address of Correcciones redirects; Ajustes and its other sections stay where they are', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({ data: {} }), { status: 200, headers: { 'content-type': 'application/json' } }))));
+    for (const href of ['/ajustes', '/ajustes#set-backup', '/ajustes#set-costs']) {
+      await act(async () => { await router.navigate({ href }); });
+      expect(router.state.location.pathname, href).toBe('/ajustes');
+    }
   });
 });
 

@@ -21,8 +21,10 @@ import { date, listOf, money, number1 } from '../../lib/format';
 import { keys, useSupplies } from '../../lib/queries';
 import { useRecalcPreview } from '../corrections/api';
 import { recalcOrderCount } from '../corrections/helpers';
-import { RecalcDialog } from '../corrections/RecalcDialog';
-import { SplitDialog, SplitPicker } from '../corrections/SplitDialog';
+import { CorrectionsDialog } from '../corrections/CorrectionsList';
+import { CuadrarFlowDialog, type CuadrarDialogFlow } from '../corrections/CuadrarFlows';
+import { CuadrarMenu, type CuadrarFlow } from '../corrections/CuadrarMenu';
+import { SplitDialog } from '../corrections/SplitDialog';
 import { AdjustDialog, PurchaseDialog, SupplyDialog, UseDialog } from './SupplyDialogs';
 import '../filament/filament.css';
 import './supplies.css';
@@ -34,16 +36,19 @@ type Filter = 'all' | SupplyListItem['usedIn'] | SupplyListItem['status'];
 const FILTERS: Filter[] = ['all', 'piece', 'order', 'ok', 'low', 'out'];
 const matches = (i: SupplyListItem, k: Filter) => k === 'all' || i.usedIn === k || i.status === k;
 const filterLabel = (k: Filter) => (k === 'all' ? L.all : k === 'piece' ? L.usedInPiece : k === 'order' ? L.usedInOrder : es.status.supply[k]);
-type Dlg = { kind: 'new' } | { kind: 'recalc' } | { kind: 'split'; id: string | null } | { kind: 'edit' | 'purchase' | 'use' | 'adjust'; supply: SupplyDetail } | null;
+type Dlg = { kind: 'new' } | { kind: 'cuadrar'; flow: CuadrarDialogFlow } | { kind: 'split'; id: string } | { kind: 'edit' | 'purchase' | 'use' | 'adjust'; supply: SupplyDetail } | null;
 
 export function SuppliesPage({ head }: { head: SectionHead }) {
   const { data } = useSupplies();
-  const search = useSearch({ strict: false }) as { i?: string; compra?: string };
+  const search = useSearch({ strict: false }) as { i?: string; compra?: string; cuadrar?: string };
   const [filter, setFilter] = useState<Filter>('all');
   const [dlg, setDlg] = useState<Dlg>(null);
   const [recalced, setRecalced] = useState(false);
   const recalc = useRecalcPreview('', Boolean(data?.items.length)).data;
   const select = (id: string | null) => go(materialsHref('insumos', id ? { i: id } : {}), true);
+  // «Historial de correcciones» is the address `?cuadrar=historial` (the old Ajustes › Correcciones lands here): open on arrival, closed by dropping it.
+  const history = (on: boolean) => go(materialsHref('insumos', { ...(search.i ? { i: search.i } : {}), ...(on ? { cuadrar: 'historial' } : {}) }), true);
+  const cuadrar = (flow: CuadrarFlow) => (flow === 'history' ? history(true) : setDlg({ kind: 'cuadrar', flow }));
   // `?i=<id>&compra=1` ("Registrar compra" of a line in Compras): the purchase opens over its drawer (ronda-2 §12, D9).
   const buying = search.compra === '1' && search.i ? search.i : null;
   const { data: toBuy } = useQuery({ queryKey: [...keys.supplies, 'detail', buying], queryFn: async () => (await api.supplies.get(buying!)).data, enabled: Boolean(buying) });
@@ -52,7 +57,7 @@ export function SuppliesPage({ head }: { head: SectionHead }) {
   const unitOf = (i: SupplyListItem) => i.unit || L.pza;
   return (
     <>
-      {head(<>{items.length ? <Button onClick={() => setDlg({ kind: 'recalc' })} data-testid="recalc-open">{es.screens.corrections.recalc.button}</Button> : null}{items.length ? <Button onClick={() => setDlg({ kind: 'split', id: search.i ?? null })} data-testid="split-open">{es.screens.corrections.split.button}</Button> : null}<Button variant="primary" icon="plus" onClick={() => setDlg({ kind: 'new' })}>{L.newSupply}</Button></>)}
+      {head(<>{items.length ? <CuadrarMenu mismatches={recalc?.supplies.length ?? 0} onPick={cuadrar} /> : null}<Button variant="primary" icon="plus" onClick={() => setDlg({ kind: 'new' })}>{L.newSupply}</Button></>)}
       {items.length ? (
         <div className="tags ins-f" role="group" aria-label={L.filterAria}>
           {FILTERS.map((k) => (
@@ -80,17 +85,18 @@ export function SuppliesPage({ head }: { head: SectionHead }) {
           </Table>
         </Panel>
       ) : null}
-      {recalc?.supplies.length ? <RecalcNotice supplies={recalc.supplies} onOpen={() => setDlg({ kind: 'recalc' })} /> : recalced && items.length ? (
+      {recalc?.supplies.length ? <RecalcNotice supplies={recalc.supplies} onOpen={() => setDlg({ kind: 'cuadrar', flow: 'recalc' })} /> : recalced && items.length ? (
         <p className="msg ok rc-done" data-testid="recalc-done-note"><span><b>{es.screens.corrections.recalc.doneTitle}</b> {es.screens.corrections.recalc.doneNotice}{' '}
-          <button type="button" className="lnk" onClick={() => go('/ajustes')}>{es.screens.corrections.recalc.seeCorrection}</button></span>
+          <button type="button" className="lnk" onClick={() => history(true)}>{es.screens.corrections.recalc.seeCorrection}</button></span>
           <button type="button" className="link" onClick={() => setRecalced(false)}>{es.screens.corrections.recalc.dismiss}</button></p>
       ) : null}
       {items.length ? <p className="hint ins-foot">{L.footNote}</p> : null}
       {items.length ? <p className="hint ins-foot">{es.screens.corrections.split.help}</p> : null}
       <SupplyDrawer id={search.i ?? null} onClose={() => select(null)} open={(kind, supply) => setDlg({ kind, supply })} split={(sid) => setDlg({ kind: 'split', id: sid })} />
       {dlg?.kind === 'new' || dlg?.kind === 'edit' ? <SupplyDialog supply={dlg.kind === 'edit' ? dlg.supply : null} onClose={() => setDlg(null)} onSaved={(id) => { setDlg(null); select(id); }} onDeleted={() => { setDlg(null); select(null); }} /> : null}
-      {dlg?.kind === 'split' ? (dlg.id ? <SplitDialog supplyId={dlg.id} onClose={() => setDlg(null)} /> : <SplitPicker initialId={null} onClose={() => setDlg(null)} />) : null}
-      {dlg?.kind === 'recalc' ? <RecalcDialog onClose={() => setDlg(null)} onApplied={() => { setDlg(null); setRecalced(true); }} /> : null}
+      {dlg?.kind === 'split' ? <SplitDialog supplyId={dlg.id} onClose={() => setDlg(null)} /> : null}
+      {dlg?.kind === 'cuadrar' ? <CuadrarFlowDialog flow={dlg.flow} supplyId={search.i ?? null} onClose={() => setDlg(null)} onRecalcApplied={() => { setDlg(null); setRecalced(true); }} /> : null}
+      {search.cuadrar === 'historial' ? <CorrectionsDialog onClose={() => history(false)} /> : null}
       {dlg?.kind === 'purchase' ? <PurchaseDialog supply={dlg.supply} onClose={() => setDlg(null)} /> : null}
       {buying && toBuy && !dlg ? <PurchaseDialog key={buying} supply={toBuy} onClose={() => select(buying)} /> : null}
       {dlg?.kind === 'adjust' ? <AdjustDialog supply={dlg.supply} onClose={() => setDlg(null)} /> : null}

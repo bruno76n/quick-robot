@@ -1,6 +1,7 @@
-// Ajustes › Correcciones (ronda 7 §2.1, reference/ronda-7/correcciones.html): the history, the latest first, each with «Deshacer».
+// The history of corrections (ronda 7 §2.1, reference/ronda-7/correcciones.html), now «Historial de correcciones» of «Cuadrar» (ronda-9 §2.3):
+// the latest first, each with «Deshacer». It left Ajustes; the dialog opens from the menu and from `?cuadrar=historial`.
 import { Button } from '../../components/Button';
-import { Panel } from '../../components/Panel';
+import { Dialog } from '../../components/Dialog';
 import { Pill } from '../../components/Pill';
 import { Table, Td, Th } from '../../components/Table';
 import { es } from '../../i18n/es';
@@ -14,13 +15,13 @@ import './corrections.css';
 
 const L = es.screens.corrections;
 
-export function CorrectionsSection() {
+export function CorrectionsList() {
   const { data } = useCorrections();
   const undo = useWrite((id: string) => correctionsApi.undo(id), { touches: [...CORRECTION_TOUCHES], ok: () => L.undone });
   const items = data ?? [];
   return (
-    <Panel id="set-corrections" title={L.title}>
-      <p className="meta set-lead">{L.sub}</p>
+    <>
+      <p className="meta">{L.sub}</p>
       {items.length ? (
         <Table fit className="cor-t" head={<><Th>{L.colDate}</Th><Th>{L.colWhat}</Th><Th r hideSm>{L.colEffect}</Th><Th><span className="sr">{L.undo}</span></Th></>}>
           {items.map((c) => {
@@ -40,6 +41,15 @@ export function CorrectionsSection() {
         </Table>
       ) : <p className="meta">{L.empty}</p>}
       {items.length ? <p className="hint">{L.undoHint}</p> : null}
-    </Panel>
+    </>
+  );
+}
+
+/** «Historial de correcciones»: the list in a dialog with only «Cerrar». */
+export function CorrectionsDialog({ onClose }: { onClose: () => void }) {
+  return (
+    <Dialog open wide title={L.cuadrar.history.title} onClose={onClose} noCancel submitLabel={L.cuadrar.close} onSubmit={onClose}>
+      <CorrectionsList />
+    </Dialog>
   );
 }

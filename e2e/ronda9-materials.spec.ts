@@ -80,7 +80,7 @@ test('each section keeps the buttons of its old screen in the one header', async
   await expect(acts.getByRole('button')).toHaveText(['Agregar rollo']);
   await switchOf(page).getByRole('button', { name: /^Insumos/ }).click();
   await expect(page).toHaveURL(/\/materiales\?tab=insumos$/);
-  await expect(acts.getByRole('button')).toHaveText(['Recalcular lo gastado', 'Dividir un insumo', 'Nuevo insumo']);
+  await expect(acts.getByRole('button')).toHaveText(['Cuadrar ▾', 'Nuevo insumo']); // phase C: the two buttons of the head are entries of «Cuadrar ▾»
   await switchOf(page).getByRole('button', { name: /^Por comprar/ }).click();
   await expect(page).toHaveURL(/\/materiales\?tab=comprar$/);
   await expect(acts.getByRole('button')).toHaveText(['Nuevo proveedor']);

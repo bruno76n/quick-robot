@@ -1,4 +1,5 @@
-// Ronda 9 · phase 0: the DOORS. Where each form that this round moves or touches is opened today (phase B: Filamentos and Insumos are sections of Materiales).
+// Ronda 9 · phase 0: the DOORS. Where each form that this round moves or touches is opened today (phase B: Filamentos and Insumos are sections of Materiales;
+// phase C: the corrections are the entries of «Cuadrar ▾» in Insumos).
 // Phases B (Materiales), C (Cuadrar) and D (Producción, Registrar impresión) change only the function of the form they move;
 // the specs ronda9-bodies and ronda9-shots call these and nothing else knows where a form lives.
 import { expect, type Locator, type Page } from '@playwright/test';
@@ -22,38 +23,57 @@ export async function openBuySupply(page: Page, base: string, supplyName: string
   return dialog(page);
 }
 
-/** Materiales › Insumos › the supply's drawer › Ajustar existencias. */
+/** The five entries of «Cuadrar ▾», by the name they have in the menu. */
+export type CuadrarEntry = 'Contar lo que hay' | 'Los pedidos ya hechos gastaron otra cosa' | 'Un paquete traía piezas distintas' | 'Corregir un pedido' | 'Historial de correcciones';
+
+/** Materiales › Insumos › Cuadrar ▾ › `entry`. It waits for the screen to be up before touching the menu (a click before hydration is lost). */
+export async function openCuadrar(page: Page, base: string, entry: CuadrarEntry, path = '/materiales?tab=insumos'): Promise<Locator> {
+  await page.goto(`${base}${path}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Materiales' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cuadrar' }).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${entry}`) }).click();
+  return dialog(page);
+}
+
+/** The picker that asks for one thing first (an insumo, a pedido): chooses it by value and goes on with «Siguiente». */
+async function pickThenNext(dlg: Locator, name: 'insumo' | 'pedido', value: string) {
+  await dlg.locator(`select[name=${name}]`).selectOption(value);
+  await dlg.getByRole('button', { name: 'Siguiente' }).click();
+}
+
+/** Materiales › Insumos › Cuadrar ▾ › Contar lo que hay › the supply (by name) › «Ajustar existencias». */
 export async function openAdjustSupply(page: Page, base: string, supplyName: string): Promise<Locator> {
-  await page.goto(`${base}/materiales?tab=insumos`);
-  await page.getByTestId('supply-card').filter({ hasText: supplyName }).click();
-  await drawer(page).getByRole('button', { name: 'Ajustar existencias' }).click();
-  return dialog(page);
+  const dlg = await openCuadrar(page, base, 'Contar lo que hay');
+  await dlg.locator('select[name=insumo]').selectOption({ label: supplyName });
+  await dlg.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(dlg.getByRole('heading', { name: 'Ajustar existencias' })).toBeVisible();
+  return dlg;
 }
 
-/** Materiales › Insumos › Recalcular lo gastado. */
+/** Materiales › Insumos › Cuadrar ▾ › Los pedidos ya hechos gastaron otra cosa (Recalcular lo gastado). */
 export async function openRecalc(page: Page, base: string): Promise<Locator> {
-  await page.goto(`${base}/materiales?tab=insumos`);
-  await page.getByTestId('recalc-open').click();
-  return dialog(page);
+  return openCuadrar(page, base, 'Los pedidos ya hechos gastaron otra cosa');
 }
 
-/** Materiales › Insumos › the supply's drawer › Dividir un insumo. */
+/** Materiales › Insumos › Cuadrar ▾ › Un paquete traía piezas distintas › the supply › «Dividir un insumo» (step 1). */
 export async function openSplit(page: Page, base: string, supplyId: string): Promise<Locator> {
-  await page.goto(`${base}/materiales?tab=insumos&i=${supplyId}`);
-  await page.getByTestId('split-supply').click();
-  return dialog(page);
+  const dlg = await openCuadrar(page, base, 'Un paquete traía piezas distintas');
+  await pickThenNext(dlg, 'insumo', supplyId);
+  await expect(dlg.locator('input[name=parte-0]')).toBeVisible();
+  return dlg;
 }
 
-/** Pedido › Insumos gastados › Corregir lo gastado. */
+/** Cuadrar ▾ › Corregir un pedido › the order › «Corregir lo gastado» (also opens from the order: Pedido › Insumos gastados). */
 export async function openFixSpent(page: Page, base: string, orderId: string): Promise<Locator> {
-  await page.goto(`${base}/pedidos/pedido?id=${orderId}`);
-  await page.getByTestId('fix-spent').click();
-  return dialog(page);
+  const dlg = await openCuadrar(page, base, 'Corregir un pedido');
+  await pickThenNext(dlg, 'pedido', orderId);
+  await expect(dlg.getByRole('heading', { name: 'Corregir lo gastado' })).toBeVisible();
+  return dlg;
 }
 
-/** Ajustes › Correcciones: the history rows (each has «Deshacer»). */
+/** Cuadrar ▾ › Historial de correcciones: the history rows (each has «Deshacer»). */
 export async function openCorrections(page: Page, base: string): Promise<Locator> {
-  await page.goto(`${base}/ajustes`);
+  await openCuadrar(page, base, 'Historial de correcciones');
   const rows = page.getByTestId('correction-row');
   await expect(rows.first()).toBeVisible();
   return rows;

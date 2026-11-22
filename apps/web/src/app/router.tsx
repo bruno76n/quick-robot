@@ -31,10 +31,14 @@ const rootRoute = createRootRoute({ component: Root });
 const route = <P extends string>(path: P, component: () => React.ReactNode, validateSearch?: (s: Record<string, unknown>) => Record<string, string>) =>
   createRoute({ getParentRoute: () => rootRoute, path, component, ...(validateSearch ? { validateSearch } : {}) });
 
+/** Ajustes lost its «Correcciones» panel (ronda-9 §2.3): the old `/ajustes#set-corrections` lands on the history in Materiales › Insumos. */
+const settings = createRoute({ getParentRoute: () => rootRoute, path: '/ajustes', component: SettingsPage,
+  beforeLoad: ({ location }) => { if (location.hash.replace(/^#/, '') === 'set-corrections') throw redirect({ href: materialsHref('insumos', { cuadrar: 'historial' }) }); } });
+
 const BUILT: Record<string, AnyRoute> = {
   '/materiales': route('/materiales', MaterialsPage, validateMaterialsSearch),
   '/impresoras': route('/impresoras', PrintersPage),
-  '/ajustes': route('/ajustes', SettingsPage),
+  '/ajustes': settings,
   '/inicio': route('/inicio', HomePage),
   '/ventas': route('/ventas', SalesPage, (s) => ({ ...idSearch('v')(s), ...(typeof s.q === 'string' ? { q: s.q.slice(0, 120) } : {}), ...flag('abono')(s) })),
   '/pedidos': route('/pedidos', OrdersPage, (s) => ({ ...(['tablero', 'lista', 'calendario'].includes(String(s.vista)) ? { vista: String(s.vista) } : {}), ...(typeof s.mes === 'string' && /^\d{4}-\d{2}$/.test(s.mes) ? { mes: s.mes } : {}) })),

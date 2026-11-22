@@ -34,9 +34,10 @@ Para cada pantalla: qué muestra, qué botones tiene, qué hace cada uno (caso d
 | Dirección | Sección | Parámetros |
 |---|---|---|
 | `/materiales?tab=filamentos` (la de por omisión, también sin `tab`) | Filamentos | `f` = filamento (abre su cajón), `r` = rollo (abre su cajón), `a` = `pesar` o `movimientos` (con `r`) |
-| `/materiales?tab=insumos` | Insumos | `i` = insumo (abre su cajón), `compra=1` (con `i`: abre además «Registrar compra») |
+| `/materiales?tab=insumos` | Insumos | `i` = insumo (abre su cajón), `compra=1` (con `i`: abre además «Registrar compra»), `cuadrar=historial` (abre el diálogo «Historial de correcciones» de «Cuadrar»; cualquier otro valor se descarta; se puede combinar con `i`) |
 | `/materiales?tab=comprar` | Por comprar | — |
-| `/filamentos`, `/insumos`, `/compras` | redirigen a la sección de arriba | `?f`, `?r`, `?a` · `?i`, `?compra=1` |
+| `/filamentos`, `/insumos`, `/compras` | redirigen a la sección de arriba | `?f`, `?r`, `?a` · `?i`, `?compra=1`, `?cuadrar=historial` |
+| `/ajustes#set-corrections` (la de «Correcciones», que salió de Ajustes: ronda 9 · fase C) | redirige a `/materiales?tab=insumos&cuadrar=historial` | — |
 
 Los enlaces de Inicio, de «Registrar compra» (Por comprar), del pedido («Agregar rollo de …»), de Gastos («¿Es un insumo?») y de la búsqueda (⌘K) van directo a la dirección nueva. Pruebas: `e2e/ronda9-materials.spec.ts` y `features/materials/materials.test.tsx`.
 
@@ -214,7 +215,7 @@ Tras guardar un pedido nuevo se vuelve al Tablero.
 
 ## 7. Insumos
 
-**Ronda 9 · fase B:** es la sección **Insumos** de Materiales (`/materiales?tab=insumos`; `/insumos` redirige con `?i` y `?compra=1`). El encabezado es el de Materiales, con «Recalcular lo gastado», «Dividir un insumo» y «Nuevo insumo» a la derecha; la línea de cifras que traía el encabezado se quitó (el valor de cada insumo sigue en su cajón). El cajón entra cerrado (§1).
+**Ronda 9 · fase B:** es la sección **Insumos** de Materiales (`/materiales?tab=insumos`; `/insumos` redirige con `?i` y `?compra=1`). El encabezado es el de Materiales, con **«Cuadrar ▾»** y «Nuevo insumo» (el botón principal) a la derecha (ronda 9 · fase C; los botones «Recalcular lo gastado» y «Dividir un insumo» ya no están en el encabezado); la línea de cifras que traía el encabezado se quitó (el valor de cada insumo sigue en su cajón). El cajón entra cerrado (§1).
 
 **Muestra:** lista ancha con columna y filtro **Se usa en** (Piezas · Pedidos), existencia, mínimo, proveedor y estado; nota al pie «Renta, servicios, herramientas que duran y mantenimiento … van en Gastos.». Cajón con movimientos (los ajustes dicen su razón). En la pieza, el selector de insumos solo lista los de uso Piezas (ronda 5).
 | Botón | Caso de uso |
@@ -224,6 +225,18 @@ Tras guardar un pedido nuevo se vuelve al Tablero.
 | Registrar compra | `recordSupplyPurchase` |
 | Registrar uso / merma | `recordSupplyMovement` |
 | Ajustar existencias | `recordSupplyMovement` (`adjustment`, `mode: count`): «Cuántos hay ahora», la diferencia al escribir, **Razón** (obligatoria: se usó sin registrarlo en un pedido · conteo físico · se perdió o se dañó · otra) y nota; con diferencia 0 el botón queda deshabilitado (ronda 5) |
+
+**Cuadrar ▾ (ronda 9 · fase C, `mejoras/ronda-9.md §2.3`, maqueta `reference/ronda-9/materiales-insumos.html`).** Un botón que se abre en un menú (el de un rollo, `.rmenu`: clic abre y cierra, Esc cierra y devuelve el foco al botón sin cerrar el cajón de atrás, un clic fuera cierra, las flechas, Inicio y Fin mueven entre entradas, Tab sale; a 480 px o menos se abre alineado a la izquierda del botón). Cada entrada lleva su título en negrita y una línea de ayuda, en este orden; **nada de lo que hace cada corrección cambia** (`mejoras/ronda-7.md §2.1 a §2.6` y su ajuste): se juntan las puertas, no las reglas, y cada una manda la misma petición de antes.
+
+| Entrada | Lleva a | Caso de uso |
+|---|---|---|
+| Contar lo que hay | Pregunta qué insumo (lista de todos) y abre «Ajustar existencias» de ese insumo | `recordSupplyMovement` (`adjustment`, `count`) |
+| Los pedidos ya hechos gastaron otra cosa | «Recalcular lo gastado»; lleva la etiqueta **«N no cuadran»** solo si N > 0 (N = insumos de la vista previa, la misma del aviso bajo la tabla) | `recalcConsumption` |
+| Un paquete traía piezas distintas | Pregunta el insumo (solo los de uso Piezas) y abre «Dividir un insumo» | `splitSupply` |
+| Corregir un pedido | Pregunta el pedido («#folio · cliente · estado»; solo los que no están cancelados y tienen una pieza con producto, el más reciente primero) y abre «Corregir lo gastado», que ya pregunta por el artículo; también se abre desde el pedido, como siempre | `correctOrderConsumption` |
+| Historial de correcciones (separada por una línea) | Diálogo con la lista y «Deshacer» (la que estaba en Ajustes); es la dirección `?cuadrar=historial` | `undoCorrection` |
+
+Si hay un insumo abierto en el cajón, las preguntas por insumo (la 1.ª y la 3.ª) vienen con él elegido cuando se puede usar. El cajón de cada insumo conserva sus botones «Ajustar existencias» y «Dividir un insumo». «Recalcular lo gastado» y los pasos 2 y 3 de «Dividir» comparten las piezas «Por pedido» (tarjetas por pedido, sección con título y casilla; `features/corrections/ByOrder.tsx`).
 
 ---
 
@@ -325,6 +338,8 @@ Se arman en la interfaz con los datos del pedido o la venta y los **datos del ne
 
 ## 15. Ajustes
 
+**Ronda 9 · fase C:** «Correcciones» salió de Ajustes (su panel y su entrada del índice): ahora es «Historial de correcciones» en «Cuadrar ▾» de Materiales › Insumos (§7). `/ajustes#set-corrections` redirige allí.
+
 | Sección | Qué contiene | Caso de uso |
 |---|---|---|
 | Costos del taller | kWh, fallos, purga, margen mínimo, margen de fórmula y **Compras para el promedio del filamento** (1–10, por omisión 3; ronda 4, `04 §1`: cambia el costo por gramo de los filamentos y el de las piezas al guardar) | `updateSettings` |
@@ -406,7 +421,7 @@ Producción → *Registrar impresión* con motivo Pedido y «Todavía no hay ped
 - **Insumos:** «Dividir un insumo» (3 pasos: Partes, Lo ya gastado, Revisar; Siguiente solo si la suma cuadra con lo pagado; se aplica todo junto).
 - **Pedido y venta:** «Corregido» con el costo y la ganancia de antes; panel «Insumos gastados» y «Corregir lo gastado» (también en entregados, nunca en cancelados).
 - **Producto:** al guardar con otros insumos, aviso de cambio de receta («Solo hacia adelante» o «También corregir lo ya hecho», con fecha).
-- **Ajustes › Correcciones:** historial con «Deshacer» (solo la más reciente que toca lo mismo).
+- **Historial de correcciones** (antes Ajustes › Correcciones; ronda 9 · fase C: es la última entrada de «Cuadrar ▾», §7): historial con «Deshacer» (solo la más reciente que toca lo mismo).
 - **Pedidos › Cotizaciones** (`/pedidos/cotizaciones`, `/pedidos/cotizacion`): lista con folio C-n y vigencia; editor con color y horas solo para la cotización, «Comparar colores», texto y hoja para el cliente (sin costo ni ganancia) y «Cliente aceptó» → crea el pedido.
 - **Pedidos › Eliminados** (`/pedidos/eliminados`, tercera pestaña junto a Pedidos y Cotizaciones): los pedidos borrados, el más reciente primero, con folio, cliente, artículos, estado, total y el día en que se borraron. «Restaurar» lo devuelve a Pedidos tal como estaba (borrar solo lo oculta: su filamento, horas y costos no se movieron) y avisa «Pedido #n restaurado.». Sin pedidos borrados: «No hay pedidos eliminados.».
 - **Cancelar pedido:** qué pasó con el anticipo (devuelto, retenido o en parte) y si lo ya gastado cuenta como pérdida; el efecto en la ganancia se ve al elegir.

@@ -10,6 +10,7 @@ import { t } from '../../i18n/t';
 import { date, number1 } from '../../lib/format';
 import { useWrite } from '../../lib/mutate';
 import { CORRECTION_TOUCHES, correctionsApi, useRecalcPreview } from './api';
+import { ByOrder, CheckRow, Section } from './ByOrder';
 import { recalcByOrder, recalcChecked, recalcRows } from './helpers';
 import './corrections.css';
 
@@ -45,13 +46,12 @@ export function RecalcDialog({ onClose, onApplied }: { onClose: () => void; onAp
       submitLabel={t('screens.corrections.recalc.apply', { count: checked.length })} submitDisabled={!checked.length} onSubmit={() => { if (checked.length) apply.mutate(checked); }}>
       <p className="dlg-intro">{L.intro}</p>
       <Field label={L.since} hint={L.sinceHint}><input type="date" name="desde" value={since} onChange={(e) => setSince(e.target.value)} /></Field>
-      <div className="fsec">
-        <div className="fsec-h"><b>{L.stockTitle}</b><span className="meta">{L.stockSub}</span></div>
+      <Section title={L.stockTitle} sub={L.stockSub}>
         <Table small className="rc-stock" head={<><Th>{L.colSupply}</Th><Th r>{L.colNow}</Th><Th r>{L.colChange}</Th><Th r>{L.colAfter}</Th></>}>
           {rows.map((s) => (
             <tr key={s.supplyId} className={s.on ? undefined : 'rc-off'} data-testid="recalc-supply" data-on={s.on}>
               <Td>
-                <label className="rc-pick"><input type="checkbox" name={`insumo-${s.supplyId}`} checked={s.on} onChange={() => toggle(s.supplyId)} aria-label={t('screens.corrections.recalc.pickAria', { name: s.name })} /><b>{s.name}</b></label>
+                <CheckRow className="rc-pick" name={`insumo-${s.supplyId}`} checked={s.on} onChange={() => toggle(s.supplyId)} aria-label={t('screens.corrections.recalc.pickAria', { name: s.name })}><b>{s.name}</b></CheckRow>
                 {s.on && s.negative ? <small className="blk meta neg-note">{L.negative}</small> : null}
               </Td>
               <Td r className="num nw">{number1(s.stockBefore)}<span className="rc-u"> {s.unit}</span></Td>
@@ -68,26 +68,24 @@ export function RecalcDialog({ onClose, onApplied }: { onClose: () => void; onAp
             </tr>
           ))}
         </Table>
-      </div>
-      <div className="fsec">
-        <div className="fsec-h"><b>{L.ordersTitle}</b><span className="meta">{L.ordersSub}</span></div>
-        {orders.length ? <ul className="gas">{orders.map((o) => (
-          <li key={o.orderId} className="ga" data-testid="recalc-orders">
-            <div className="ga-h"><b>{t('screens.corrections.recalc.orderLine', { n: o.orderNumber, product: o.product })}</b><span className="meta">{t('screens.corrections.recalc.orderMeta', { pieces: o.pieces, date: date(o.spentOn) })}</span></div>
-            <Table small head={<><Th>{L.colSupply}</Th><Th r>{L.colShould}</Th><Th r>{L.colTaken}</Th><Th r>{L.colMissing}</Th></>}>
-              {o.lines.map((l) => (
-                <tr key={l.key} className={l.on ? undefined : 'rc-off'} data-on={l.on} data-supply={l.supplyId}>
-                  <Td>{l.name}<span className="meta blk">{t('screens.corrections.recalc.perPiece', { qty: number1(l.perPiece) })}</span>
-                    {l.lessThanTaken ? <small className="blk meta">{L.lessThanTaken}</small> : null}</Td>
-                  <Td r className="num nw">{number1(l.should)}</Td>
-                  <Td r className="num nw">{number1(l.deducted)}</Td>
-                  <Td r className="num nw"><b>{l.diff ? signed(l.diff) : L.noMissing}</b></Td>
-                </tr>
-              ))}
-            </Table>
-          </li>
-        ))}</ul> : <p className="meta">{L.noDiffs}</p>}
-      </div>
+      </Section>
+      <ByOrder title={L.ordersTitle} sub={L.ordersSub} empty={L.noDiffs} cards={orders.map((o) => ({
+        key: o.orderId, testId: 'recalc-orders',
+        title: t('screens.corrections.recalc.orderLine', { n: o.orderNumber, product: o.product }), meta: t('screens.corrections.recalc.orderMeta', { pieces: o.pieces, date: date(o.spentOn) }),
+        children: (
+          <Table small head={<><Th>{L.colSupply}</Th><Th r>{L.colShould}</Th><Th r>{L.colTaken}</Th><Th r>{L.colMissing}</Th></>}>
+            {o.lines.map((l) => (
+              <tr key={l.key} className={l.on ? undefined : 'rc-off'} data-on={l.on} data-supply={l.supplyId}>
+                <Td>{l.name}<span className="meta blk">{t('screens.corrections.recalc.perPiece', { qty: number1(l.perPiece) })}</span>
+                  {l.lessThanTaken ? <small className="blk meta">{L.lessThanTaken}</small> : null}</Td>
+                <Td r className="num nw">{number1(l.should)}</Td>
+                <Td r className="num nw">{number1(l.deducted)}</Td>
+                <Td r className="num nw"><b>{l.diff ? signed(l.diff) : L.noMissing}</b></Td>
+              </tr>
+            ))}
+          </Table>
+        ),
+      }))} />
       <p className="msg ok"><span><b>{L.costNote}</b> {L.costNoteSub}</span></p>
       <p className="msg warn"><span>{L.together}</span></p>
     </Dialog>
