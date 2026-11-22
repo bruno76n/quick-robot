@@ -1,4 +1,4 @@
-// Impresoras (docs/06 §8): state, queue, investment recovered and maintenance by hours.
+// Impresoras (docs/06 §8): the machines only: state, hours of use, maintenance and investment recovered. The job and the queue are in Producción (ronda 9 · D).
 import type { MaintenanceView, PrinterView } from '@app/contract';
 import { useState } from 'react';
 import { Meter } from '../../components/Meter';
@@ -9,10 +9,10 @@ import { Mascot } from '../../components/Mascot';
 import { Pill } from '../../components/Pill';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
-import { centsTotal, date, money, number1, pct, queueDuration } from '../../lib/format';
+import { centsTotal, date, money, number1, pct } from '../../lib/format';
+import { go } from '../../lib/nav';
 import { usePrinters, useSettings } from '../../lib/queries';
 import { DoneDialog, PrinterDialog, TaskDialog } from './PrinterDialogs';
-import { QueueFinishButton, QueueList, QueueOrderLink } from './PrinterQueue';
 import './printers.css';
 
 const L = es.screens.printers;
@@ -45,7 +45,6 @@ function PrinterCard({ p, kwh, open }: { p: PrinterView; kwh: number; open: (d: 
   const power = p.kw * kwh;
   const life = Math.min(100, (p.hours / p.lifeHours) * 100);
   const busy = p.status === 'printing';
-  const job = p.queue[0];
   return (
     <article className="panel pc2" data-testid="printer-card">
       <header className="pr-h">
@@ -53,18 +52,7 @@ function PrinterCard({ p, kwh, open }: { p: PrinterView; kwh: number; open: (d: 
         <div><h2>{p.name}</h2><span className="meta">{t('screens.printers.hoursPrinted', { hours: number1(p.hours) })}</span></div>
         <Pill tone={busy ? 'ok' : ''}>{busy ? L.printing : L.idle}</Pill>
       </header>
-      {job ? (
-        <div className="pc-job">
-          <span className="lbl">{L.nowLabel}</span>
-          <div className="pr-job"><b>{job.text}</b><span className="num">{pct(job.progress)}</span></div>
-          <span className="meta"><QueueOrderLink orderId={job.orderId} folio={job.orderNumber} /> · {t('screens.printers.left', { time: queueDuration(job.remainingMinutes) })}</span>
-          <Meter value={job.progress} />
-          <QueueFinishButton printer={p} />
-        </div>
-      ) : (
-        <div className="pc-job idle"><span className="lbl">{L.nowLabel}</span><b>{L.free}</b><span className="meta">{L.freeHint}</span></div>
-      )}
-      <QueueList printer={p} />
+      <ProductionLink />
       <div className="pc-sec">
         <div className="pc-h"><span className="lbl">{L.maintenance}</span></div>
         {p.maintenance.length ? (
@@ -99,4 +87,11 @@ function PrinterCard({ p, kwh, open }: { p: PrinterView; kwh: number; open: (d: 
       </div>
     </article>
   );
+}
+
+/** «Su trabajo y su cola están en Producción.»: the word of the screen is the link (the sentence comes whole from es.ts). */
+function ProductionLink() {
+  const place = es.nav.production;
+  const [lead, tail] = t('screens.printers.inProduction', { place }).split(place);
+  return <p className="meta">{lead}<a className="link" href="/produccion" onClick={(ev) => { ev.preventDefault(); go('/produccion'); }}>{place}</a>{tail}</p>;
 }

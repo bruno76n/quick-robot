@@ -19,11 +19,12 @@ async function testPrint(page: Page, grams: string) {
   await page.goto(`${server.url}/produccion`);
   await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
   const dlg = page.getByRole('dialog');
-  await dlg.getByRole('radio', { name: 'Prueba de material' }).check();
+  await dlg.getByRole('radio', { name: 'Prueba', exact: true }).check();
   await dlg.locator('input[name=texto]').fill('Torre de temperatura');
   const label = await dlg.locator('select[name=fil] option', { hasText: 'PLA Negro' }).first().textContent();
   await dlg.locator('select[name=fil]').selectOption({ label: label! });
   await dlg.locator('input[name=gt]').fill(grams);
+  await dlg.getByTestId('spool-use').getByRole('button', { name: 'Cambiar rollo' }).click(); // the suggested spool is one line; the choice opens here (ronda 9 · D)
   return dlg;
 }
 

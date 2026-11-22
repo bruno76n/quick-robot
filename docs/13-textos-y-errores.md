@@ -686,6 +686,8 @@ Textos nuevos de pantalla de la fase C (`es.ts › screens.production`, `screens
 
 ### Producción (`screens.production`)
 
+Los textos de «Registrar impresión» que cambiaron en la ronda 9 (fase D) están en §9.13; aquí ya no van los que se quitaron.
+
 | Clave | Texto |
 |---|---|
 | `colLoss` | Pérdida |
@@ -699,18 +701,12 @@ Textos nuevos de pantalla de la fase C (`es.ts › screens.production`, `screens
 | `unlink` | Desligar |
 | `reasonOrder` | Pedido |
 | `lossLabel` | Pérdida |
-| `orderPick` | Pedido al que se carga |
-| `orderPickHint` | El fallo baja la ganancia de ese pedido solo si pasa de su reserva por fallos. |
-| `noOrderYet` | Todavía no hay pedido |
-| `linkLater` | Se puede ligar después |
-| `failCost` | Costo del fallo |
 | `failFilament` | Filamento (con purga) |
 | `failPower` | Luz |
 | `failMachine` | Máquina |
 | `effectOrder` | Va al pedido #{folio}: su reserva por fallos ({reserve}) cubre los primeros fallos; el resto baja su ganancia ({drop}). |
 | `effectOrderCovered` | Va al pedido #{folio}: su reserva por fallos ({reserve}) cubre este fallo; no baja su ganancia. |
 | `effectNone` | Sin pedido: la pérdida de {loss} resta a la ganancia neta en Reportes hasta que se ligue a un pedido. |
-| `effectLoss` | La pérdida de {loss} resta a la ganancia neta en Reportes. |
 | `linkTitle` | Ligar a un pedido |
 | `changeTitle` | Cambiar de pedido |
 | `linkPedido` | Pedido |
@@ -773,7 +769,7 @@ Viven en `es.ts › screens.quotes`; el documento para el cliente usa `screens.d
 
 - **Cancelar pedido** (`pedido-cancelar.html`; `es.ts › screens.order`): título «Cancelar pedido #{folio}» · intro «{estado} · total {total} · pagado {monto}» · «Motivo» · «¿Qué pasó con el anticipo de {monto}?» («Decide si cuenta como ganancia») con «Se devolvió todo» («Reembolso de {monto}; no entra nada a la ganancia»), «Me lo quedé» («Los {monto} entran a la ganancia») y «Devolví una parte» («Lo demás entra a la ganancia», con el campo «Monto devuelto»; debe ser mayor que $0 y menor que lo pagado: «El monto devuelto debe ser mayor que $0 y menor que {monto}.») · «Lo ya gastado» («Al ponerlo en producción se descontó filamento y tiempo de máquina.») con «Contarlo como pérdida» («Propuesto: {monto}. Se puede cambiar o dejar en $0.»; solo si `suggestedLossCents` > 0) · resumen «Se devuelve al cliente» · «Se queda en el negocio (anticipo retenido)» · «Pérdida por lo ya gastado» · «Efecto en la ganancia» (se calcula con `cancelOutcome` de `core`) · botones «Cancelar pedido» / «No cancelar». Por omisión: «Se devolvió todo».
 - **Pedido cancelado**: «Se quedaron {monto} del anticipo (anticipo retenido).» (o, en cancelaciones anteriores a la ronda, «Quedaron {monto} cobrados que no se devolvieron.») y «Lo ya gastado cuenta como pérdida de {monto}.»
-- **Registrar impresión** (`impresion-sin-pieza.html`; `screens.production` y `status.printRunKind`): «Qué se imprimió» con «Una pieza» · «Sin pieza»; «Nombre» (1–80), «Tipo» «Prueba · Desperdicio · Fallo», impresora (con «Sin impresora»; «Elegir la impresora de las horas.» si hay horas y no hay impresora), «Tiempo real», «Gramos que se gastaron» por filamento («Agregar filamento» / «Quitar filamento»), «Pedido al que se carga» («Se puede ligar o cambiar después.») con «Todavía sin pedido» («Resta a la ganancia neta»), «Costo de lo gastado» y «Descuenta el filamento del rollo y suma las horas a la impresora. No toca Existencias ni insumos porque no hay pieza.» En la lista y el detalle la fila dice el tipo («Prueba», «Prueba · Pedido #12»).
+- **Registrar impresión** (`impresion-sin-pieza.html`; `screens.production` y `status.printRunKind`; los rótulos de las preguntas y de «Pérdida» y «Se carga a» cambiaron en la ronda 9, §9.13): «Nombre» (1–80), «Tipo» «Prueba · Desperdicio · Fallo», impresora (con «Sin impresora»; «Elegir la impresora de las horas.» si hay horas y no hay impresora), «Tiempo real», «Gramos que se gastaron» por filamento («Agregar filamento» / «Quitar filamento»), «Todavía sin pedido» («Resta a la ganancia neta») y «Descuenta el filamento del rollo y suma las horas a la impresora. No toca Existencias ni insumos porque no hay pieza.» En la lista y el detalle la fila dice el tipo («Prueba», «Prueba · Pedido #12»).
 - **Reportes** (`reportes.html`; `screens.reports`): «con {monto} de anticipos retenidos» bajo la ganancia bruta · panel «Anticipos retenidos» («{count} pedido(s) cancelado(s)», «Anticipos que se quedaron en el negocio», «de pedidos cancelados» y «Entran a la ganancia bruta el día de la cancelación, sin costo. No cuentan como venta ni en los rankings.») · en «Fallos de impresión», «Pedidos cancelados, lo ya gastado» («restan a la ganancia neta»); «Fallos sin pedido, existencias y pruebas» deja fuera lo de los cancelados.
 
 
@@ -825,6 +821,42 @@ Las preguntas llevan «Siguiente» (`corrections.split.next`) y «Cancelar»; lo
 - **El historial** (`?cuadrar=historial`, `06 §7`): ya no está en Ajustes. «Ver la corrección» (aviso de «Todo cuadra con los pedidos» y nota «Corregido» del pedido) y la dirección vieja `/ajustes#set-corrections` abren este diálogo.
 - **Avisos que nombraban Ajustes › Correcciones** ahora dicen «Cuadrar › Historial de correcciones»: `corrections.applied`, `split.together`, `recalc.together`, `recalc.applied` y `recipe.note`.
 
+## 9.13 Textos de la ronda 9 · Producción y Registrar impresión (`mejoras/ronda-9.md §2.4 y §2.5`, fase D)
+
+La cola de impresión vive solo en Producción y «Registrar impresión» hace dos preguntas (`06 §8` y `§9`). Los textos son los de `reference/ronda-9/produccion.html`, `impresoras.html` e `impresion.html`. Van en `es.ts › screens.production`, `screens.printers` y `screens.spoolUse`.
+
+**Nuevos y que cambian de texto**
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `production.sub` | La cola de cada impresora y lo que se imprimió | Subtítulo de Producción *(antes «Todo lo que se imprimió: para existencias, pedidos y pruebas.»)* |
+| `production.printingOf` | {count} de {total} {total\|impresora\|impresoras} · aquí se termina cada trabajo | Dato del panel «En impresión» |
+| `production.leftNext` | Tiempo restante: {time} · Sigue: {text}, Pedido #{folio} | Bajo el trabajo de una impresora que tiene otro en su cola |
+| `production.leftNextMore` | Tiempo restante: {time} · Sigue: {text}, Pedido #{folio} y {count} más | Igual, con más trabajos detrás del siguiente *(no está en la maqueta: sin esto no se vería lo que sigue después del siguiente)* |
+| `production.leftLast` | Tiempo restante: {time} · Sin cola | Sin nada detrás |
+| `production.free` · `.freeHint` | Libre · Sin trabajo ni cola | Impresora sin trabajo (etiqueta verde y su línea) |
+| `production.finish` | Terminó este trabajo | Botón de cada impresora con trabajo (`finishQueueEntry`; antes en Impresoras) |
+| `production.finished` · `.finishedReady` · `.nowPrinting` | {printer} terminó: {text}. · Pedido #{folio} listo para entregar. · En impresión: {text}. | Aviso al terminar un trabajo (los mismos de antes, movidos desde `printers`) |
+| `printers.inProduction` | Su trabajo y su cola están en {place}. | Línea de cada impresora; `{place}` es «Producción» (`nav.production`) y es el enlace a `/produccion` |
+| `production.whatPrinted` | ¿Qué imprimiste? | Primera pregunta *(antes «Qué se imprimió»)* |
+| `production.onePiece` · `.noPiece` | Una pieza · Otra cosa | Sus opciones *(antes «Una pieza» · «Sin pieza»)* |
+| `production.reason` | ¿Para qué? | Pregunta de una pieza *(antes «Motivo»)* |
+| `production.reasonStock` · `.reasonOrder` · `.reasonTest` | Existencias · Pedido · Prueba | Sus opciones *(antes «Para existencias» · «Pedido» · «Prueba de material»; la lista y el detalle de un registro siguen diciendo «Para existencias» y «Prueba de material», `status.printRunReason`)* |
+| `production.result` | ¿Cómo salió? | Pregunta de una pieza *(antes «Resultado»)* |
+| `production.howOk` · `.howFail` | Bien · Falló | Sus opciones *(antes «Correcta» · «Fallida»; la lista de registros sigue diciendo «Correcta» y «Fallida», `production.ok` y `.fail`)* |
+| `production.addsToStock` | Suma {count} {count\|pieza\|piezas} a Existencias. | Aviso verde con Existencias y Bien |
+| `production.isTest` | Es una prueba: no suma a Existencias ni baja la ganancia. | Aviso verde con Prueba y Bien |
+| `production.lossLabel` | Pérdida | Título del bloque de costo del fallo *(antes «Costo del fallo» y «Costo de lo gastado»)* |
+| `production.chargedTo` · `.chargedToHint` | Se carga a · Se puede cambiar después | Título de la lista de pedidos dentro de «Pérdida» *(antes «Pedido al que se carga»)* |
+| `production.noOrderLoose` · `.noOrderLooseMeta` | Todavía sin pedido · Resta a la ganancia neta | Primera fila de «Se carga a» *(antes también «Todavía no hay pedido» · «Se puede ligar después» con motivo Pedido)* |
+| `production.effectNone` | Sin pedido: la pérdida de {loss} resta a la ganancia neta en Reportes hasta que se ligue a un pedido. | Aviso de «Pérdida» sin pedido, en cualquier pérdida *(antes solo con motivo Pedido; sin pedido y con otro motivo decía «La pérdida de {loss} resta a la ganancia neta en Reportes.», que se quita)* |
+| `spoolUse.change` | Cambiar rollo | Botón de la línea del rollo; abre la elección de la ronda 4 |
+| `spoolUse.useSuggestedOpen` · `.useSuggested` · `.useChosen` · `.useSplit` | Sale del rollo {number} (el sugerido: el que ya está abierto) · Sale del rollo {number} (el sugerido) · Sale del rollo {number} · Sale de los rollos {first} y {second} | La línea del rollo en Registrar impresión (el abierto, el sugerido nuevo, el que se eligió y los dos de un reparto) |
+
+**Se quitan** (nada los usa): `production.left`, `.queued`, `.queuedChip` (los trabajos que esperan ya no tienen etiqueta propia: están en «Sigue:»), `.qtyHint` («Si salió bien, se suman a Existencias.», lo dice el aviso verde), `.orderPick`, `.orderPickHint`, `.noOrderYet`, `.linkLater`, `.failCost`, `.spentCost`, `.noPieceOrder`, `.noPieceOrderMeta`, `.effectLoss`; y de `printers`: `nowLabel`, `queue`, `queueEmpty`, `left`, `free`, `freeHint`, `inQueue`, `startsIn`, `orderLink`, `orderLinkShort`, `looseJob`, `finish`, `finished`, `finishedReady`, `nowPrinting`.
+
+*(Para revisión)* «Libre» (Producción) y «Disponible» (la etiqueta de una impresora en Impresoras, `printers.idle`, ronda 3) dicen lo mismo en dos pantallas; la maqueta de la ronda 9 lo escribe así.
+
 ## 9.3 Vocabulario de la ronda 3 (`mejoras/ronda-3.md §5`)
 
 Palabras de un sistema en lugar de frases coloquiales. Los valores internos (`free`, `reserved`, `few`, …) no cambian. `04` describe las reglas con los nombres anteriores (Poco, Se acaba, Pocas, Todo apartado, libres…): son los mismos estados con su valor interno; en la interfaz se leen como dice esta tabla.
@@ -837,7 +869,7 @@ Palabras de un sistema en lugar de frases coloquiales. Los valores internos (`fr
 | Estado de filamento (`status.filament`) | Poco · Se acaba | Stock bajo · Crítico |
 | Estado de insumo (`status.supply`) | Poco · Suficiente | Stock bajo · Normal |
 | Mantenimiento (`status.maintenance`) | Al corriente · Pronto · Toca ya | Al día · Próximo · Vencido |
-| Impresoras (`screens.printers.idle`, `.free`; `screens.home.bayFree`; `screens.order.printerFree`, `.printerFreeIn`) | Libre | Disponible |
+| Impresoras (`screens.printers.idle`; `screens.home.bayFree`; `screens.order.printerFree`, `.printerFreeIn`) | Libre | Disponible |
 | Clientes y ventas (`screens.sales.owes`, `screens.customers.colOwes`, `.phraseOwes`, `.hOwes`; `screens.order.tabPaymentsOwed`) | Debe {amount} · No debe nada. | Saldo {amount} · Sin saldo. |
 | Pedidos (`screens.orders.colDue`, `.due`; `screens.order.dueK`, `.due`; `screens.builder.dueOn`; `screens.documents.due`) | Entrega | Fecha de entrega |
 | Producción (`screens.production.ok`, `.fail`) | Salió bien · Falló | Correcta · Fallida |
@@ -852,8 +884,6 @@ Palabras de un sistema en lugar de frases coloquiales. Los valores internos (`fr
 | Clave | Texto | Dónde |
 |---|---|---|
 | `screens.orders.kProfit` | Ganancia estimada | Última cifra de la franja de Pedidos (`06 §5`) |
-| `screens.printers.nowLabel` | Imprimiendo ahora | Bloque del trabajo actual en la tarjeta de cada impresora |
-| `screens.printers.queueEmpty` | Cola vacía. | Tarjeta de impresora sin trabajos en cola |
 
 El dato corto bajo el título va sin punto final (es un dato, no una frase): `screens.sales.sub` «Últimos 60 días» (fase D).
 

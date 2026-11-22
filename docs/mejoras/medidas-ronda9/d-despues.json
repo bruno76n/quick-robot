@@ -1,0 +1,102 @@
+{
+  "phase": "d",
+  "when": "despues",
+  "date": "2026-11-22T19:47:14.847Z",
+  "commit": "17d5037",
+  "dirty": true,
+  "ok": true,
+  "units": "1201 passed | 7 skipped (108 files)",
+  "e2eFull": "271 passed + 1 intermittent (production-stock), see informe-ronda9-d.md",
+  "steps": {
+    "numbers": {
+      "ok": true,
+      "ms": 3566,
+      "file": "docs/mejoras/medidas-ronda9/d-despues/numeros.json",
+      "differences": [],
+      "datasets": [
+        "seed",
+        "mockupV7"
+      ],
+      "reports30Days": {
+        "seed": {
+          "sales": 627000,
+          "grossProfit": 507724,
+          "expenses": 270700,
+          "netProfit": 237024,
+          "netMargin": 37.8
+        },
+        "mockupV7": {
+          "sales": 627000,
+          "grossProfit": 507724,
+          "expenses": 270700,
+          "netProfit": 237024,
+          "netMargin": 37.8
+        }
+      }
+    },
+    "bodies": {
+      "ok": true,
+      "ms": 16181,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "file": "docs/mejoras/medidas-ronda9/d-despues/cuerpos.json",
+      "forms": 19,
+      "requests": 19
+    },
+    "shots": {
+      "ok": true,
+      "ms": 96723,
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "identityChecks": 18,
+      "captures": "docs/mejoras/medidas-ronda9/capturas/d-despues",
+      "captureCount": 75
+    },
+    "load": {
+      "ok": true,
+      "ms": 13139,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "file": "docs/mejoras/medidas-ronda9/d-despues/tiempos.json",
+      "dataset": "reference/mockup-backup-v7.json restored into an empty workspace",
+      "medianMs": {
+        "filamentos": 119,
+        "insumos": 128,
+        "gastos": 78,
+        "reportes": 117
+      },
+      "minMs": {
+        "filamentos": 115,
+        "insumos": 113,
+        "gastos": 38,
+        "reportes": 108
+      }
+    },
+    "clicksAndA11y": {
+      "ok": true,
+      "ms": 292201,
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "size": {
+      "ok": true,
+      "ms": 26377,
+      "initialJsKb": 261.5,
+      "limitKb": 350
+    }
+  },
+  "files": {
+    "numbers": "docs/mejoras/medidas-ronda9/d-despues/numeros.json",
+    "bodies": "docs/mejoras/medidas-ronda9/d-despues/cuerpos.json",
+    "captures": "docs/mejoras/medidas-ronda9/capturas/d-despues",
+    "loadTimes": "docs/mejoras/medidas-ronda9/d-despues/tiempos.json"
+  }
+}

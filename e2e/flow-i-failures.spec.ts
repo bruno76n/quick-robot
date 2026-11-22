@@ -22,9 +22,9 @@ test('I: failure without an order → order → link → profit goes down → Re
   await expect(dlg.getByTestId('spool-use').first()).toBeVisible();
   await expect(dlg.getByTestId('failure-cost')).toHaveCount(0);
   await dlg.getByRole('radio', { name: 'Pedido', exact: true }).check();
-  await expect(dlg.getByRole('radio', { name: 'Fallida' })).toBeChecked();
-  await expect(dlg.getByRole('radio', { name: 'Correcta' })).toBeDisabled();
-  await dlg.getByTestId('order-pick').getByText('Todavía no hay pedido').click();
+  await expect(dlg.getByRole('radio', { name: 'Falló' })).toBeChecked();
+  await expect(dlg.getByRole('radio', { name: 'Bien' })).toBeDisabled();
+  await dlg.getByTestId('order-pick').getByText('Todavía sin pedido').click();
   const total = num(await dlg.getByTestId('failure-total').textContent());
   expect(total).toBeGreaterThan(0);
   await expect(dlg.getByTestId('failure-effect')).toContainText('Sin pedido: la pérdida de');

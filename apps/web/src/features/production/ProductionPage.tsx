@@ -1,25 +1,24 @@
-// Producción (docs/06 §9, ronda-3 produccion.html): what is printing now, figures of the runs, filters by reason and the log; register, open and undo a run.
-import type { PrinterView } from '@app/contract';
+// Producción (docs/06 §9, ronda-3 produccion.html, ronda-9 · D): what each printer is printing with its queue, figures of the runs, filters by reason and the log; register, open and undo a run.
 import { useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Kpis } from '../../components/Kpis';
-import { Meter } from '../../components/Meter';
 import { PageHead } from '../../components/PageHead';
 import { Panel } from '../../components/Panel';
 import { Button } from '../../components/Button';
 import { Mascot } from '../../components/Mascot';
-import { Pill, Swatch } from '../../components/Pill';
+import { Swatch } from '../../components/Pill';
 import { Table, Td, Th } from '../../components/Table';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
-import { date, grams, money, number1, pct, queueDuration } from '../../lib/format';
+import { date, grams, money, number1, pct } from '../../lib/format';
 import { go } from '../../lib/nav';
 import { usePrinters, useSettings } from '../../lib/queries';
 import { usePrintRuns, type PrintRunReason } from './api';
 import { PrintRunDetailDialog } from './PrintRunDetailDialog';
 import { LinkRunDialog } from './LinkRunDialog';
+import { PrintingNow } from './PrintingNow';
 import { PrintRunDialog } from './PrintRunDialog';
-import { canLink, orderHref, reasonLabel, ResultPill, runName } from './runs';
+import { canLink, reasonLabel, ResultPill, runName } from './runs';
 import './failures.css';
 import './production.css';
 
@@ -43,12 +42,11 @@ export function ProductionPage() {
   const rate = list.length ? (failed / list.length) * 100 : 0;
   const usedGrams = list.reduce((a, r) => a + r.grams, 0);
   const lossCents = list.reduce((a, r) => a + (r.result === 'fail' ? r.lossCents ?? 0 : 0), 0);
-  const printing = printers.flatMap((p) => p.queue);
   return (
     <>
       <PageHead title={L.title} sub={L.sub} actions={<Button variant="primary" icon="plus" onClick={() => setRegistering(true)}>{L.register}</Button>} />
-      <div className={`pr2${printing.length ? '' : ' one'}`}>
-        {printing.length ? <PrintingNow printers={printers} /> : null}
+      <div className={`pr2${printers.length ? '' : ' one'}`}>
+        {printers.length ? <PrintingNow printers={printers} /> : null}
         {data ? <Kpis label={L.kpisAria} items={[
           { label: L.kRuns, value: list.length },
           { label: L.kOk, value: list.length - failed, sub: pct(list.length ? 100 - rate : 0), tone: 'net' },
@@ -84,24 +82,5 @@ export function ProductionPage() {
       {linking ? <LinkRunDialog runId={linking} onClose={() => setLinking(null)} /> : null}
       {open ? <PrintRunDetailDialog id={open} onClose={() => setOpen(null)} /> : null}
     </>
-  );
-}
-
-/** "En impresión": each queued job with its printer, progress and time left (mockup .pp). */
-function PrintingNow({ printers }: { printers: PrinterView[] }) {
-  const printing = printers.flatMap((p) => p.queue.map((e, pos) => ({ p, e, pos })));
-  const busy = printers.filter((p) => p.queue.length > 0).length;
-  return (
-    <Panel title={L.printingNow} aside={<span className="meta">{t('screens.production.printingOf', { count: busy, total: printers.length })}</span>}>
-      <ul className={`prn-pp${printing.length > 1 ? ' two' : ''}`}>
-        {printing.map(({ p, e, pos }) => (
-          <li key={e.id}>
-            <div className="prn-h"><b>{p.name}</b>{pos === 0 ? <span className="num">{pct(e.progress)}</span> : <Pill>{L.queuedChip}</Pill>}</div>
-            <span className="meta">{e.text} · <a className="link" href={orderHref(e.orderId)} onClick={(ev) => { ev.preventDefault(); go(orderHref(e.orderId)); }}>{t('screens.production.order', { folio: e.orderNumber })}</a></span>
-            {pos === 0 ? <><Meter value={e.progress} /><span className="meta">{t('screens.production.left', { time: queueDuration(e.remainingMinutes) })}</span></> : <span className="meta">{L.queued}</span>}
-          </li>
-        ))}
-      </ul>
-    </Panel>
   );
 }

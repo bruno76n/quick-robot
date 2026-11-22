@@ -104,7 +104,7 @@ test('split-supply: Dividir un insumo, the cost box off (the default) and on', a
   }
 });
 
-test('finish-job: Impresoras › Terminó este trabajo (the first job of the queue)', async ({ page }) => {
+test('finish-job: Producción › Terminó este trabajo (the first job of the queue)', async ({ page }) => {
   const finish = await openFinishJob(page, server.url);
   await sent(page, 'finish-job', finish, /terminó|Trabajo terminado/);
 });
@@ -133,7 +133,7 @@ test('print-piece-order-fail: one piece · Pedido · Falló, charged to an open 
   const order = await createOrder(request, server.url, s, { accepted: false, items: [{ name: 'Servilletero con logo', qty: 1 }] });
   await printRun(page, 'print-piece-order-fail', { what: 'piece', why: 'order', result: 'fail' }, async (dlg) => {
     await piece('Servilletero con logo', '1')(dlg);
-    await expect(dlg.getByRole('radio', { name: 'Correcta' })).toBeDisabled();
+    await expect(dlg.getByRole('radio', { name: 'Bien' })).toBeDisabled();
     await dlg.getByTestId('order-pick').getByText(`#${order.number}`).click();
   });
 });
@@ -146,7 +146,7 @@ test('print-piece-test-fail: Prueba de material · Falló', async ({ page }) => 
   await printRun(page, 'print-piece-test-fail', { what: 'piece', why: 'test', result: 'fail' }, materialTest);
 });
 
-test('print-other-*: Sin pieza · Prueba, Desperdicio and Fallo', async ({ page }) => {
+test('print-other-*: Otra cosa · Prueba, Desperdicio and Fallo', async ({ page }) => {
   await printRun(page, 'print-other-test', { what: 'other', type: 'test' }, noPiece('Llavero robot, prueba en blanco', '18', '1.5'));
   await printRun(page, 'print-other-waste', { what: 'other', type: 'waste' }, noPiece('Soporte que se desperdició', '25', '0.5'));
   await printRun(page, 'print-other-fail', { what: 'other', type: 'fail' }, noPiece('Placa que se despegó', '60', '2'));

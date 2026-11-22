@@ -163,3 +163,44 @@ test('usar o ajustar un insumo (use 5)', async ({ page }) => {
   await expect(status(page)).toContainText('Movimiento');
   await c.expectBudget(BUDGET.supplyUse);
 });
+
+// Ronda 9 · D: registering a failed print of a piece (Producción › Registrar impresión › «Falló»). Measured with the dialog of before (3 clicks) and
+// kept: the two questions must not cost more.
+test('registrar un fallo de una pieza (Producción)', async ({ page }) => {
+  const c = await countedPage(page);
+  await c.start(`${server.url}/produccion`);
+  await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+  const dlg = page.getByRole('dialog');
+  await dlg.locator('input[name=res][value=fallo]').check();
+  await expect(dlg.getByTestId('spool-use').first()).toBeVisible();
+  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await expect(status(page)).toContainText('No suma piezas porque falló.');
+  await c.expectBudget(BUDGET.printFail);
+});
+
+// Registering something that is not a piece (a test, waste or a failure with its own name): the first question says «Otra cosa».
+test('registrar otra cosa, sin pieza (Producción)', async ({ page }) => {
+  const c = await countedPage(page);
+  await c.start(`${server.url}/produccion`);
+  await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+  const dlg = page.getByRole('dialog');
+  await dlg.locator('input[name=que][value=sin-pieza]').check();
+  await c.fill(dlg.locator('input[name=np-nombre]'), 'Llavero robot, prueba en blanco');
+  await c.fill(dlg.locator('input[name=np-gramos-0]'), '12');
+  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await expect(status(page)).toContainText('registrad');
+  await c.expectBudget(BUDGET.printOther);
+});
+
+// A failed print charged to the order that has the piece (the suggested order is already chosen).
+test('registrar un fallo para un pedido (Producción, el pedido sugerido)', async ({ page }) => {
+  const c = await countedPage(page);
+  await c.start(`${server.url}/produccion`);
+  await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+  const dlg = page.getByRole('dialog');
+  await dlg.locator('input[name=motivo][value=pedido]').check();
+  await expect(dlg.getByTestId('spool-use').first()).toBeVisible();
+  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await expect(status(page)).toContainText('No suma piezas porque falló.');
+  await c.expectBudget(BUDGET.printFailOrder);
+});

@@ -100,6 +100,42 @@ describe('which spool a print uses (Registrar impresión)', () => {
   });
 });
 
+describe('SpoolUse folded (Registrar impresión, ronda 9 · D)', () => {
+  const ESUN = filament({ id: 'rojo', color: 'Rojo', remainingGrams: 1600, spools: [spool(4, { filamentId: 'rojo', remainingGrams: 600, status: 'in_use' }), spool(5, { filamentId: 'rojo' })] });
+
+  it('shows the suggested spool in one line and a «Cambiar rollo» button; the choice opens with it and closes again', () => {
+    render(<SpoolUse fold f={ESUN} grams={6} purgePct={5} choice={undefined} onChange={() => undefined} />);
+    expect(screen.getByText(/^Sale del rollo #4 \(el sugerido: el que ya está abierto\)/)).toBeTruthy();
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: 'Repartir entre dos rollos' })).toBeNull();
+    expect(screen.getByText(/El costo de la pieza no cambia con el rollo/)).toBeTruthy(); // the total line stays
+    const change = screen.getByRole('button', { name: 'Cambiar rollo' });
+    fireEvent.click(change);
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Repartir entre dos rollos' })).toBeTruthy();
+    fireEvent.click(change);
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+  });
+
+  it('says which spool was chosen, or the two of a split; a suggested spool that is new does not say «abierto»', () => {
+    const { unmount } = render(<SpoolUse fold f={ESUN} grams={6} purgePct={5} choice={{ split: false, first: 's5' }} onChange={() => undefined} />);
+    expect(screen.getByText(/^Sale del rollo #5/).textContent).not.toContain('sugerido');
+    unmount();
+    const split = render(<SpoolUse fold f={ESUN} grams={6} purgePct={5} choice={{ split: true, first: 's5', second: 's4' }} onChange={() => undefined} />);
+    expect(screen.getByText(/^Sale de los rollos #5 y #4/)).toBeTruthy();
+    split.unmount();
+    const fresh = filament({ id: 'azul', remainingGrams: 2000, spools: [spool(8, { filamentId: 'azul' }), spool(9, { filamentId: 'azul' })] });
+    render(<SpoolUse fold f={fresh} grams={6} purgePct={5} choice={undefined} onChange={() => undefined} />);
+    expect(screen.getByText(/^Sale del rollo #8 \(el sugerido\)/)).toBeTruthy();
+  });
+
+  it('without `fold` the choice is open as always', () => {
+    render(<SpoolUse f={ESUN} grams={6} purgePct={5} choice={undefined} onChange={() => undefined} />);
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: 'Cambiar rollo' })).toBeNull();
+  });
+});
+
 describe('«Empezar con el rollo» (Poner en producción)', () => {
   it('case 1.5c: 20 pieces of 45 g, purge 5 % → 945 g; starting with #4 (410 g) it ends and #13 continues → 465 g', () => {
     const negro = filament({ id: 'negro', color: 'Negro', remainingGrams: 1410, spools: [

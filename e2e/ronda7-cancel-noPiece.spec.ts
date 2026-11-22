@@ -44,7 +44,7 @@ test('a test without a piece charged to an order shows with its name and type', 
   await page.goto(`${server.url}/produccion`);
   await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
   const dlg = page.getByRole('dialog');
-  await dlg.getByRole('radio', { name: 'Sin pieza' }).check();
+  await dlg.getByRole('radio', { name: 'Otra cosa' }).check();
   await expect(dlg.getByText('Descuenta el filamento del rollo y suma las horas a la impresora. No toca Existencias ni insumos porque no hay pieza.')).toBeVisible();
   // nothing to save without a name
   await dlg.getByRole('button', { name: 'Registrar impresión' }).click();

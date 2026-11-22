@@ -1,5 +1,5 @@
 // Flow B (docs/06 §17): an order with pieces to print — Cliente aceptó → Poner en producción (filament deducted)
-// → Impresoras "Terminó este trabajo" until it is ready → Entregar y cobrar → the sale exists and the order is delivered.
+// → Producción "Terminó este trabajo" until it is ready → Entregar y cobrar → the sale exists and the order is delivered.
 import { expect, test } from './support/test';
 import { startServer, type LocalServer } from './support/server';
 import { api, createOrder, seed } from './support/order-helpers';
@@ -35,8 +35,8 @@ test('B: quoted → accepted → in production → ready from the printers → d
   const filAfter = await api<{ items: { remainingGrams: number }[] }>(request, server.url, 'GET', '/filaments?pageSize=200');
   expect(filAfter.items.reduce((a, f) => a + f.remainingGrams, 0)).toBeLessThan(gramsBefore);
 
-  // Impresoras: finish the current job of each printer until this order becomes ready.
-  await page.goto(`${server.url}/impresoras`);
+  // Producción: finish the current job of each printer until this order becomes ready.
+  await page.goto(`${server.url}/produccion`);
   let ready = false;
   const toast = page.getByRole('status');
   for (let i = 0; i < 12 && !ready; i++) {

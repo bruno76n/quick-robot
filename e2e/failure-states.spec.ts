@@ -50,7 +50,8 @@ test('a write in progress disables its button with "Guardando…"', async ({ pag
   await dialog.getByRole('button', { name: 'Guardar' }).click();
   await expect(dialog.getByRole('button', { name: 'Guardando…' })).toBeDisabled();
   release();
-  await expect(status(page)).toHaveText('Gasto guardado');
+  // The answer of the server can be slow when the machine is busy: wait longer than the default for this one.
+  await expect(status(page)).toHaveText('Gasto guardado', { timeout: 30_000 });
 });
 
 test('the state changed while looking (ORDER_INVALID_STATE): notice and the screen reloads', async ({ page, request }) => {

@@ -3,7 +3,7 @@
 // «Repartir entre dos rollos». Previewed with core › planSpoolUse; the server applies the same rule and decides.
 import type { FilamentListItem, Spool } from '@app/contract';
 import { planSpoolUse, suggestedSpool, type SpoolPick, type SpoolPlan } from '@app/core';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import { pctOf } from '../../components/Meter';
@@ -59,7 +59,9 @@ export function partsOf(plan: SpoolPlan) {
   return out;
 }
 
-export function SpoolUse({ f, grams, purgePct, choice, onChange, gramsInput }: { f: FilamentListItem; grams: number; purgePct: number; choice: SpoolChoice | undefined; onChange: (c: SpoolChoice) => void; gramsInput?: ReactNode }) {
+/** `fold`: the suggested spool in one line with «Cambiar rollo», which opens the choice (Registrar impresión, ronda 9 · D); without it the choice is always open. */
+export function SpoolUse({ f, grams, purgePct, choice, onChange, gramsInput, fold }: { f: FilamentListItem; grams: number; purgePct: number; choice: SpoolChoice | undefined; onChange: (c: SpoolChoice) => void; gramsInput?: ReactNode; fold?: boolean }) {
+  const [open, setOpen] = useState(false);
   const r = resolve(f, choice);
   const need = Math.max(0, grams) * (1 + purgePct / 100);
   const plan = planOf(f, grams, purgePct, choice);
@@ -73,7 +75,8 @@ export function SpoolUse({ f, grams, purgePct, choice, onChange, gramsInput }: {
         <Swatch hex={f.hex} /><b>{name}</b>{gramsInput}
         <span className="meta num">{gramsInput ? t('screens.spoolUse.plusPurge', { purgePct, needGrams: need }) : t('screens.spoolUse.need', { pieceGrams: grams, purgePct, needGrams: need })}</span>
       </div>
-      {r.spools.length ? (c.split && r.second ? (
+      {fold && r.spools.length ? <SpoolLine spools={r.spools} first={r.first} second={c.split ? r.second : undefined} suggested={r.suggested} open={open} onToggle={() => setOpen(!open)} /> : null}
+      {r.spools.length ? (fold && !open ? <Rest plan={plan} parts={parts} spools={f.spools} first={r.first} /> : c.split && r.second ? (
         <Split f={f} spools={r.spools} first={r.first!} second={r.second} c={c} onChange={onChange} parts={parts} need={need} />
       ) : (
         <>
@@ -103,6 +106,15 @@ export function SpoolUse({ f, grams, purgePct, choice, onChange, gramsInput }: {
       <p className="meta hint">{t('screens.spoolUse.total', { name, beforeGrams: f.remainingGrams, afterGrams: Math.max(0, f.remainingGrams - taken), perGram: perGram(f.costPerGram) })}</p>
     </div>
   );
+}
+
+/** Which spool the print takes, in one line (the suggested one, the one chosen, or two), and the button that opens the choice. */
+function SpoolLine({ spools, first, second, suggested, open, onToggle }: { spools: readonly Spool[]; first: string | undefined; second: string | undefined; suggested: string | undefined; open: boolean; onToggle: () => void }) {
+  const a = spools.find((s) => s.id === first);
+  const b = spools.find((s) => s.id === second);
+  const text = !a ? '' : b ? t('screens.spoolUse.useSplit', { first: spoolName(a.number), second: spoolName(b.number) })
+    : t(a.id !== suggested ? 'screens.spoolUse.useChosen' : a.remainingGrams < a.grams - 0.05 ? 'screens.spoolUse.useSuggestedOpen' : 'screens.spoolUse.useSuggested', { number: spoolName(a.number) });
+  return <p className="meta">{text} <button type="button" className="link" aria-expanded={open} onClick={onToggle}>{L.change}</button></p>;
 }
 
 /** The chosen spool before → after, with the bar: before in light grey, what is left in ink (mockup .ui-meter.two). */

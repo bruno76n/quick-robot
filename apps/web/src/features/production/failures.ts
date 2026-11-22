@@ -29,8 +29,8 @@ export function effectOnOrder(o: { failureReserveCents: number; failures: readon
 }
 
 export interface NoPieceDraft {
-  name: string; kind: PrintRunKind; printerId: string; hours: number; orderId: string | null;
-  rows: readonly { filamentId: string; grams: number; spools?: SpoolPick[] }[];
+  name: string; kind: PrintRunKind; printerId: string; hours: number; orderId: string | null; photoFileId?: string | null;
+  rows: readonly { filamentId: string; grams: number; spools?: SpoolPick[] | undefined }[];
 }
 /** Validates a print without a piece (ronda 7 §2.8) and builds what is sent: no productId, qty, result or reason. */
 export function buildNoPiece(d: NoPieceDraft, on: string): { error: 'name' | 'grams' | 'printer' } | { input: PrintRunInput } {
@@ -40,5 +40,5 @@ export function buildNoPiece(d: NoPieceDraft, on: string): { error: 'name' | 'gr
   if (!filaments.length) return { error: 'grams' };
   const hours = Math.max(0, d.hours);
   if (hours > 0 && !d.printerId) return { error: 'printer' };
-  return { input: { on, kind: d.kind, text: name, hours, printerId: d.printerId || null, filaments, orderId: d.orderId } };
+  return { input: { on, kind: d.kind, text: name, hours, printerId: d.printerId || null, filaments, orderId: d.orderId, ...(d.photoFileId ? { photoFileId: d.photoFileId } : {}) } };
 }

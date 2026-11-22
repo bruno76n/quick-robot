@@ -79,9 +79,9 @@ export async function openCorrections(page: Page, base: string): Promise<Locator
   return rows;
 }
 
-/** Impresoras › «Terminó este trabajo» of the first job of the first printer that has one. */
+/** Producción › En impresión › «Terminó este trabajo» of the first job of the first printer that has one (phase D: the queue left Impresoras). */
 export async function openFinishJob(page: Page, base: string): Promise<Locator> {
-  await page.goto(`${base}/impresoras`);
+  await page.goto(`${base}/produccion`);
   await settled(page);
   return page.getByTestId('queue-finish').first();
 }
@@ -91,19 +91,19 @@ export type PrintKind =
   | { what: 'piece'; why: 'stock' | 'order' | 'test'; result: 'ok' | 'fail' }
   | { what: 'other'; type: 'test' | 'waste' | 'fail' };
 
-/** Producción › Registrar impresión, with the questions answered (today: three radio groups; phase D: two questions). */
+/** Producción › Registrar impresión, with the questions answered (phase D: «¿Qué imprimiste?», then «¿Para qué?» and «¿Cómo salió?»). */
 export async function openRegisterPrint(page: Page, base: string, kind: PrintKind): Promise<Locator> {
   await page.goto(`${base}/produccion`);
   await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
   const dlg = dialog(page);
   if (kind.what === 'other') {
-    await dlg.getByRole('radio', { name: 'Sin pieza' }).check();
+    await dlg.getByRole('radio', { name: 'Otra cosa' }).check();
     await dlg.getByRole('radio', { name: { test: 'Prueba', waste: 'Desperdicio', fail: 'Fallo' }[kind.type], exact: true }).check();
     return dlg;
   }
-  await dlg.getByRole('radio', { name: { stock: 'Para existencias', order: 'Pedido', test: 'Prueba de material' }[kind.why], exact: true }).check();
-  if (kind.why !== 'order') await dlg.getByRole('radio', { name: kind.result === 'ok' ? 'Correcta' : 'Fallida', exact: true }).check();
-  else await expect(dlg.getByRole('radio', { name: 'Fallida' })).toBeChecked(); // for an order the result is always «Fallida» today
+  await dlg.getByRole('radio', { name: { stock: 'Existencias', order: 'Pedido', test: 'Prueba' }[kind.why], exact: true }).check();
+  if (kind.why !== 'order') await dlg.getByRole('radio', { name: kind.result === 'ok' ? 'Bien' : 'Falló', exact: true }).check();
+  else await expect(dlg.getByRole('radio', { name: 'Falló' })).toBeChecked(); // for an order the result is always «Falló» today
   return dlg;
 }
 
