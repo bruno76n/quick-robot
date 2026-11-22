@@ -65,8 +65,8 @@ test('Reportes: "Todo" shows the mockup totals and the period can change', async
 
 test('Gastos: create, edit, validation of the end date, delete and Deshacer', async ({ page }) => {
   await page.goto(`${server.url}/gastos`);
-  // Ronda 3 (§6): the summary sentence became a strip of figures and the list a table.
-  await expect(page.getByTestId('expenses-summary')).toContainText('Gastos · últimos 30 días');
+  // Ronda 3 (§6): the summary sentence became a strip of figures and the list a table. Ronda 9 · E: the strip is Salidas · Gastos de operación · Compra de material.
+  await expect(page.getByTestId('expenses-summary')).toContainText('Gastos de operación');
   await expect(page.getByTestId('expenses-summary')).toContainText('$2,707');
   const list = page.getByTestId('expense-list');
   await expect(list.locator('tbody tr')).toHaveCount(5);

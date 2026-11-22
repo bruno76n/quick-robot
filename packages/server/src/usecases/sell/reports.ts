@@ -1,40 +1,46 @@
 // Gastos, Reportes, Compras, Inicio y búsqueda (docs/04 §9, §10, §13; docs/06 §2, §13–16; docs/12 §8–9).
 import type { Attention, ExpenseInput } from '@app/contract';
 import {
-  addDays, ALL_TIME_FROM, failureBucket, failuresReport, classifyAttention, type AttentionKind, daysBetween, expenseInRange, expensesInRange, filamentPurchase, fixedPerMonth, floorPrice, inPeriod, investmentRecovered, isActive,
-  itemMaterial, maintenanceState, normalizeName, orderOwed, saleOwed, salesTotals, setCost, setPrice, supplyPurchase, type ExpenseData, type OrderStatus,
+  addDays, ALL_TIME_FROM, collectedInRange, failureBucket, failuresReport, classifyAttention, type AttentionKind, daysBetween, expenseInRange, expensesInRange, filamentPurchase, fixedPerMonth, floorPrice, inPeriod, investmentRecovered, isActive,
+  itemMaterial, maintenanceState, normalizeName, orderOwed, saleOwed, operatingOnly, salesTotals, setCost, setPrice, splitExpenses, supplyPurchase, type OrderStatus,
 } from '@app/core';
 import {
-  getExpense, getSettings, insertExpense, listAllFilaments, listChannels, listCollections, listCustomers, listExpenses, listOrders, listPrinters, listProducts,
-  listSales, listSpools, listSuppliers, listSupplies, listSupplyMovements, listTasks, setExpenseDeleted, transaction, updateExpense, type Ctx, type Executor, type ExpenseListRow, type ProductFull,
+  getExpense, getSettings, insertExpense, listAllFilaments, listChannels, listCollections, listCustomers, listOrders, listPrinters, listProducts,
+  listSales, listSpools, listSuppliers, listSupplies, listSupplyMovements, listTasks, setExpenseDeleted, transaction, updateExpense, type Ctx, type Executor, type ProductFull,
 } from '@app/db';
 import type { Deps } from '../../deps';
 import { notFound } from '../../http';
 import { costOf, displayNames, loadCostingContext, type CostingContext, setPartsOf, supplyIdsOf } from '../../views/costing';
+import { expenseWithData, loadExpenses, type ExpenseWithData } from './expense-data';
 import { cents, childrenOf, commissionOf, factSale, itemsText, lineItemData, orderData, saleData } from './common';
 import { queueViews } from './queue';
 import { grossProfitAndExpensesFast, totalsOf } from './fast';
 // Reportes › taller y estado actual (agent D).
 import { netMarginPct, orderPaid, orderProfit, orderTotal, spoolCostPerGram } from '@app/core';
-import { cancelledInRange, collectionLines, correctedSalesInRange, failureReserveInRange, failureRunsInRange, firstSaleOn, listPrintRuns, productLines, saleFacts, saleTotals, searchOrders, spoolUseByFilament, type SaleTotalsRow } from '@app/db';
+import { cancelledInRange, cashEventsByDay, collectionLines, correctedSalesInRange, failureReserveInRange, failureRunsInRange, firstSaleOn, listPrintRuns, productLines, saleFacts, saleTotals, searchOrders, spoolUseByFilament, type SaleTotalsRow } from '@app/db';
 import { priceOf } from '../../views/costing';
 import { toSpoolInput } from '../../views/filament-view';
 import { loadStock } from './common';
 
-const expenseData = (e: ExpenseListRow): ExpenseData => ({ on: e.on, amount: e.amountCents / 100, recurring: e.recurring, endsOn: e.endsOn });
-const expenseView = (e: ExpenseListRow, from: string, to: string) => ({ id: e.id, on: e.on, concept: e.concept, category: e.category, amountCents: e.amountCents, recurring: e.recurring, endsOn: e.endsOn, inPeriodCents: cents(expenseInRange(expenseData(e), from, to)) });
+const expenseView = (e: ExpenseWithData, from: string, to: string) => ({ id: e.row.id, on: e.row.on, concept: e.row.concept, category: e.row.category, amountCents: e.row.amountCents, recurring: e.row.recurring, endsOn: e.row.endsOn, material: e.data.material === true, inPeriodCents: cents(expenseInRange(e.data, from, to)) });
 
 // ---------- Expenses ----------
 export async function expenseList(deps: Deps, ex: Executor, ctx: Ctx, f: { from?: string | undefined; to?: string | undefined; category?: string | undefined; page: number; pageSize: number }) {
   const today = deps.clock.today();
   const from = f.from ?? ALL_TIME_FROM;
   const to = f.to ?? today;
-  const all = await listExpenses(ex, ctx, { category: f.category });
-  const inRange = all.filter((e) => expenseInRange(expenseData(e), from, to) > 0 || (e.recurring && e.on <= to && (!e.endsOn || e.endsOn >= from)));
+  const all = await loadExpenses(ex, ctx, { category: f.category });
+  const inRange = all.filter(({ row, data }) => expenseInRange(data, from, to) > 0 || (row.recurring && row.on <= to && (!row.endsOn || row.endsOn >= from)));
+  // Ronda 9 §2.6: what is subtracted from the profit (operating) apart from the purchases of material, and everything that went out.
+  const split = splitExpenses(inRange.map((x) => x.data), from, to);
+  const byCategory = (material: boolean) => [...new Set(inRange.filter((x) => (x.data.material === true) === material).map((x) => x.row.category))]
+    .map((category) => ({ category, cents: cents(expensesInRange(inRange.filter((x) => x.row.category === category).map((x) => x.data), from, to)) })).sort((a, b) => b.cents - a.cents);
   return {
     items: inRange.slice((f.page - 1) * f.pageSize, f.page * f.pageSize).map((e) => expenseView(e, from, to)), page: f.page, pageSize: f.pageSize, total: inRange.length,
-    periodTotalCents: cents(expensesInRange(inRange.map(expenseData), from, to)), fixedPerMonthCents: cents(fixedPerMonth(all.map(expenseData), today)),
-    byCategory: [...new Set(inRange.map((e) => e.category))].map((category) => ({ category, cents: cents(expensesInRange(inRange.filter((e) => e.category === category).map(expenseData), from, to)) })).sort((a, b) => b.cents - a.cents),
+    // `periodTotalCents` and `fixedPerMonthCents` are the operating ones (the same number as before when no category is of material).
+    periodTotalCents: cents(split.operating), fixedPerMonthCents: cents(fixedPerMonth(operatingOnly(all.map((x) => x.data)), today)),
+    operatingExpensesCents: cents(split.operating), materialPurchasesCents: cents(split.material), outflowsCents: cents(split.outflows),
+    byCategory: byCategory(false), materialByCategory: byCategory(true),
   };
 }
 
@@ -43,18 +49,18 @@ export async function createExpense(deps: Deps, ctx: Ctx, input: ExpenseInput) {
   const id = deps.ids.next();
   await transaction(deps.db, (tx) => insertExpense(tx, ctx, { id, ...expenseRow(input) }));
   const e = await getExpense(deps.db, ctx, id);
-  return expenseView(e!, ALL_TIME_FROM, deps.clock.today());
+  return expenseView(await expenseWithData(deps.db, ctx, e!), ALL_TIME_FROM, deps.clock.today());
 }
 export async function updateExpenseUc(deps: Deps, ctx: Ctx, id: string, input: ExpenseInput) {
   await transaction(deps.db, async (tx) => { if (!(await updateExpense(tx, ctx, id, expenseRow(input)))) throw notFound('expense'); });
-  return expenseView((await getExpense(deps.db, ctx, id))!, ALL_TIME_FROM, deps.clock.today());
+  return expenseView(await expenseWithData(deps.db, ctx, (await getExpense(deps.db, ctx, id))!), ALL_TIME_FROM, deps.clock.today());
 }
 export async function deleteExpense(deps: Deps, ctx: Ctx, id: string) {
   await transaction(deps.db, async (tx) => { if (!(await setExpenseDeleted(tx, ctx, id, deps.clock.now()))) throw notFound('expense'); });
 }
 export async function restoreExpense(deps: Deps, ctx: Ctx, id: string) {
   await transaction(deps.db, async (tx) => { if (!(await setExpenseDeleted(tx, ctx, id, null))) throw notFound('expense'); });
-  return expenseView((await getExpense(deps.db, ctx, id))!, ALL_TIME_FROM, deps.clock.today());
+  return expenseView(await expenseWithData(deps.db, ctx, (await getExpense(deps.db, ctx, id))!), ALL_TIME_FROM, deps.clock.today());
 }
 
 // ---------- Sales data for reports ----------
@@ -146,8 +152,12 @@ export async function report(deps: Deps, ex: Executor, ctx: Ctx, q: { period?: '
   // Each variant counts on its own, with its displayName (mejoras/ronda-2.md §6).
   const names = displayNames(products);
   const customers = new Map((await listCustomers(ex, ctx, { withDeleted: true })).map((c) => [c.id, c.name]));
-  const exps = await listExpenses(ex, ctx);
-  const expensesCents = cents(expensesInRange(exps.map(expenseData), from, to));
+  const exps = await loadExpenses(ex, ctx);
+  const expData = exps.map((x) => x.data);
+  const split = splitExpenses(expData, from, to);
+  const expensesCents = cents(split.operating);
+  const collectedCents = cents(collectedInRange((await cashEventsByDay(ex, ctx)).map((e) => ({ on: e.on, amount: e.cents / 100 })), from, to));
+  const outflowsCents = cents(split.outflows);
   const T = tv(totalsRow);
   // Buckets: days up to 10, weeks up to 100, months beyond (mockup); the sums per day come from SQL.
   const unit = days <= 10 ? 'day' : days <= 100 ? 'week' : 'month';
@@ -196,7 +206,7 @@ export async function report(deps: Deps, ex: Executor, ctx: Ctx, q: { period?: '
   const withoutOrderCents = fv.withoutOrder + cancelled.lossCents;
   const grossProfitCents = T.profitCents + cancelled.retainedCents;
   const netProfitCents = grossProfitCents - expensesCents - withoutOrderCents;
-  const prevExpensesCents = prevRange ? cents(expensesInRange(exps.map(expenseData), addDays(from, -days), addDays(from, -1))) : null;
+  const prevExpensesCents = prevRange ? cents(splitExpenses(expData, addDays(from, -days), addDays(from, -1)).operating) : null;
   return {
     range: { from, to, days, unit, period: q.from && q.to ? 'custom' : q.period ?? '30' },
     totals: T, previous: prevRange ? tv(prevRow) : null,
@@ -205,6 +215,8 @@ export async function report(deps: Deps, ex: Executor, ctx: Ctx, q: { period?: '
     byCollection: byCollection.map((x) => ({ id: x.id, name: x.name, qty: x.qty, incomeCents: Math.round(x.incomeCents), costCents: Math.round(x.costCents), profitCents: Math.round(x.profitCents) })),
     byCustomer: byCustomerRows.map(({ r, t }) => ({ id: r.key, name: r.key ? customers.get(r.key) ?? '' : '', count: t.count, incomeCents: t.incomeCents, profitCents: t.profitCents, owedCents: r.key ? Math.round(t.owedCents + W.owedByCustomer(r.key) * 100) : 0 })),
     costConcepts: { materialCents: cents(k.M), powerCents: cents(k.L), machineCents: cents(k.Q), extrasCents: cents(k.E), failureReserveCents: cents(k.F) },
+    // Ronda 9 §2.6: `expensesCents` is the operating expenses (what the profit subtracts); the rest of the money that went out and what came in are apart.
+    operatingExpensesCents: expensesCents, materialPurchasesCents: cents(split.material), outflowsCents, collectedCents, cashDiffCents: collectedCents - outflowsCents,
     buckets, expensesCents, grossProfitCents, netProfitCents, netMarginPct: Math.round(netMarginPct(netProfitCents, T.incomeCents, cancelled.retainedCents) * 10) / 10,
     retained: { cents: cancelled.retainedCents, count: cancelled.retainedOrders },
     failures: { realCents: fv.realCost, reserveChargedCents: fv.reserveCharged, withoutOrderCents, inOrdersCents: fv.inOrders, openOrdersCents: fv.openOrders, cancelledOrdersCents: cancelled.lossCents },

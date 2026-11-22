@@ -49,6 +49,8 @@
 .rp-h { margin: 28px 0 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 16px; }
 .rp-h small { font-size: 12.5px; font-weight: 400; color: var(--ink-2); }
 .rp-h + .rp-grid { margin-top: 12px; }
+/* «Dinero que entró y salió» (ronda 9 §2.6): the strip of three under its heading, with the gap of the other headings */
+.rp-h + .kps { margin-top: 12px; }
 .rp-inv { margin-top: 16px; }
 .rp-grid .lead, .rp-inv .lead { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
 .lead b { color: var(--ink); }
@@ -63,6 +65,9 @@
 }
 @media (max-width: 760px) {
   .rp-grid { gap: 12px; margin-top: 12px; }
+  /* mockup: three figures as 2 + 1 on a phone (the same rule as Gastos) */
+  .rp-cash .kps.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rp-cash .kps.n3 .kp:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
   .rkx li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
   .rkx li .hb-track { grid-column: 1 / -1; order: 3; }
   .hb li { grid-template-columns: 1fr auto; }

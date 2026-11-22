@@ -21,6 +21,8 @@ export interface Report {
   failures: { realCents: number; reserveChargedCents: number; withoutOrderCents: number; inOrdersCents: number; openOrdersCents: number; cancelledOrdersCents: number };
   investmentRecovered: { equipmentCents: number; hours: number; netCents: number; recoveredPct: number };
   periodSales: number; hasExpenses: boolean; previousExpensesCents: number | null;
+  /** Ronda 9 §2.6: `expensesCents` is the operating expenses (the same number as `operatingExpensesCents`); what went out, what came in and the difference are apart from the profit. */
+  operatingExpensesCents: number; materialPurchasesCents: number; outflowsCents: number; collectedCents: number; cashDiffCents: number;
   workshop: {
     filaments: { filamentId: string; name: string; hex: string; grams: number }[]; usedGrams: number; lostGrams: number; runs: number; failures: number; failurePct: number;
     printers: { id: string; name: string; runs: number; hours: number; failures: number; costPerHourCents: number }[];

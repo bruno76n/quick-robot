@@ -67,7 +67,7 @@ function playwright(label, specs, env = {}) {
 const readJson = (p) => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
 const steps = {};
 
-// 1. The numbers of the screens (compared with numeros-base.json; R9_ALLOW_ADDED passes through).
+// 1. The numbers of the screens (compared with numeros-base.json; R9_STRICT passes through).
 {
   const r = run('numbers', 'pnpm', ['exec', 'vitest', 'run', '--project', 'server', 'packages/server/test/ronda9-numbers.test.ts'], { R9_OUT: `${REL}/${tag}/numeros.json` });
   const numbers = readJson(join(dir, 'numeros.json'));

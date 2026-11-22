@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Connection } from '../src/connect';
 import type { Ctx } from '../src/ctx';
 import {
-  deleteLedgerRowsOfPrintRun, deletePayment, deletePrintRun, deleteQueueEntries, findCustomerByKey, getCustomer, getExpense, getOrder, getPrintRun, getSale,
+  cashEventsByDay, deleteLedgerRowsOfPrintRun, deletePayment, deletePrintRun, deleteQueueEntries, findCustomerByKey, getCustomer, getExpense, getOrder, getPrintRun, getSale,
   insertCustomer, insertLineItems, insertOrder, insertPayments, insertPrintRun, insertPrintRunFilaments, insertQueueEntries, insertSale, insertStockMovements,
   listCustomers, listDeletedOrders, listExpenses, listLineItems, listOrders, listPayments, listPrintRunFilaments, listPrintRuns, listQueue, listSales, listStockMovements,
   listOrderSupplies, nextOrderNumber, ordersUsingSupply, physicalStock, replaceOrderSupplies, setCustomerDeleted, setOrderDeleted, setSaleDeleted, updateCustomer, updateLineItem, updateOrder, updateQueueEntry, updateSale, usageOf,
@@ -77,6 +77,22 @@ describe('sell and produce: reads with ctx A never return B', () => {
     expect((await listDeletedOrders(conn.db, B.ctx)).map((o) => o.id)).toEqual([b.orderId]);
     await setOrderDeleted(conn.db, B.ctx, b.orderId, null);
     expect(await listDeletedOrders(conn.db, B.ctx)).toEqual([]);
+  });
+  it('cash events (ronda 9): A only sees the payments of its own orders and sales', async () => {
+    const [p1, p2, p3] = [uid(0xc1), uid(0xc2), uid(0xc3)];
+    await insertPayments(conn.db, A.ctx, [{ id: p1, parentKind: 'order', parentId: a.orderId, on: '2031-01-05', amountCents: 1234, note: '' }]);
+    await insertPayments(conn.db, B.ctx, [{ id: p2, parentKind: 'order', parentId: b.orderId, on: '2031-02-06', amountCents: 999, note: '' }]);
+    // A payment written with ctx A that names an order of B (the parent is a plain id, not a foreign key) counts for nobody: the order is not A's.
+    await insertPayments(conn.db, A.ctx, [{ id: p3, parentKind: 'order', parentId: b.orderId, on: '2031-03-07', amountCents: 5, note: '' }]);
+    const ofA = await cashEventsByDay(conn.db, A.ctx);
+    const ofB = await cashEventsByDay(conn.db, B.ctx);
+    expect(ofA.find((e) => e.on === '2031-01-05')?.cents).toBe(1234);
+    expect(ofA.some((e) => e.on === '2031-02-06' || e.on === '2031-03-07')).toBe(false);
+    expect(ofB.find((e) => e.on === '2031-02-06')?.cents).toBe(999);
+    expect(ofB.some((e) => e.on === '2031-01-05' || e.on === '2031-03-07')).toBe(false);
+    await deletePayment(conn.db, A.ctx, 'order', a.orderId, p1);
+    await deletePayment(conn.db, B.ctx, 'order', b.orderId, p2);
+    await deletePayment(conn.db, A.ctx, 'order', b.orderId, p3);
   });
   it('print runs, queues and expenses', async () => {
     expect((await listPrintRuns(conn.db, A.ctx)).map((r) => r.id)).toEqual([a.runId]);

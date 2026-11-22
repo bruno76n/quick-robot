@@ -12,6 +12,8 @@ export const DEFAULT_SETTINGS = {
 
 export const DEFAULT_CHANNELS: readonly { name: string; commissionPct: number }[] = [{ name: 'Efectivo', commissionPct: 0 }];
 export const DEFAULT_CUSTOMER_TYPES = ['Restaurante', 'Empresa', 'Persona', 'Otro'] as const;
-export const DEFAULT_EXPENSE_CATEGORIES = ['Renta o espacio', 'Servicios', 'Mantenimiento y refacciones', 'Herramientas', 'Publicidad', 'Envíos', 'Sueldo propio', 'Otros'] as const;
+/** Ronda 9 (§2.6): the categories that are a purchase of material or equipment come marked: money out that is not subtracted from the profit again. */
+export const MATERIAL_EXPENSE_CATEGORIES = ['Compra de filamento', 'Compra de insumos', 'Compra de equipo'] as const;
+export const DEFAULT_EXPENSE_CATEGORIES = ['Renta o espacio', 'Servicios', 'Mantenimiento y refacciones', 'Herramientas', 'Publicidad', 'Envíos', 'Sueldo propio', ...MATERIAL_EXPENSE_CATEGORIES, 'Otros'] as const;
 export const MAINTENANCE_EXPENSE_CATEGORY = 'Mantenimiento y refacciones';
 export const PRICE_TAGS = ['Regalo', 'Coleccionable', 'Personalizado', 'Edición limitada', 'Negocio'] as const;

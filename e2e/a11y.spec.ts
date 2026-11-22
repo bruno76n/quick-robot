@@ -94,6 +94,20 @@ for (const width of [1440, 390]) {
     await page.getByRole('dialog').getByRole('radio', { name: 'Otra cosa', exact: true }).check();
     await expect(page.getByRole('dialog').locator('input[name=np-nombre]')).toBeVisible();
     found.push(...await violations(page, 'Registrar impresión · otra cosa'));
+    // Ronda 9 · E: the expense of a purchase of material (its notice), and Gastos with the panel of material it draws once saved.
+    await open(page, '/gastos');
+    await page.getByRole('button', { name: 'Registrar gasto' }).click();
+    const expense = page.getByRole('dialog');
+    await expense.locator('select[name=cat]').selectOption('Compra de filamento');
+    await expect(expense.getByTestId('expense-notice')).toContainText('Compra de material.');
+    found.push(...await violations(page, 'Registrar gasto · compra de material'));
+    await expense.locator('input[name=concepto]').fill('Rollo PLA Gris');
+    await expense.locator('input[name=monto]').fill('300');
+    await expense.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByRole('status')).toHaveText('Gasto guardado');
+    await open(page, '/gastos'); // again, without the notice fading in (axe reads its colors mid-animation)
+    await expect(page.getByRole('heading', { name: 'Compra de material' })).toBeVisible();
+    found.push(...await violations(page, 'Gastos · compra de material'));
     await open(page, '/pedidos');
     await page.getByTestId('next-step').filter({ hasText: 'Poner en producción' }).first().click();
     await expect(page.getByTestId('start-spool').first()).toBeVisible();

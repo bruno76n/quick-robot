@@ -11,9 +11,10 @@ import { Panel } from '../../components/Panel';
 import { toast } from '../../components/Toast';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
-import { cents, centsTotal, grams, money, money2d, number1, pct } from '../../lib/format';
+import { cents, centsSigned, centsTotal, grams, money, money2d, number1, pct } from '../../lib/format';
 import { go } from '../../lib/nav';
 import { useSettings } from '../../lib/queries';
+import { Cash } from './Cash';
 import { Delta } from './Delta';
 import { useReport, type ApiPeriod, type Report } from './api';
 import { C100Bar } from './Brief';
@@ -51,6 +52,7 @@ export function summaryText(R: Report, business: string): string {
     t(`${S}profit`, { profit: centsTotal(T.profitCents), delta: delta(T.profitCents, A?.profitCents), margin: pct(T.marginPct) }), t(`${S}discounts`, { discount: centsTotal(T.discountCents) }),
   ];
   if (R.hasExpenses) lines.push(t(`${S}expenses`, { expenses: centsTotal(R.expensesCents), real: centsTotal(R.netProfitCents) }));
+  lines.push(t(`${S}cash`, { collected: centsTotal(R.collectedCents), outflows: centsTotal(R.outflowsCents), diff: centsSigned(R.cashDiffCents) }));
   if (R.byChannel.length) lines.push('', t(`${S}byChannel`), ...R.byChannel.map((c) => t(`${S}channel`, { name: c.name, income: centsTotal(c.incomeCents), profit: centsTotal(c.profitCents) })));
   if (R.topProducts.length) lines.push('', t(`${S}top`), ...R.topProducts.slice(0, 5).map((r, i) => t(`${S}topLine`, { n: i + 1, name: r.name, profit: centsTotal(r.profitCents), count: r.qty })));
   lines.push('', t(`${S}orders`, { count: R.ordersNow.active, owed: centsTotal(R.ordersNow.owedCents) }));
@@ -85,7 +87,7 @@ function prevRange(R: Report) {
   return { from: shift(R.range.from, -R.range.days), to: shift(R.range.from, -1) };
 }
 
-/** Ventas · Ganancia bruta · Gastos · Ganancia neta · Margen neto (D-10: net profit ÷ sales). */
+/** Ventas · Ganancia bruta · Gastos de operación · Ganancia neta · Margen neto (D-10: net profit ÷ sales). */
 function Figures({ R }: { R: Report }) {
   const T = R.totals;
   const A = R.previous?.count ? R.previous : null;
@@ -169,6 +171,7 @@ function ReportBody({ R }: { R: Report }) {
   return (
     <>
       <Figures R={R} />
+      <Cash R={R} />
       <div className="rp-grid">
         <Panel title={t('screens.reports.salesBy', { unit })}>{chart}</Panel>
         <Panel title={L.per100}>{T.count && T.incomeCents > 0 ? <Per100 R={R} /> : empty}</Panel>

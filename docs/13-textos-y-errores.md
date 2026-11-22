@@ -377,7 +377,7 @@ Después de eliminar, el aviso trae **Deshacer** (§5). Solo `importWorkspace` y
 | Estado de mantenimiento | `ok` Al día · `soon` Próximo · `due` Vencido |
 | Etiquetas de precio de una pieza | Regalo · Coleccionable · Personalizado · Edición limitada · Negocio |
 | Tipos de cliente (iniciales) | Restaurante · Empresa · Persona · Otro |
-| Categorías de gasto (iniciales) | Renta o espacio · Servicios · Mantenimiento y refacciones · Herramientas · Publicidad · Envíos · Sueldo propio · Otros |
+| Categorías de gasto (iniciales) | Renta o espacio · Servicios · Mantenimiento y refacciones · Herramientas · Publicidad · Envíos · Sueldo propio · **Compra de filamento · Compra de insumos · Compra de equipo** (marcadas como compra de material, ronda 9 · fase E) · Otros |
 
 Color de la etiqueta de estado (ronda 3, `ronda-3.md §2`): rojo = Agotado, Crítico, Vencido, Fallida · ámbar = Stock bajo, Próximo · gris = Nuevo, Apartado, Vacío, Sin rollos · verde = Normal, Disponible, En uso, Al día, Correcta. Siempre con texto; el color solo refuerza.
 | Periodos de Reportes | 7 días · 30 días · 90 días · Todo |
@@ -672,7 +672,7 @@ Textos nuevos de pantalla de la fase C (`es.ts › screens.builder.batch`, `scre
 | `suppliesReadyNote` | El pedido ya está listo: lo que cambie se descuenta o se devuelve a Insumos al guardar. |
 | `suppliesAtReady` | Al marcar listo se descuentan de Insumos: {list}. |
 | `title` | Gastos |
-| `sub` | Dinero que sale y no se cuenta por unidad: renta, servicios, herramientas, mantenimiento |
+| `sub` | Todo el dinero que sale del negocio *(ronda 9 · fase E; antes «Dinero que sale y no se cuenta por unidad: renta, servicios, herramientas, mantenimiento»; ver §9.14)* |
 | `newExpense` | Registrar gasto |
 | `firstExpense` | Registrar el primer gasto |
 | `Herramientas` | se compran una vez y duran (pistola de calor, espátula, calibrador) |
@@ -856,6 +856,47 @@ La cola de impresión vive solo en Producción y «Registrar impresión» hace d
 **Se quitan** (nada los usa): `production.left`, `.queued`, `.queuedChip` (los trabajos que esperan ya no tienen etiqueta propia: están en «Sigue:»), `.qtyHint` («Si salió bien, se suman a Existencias.», lo dice el aviso verde), `.orderPick`, `.orderPickHint`, `.noOrderYet`, `.linkLater`, `.failCost`, `.spentCost`, `.noPieceOrder`, `.noPieceOrderMeta`, `.effectLoss`; y de `printers`: `nowLabel`, `queue`, `queueEmpty`, `left`, `free`, `freeHint`, `inQueue`, `startsIn`, `orderLink`, `orderLinkShort`, `looseJob`, `finish`, `finished`, `finishedReady`, `nowPrinting`.
 
 *(Para revisión)* «Libre» (Producción) y «Disponible» (la etiqueta de una impresora en Impresoras, `printers.idle`, ronda 3) dicen lo mismo en dos pantallas; la maqueta de la ronda 9 lo escribe así.
+
+## 9.14 Textos de la ronda 9 · Gastos y la ganancia (`mejoras/ronda-9.md §2.6`, fase E)
+
+Gastos es todo el dinero que sale del negocio; una compra de material cuenta como salida pero **no se resta otra vez de la ganancia** (`04 §10`). Los textos son los de `reference/ronda-9/gastos.html`, `gasto-nuevo.html` y `reportes.html`. Van en `es.ts › screens.expenses` y `screens.reports`.
+
+**Gastos (`screens.expenses`)**
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `sub` · `subRange` | Todo el dinero que sale del negocio · Todo el dinero que sale del negocio · {range} | Subtítulo: el primero en el estado vacío, el segundo con gastos (`{range}` es el de los 30 días de la franja, «3 oct al 1 nov») |
+| `figures` | Salidas, gastos de operación y compra de material de los últimos 30 días | Nombre accesible de la franja |
+| `kOut` · `kOutSub` | Salidas del periodo · todo el dinero que salió | 1.ª cifra |
+| `operating` · `operatingSub` | Gastos de operación · se restan de la ganancia · fijos {fixed} al mes | 2.ª cifra, y título del panel lateral |
+| `material` · `materialSub` | Compra de material · ya va en el costo de cada pieza | 3.ª cifra, y título del panel lateral de material |
+| `materialType` | Material | Etiqueta de la columna Tipo de una fila de compra de material (junto a «Fijo mensual» y «Variable») |
+| `byCategory` · `materialAside` | por categoría · no se resta otra vez | Texto a la derecha del título de cada panel lateral *(`byCategory` antes era el título «Por categoría»)* |
+| `materialWhy` | Lo que pagas por filamento e insumos sale del dinero, pero en la ganancia ya se cuenta pieza por pieza, por lo que usa cada una. | Línea bajo la lista de compra de material (el panel solo se dibuja si hay compras) |
+| `materialNoticeTitle` · `materialNotice` | Compra de material. · Cuenta como dinero que salió. No se resta otra vez de la ganancia: el costo del filamento ya va en cada pieza que vendes. | Aviso de «Registrar gasto» con una categoría de material (el título va en negritas) |
+| `operatingNotice` | Se resta de la ganancia del periodo. | Aviso con cualquier otra categoría |
+| `spoolsNotExpense` | Los rollos se siguen agregando en Materiales para saber el costo por gramo; agregarlos no es un gasto. | Línea fija bajo el aviso |
+| `categoryExamples` | Compra de filamento: rollos de PLA, PETG o el material que se compra para imprimir · Compra de insumos: argollas, imanes, bolsas, cajas de envío · Compra de equipo: impresoras, secadores, básculas y otro equipo que dura | Ejemplo de cada categoría nueva, con el formato «{categoría}: {ejemplo}.» *(no están en la maqueta)* |
+
+`periodTotal` («Total del periodo: {total} · Fijos al mes: {fixed}») no cambia de texto: `{total}` es ahora todo lo que salió en el periodo (la suma de las filas) y `{fixed}` los fijos de operación.
+
+**Reportes (`screens.reports`)**
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `kExpenses` | Gastos de operación | Tercera de las cinco cifras *(antes «Gastos»)* |
+| `cash` · `cashSub` | Dinero que entró y salió · lo que te pagaron y lo que pagaste en el periodo | Título del bloque y la nota a su derecha |
+| `kCollected` · `kCollectedSub` | Cobrado · ventas y abonos cobrados | 1.ª cifra del bloque |
+| `kOutflows` · `kOutflowsSub` | Salidas · {operating} de operación · {material} de material | 2.ª cifra |
+| `kDiff` | Diferencia | 3.ª cifra, con signo («+$1,693», «−$320», «$0»); verde si es cero o más, roja si es negativa |
+| `cashNote` | No es la ganancia: aquí cuenta lo que compraste de material aunque todavía no lo uses, y solo lo que ya te pagaron. | Línea bajo la franja |
+| `summary.cash` | Cobrado: {collected} · Salidas: {outflows} · Diferencia: {diff} | Línea de «Copiar resumen», después de «Gastos del negocio: … · Ganancia real: …» |
+
+«De cada $100 vendidos» sigue diciendo «Gastos del negocio» (ahora son los de operación, como la maqueta).
+
+**Se quitan** (nada los usa): `screens.expenses.k30`, `kFixed`, `kFixedSub`, `kReal`, `kRealSub` (la franja de ronda 3: gastos de 30 días, fijos al mes y ganancia neta).
+
+*(Para revisión)* El texto del estado vacío de Gastos («… El filamento, la luz y la máquina no se capturan aquí: ya van en el costo de cada pieza.») se dejó como estaba; ahora una compra de filamento sí se anota aquí, como salida de dinero, aunque su costo siga yendo en cada pieza.
 
 ## 9.3 Vocabulario de la ronda 3 (`mejoras/ronda-3.md §5`)
 

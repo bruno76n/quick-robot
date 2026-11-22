@@ -1,8 +1,9 @@
 // Read paths for big data sets (docs/15 §1–3): sums come from SQL (saleFacts, saleTotals, orderFacts),
 // the app only applies the rules of core on one row per sale or order.
-import { ALL_TIME_FROM, expensesInRange, isActive, orderOwed, saleCommission, saleCost, saleIncome, saleOwed, saleProfit, type OrderStatus } from '@app/core';
-import { cancelledInRange, grossProfitAllTime, listChannels, listCustomers, listExpenses, orderTotalsByCustomer, saleFacts, saleTotals, type Ctx, type Executor, type OrderFact, type SaleFilter, type SaleTotalsRow } from '@app/db';
+import { ALL_TIME_FROM, isActive, orderOwed, saleCommission, saleCost, saleIncome, saleOwed, saleProfit, splitExpenses, type OrderStatus } from '@app/core';
+import { cancelledInRange, grossProfitAllTime, listChannels, listCustomers, orderTotalsByCustomer, saleFacts, saleTotals, type Ctx, type Executor, type OrderFact, type SaleFilter, type SaleTotalsRow } from '@app/db';
 import { cents, commissionOf, factSale } from './common';
+import { loadExpenses } from './expense-data';
 
 const pct = (profit: number, income: number) => (income ? Math.round((profit / income) * 1000) / 10 : 0);
 export const totalsOf = (r: SaleTotalsRow | undefined) => {
@@ -56,6 +57,7 @@ export const activeOwed = (orders: readonly OrderFact[]) => orders.filter((o) =>
 export async function grossProfitAndExpensesFast(ex: Executor, ctx: Ctx, today: string) {
   // Deposits the business kept when an order was cancelled are profit too (ronda 7 §2.6).
   const profitCents = (await grossProfitAllTime(ex, ctx)) + (await cancelledInRange(ex, ctx, ALL_TIME_FROM, today)).retainedCents;
-  const exp = await listExpenses(ex, ctx);
-  return { grossProfit: Math.round(profitCents) / 100, expenses: expensesInRange(exp.map((e) => ({ on: e.on, amount: e.amountCents / 100, recurring: e.recurring, endsOn: e.endsOn })), ALL_TIME_FROM, today) };
+  // Ronda 9 §2.6: only the operating expenses are subtracted (a purchase of material is already in the cost of every piece).
+  const exp = await loadExpenses(ex, ctx);
+  return { grossProfit: Math.round(profitCents) / 100, expenses: splitExpenses(exp.map((e) => e.data), ALL_TIME_FROM, today).operating };
 }
