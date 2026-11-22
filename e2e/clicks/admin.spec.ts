@@ -47,6 +47,23 @@ test('registrar gasto with category, amount and date of today', async ({ page })
   await c.expectBudget(BUDGET.newExpense);
 });
 
+// Ronda 9 · E: registering a purchase of filament in Gastos costs what any expense costs: the category is chosen in the same select (open, choose) and the
+// notice that appears is read, not clicked.
+test('registrar gasto «Compra de filamento» (money out that the profit does not subtract again)', async ({ page }) => {
+  const c = await countedPage(page);
+  await c.start(`${server.url}/gastos`);
+  await page.getByRole('button', { name: 'Registrar gasto' }).click();
+  const dlg = page.getByRole('dialog');
+  await c.fill(dlg.locator('input[name=concepto]'), '2 rollos PETG Naranja');
+  await dlg.locator('select[name=cat]').selectOption('Compra de filamento');
+  await expect(dlg.getByTestId('expense-notice')).toContainText('Compra de material.');
+  await c.fill(dlg.locator('input[name=monto]'), '520');
+  await dlg.getByRole('button', { name: 'Guardar' }).click();
+  await expect(status(page)).toHaveText('Gasto guardado');
+  await expect(page.getByTestId('expense-list').locator('tbody tr', { hasText: '2 rollos PETG Naranja' })).toContainText('Material');
+  await c.expectBudget(BUDGET.newMaterialExpense);
+});
+
 test('mantenimiento hecho with its cost (Impresoras)', async ({ page }) => {
   const c = await countedPage(page);
   await c.start(`${server.url}/impresoras`);

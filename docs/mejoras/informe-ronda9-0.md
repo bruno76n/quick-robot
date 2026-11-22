@@ -6,7 +6,7 @@
 
 | Qué | Dónde | Cómo se corre |
 |---|---|---|
-| Números de pantalla con el seed **y** con `reference/mockup-backup-v7.json` (Reportes 7/30/90/todo, Gastos, Existencias, Filamentos, Insumos, costo de cada pieza, inversión recuperada, atenciones de Inicio) | `packages/server/test/ronda9-numbers.test.ts` | Corre con `pnpm test` y **falla si un número cambia** frente a `docs/mejoras/medidas-ronda9/numeros-base.json` (`R9_ALLOW_ADDED=1` deja agregar campos, no cambiar ni quitar) |
+| Números de pantalla con el seed **y** con `reference/mockup-backup-v7.json` (Reportes 7/30/90/todo, Gastos, Existencias, Filamentos, Insumos, costo de cada pieza, inversión recuperada, atenciones de Inicio) | `packages/server/test/ronda9-numbers.test.ts` | Corre con `pnpm test` y **falla si un número cambia** frente a `docs/mejoras/medidas-ronda9/numeros-base.json` (desde la fase E deja agregar campos, no cambiar ni quitar; `R9_STRICT=1` prohíbe también agregar) |
 | Cuerpos que se mandan al servidor (19 formularios) | `e2e/ronda9-bodies.spec.ts` + `e2e/support/ronda9-doors.ts` (una función por «puerta») | `pnpm e2e e2e/ronda9-bodies.spec.ts`; compara con `cuerpos-base.json` |
 | Capturas en 1440, 820 y 390 (16 pantallas y 7 diálogos) y **identidad de píxeles 0** de Productos, una pieza, Ventas, Pedidos, Existencias y Clientes (sin el menú) | `e2e/ronda9-shots.spec.ts` | `pnpm e2e e2e/ronda9-shots.spec.ts`; líneas base en `base-png/` |
 | Tiempos de abrir Filamentos, Insumos, Gastos y Reportes con el respaldo v7 | `e2e/ronda9-load.spec.ts` | `pnpm e2e e2e/ronda9-load.spec.ts` |

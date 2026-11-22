@@ -16,6 +16,8 @@ export const money2d = (pesos: number) => money2.format(pesos || 0);
 export const money3d = (pesos: number) => money3.format(pesos || 0);
 export const cents = (c: number) => money(c / 100);
 export const centsTotal = (c: number) => moneyTotal(c / 100);
+/** A difference in pesos without cents, with its sign: "+$1,693", "−$320" and "$0" (the minus is the true one, like the other signed figures). */
+export const centsSigned = (c: number) => `${c > 0 ? '+' : c < 0 ? '−' : ''}${centsTotal(Math.abs(c))}`;
 export const grams = (g: number) => `${num1.format(g || 0)} g`;
 export const number1 = (n: number) => num1.format(n || 0);
 export const pct = (n: number) => `${num1.format(n || 0)}%`;

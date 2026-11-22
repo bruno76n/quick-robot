@@ -55,6 +55,8 @@ export const BUDGET = {
   newCustomer: { today: 4, fieldsClicked: 1 },
   saleFromCustomer: { today: 4, fieldsClicked: 0 },
   newExpense: { today: 4, fieldsClicked: 1 },
+  // Ronda 9 · E: a «Compra de filamento» in Gastos (open, the category in a select, save): the same as any expense; the notice that appears is read.
+  newMaterialExpense: { today: 4, fieldsClicked: 1 },
   maintenanceDone: { today: 2, fieldsClicked: 0 },
   newPrinter: { today: 2, fieldsClicked: 1 },
 } satisfies Record<string, ClickCount>;

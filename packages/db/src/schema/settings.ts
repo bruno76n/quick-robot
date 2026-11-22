@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, date, index, integer, jsonb, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
+import { boolean, check, date, index, integer, jsonb, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
 import { idCol, pctCol, timestamps } from './columns';
 import { workspace } from './workspace';
 
@@ -40,6 +40,8 @@ export const catalogItem = pgTable('catalog_item', {
   hex: text('hex'),
   /** Brands only: weight of the empty spool, saved by weighSpool (ronda-4 §2.7). */
   spoolTareGrams: integer('spool_tare_grams'),
+  /** Expense categories only (ronda 9 §2.6): the category is a purchase of material or equipment (counts as money out, not as an expense of the profit). */
+  isMaterialPurchase: boolean('is_material_purchase').notNull().default(false),
   ...timestamps,
 }, (t) => [
   check('catalog_item_tare', sql`${t.spoolTareGrams} is null or ${t.spoolTareGrams} >= 0`),

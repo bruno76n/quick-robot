@@ -345,6 +345,32 @@ export async function listExpenses(ex: Executor, ctx: Ctx, f: { category?: strin
   return ex.select().from(expense).where(and(inWorkspace(expense.workspaceId, ctx), isNull(expense.deletedAt), f.category ? eq(expense.category, f.category) : undefined))
     .orderBy(desc(expense.on), desc(expense.createdAt), desc(expense.id));
 }
+/**
+ * Money that really came in (positive) or went back (negative), summed per day, in cents (ronda 9 §2.6, «Cobrado»):
+ * every payment of a live order or sale on its date (deposits, abonos, what was collected on delivery; refunds are negative rows);
+ * a sale without a payment list that no order made counts as collected whole on its date; what a returned sale gave back, on the day of the return.
+ * An order's deposit is a payment of the order and its sale carries none, so nothing counts twice.
+ */
+export async function cashEventsByDay(ex: Executor, ctx: Ctx): Promise<{ on: string; cents: number }[]> {
+  inWorkspace(sale.workspaceId, ctx);
+  const res = await ex.execute(sql`
+    select d as "on", sum(c)::text as cents from (
+      select p."on"::text as d, p.amount_cents::bigint as c
+        from ${payment} p
+        left join ${order} o on p.parent_kind = 'order' and o.workspace_id = p.workspace_id and o.id = p.parent_id
+        left join ${sale} s on p.parent_kind = 'sale' and s.workspace_id = p.workspace_id and s.id = p.parent_id
+       where p.workspace_id = ${ctx.workspaceId} and ((o.id is not null and o.deleted_at is null) or (s.id is not null and s.deleted_at is null))
+      union all
+      select s."on"::text, coalesce(sum(li.qty * li.price_cents), 0)::bigint
+        from ${sale} s left join ${lineItem} li on li.workspace_id = s.workspace_id and li.parent_kind = 'sale' and li.parent_id = s.id
+       where s.workspace_id = ${ctx.workspaceId} and s.deleted_at is null and not s.tracks_payments and s.order_id is null
+       group by s.id, s."on"
+      union all
+      select s."return"->>'on', -coalesce((s."return"->>'refundCents')::bigint, 0)
+        from ${sale} s where s.workspace_id = ${ctx.workspaceId} and s.deleted_at is null and s."return" is not null and coalesce((s."return"->>'refundCents')::bigint, 0) > 0
+    ) e where d is not null group by d order by d`);
+  return (res as unknown as { rows: { on: string; cents: string }[] }).rows.map((r) => ({ on: r.on, cents: Number(r.cents) }));
+}
 export async function getExpense(ex: Executor, ctx: Ctx, id: string, opts: { deleted?: boolean } = {}) {
   const [r] = await ex.select().from(expense).where(and(inWorkspace(expense.workspaceId, ctx), eq(expense.id, id), live(expense.deletedAt, opts.deleted)));
   return r;

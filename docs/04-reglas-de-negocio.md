@@ -356,6 +356,23 @@ Un registro dice: pieza, cantidad, impresora, resultado (`bien` / `fallo`), hora
 
 > Caso 10.1 — $1 000 al mes recurrente, rango de 30 días completos → **$985.63** (1 000 × 30 / 30.4375).
 
+**Gastos = todo el dinero que sale (ronda 9, `mejoras/ronda-9.md §2.6`).** El material que se compra no es un gasto del mes: se vuelve costo cuando se usa en lo que se vende. Cada **categoría** de gasto tiene el sí/no `is_material_purchase` («Es compra de material o equipo»); vienen marcadas «Compra de filamento», «Compra de insumos» y «Compra de equipo».
+
+- **Gastos de operación** = los gastos del periodo cuya categoría **no** es de material (con el prorrateo de arriba). Es lo que resta la ganancia neta, «Gastos» de Inicio, la inversión recuperada (§11) y «fijos al mes».
+- **Compra de material** = los gastos del periodo en categorías de material. **No se resta otra vez de la ganancia**: su costo ya entra pieza por pieza.
+- **Salidas** = gastos de operación + compra de material: todo el dinero que salió.
+- **Cobrado** = el dinero que de verdad entró en el periodo, con fecha dentro de él: cada pago de un pedido o de una venta (lo pagado al vender, los abonos, el anticipo, el saldo al entregar), una venta **sin lista de pagos y que no viene de un pedido** cuenta cobrada completa en su fecha, y **menos** lo que se devolvió (reembolsos de pedidos cancelados, lo que devuelve una venta devuelta, en la fecha de la devolución). El anticipo de un pedido es un pago **del pedido**; su venta no lo repite, así que no se cuenta dos veces. Los pedidos y ventas borrados no cuentan.
+- **Dinero que entró y salió** = Cobrado − Salidas. **No es la ganancia**: cuenta lo comprado aunque no se haya usado y solo lo que ya se cobró.
+- **Agregar un rollo** o comprar un insumo desde su cajón **no es un gasto** ni mueve dinero: solo da el costo por gramo, el costo de cada pieza y el valor del inventario.
+
+> Caso 10.2 — Periodo de 30 días: ganancia bruta $5,077; gastos de operación $2,707; compra de material $1,500 ($520 + $300 de filamento, $680 de insumos). → **Gastos de operación $2,707 · Ganancia neta $2,370** (igual que sin las compras) · **Salidas $4,207**.
+>
+> Caso 10.3 — Mismo periodo, cobrado $5,900 → **Dinero que entró y salió: +$1,693** ($5,900 − $4,207). Si se reembolsan $200, Cobrado = $5,700 y la diferencia = **+$1,493**.
+>
+> Caso 10.4 — Inversión recuperada (caso 11.2) con un gasto «Compra de equipo» de $6,000: la neta sigue siendo **$4,000** (la compra no se resta: la impresora se recupera con su propio porcentaje).
+>
+> Caso 10.5 — Taller nuevo que carga 10 rollos de $300 y no registra gastos: Salidas **$0**, ganancia neta **$0**, valor del inventario **$3,000**. Nada en rojo.
+
 ---
 
 ## 11. Impresoras
@@ -366,7 +383,7 @@ Estado: `falta ≤ 0` → "Toca ya"; `uso ≥ 0.8` → "Pronto"; si no "Al corri
 
 > Caso 11.1 — Boquilla (cada 300 h, última vez a las 0 h): a 240 h → uso 0.8, falta 60 → **Pronto**. A 300 h → falta 0 → **Toca ya**.
 
-**Inversión recuperada**: `neta = max(0, ganancia bruta − gastos)` desde siempre, repartida entre las impresoras **según sus horas**; `% recuperado = min(100, aporte / costo × 100)`.
+**Inversión recuperada**: `neta = max(0, ganancia bruta − gastos de operación)` desde siempre (§10: una compra de equipo no se resta), repartida entre las impresoras **según sus horas**; `% recuperado = min(100, aporte / costo × 100)`.
 
 > Caso 11.2 — Ganancia bruta $5 000, gastos $1 000 → neta **$4 000**. Impresora 1 (100 h) y 2 (300 h), cada una de $6 000: aportes **$1 000** y **$3 000** → **16.7 %** y **50 %**.
 
@@ -383,6 +400,8 @@ Por cliente: pedidos, pedidos activos, ventas, ingreso y ganancia (sin ventas de
 Mismos totales y rankings que las ventas: por periodo, por canal, por pieza (los sets se abren en sus piezas con el reparto de §3), margen = ganancia / ingreso. Las ventas devueltas no cuentan en rankings.
 
 **Fallos (ronda 6, `ronda-6.md §2.4–2.5`).** `ganancia neta = ganancia bruta − gastos − pérdidas por fallos sin pedido`. Cuentan como «sin pedido» los fallos sin ligar, de existencias o pruebas y los de pedidos **cancelados** (por la fecha de la impresión). Los fallos de un pedido ya entregado no se restan aparte (el exceso ya está en el costo de la venta); los de pedidos abiertos no cuentan en ningún lado y se avisan. Panel de fallos: `costo real = sin pedido + de pedidos entregados`; `reserva cobrada = Σ failure_reserve_cents de las ventas`; `Faltó / Sobró = costo real − reserva cobrada`.
+
+**Ronda 9.** «Gastos» de Reportes es **«Gastos de operación»** (`ganancia neta = ganancia bruta − gastos de operación − pérdidas por fallos sin pedido`; «De cada $100 vendidos» usa los gastos de operación). Debajo, aparte, **«Dinero que entró y salió»**: Cobrado, Salidas (con cuánto es de operación y cuánto de material) y la Diferencia (§10, casos 10.2 y 10.3). «Copiar resumen» suma esas tres cifras.
 
 > Caso 13.1 — Periodo con 4 fallos: sin pedido $38.10, de pedidos $26.10 → costo real **$64.20**; reserva cobrada **$56.40** → **faltó $7.80**. Ganancia bruta $5,077, gastos $2,707: neta = 5,077 − 2,707 − 38.10 = **$2,331.90** (37.2 % de $6,270).
 

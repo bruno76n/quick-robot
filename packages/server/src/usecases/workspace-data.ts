@@ -1,7 +1,7 @@
 // Export, import (own format or the mockup's v7 backup), automatic backups, restore and "Vaciar negocio" (docs/12 §10,
 // docs/05 › Importar el mockup). An import always saves a backup first and is applied in one transaction.
 import { BusinessError } from '@app/contract';
-import { COST_AVG_PURCHASES, numberSpools } from '@app/core';
+import { COST_AVG_PURCHASES, MATERIAL_EXPENSE_CATEGORIES, normalizeName, numberSpools } from '@app/core';
 import {
   columnsOf, dumpWorkspace, getFile, getSettings, loadWorkspace, schemaVersion, tableByName, transaction, updateSettings, wipeWorkspace,
   type Ctx, type Db,
@@ -210,6 +210,24 @@ function normalizeRonda7(tables: Record<string, Record<string, unknown>[]>) {
   for (const [i, r] of (tables.quote_item ?? []).entries()) if (!quotes.has(r.quoteId) || !known(products, r.productId)) throw invalid(`quote-item#${i}`);
 }
 
+/**
+ * Ronda 9 (§3): a backup made before it has no flag on the expense categories and none of the three of material. When the file has a list of
+ * categories they are added (right before «Otros», marked) or, if one already has that name, only marked; no expense changes.
+ */
+function normalizeRonda9(tables: Record<string, Record<string, unknown>[]>, nextId: () => string, now: Date) {
+  const list = (tables.catalog_item ??= []).filter((r) => r.kind === 'expense_category');
+  if (!list.length) return;
+  const others = list.find((r) => r.nameKey === 'otros');
+  const base = (others?.createdAt instanceof Date ? others.createdAt : now).getTime();
+  for (const [i, name] of MATERIAL_EXPENSE_CATEGORIES.entries()) {
+    const nameKey = normalizeName(name);
+    const found = list.find((r) => r.nameKey === nameKey);
+    if (found) { found.isMaterialPurchase = true; continue; }
+    const at = new Date(base - (MATERIAL_EXPENSE_CATEGORIES.length - i));
+    tables.catalog_item!.push({ id: nextId(), kind: 'expense_category', name, nameKey, hex: null, isMaterialPurchase: true, createdAt: at, updatedAt: at });
+  }
+}
+
 export interface ImportResult { format: 'workspace' | 'mockup-v7'; counts: Record<string, number>; differences: string[]; notes: string[]; backupId: string | null }
 
 function parse(bytes: Uint8Array): unknown {
@@ -230,6 +248,7 @@ export async function importWorkspace(deps: Deps, ctx: Ctx, bytes: Uint8Array, o
     normalizeRonda5(valid);
     normalizeRonda6(valid);
     normalizeRonda7(valid);
+    normalizeRonda9(valid, () => deps.ids.next(), deps.clock.now());
     // New ids for every row, with every reference remapped (columns and ids inside JSON: parts, fromStock, stockReserved):
     // the file can be restored in place or loaded into another business of the same database.
     const ids = new Map<string, string>();

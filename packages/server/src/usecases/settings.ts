@@ -1,6 +1,6 @@
 // updateSettings, addChannel, updateChannel, removeChannel and the starting values of a workspace (docs/06 §15, docs/12 §4).
 import { BusinessError, type AddChannelInput, type Catalogs, type ChannelView, type SettingsOutput, type SettingsView, type UpdateChannelInput, type UpdateSettingsInput } from '@app/contract';
-import { DEFAULT_CHANNELS, DEFAULT_CUSTOMER_TYPES, DEFAULT_EXPENSE_CATEGORIES, DEFAULT_SETTINGS, defaultCatalog, normalizeName, toCents } from '@app/core';
+import { DEFAULT_CHANNELS, DEFAULT_CUSTOMER_TYPES, DEFAULT_EXPENSE_CATEGORIES, DEFAULT_SETTINGS, MATERIAL_EXPENSE_CATEGORIES, defaultCatalog, normalizeName, toCents } from '@app/core';
 import {
   addCatalogItems, deleteChannel, getChannel, getSettings, getWorkspace, insertChannel, insertSettings, listCatalog, listChannels,
   transaction, updateChannel as updateChannelRow, updateSettings as updateSettingsRow, type ChannelRow, type Ctx, type Executor, type SettingsRow,
@@ -33,16 +33,22 @@ export async function ensureWorkspaceDefaults(deps: Deps, ctx: Ctx, ex: Executor
   await addCatalogItems(ex, ctx, [
     ...c.material.map((x) => ({ kind: 'material', name: x.name })), ...c.color.map((x) => ({ kind: 'color', name: x.name, hex: x.hex ?? null })),
     ...c.brand.map((x) => ({ kind: 'brand', name: x.name })), ...DEFAULT_CUSTOMER_TYPES.map((name) => ({ kind: 'customer_type', name })),
-    ...DEFAULT_EXPENSE_CATEGORIES.map((name) => ({ kind: 'expense_category', name })),
+    ...DEFAULT_EXPENSE_CATEGORIES.map((name) => ({ kind: 'expense_category', name, isMaterialPurchase: (MATERIAL_EXPENSE_CATEGORIES as readonly string[]).includes(name) })),
   ].map((x) => ({ id: deps.ids.next(), nameKey: normalizeName(x.name), hex: null, ...x })));
   return true;
 }
+
+/** The categories of expenses as the screens list them: the usual ones, then the purchases of material, and «Otros» last (each group in the order they were created). */
+const expenseCategoriesOf = (rows: readonly { kind: string; name: string; nameKey: string; isMaterialPurchase: boolean }[]) => {
+  const rank = (r: { nameKey: string; isMaterialPurchase: boolean }) => (r.nameKey === 'otros' ? 2 : r.isMaterialPurchase ? 1 : 0);
+  return rows.filter((r) => r.kind === 'expense_category').sort((a, b) => rank(a) - rank(b)).map((r) => ({ name: r.name, hex: null, isMaterialPurchase: r.isMaterialPurchase }));
+};
 
 export async function loadCatalogs(ex: Executor, ctx: Ctx): Promise<Catalogs> {
   const rows = await listCatalog(ex, ctx);
   const of = (kind: string) => rows.filter((r) => r.kind === kind).map((r) => ({ name: r.name, hex: r.hex ?? null }));
   const brands = rows.filter((r) => r.kind === 'brand').map((r) => ({ name: r.name, hex: null, tareGrams: r.spoolTareGrams ?? null }));
-  return { materials: of('material'), colors: of('color'), brands, customerTypes: of('customer_type'), expenseCategories: of('expense_category') };
+  return { materials: of('material'), colors: of('color'), brands, customerTypes: of('customer_type'), expenseCategories: expenseCategoriesOf(rows) };
 }
 
 export async function getSettingsOutput(deps: Deps, ctx: Ctx): Promise<SettingsOutput> {

@@ -3,7 +3,7 @@
 // The result is compared with the committed baseline docs/mejoras/medidas-ronda9/numeros-base.json and any difference fails.
 //   R9_OUT=<path>      also writes the measure there (the collector uses docs/mejoras/medidas-ronda9/<phase>-<when>/numeros.json)
 //   R9_WRITE_BASE=1    writes the baseline (to R9_OUT, or to numeros-base.json) and skips the comparison
-//   R9_ALLOW_ADDED=1   new keys are allowed (phase E adds fields to Reportes and Gastos); a changed or missing key still fails
+//   R9_STRICT=1        new keys fail too (by default, since phase E, a field added to Reportes or Gastos is allowed; a changed or missing key always fails)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -98,7 +98,7 @@ describe('numbers of the screens (ronda 9 · phase 0)', () => {
     if (target) { mkdirSync(dirname(resolve(ROOT, target)), { recursive: true }); writeFileSync(resolve(ROOT, target), text); }
     if (writeBase) return;
 
-    const diffs = diffJson(JSON.parse(readFileSync(BASE, 'utf8')), JSON.parse(text)).filter((d) => !(process.env.R9_ALLOW_ADDED === '1' && d.kind === 'added'));
+    const diffs = diffJson(JSON.parse(readFileSync(BASE, 'utf8')), JSON.parse(text)).filter((d) => !(process.env.R9_STRICT !== '1' && d.kind === 'added'));
     expect(diffs.length, `The numbers moved from the baseline (docs/mejoras/medidas-ronda9/numeros-base.json):\n${formatDiffs(diffs)}`).toBe(0);
   });
 });

@@ -4,8 +4,14 @@ import { useQuery } from '@tanstack/react-query';
 import { qs, request } from '../../lib/api';
 import { keys } from '../../lib/queries';
 
-export interface ExpenseView { id: string; on: string; concept: string; category: string; amountCents: number; recurring: boolean; endsOn: string | null; inPeriodCents: number }
-export interface ExpenseList { items: ExpenseView[]; page: number; pageSize: number; total: number; periodTotalCents: number; fixedPerMonthCents: number; byCategory: { category: string; cents: number }[] }
+/** `material`: its category is a purchase of material or equipment (ronda 9 §2.6): money out that the profit does not subtract again. */
+export interface ExpenseView { id: string; on: string; concept: string; category: string; amountCents: number; recurring: boolean; endsOn: string | null; inPeriodCents: number; material: boolean }
+type CategoryTotals = { category: string; cents: number }[];
+/** `periodTotalCents` and `fixedPerMonthCents` are the operating ones; `byCategory` lists the operating categories and `materialByCategory` the purchases of material. */
+export interface ExpenseList {
+  items: ExpenseView[]; page: number; pageSize: number; total: number; periodTotalCents: number; fixedPerMonthCents: number; byCategory: CategoryTotals;
+  operatingExpensesCents: number; materialPurchasesCents: number; outflowsCents: number; materialByCategory: CategoryTotals;
+}
 
 export const expensesApi = {
   list: (p: { from?: string | undefined; to?: string | undefined; page?: number }) => request<ExpenseList>('GET', `/expenses${qs({ ...p, pageSize: 200 })}`),
