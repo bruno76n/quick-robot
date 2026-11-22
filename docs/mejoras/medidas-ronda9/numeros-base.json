@@ -157,6 +157,11 @@
             "extrasCents": 3632,
             "failureReserveCents": 1199
           },
+          "operatingExpensesCents": 36797,
+          "materialPurchasesCents": 0,
+          "outflowsCents": 36797,
+          "collectedCents": 360000,
+          "cashDiffCents": 323203,
           "buckets": [
             {
               "from": "2026-10-26",
@@ -579,6 +584,11 @@
             "extrasCents": 12666,
             "failureReserveCents": 5539
           },
+          "operatingExpensesCents": 270700,
+          "materialPurchasesCents": 0,
+          "outflowsCents": 270700,
+          "collectedCents": 789000,
+          "cashDiffCents": 518300,
           "buckets": [
             {
               "from": "2026-10-03",
@@ -997,6 +1007,11 @@
             "extrasCents": 24694,
             "failureReserveCents": 11726
           },
+          "operatingExpensesCents": 512507,
+          "materialPurchasesCents": 0,
+          "outflowsCents": 512507,
+          "collectedCents": 1567000,
+          "cashDiffCents": 1054493,
           "buckets": [
             {
               "from": "2026-08-04",
@@ -1493,6 +1508,11 @@
             "extrasCents": 24694,
             "failureReserveCents": 11726
           },
+          "operatingExpensesCents": 512507,
+          "materialPurchasesCents": 0,
+          "outflowsCents": 512507,
+          "collectedCents": 1567000,
+          "cashDiffCents": 1054493,
           "buckets": [
             {
               "from": "2026-08-15",
@@ -1750,6 +1770,7 @@
             "amountCents": 30000,
             "recurring": false,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 30000
           },
           {
@@ -1759,6 +1780,7 @@
             "amountCents": 38000,
             "recurring": false,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 38000
           },
           {
@@ -1768,6 +1790,7 @@
             "amountCents": 45000,
             "recurring": false,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 45000
           },
           {
@@ -1777,6 +1800,7 @@
             "amountCents": 40000,
             "recurring": true,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 99877
           },
           {
@@ -1786,6 +1810,7 @@
             "amountCents": 120000,
             "recurring": true,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 299630
           }
         ],
@@ -1794,6 +1819,9 @@
         "total": 5,
         "periodTotalCents": 512507,
         "fixedPerMonthCents": 160000,
+        "operatingExpensesCents": 512507,
+        "materialPurchasesCents": 0,
+        "outflowsCents": 512507,
         "byCategory": [
           {
             "category": "Renta o espacio",
@@ -1815,7 +1843,8 @@
             "category": "Publicidad",
             "cents": 30000
           }
-        ]
+        ],
+        "materialByCategory": []
       },
       "last30Days": {
         "items": [
@@ -1826,6 +1855,7 @@
             "amountCents": 30000,
             "recurring": false,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 30000
           },
           {
@@ -1835,6 +1865,7 @@
             "amountCents": 38000,
             "recurring": false,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 38000
           },
           {
@@ -1844,6 +1875,7 @@
             "amountCents": 45000,
             "recurring": false,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 45000
           },
           {
@@ -1853,6 +1885,7 @@
             "amountCents": 40000,
             "recurring": true,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 39425
           },
           {
@@ -1862,6 +1895,7 @@
             "amountCents": 120000,
             "recurring": true,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 118275
           }
         ],
@@ -1870,6 +1904,9 @@
         "total": 5,
         "periodTotalCents": 270700,
         "fixedPerMonthCents": 160000,
+        "operatingExpensesCents": 270700,
+        "materialPurchasesCents": 0,
+        "outflowsCents": 270700,
         "byCategory": [
           {
             "category": "Renta o espacio",
@@ -1891,7 +1928,8 @@
             "category": "Publicidad",
             "cents": 30000
           }
-        ]
+        ],
+        "materialByCategory": []
       }
     },
     "stock": {
@@ -2922,6 +2960,21 @@
             "stock": 3,
             "minimum": 5,
             "unit": "pza"
+          }
+        },
+        {
+          "kind": "supply_mismatch",
+          "severity": "review",
+          "target": {
+            "type": "supplies"
+          },
+          "params": {
+            "count": 3,
+            "names": [
+              "Argolla de llavero",
+              "Caja de regalo",
+              "Imán de base"
+            ]
           }
         },
         {
@@ -3171,6 +3224,11 @@
             "extrasCents": 3632,
             "failureReserveCents": 1199
           },
+          "operatingExpensesCents": 36797,
+          "materialPurchasesCents": 0,
+          "outflowsCents": 36797,
+          "collectedCents": 360000,
+          "cashDiffCents": 323203,
           "buckets": [
             {
               "from": "2026-10-26",
@@ -3593,6 +3651,11 @@
             "extrasCents": 12666,
             "failureReserveCents": 5539
           },
+          "operatingExpensesCents": 270700,
+          "materialPurchasesCents": 0,
+          "outflowsCents": 270700,
+          "collectedCents": 789000,
+          "cashDiffCents": 518300,
           "buckets": [
             {
               "from": "2026-10-03",
@@ -4011,6 +4074,11 @@
             "extrasCents": 24694,
             "failureReserveCents": 11726
           },
+          "operatingExpensesCents": 512507,
+          "materialPurchasesCents": 0,
+          "outflowsCents": 512507,
+          "collectedCents": 1567000,
+          "cashDiffCents": 1054493,
           "buckets": [
             {
               "from": "2026-08-04",
@@ -4507,6 +4575,11 @@
             "extrasCents": 24694,
             "failureReserveCents": 11726
           },
+          "operatingExpensesCents": 512507,
+          "materialPurchasesCents": 0,
+          "outflowsCents": 512507,
+          "collectedCents": 1567000,
+          "cashDiffCents": 1054493,
           "buckets": [
             {
               "from": "2026-08-15",
@@ -4764,6 +4837,7 @@
             "amountCents": 30000,
             "recurring": false,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 30000
           },
           {
@@ -4773,6 +4847,7 @@
             "amountCents": 38000,
             "recurring": false,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 38000
           },
           {
@@ -4782,6 +4857,7 @@
             "amountCents": 45000,
             "recurring": false,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 45000
           },
           {
@@ -4791,6 +4867,7 @@
             "amountCents": 40000,
             "recurring": true,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 99877
           },
           {
@@ -4800,6 +4877,7 @@
             "amountCents": 120000,
             "recurring": true,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 299630
           }
         ],
@@ -4808,6 +4886,9 @@
         "total": 5,
         "periodTotalCents": 512507,
         "fixedPerMonthCents": 160000,
+        "operatingExpensesCents": 512507,
+        "materialPurchasesCents": 0,
+        "outflowsCents": 512507,
         "byCategory": [
           {
             "category": "Renta o espacio",
@@ -4829,7 +4910,8 @@
             "category": "Publicidad",
             "cents": 30000
           }
-        ]
+        ],
+        "materialByCategory": []
       },
       "last30Days": {
         "items": [
@@ -4840,6 +4922,7 @@
             "amountCents": 30000,
             "recurring": false,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 30000
           },
           {
@@ -4849,6 +4932,7 @@
             "amountCents": 38000,
             "recurring": false,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 38000
           },
           {
@@ -4858,6 +4942,7 @@
             "amountCents": 45000,
             "recurring": false,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 45000
           },
           {
@@ -4867,6 +4952,7 @@
             "amountCents": 40000,
             "recurring": true,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 39425
           },
           {
@@ -4876,6 +4962,7 @@
             "amountCents": 120000,
             "recurring": true,
             "endsOn": null,
+            "material": false,
             "inPeriodCents": 118275
           }
         ],
@@ -4884,6 +4971,9 @@
         "total": 5,
         "periodTotalCents": 270700,
         "fixedPerMonthCents": 160000,
+        "operatingExpensesCents": 270700,
+        "materialPurchasesCents": 0,
+        "outflowsCents": 270700,
         "byCategory": [
           {
             "category": "Renta o espacio",
@@ -4905,7 +4995,8 @@
             "category": "Publicidad",
             "cents": 30000
           }
-        ]
+        ],
+        "materialByCategory": []
       }
     },
     "stock": {
@@ -5936,6 +6027,21 @@
             "stock": 3,
             "minimum": 5,
             "unit": "pza"
+          }
+        },
+        {
+          "kind": "supply_mismatch",
+          "severity": "review",
+          "target": {
+            "type": "supplies"
+          },
+          "params": {
+            "count": 3,
+            "names": [
+              "Argolla de llavero",
+              "Caja de regalo",
+              "Imán de base"
+            ]
           }
         },
         {

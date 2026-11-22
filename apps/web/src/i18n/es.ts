@@ -263,7 +263,7 @@ export const es = {
       },
       reasonsShort: { recipe: 'Cambio de receta', count: 'Conteo real', lost: 'Pérdida o daño', other: 'Otra razón' },
       split: {
-        button: 'Dividir un insumo', help: '¿Un paquete trae piezas distintas? «Dividir un insumo» las separa sin perder el historial.', title: 'Dividir un insumo',
+        button: 'Dividir un insumo', help: '¿Un paquete trae piezas distintas? «Cuadrar» › «Un paquete traía piezas distintas» las separa sin perder el historial.', title: 'Dividir un insumo',
         pickLabel: 'Insumo que se divide', pickChoose: 'Elegir insumo', pickNone: 'No hay insumos de uso Piezas que se puedan dividir.', stepsAria: 'Pasos', stepParts: 'Partes', stepSpent: 'Lo ya gastado', stepReview: 'Revisar', back: 'Atrás', next: 'Siguiente', apply: 'Aplicar corrección',
         introOne: '{name} · una compra de {qty} {unit} por {total} (a {unitCost} cada una) · existencia en el sistema: {stock}',
         introMany: '{name} · {count} compras, {qty} {unit} por {total} (a {unitCost} cada una) · existencia en el sistema: {stock}',
@@ -609,12 +609,13 @@ export const es = {
         price_below_floor_product: '{name}: precio {price}, costo {cost}. Margen casi nulo.',
         price_below_floor_collection: 'Colección {name}: precio {price}, costo {cost}. Margen casi nulo.',
         maintenance: '{printer}: {task} {status}.', maintenancePast: '(pasó por {hours} h)', maintenanceLeft: '(faltan {hours} h)',
+        supply_mismatch: '{count} {count|insumo no cuadra|insumos no cuadran} con los pedidos ya hechos.',
         supply_low: '{name}: {state}.', supplyOut: 'agotado', supplyLeft: 'quedan {qty} {unit}',
         backupNever: 'Aún no se ha descargado una copia de seguridad de los datos.', backupDays: 'Hace {days} días que no se descarga una copia de seguridad.',
       },
       btn: {
         addSpool: 'Agregar rollo', seeFilament: 'Ver filamento', openOrder: 'Abrir pedido', addPayment: 'Registrar abono', seeProducts: 'Ver productos',
-        seeCollection: 'Ver colección', seePrinters: 'Ver impresoras', seeSupply: 'Ver insumo', backup: 'Hacer copia',
+        seeCollection: 'Ver colección', seePrinters: 'Ver impresoras', seeSupply: 'Ver insumo', reconcile: 'Cuadrar', backup: 'Hacer copia',
       },
     },
     reports: {
@@ -676,7 +677,7 @@ export const es = {
     },
     expenses: {
       title: 'Gastos', sub: 'Todo el dinero que sale del negocio', subRange: 'Todo el dinero que sale del negocio · {range}', newExpense: 'Registrar gasto', firstExpense: 'Registrar el primer gasto',
-      empty: 'Anotar la renta, el internet, las herramientas o la publicidad y el sistema calcula la ganancia real y cuánto hay que vender para no perder. El filamento, la luz y la máquina no se capturan aquí: ya van en el costo de cada pieza.',
+      empty: 'Anotar todo el dinero que sale del negocio: la renta, el internet, las herramientas, la publicidad y también lo que se compra de filamento, insumos o equipo. El sistema calcula la ganancia real y cuánto hay que vender para no perder. Lo que se compra de material no se resta otra vez de la ganancia (ya va en el costo de cada pieza); la luz y la máquina tampoco se capturan aquí.',
       figures: 'Salidas, gastos de operación y compra de material de los últimos 30 días', kOut: 'Salidas del periodo', kOutSub: 'todo el dinero que salió',
       operating: 'Gastos de operación', operatingSub: 'se restan de la ganancia · fijos {fixed} al mes', material: 'Compra de material', materialSub: 'ya va en el costo de cada pieza',
       colDate: 'Fecha', colConcept: 'Concepto', colType: 'Tipo', colAmount: 'Monto', fixedType: 'Fijo mensual', variableType: 'Variable', materialType: 'Material',

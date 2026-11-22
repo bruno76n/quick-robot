@@ -1,7 +1,7 @@
 // Home attentions by priority (mejoras/ronda-2.md §5, docs/06 §2). Kind and due date decide the group.
 export type AttentionKind =
   | 'order_filament_short' | 'order_due' | 'sale_owed' | 'filament_low' | 'supply_low'
-  | 'maintenance' | 'price_below_floor' | 'backup';
+  | 'maintenance' | 'price_below_floor' | 'backup' | 'supply_mismatch';
 export type AttentionSeverity = 'urgent' | 'soon' | 'review';
 
 /** Days before the due date from which an active order is an attention (0 = today, negative = overdue). */
@@ -20,6 +20,7 @@ export function classifyAttention(kind: AttentionKind, params: { days?: number |
       return d <= ORDER_DUE_SOON_DAYS ? 'soon' : null;
     }
     case 'sale_owed': case 'filament_low': case 'supply_low': return 'soon';
-    case 'maintenance': case 'price_below_floor': case 'backup': return 'review';
+    // `supply_mismatch` (ronda 9 §2.7): supplies whose stock does not match the orders already made; Cuadrar › Recalcular lo gastado fixes it.
+    case 'maintenance': case 'price_below_floor': case 'backup': case 'supply_mismatch': return 'review';
   }
 }

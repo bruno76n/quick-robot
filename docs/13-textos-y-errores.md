@@ -896,7 +896,7 @@ Gastos es todo el dinero que sale del negocio; una compra de material cuenta com
 
 **Se quitan** (nada los usa): `screens.expenses.k30`, `kFixed`, `kFixedSub`, `kReal`, `kRealSub` (la franja de ronda 3: gastos de 30 días, fijos al mes y ganancia neta).
 
-*(Para revisión)* El texto del estado vacío de Gastos («… El filamento, la luz y la máquina no se capturan aquí: ya van en el costo de cada pieza.») se dejó como estaba; ahora una compra de filamento sí se anota aquí, como salida de dinero, aunque su costo siga yendo en cada pieza.
+**Ronda 9 · fase F:** el texto del estado vacío de Gastos dice ahora «Anotar todo el dinero que sale del negocio: la renta, el internet, las herramientas, la publicidad y también lo que se compra de filamento, insumos o equipo. … Lo que se compra de material no se resta otra vez de la ganancia (ya va en el costo de cada pieza); la luz y la máquina tampoco se capturan aquí.» (una compra de filamento sí se anota aquí, como salida de dinero). La ayuda de Insumos dice «¿Un paquete trae piezas distintas? «Cuadrar» › «Un paquete traía piezas distintas» las separa sin perder el historial.».
 
 ## 9.3 Vocabulario de la ronda 3 (`mejoras/ronda-3.md §5`)
 
@@ -929,3 +929,8 @@ Palabras de un sistema en lugar de frases coloquiales. Los valores internos (`fr
 El dato corto bajo el título va sin punto final (es un dato, no una frase): `screens.sales.sub` «Últimos 60 días» (fase D).
 
 - **Pedido corregido:** la razón de «Corregido» que viene de «Corregir lo gastado» es «La receta usa otra cantidad»; en «Insumos gastados», nota «Corregido el {fecha} con «Corregir lo gastado».» (o «por «Dividir un insumo».») y el enlace «Ver la corrección».
+
+## 9.15 Textos de la ronda 9 · Inicio (`mejoras/ronda-9.md §2.7`, fase F)
+
+- **Atención** `screens.home.att.supply_mismatch`: «{count} {count|insumo no cuadra|insumos no cuadran} con los pedidos ya hechos.» (el número en negrita); botón `screens.home.btn.reconcile`: «Cuadrar». Grupo «Para revisar».
+- **Estado vacío de Gastos** y **ayuda de Insumos** (arriba, §9.14): actualizados para decir que una compra de material se anota en Gastos y que Dividir un insumo se hace desde «Cuadrar».

@@ -41,6 +41,8 @@ export function attentionView(a: Attention): { text: ReactNode; button: string; 
       const state = stock <= 0 ? L.att.supplyOut : t(`${A}supplyLeft`, { qty: number1(stock), unit: p.unit || es.screens.supplies.pza });
       return { text: rt(`${A}supply_low`, { name: p.name ?? '', state }, allBold('name')), button: L.btn.seeSupply, href: materialsHref('insumos', { i: id }) };
     }
+    case 'supply_mismatch':
+      return { text: rt(`${A}supply_mismatch`, { count: Number(p.count) }, allBold('count')), button: L.btn.reconcile, href: materialsHref('insumos', { cuadrar: 'recalcular' }) };
     case 'backup':
     default:
       return { text: p.days === null || p.days === undefined ? L.att.backupNever : rt(`${A}backupDays`, { days: Number(p.days) }, allBold('days')), button: L.btn.backup, href: '/ajustes' };
