@@ -5,7 +5,7 @@ import type { Ctx } from '../src/ctx';
 import {
   deleteLedgerRowsOfPrintRun, deletePayment, deletePrintRun, deleteQueueEntries, findCustomerByKey, getCustomer, getExpense, getOrder, getPrintRun, getSale,
   insertCustomer, insertLineItems, insertOrder, insertPayments, insertPrintRun, insertPrintRunFilaments, insertQueueEntries, insertSale, insertStockMovements,
-  listCustomers, listExpenses, listLineItems, listOrders, listPayments, listPrintRunFilaments, listPrintRuns, listQueue, listSales, listStockMovements,
+  listCustomers, listDeletedOrders, listExpenses, listLineItems, listOrders, listPayments, listPrintRunFilaments, listPrintRuns, listQueue, listSales, listStockMovements,
   listOrderSupplies, nextOrderNumber, ordersUsingSupply, physicalStock, replaceOrderSupplies, setCustomerDeleted, setOrderDeleted, setSaleDeleted, updateCustomer, updateLineItem, updateOrder, updateQueueEntry, updateSale, usageOf,
 } from '../src/repos/sell-repo';
 import { openTestDb } from '../src/testing';
@@ -70,6 +70,13 @@ describe('sell and produce: reads with ctx A never return B', () => {
     expect(await listPayments(conn.db, A.ctx, 'order', [b.orderId])).toEqual([]);
     expect(await usageOf(conn.db, A.ctx, { channelId: B.channelId })).toEqual({ sales: 0, orders: 0 });
     expect(await usageOf(conn.db, A.ctx, { customerId: a.customerId })).toEqual({ sales: 1, orders: 1 });
+  });
+  it('deleted orders: A never sees the ones B deleted', async () => {
+    await setOrderDeleted(conn.db, B.ctx, b.orderId, new Date());
+    expect(await listDeletedOrders(conn.db, A.ctx)).toEqual([]);
+    expect((await listDeletedOrders(conn.db, B.ctx)).map((o) => o.id)).toEqual([b.orderId]);
+    await setOrderDeleted(conn.db, B.ctx, b.orderId, null);
+    expect(await listDeletedOrders(conn.db, B.ctx)).toEqual([]);
   });
   it('print runs, queues and expenses', async () => {
     expect((await listPrintRuns(conn.db, A.ctx)).map((r) => r.id)).toEqual([a.runId]);

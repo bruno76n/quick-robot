@@ -125,3 +125,9 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Recalcular lo gastado y `correctCost` | B | terminada | [`mejoras/informe-ronda7aj-b.md`](mejoras/informe-ronda7aj-b.md): migración `0012`, `previewRecalcConsumption`, `recalcConsumption`, deshacer del tipo nuevo, `correctCost` en `splitSupply`; casos 2.1a–f |
 | Pantallas | C | terminada | [`mejoras/informe-ronda7aj-c.md`](mejoras/informe-ronda7aj-c.md): «Recalcular lo gastado» (aviso, diálogo, «Todo cuadra»), casilla de costo al dividir, Correcciones; flujo e2e con los datos de §2.1. **Ajuste terminado** |
 | Maquetas del ajuste y prueba intermitente | D | terminada | [`mejoras/informe-ronda7aj-d.md`](mejoras/informe-ronda7aj-d.md): pantallas comparadas con `recalcular*.html`; `flow-h-batch-order` era un error del producto (confirmar «Poner en producción» antes de saber el filamento) y se corrigió |
+
+## Vista «Pedidos eliminados»
+
+| Parte | Estado | Notas |
+|---|---|---|
+| `GET /orders/deleted`, pestaña «Eliminados» y «Restaurar» | terminada | `deletedOrderList`, `listDeletedOrders`; pruebas `sell.test.ts`, `tenancy-sell.test.ts`, `e2e/ronda7-deleted-orders.spec.ts`; `docs/06`, `12`, `13`, `decisiones.md` |

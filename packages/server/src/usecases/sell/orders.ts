@@ -9,7 +9,7 @@ import {
 } from '@app/core';
 import {
   addPrinterHours, deleteLineItems, deletePayment, getChannel, getCustomer, getOrder, getPrinter, getSuppliesByIds, insertLineItems, insertOrder, insertPayments,
-  insertPrintRun, insertPrintRunFilaments, insertSale, insertStockMovements, listChannels, listCustomers, countOrders, listOrders, listPrinters, listProducts,
+  insertPrintRun, insertPrintRunFilaments, insertSale, insertStockMovements, listChannels, listCustomers, countOrders, listDeletedOrders, listOrders, listPrinters, listProducts,
   listQueue, nextOrderNumber, setOrderDeleted, transaction, updateLineItem, updateOrder, type Ctx, type Executor, type LineItemRow, type OrderRow, type OrderSupplyRow,
 } from '@app/db';
 import type { Deps } from '../../deps';
@@ -78,6 +78,20 @@ export async function orderList(deps: Deps, ex: Executor, ctx: Ctx, f: { statuse
     };
   });
   return paged ? { items: all, page: f.page, pageSize: f.pageSize, total } : { items: all.slice((f.page - 1) * f.pageSize, f.page * f.pageSize), page: f.page, pageSize: f.pageSize, total: all.length };
+}
+
+/** Deleted orders, most recently deleted first: what «Eliminados» lists so one can be restored (docs/12 §7). */
+export async function deletedOrderList(deps: Deps, ex: Executor, ctx: Ctx) {
+  const rows = await listDeletedOrders(ex, ctx);
+  const channels = await listChannels(ex, ctx);
+  const customers = new Map((await listCustomers(ex, ctx, { withDeleted: true })).map((c) => [c.id, c.name]));
+  const ch = await childrenOf(ex, ctx, 'order', rows.map((o) => o.id));
+  return {
+    items: rows.map((o) => ({
+      id: o.id, number: o.number, customer: customers.get(o.customerId) ?? '', status: o.status, itemsText: itemsText(ch.items(o.id)), deletedAt: o.deletedAt!.toISOString(),
+      totalCents: cents(orderTotal(orderData(o, ch.items(o.id), ch.payments(o.id), commissionOf(channels, o.channelId), ch.supplies(o.id), ch.failures(o.id)))),
+    })),
+  };
 }
 
 /** Supplies of the order with their name and unit (the cost is the one copied when they were added). */

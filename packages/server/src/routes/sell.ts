@@ -7,7 +7,7 @@ import {
 import { body, idParam, noContent, ok, query } from '../http';
 import { createCustomer, customerDetail, customerList, deleteCustomer, removeCustomerLogo, restoreCustomer, updateCustomerUc } from '../usecases/sell/customers';
 import {
-  acceptOrder, cancelOrder, createOrder, deleteOrder, deleteOrderPayment, deliverOrder, markOrderReady, orderDetail, orderList,
+  acceptOrder, cancelOrder, createOrder, deleteOrder, deleteOrderPayment, deletedOrderList, deliverOrder, markOrderReady, orderDetail, orderList,
   reassignPrinters, recordOrderPayment, restoreOrder, startProduction, updateOrderUc,
 } from '../usecases/sell/orders';
 import { deletePrintRun, finishQueueEntry, linkPrintRun, logPrintRun, printRunDetail, printRunList } from '../usecases/sell/production';
@@ -45,6 +45,8 @@ export function sellRoutes(r: Router) {
     const q = query(c, orderQuery);
     return ok(c, await orderList(c.get('deps'), c.get('deps').db, c.get('ctx'), { ...q, statuses: q.status === undefined ? undefined : Array.isArray(q.status) ? q.status : [q.status] }));
   });
+  // Before «/orders/:id», or «deleted» would be taken as an id.
+  r.get('/orders/deleted', 'order.read', async (c) => ok(c, await deletedOrderList(c.get('deps'), c.get('deps').db, c.get('ctx'))));
   r.get('/orders/:id', 'order.read', async (c) => ok(c, await orderDetail(c.get('deps'), c.get('deps').db, c.get('ctx'), idParam(c, 'id', 'order'))));
   r.post('/orders', 'order.create', async (c) => { const x = await createOrder(c.get('deps'), c.get('ctx'), await body(c, orderInput)); return ok(c, x.data, 201, x.warnings); });
   r.put('/orders/:id', 'order.update', async (c) => { const x = await updateOrderUc(c.get('deps'), c.get('ctx'), idParam(c, 'id', 'order'), await body(c, orderUpdateInput)); return ok(c, x.data, 200, x.warnings); });

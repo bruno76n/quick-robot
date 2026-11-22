@@ -390,6 +390,7 @@ Producción → *Registrar impresión* con motivo Pedido y «Todavía no hay ped
 - **Producto:** al guardar con otros insumos, aviso de cambio de receta («Solo hacia adelante» o «También corregir lo ya hecho», con fecha).
 - **Ajustes › Correcciones:** historial con «Deshacer» (solo la más reciente que toca lo mismo).
 - **Pedidos › Cotizaciones** (`/pedidos/cotizaciones`, `/pedidos/cotizacion`): lista con folio C-n y vigencia; editor con color y horas solo para la cotización, «Comparar colores», texto y hoja para el cliente (sin costo ni ganancia) y «Cliente aceptó» → crea el pedido.
+- **Pedidos › Eliminados** (`/pedidos/eliminados`, tercera pestaña junto a Pedidos y Cotizaciones): los pedidos borrados, el más reciente primero, con folio, cliente, artículos, estado, total y el día en que se borraron. «Restaurar» lo devuelve a Pedidos tal como estaba (borrar solo lo oculta: su filamento, horas y costos no se movieron) y avisa «Pedido #n restaurado.». Sin pedidos borrados: «No hay pedidos eliminados.».
 - **Cancelar pedido:** qué pasó con el anticipo (devuelto, retenido o en parte) y si lo ya gastado cuenta como pérdida; el efecto en la ganancia se ve al elegir.
 - **Registrar impresión › Sin pieza:** prueba, desperdicio o fallo, con costo real y pedido o «todavía sin pedido».
 - **Reportes:** «Anticipos retenidos» en la ganancia bruta, «Pedidos cancelados, lo ya gastado» entre los fallos.
