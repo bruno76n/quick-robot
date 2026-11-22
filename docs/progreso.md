@@ -137,3 +137,4 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Parte | Fase | Estado | Notas |
 |---|---|---|---|
 | Línea base y herramientas de medida | 0 | terminada | [`mejoras/informe-ronda9-0.md`](mejoras/informe-ronda9-0.md): números con seed y v7, cuerpos de 19 formularios, capturas e identidad de píxeles, tiempos; `pnpm measure:r9` |
+| Limpiar la ronda 8 | A | terminada | [`mejoras/informe-ronda9-a.md`](mejoras/informe-ronda9-a.md): no llegó nada al repositorio; sin migración |
