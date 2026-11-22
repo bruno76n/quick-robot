@@ -15,6 +15,7 @@ describe('classifyAttention', () => {
   it('sale with balance owed → soon', () => expect(classifyAttention('sale_owed')).toBe('soon'));
   it('filament with 150 g or less → soon', () => expect(classifyAttention('filament_low')).toBe('soon'));
   it('supply out or at its minimum → soon', () => expect(classifyAttention('supply_low')).toBe('soon'));
+  it('supplies that do not match the orders already made (ronda 9) → review: it can wait and changes no cost', () => expect(classifyAttention('supply_mismatch')).toBe('review'));
   it('maintenance pending → review', () => expect(classifyAttention('maintenance')).toBe('review'));
   it('fixed price below the floor → review', () => expect(classifyAttention('price_below_floor')).toBe('review'));
   it('backup missing or older than 7 days → review', () => expect(classifyAttention('backup')).toBe('review'));

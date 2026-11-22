@@ -49,6 +49,9 @@ export function SuppliesPage({ head }: { head: SectionHead }) {
   // «Historial de correcciones» is the address `?cuadrar=historial` (the old Ajustes › Correcciones lands here): open on arrival, closed by dropping it.
   const history = (on: boolean) => go(materialsHref('insumos', { ...(search.i ? { i: search.i } : {}), ...(on ? { cuadrar: 'historial' } : {}) }), true);
   const cuadrar = (flow: CuadrarFlow) => (flow === 'history' ? history(true) : setDlg({ kind: 'cuadrar', flow }));
+  // `?cuadrar=recalcular` (the attention of Inicio): «Recalcular lo gastado» opens on arrival; closing it drops the parameter.
+  const recalcOnArrival = search.cuadrar === 'recalcular' && !dlg;
+  const closeRecalc = () => { setDlg(null); go(materialsHref('insumos', search.i ? { i: search.i } : {}), true); };
   // `?i=<id>&compra=1` ("Registrar compra" of a line in Compras): the purchase opens over its drawer (ronda-2 §12, D9).
   const buying = search.compra === '1' && search.i ? search.i : null;
   const { data: toBuy } = useQuery({ queryKey: [...keys.supplies, 'detail', buying], queryFn: async () => (await api.supplies.get(buying!)).data, enabled: Boolean(buying) });
@@ -97,6 +100,7 @@ export function SuppliesPage({ head }: { head: SectionHead }) {
       {dlg?.kind === 'split' ? <SplitDialog supplyId={dlg.id} onClose={() => setDlg(null)} /> : null}
       {dlg?.kind === 'cuadrar' ? <CuadrarFlowDialog flow={dlg.flow} supplyId={search.i ?? null} onClose={() => setDlg(null)} onRecalcApplied={() => { setDlg(null); setRecalced(true); }} /> : null}
       {search.cuadrar === 'historial' ? <CorrectionsDialog onClose={() => history(false)} /> : null}
+      {recalcOnArrival ? <CuadrarFlowDialog flow="recalc" supplyId={null} onClose={closeRecalc} onRecalcApplied={() => { closeRecalc(); setRecalced(true); }} /> : null}
       {dlg?.kind === 'purchase' ? <PurchaseDialog supply={dlg.supply} onClose={() => setDlg(null)} /> : null}
       {buying && toBuy && !dlg ? <PurchaseDialog key={buying} supply={toBuy} onClose={() => select(buying)} /> : null}
       {dlg?.kind === 'adjust' ? <AdjustDialog supply={dlg.supply} onClose={() => setDlg(null)} /> : null}

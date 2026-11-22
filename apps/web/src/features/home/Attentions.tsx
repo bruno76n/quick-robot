@@ -22,7 +22,7 @@ export const MAX_ROWS = 200;
 
 const ICON: Record<Attention['kind'], string> = {
   order_filament_short: 'spool', filament_low: 'spool', order_due: 'list', sale_owed: 'coin',
-  maintenance: 'gear', price_below_floor: 'percent', supply_low: 'nut', backup: 'backup',
+  maintenance: 'gear', price_below_floor: 'percent', supply_low: 'nut', supply_mismatch: 'nut', backup: 'backup',
 };
 
 /** Rows of one group to paint: the first `shown`, keeping at most `room` (the newest batch stays in view). */

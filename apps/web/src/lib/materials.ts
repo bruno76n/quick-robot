@@ -12,8 +12,9 @@ export type MaterialsParams = Partial<Record<Key, string>>;
 const KEYS: Record<MaterialsTab, readonly Key[]> = { filamentos: ['f', 'r', 'a'], insumos: ['i', 'compra', 'cuadrar'], comprar: [] };
 const FIELD: Record<Key, (s: SearchIn) => Record<string, string>> = {
   f: idSearch('f'), r: idSearch('r'), i: idSearch('i'), compra: flag('compra'),
-  // `cuadrar=historial` opens the history of corrections of «Cuadrar» on arrival (Ajustes › Correcciones moved there, ronda-9 §2.3).
-  cuadrar: (s) => (s.cuadrar === 'historial' ? { cuadrar: 'historial' } : {}),
+  // `cuadrar=historial` opens the history of corrections of «Cuadrar» on arrival (Ajustes › Correcciones moved there, ronda-9 §2.3);
+  // `cuadrar=recalcular` opens «Recalcular lo gastado» (the attention of Inicio, ronda-9 §2.7).
+  cuadrar: (s) => (s.cuadrar === 'historial' || s.cuadrar === 'recalcular' ? { cuadrar: s.cuadrar } : {}),
   a: (s) => (s.a === 'pesar' || s.a === 'movimientos' ? { a: s.a } : {}),
 };
 

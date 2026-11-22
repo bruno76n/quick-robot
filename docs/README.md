@@ -22,6 +22,8 @@ Sistema para negocios de impresión 3D. Un solo producto: web con suscripción; 
 | [14 · Convenciones y pruebas](14-convenciones-y-pruebas.md) | Cómo se nombra y se escribe el código, cómo se escribe una prueba, datos de prueba y cobertura mínima |
 | [15 · Rendimiento y errores](15-rendimiento-y-errores.md) | Presupuestos de tiempo, límites, y qué ve la persona cuando algo falla |
 | [prompts](prompts.md) | **Un prompt listo para pegar por cada fase**, plantilla de informe y qué hacer entre fases (incluye el de la ronda 2, §9) |
+| [mejoras/ronda-9](mejoras/ronda-9.md) · [medidas](mejoras/medidas-ronda9/README.md) | **Ronda 9, simplificar pantallas y pasos:** menú de 12 con Materiales, «Cuadrar», la cola solo en Producción, Registrar impresión con dos preguntas y Gastos como todo el dinero que sale (la compra de material no se resta dos veces de la ganancia); se construye midiendo antes y después de cada fase |
+| [mejoras/ronda-8](mejoras/ronda-8.md) | **Ronda 8, «Dinero del negocio»: DESCARTADA** (no se aplica; la sustituye `ronda-9.md §2.6`) |
 | [mejoras/ronda-6](mejoras/ronda-6.md) | **Ronda 6, fallos de impresión:** costo real de cada fallo, ligado a un pedido o sin pedido, reserva por fallos que cubre primero y Reportes que dice si alcanza |
 | [mejoras/ronda-7](mejoras/ronda-7.md) | **Ronda 7, corregir sin parches:** dividir un insumo, corregir lo gastado de un pedido, aviso al cambiar una receta, historial de correcciones, cancelar con anticipo, cotizaciones sin pedido y filamento sin pieza |
 | [mejoras/ronda-5](mejoras/ronda-5.md) | **Ronda 5, tiempo y gramos del laminador por pedido:** lote por artículo, insumos del pedido, «Se usa en» y ajuste de existencias con razón |
@@ -42,6 +44,7 @@ Además: `CLAUDE.md` en la raíz del proyecto resume las reglas para quien progr
 | `packages/core/test/golden/mockup-values.json` | Costos y precios esperados de cada pieza y colección del mockup (±0.01) |
 | `reference/ronda-6/` | Las 5 pantallas de la ronda 6 (fallos de impresión; usan el CSS de `ronda-3/` y `ronda-4/`); ver su README |
 | [mejoras/ronda-7-ajuste](mejoras/ronda-7-ajuste.md) | **Ronda 7, ajuste:** «Recalcular lo gastado» (cuadra existencias con los pedidos ya hechos sin tocar costos), dividir sin corregir costos salvo que se pida, y la regla de que el pasado no se mueve solo |
+| `reference/ronda-9/` | Las 9 pantallas de la ronda 9 con su `index.html`, `simplificar.css` y `simplificar.js` (Materiales, Producción, Impresoras, Registrar impresión, Gastos, Nuevo gasto y Reportes); ver su README |
 | `reference/ronda-7/` | Las 14 pantallas de la ronda 7 (usan el CSS de `ronda-3/` y `ronda-4/`); ver su README |
 | `reference/ronda-5/` | Las pantallas de la ronda 5 (lote del laminador, insumos del pedido, «Se usa en»); ver su README |
 | `reference/ronda-4/` | Las 4 pantallas de la ronda 4 (usan el CSS de `ronda-3/`); ver su README |

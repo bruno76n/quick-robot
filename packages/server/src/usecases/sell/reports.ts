@@ -21,6 +21,7 @@ import { cancelledInRange, cashEventsByDay, collectionLines, correctedSalesInRan
 import { priceOf } from '../../views/costing';
 import { toSpoolInput } from '../../views/filament-view';
 import { loadStock } from './common';
+import { previewRecalcConsumption } from '../corrections/recalc';
 
 const expenseView = (e: ExpenseWithData, from: string, to: string) => ({ id: e.row.id, on: e.row.on, concept: e.row.concept, category: e.row.category, amountCents: e.row.amountCents, recurring: e.row.recurring, endsOn: e.row.endsOn, material: e.data.material === true, inPeriodCents: cents(expenseInRange(e.data, from, to)) });
 
@@ -347,6 +348,9 @@ export async function home(deps: Deps, ex: Executor, ctx: Ctx) {
     .filter((x) => x.s.status !== 'ok').sort((a, b) => a.s.remaining - b.s.remaining).slice(0, 3);
   for (const m of maint) push('maintenance', { type: 'printer', id: m.p.id }, { printer: m.p.name, task: m.tk.task, status: m.s.status, remainingHours: Math.round(m.s.remaining * 10) / 10 });
   for (const s of (await listSupplies(ex, ctx, { page: 1, pageSize: 100_000 })).items) if (s.stock <= s.minimum) push('supply_low', { type: 'supply', id: s.id }, { name: s.name, stock: s.stock, minimum: s.minimum, unit: s.unit });
+  // Ronda 9 §2.7: supplies that do not match the orders already made (the same preview as «Recalcular lo gastado»).
+  const mismatch = (await previewRecalcConsumption(deps, ex, ctx, {})).supplies;
+  if (mismatch.length) push('supply_mismatch', { type: 'supplies', id: null }, { count: mismatch.length, names: mismatch.slice(0, 3).map((s) => s.name) });
   const backup = (await getSettings(ex, ctx))?.lastBackupOn ?? null;
   if (!backup || daysBetween(backup, today) > 7) push('backup', { type: 'settings', id: null }, { lastOn: backup, days: backup ? daysBetween(backup, today) : null });
   const printingNow = printers.flatMap((p) => (queues.get(p.id) ?? []).filter((q) => q.startedAt).slice(0, 1).map((q) => ({ printerId: p.id, printer: p.name, ...q, customer: customers.get(orders.find((o) => o.id === q.orderId)?.customerId ?? '') ?? '' })));

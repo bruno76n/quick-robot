@@ -27,7 +27,7 @@ export const stockPage = z.object({
 
 export const attentionSeverity = z.enum(['urgent', 'soon', 'review']);
 export const attention = z.object({
-  kind: z.enum(['order_filament_short', 'order_due', 'sale_owed', 'filament_low', 'supply_low', 'maintenance', 'price_below_floor', 'backup']),
+  kind: z.enum(['order_filament_short', 'order_due', 'sale_owed', 'filament_low', 'supply_low', 'maintenance', 'price_below_floor', 'backup', 'supply_mismatch']),
   severity: attentionSeverity, target: z.object({ type: z.string(), id: id.nullable() }), params: z.record(z.string(), z.unknown()),
 });
 export const homeOutput = z.object({

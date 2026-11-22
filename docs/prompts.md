@@ -326,3 +326,17 @@ docs/mejoras/ronda-6.md, reference/ronda-6/README.md, docs/mejoras/ronda-2.md §
 Haz las fases A, B, C y D de ronda-6.md de corrido, sin pedir aprobación entre una y otra. La migración no borra nada: copia de seguridad
 antes y prueba con reference/mockup-backup-v7.json. Datos reales intocables. Al cerrar cada fase, informe y docs/progreso.md.
 ```
+
+## 11. Ronda 9
+
+La ronda 9 (simplificar pantallas y pasos) se trabaja en siete fases cortas, 0 y A–F, cada una con el ciclo medir → construir → medir (`mejoras/ronda-9.md §6`, herramientas en `mejoras/medidas-ronda9/`). La ronda 8 se descartó. El prompt:
+
+```
+Hay una ronda nueva y grande: Simplificar pantallas y pasos (menú de 12 con Materiales, «Cuadrar», la cola solo en Producción,
+Registrar impresión con dos preguntas, y Gastos como todo el dinero que sale sin restar dos veces la compra de material).
+La ronda 8 se descartó: no la apliques. Lee completos CLAUDE.md, docs/mejoras/ronda-9.md, reference/ronda-9/README.md,
+docs/mejoras/ronda-2.md §1, docs/04 (§10, §11 y §13), docs/05, docs/06, docs/07, docs/12, docs/13 y el informe de la última ronda.
+Haz las fases 0, A, B, C, D, E y F de corrido, midiendo antes y después de cada una (pnpm measure:r9 <fase> <antes|despues>), sin pedir
+aprobación entre una y otra. Regla de oro: ningún número ni cuerpo de formulario cambia (salvo la regla de §2.6). El diseño actual
+(el switch gris, los cajones, los paneles) se conserva. Datos reales intocables; copia de seguridad antes de la migración.
+```

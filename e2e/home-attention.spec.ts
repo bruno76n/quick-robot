@@ -28,11 +28,11 @@ for (const width of [1440, 390]) {
 
     test('the attention is grouped by priority and filtered with the chips', async ({ page }) => {
       await page.goto(`${server.url}/inicio`);
-      await expect(list(page).locator('li')).toHaveCount(9);
-      await expect(chip(page, /^Todas 9$/)).toHaveAttribute('aria-pressed', 'true');
+      await expect(list(page).locator('li')).toHaveCount(10);
+      await expect(chip(page, /^Todas 10$/)).toHaveAttribute('aria-pressed', 'true');
       await expect(chip(page, /^Urgente 2$/)).toBeVisible();
       await expect(chip(page, /^Esta semana 4$/)).toBeVisible();
-      await expect(chip(page, /^Para revisar 3$/)).toBeVisible();
+      await expect(chip(page, /^Para revisar 4$/)).toBeVisible();
       const heads = list(page).locator('.atn-gh');
       await expect(heads).toHaveCount(3);
       await expect(heads.nth(0)).toHaveText(/Urgente\s*Bloquea una impresión o vence hoy o mañana/);
@@ -49,10 +49,11 @@ for (const width of [1440, 390]) {
       await expect(list(page).locator('li')).toHaveCount(2);
       await expect(heads).toHaveCount(0);
       await chip(page, /^Para revisar/).click();
-      await expect(list(page).locator('li')).toHaveCount(3);
+      // Ronda 9 · F: «3 insumos no cuadran con los pedidos ya hechos» joins the ones for review (the seed has three supplies that do not match).
+      await expect(list(page).locator('li')).toHaveCount(4);
       await expect(list(page)).toContainText('Aún no se ha descargado una copia de seguridad de los datos.');
       await chip(page, /^Todas/).click();
-      await expect(list(page).locator('li')).toHaveCount(9);
+      await expect(list(page).locator('li')).toHaveCount(10);
       // The filter is not saved.
       await chip(page, /^Esta semana/).click();
       await page.reload();
@@ -86,7 +87,7 @@ for (const width of [1440, 390]) {
       const asked: string[] = [];
       page.on('request', (r) => { if (/\/api\/v1\/filaments/.test(r.url())) asked.push(r.url()); });
       await page.goto(`${server.url}/inicio`);
-      await expect(list(page).locator('li')).toHaveCount(9);
+      await expect(list(page).locator('li')).toHaveCount(10);
       await expect(page.getByRole('heading', { name: 'En impresión' })).toBeVisible();
       await page.waitForLoadState('networkidle');
       expect(asked).toEqual([]);
@@ -108,6 +109,7 @@ for (const width of [1440, 390]) {
         ['Ver filamento', /\/materiales\?tab=filamentos&f=/],
         ['Ver insumo', /\/materiales\?tab=insumos&i=/],
         ['Ver impresoras', /\/impresoras$/],
+        ['Cuadrar', /\/materiales\?tab=insumos&cuadrar=recalcular$/],
         ['Hacer copia', /\/ajustes$/],
       ];
       for (const [button, url] of cases) {

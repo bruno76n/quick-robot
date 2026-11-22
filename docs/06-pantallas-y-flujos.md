@@ -54,6 +54,7 @@ Los enlaces de Inicio, de «Registrar compra» (Por comprar), del pedido («Agre
 - Pieza o colección con precio fijo **por debajo del piso** (margen mínimo).
 - Mantenimiento pendiente ("Próximo" o "Vencido"), hasta 3.
 - Insumo agotado o en su mínimo.
+- **Ronda 9 · fase F:** insumos que **no cuadran con los pedidos ya hechos** (la misma vista previa de «Recalcular lo gastado»): «N insumos no cuadran con los pedidos ya hechos.», botón **Cuadrar** → Materiales › Insumos con «Recalcular lo gastado» abierto (`?tab=insumos&cuadrar=recalcular`). Va en **Para revisar** y no cambia ninguna otra atención ni su prioridad.
 - Sin copia de seguridad descargada, o la última con más de **7 días**.
 
 **Prioridad de cada atención** (`severity`, `core › classifyAttention`): **Urgente** = pedido aceptado con faltante de filamento; pedido activo con entrega vencida, hoy o mañana. **Esta semana** = entrega en 2 días; venta con saldo; filamento con 150 g o menos; insumo agotado o en su mínimo. **Para revisar** = mantenimiento pendiente; precio por debajo del piso; copia de seguridad.
