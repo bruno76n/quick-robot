@@ -583,3 +583,8 @@ Al entregar `reference/ronda-3/` la persona pidió adoptar el diseño nuevo **co
 - La línea fija «Filamentos, insumos y lo que hay que comprar» sustituye la de datos de cada sección; el número de cada sección está en el switch. Los contadores de las secciones que no están en pantalla se piden cuando la de pantalla ya cargó.
 - Letras de los atajos `g` conservadas (`f`, `n`, `o` llevan a su sección). ⌘K lista también cada sección como pantalla. A ≤ 480 px el relleno de los botones del switch es 10 px (el de la maqueta) para que quepa a 390.
 - *Para revisión (§10-1 y 2 de la ronda):* el orden de las secciones y cuál abre por omisión (Filamentos), y las letras de los atajos, se dejaron como están.
+
+## 2026-11-22 · Ronda 9 · Fase C · Cuadrar
+- «Cuadrar ▾» (Materiales › Insumos) junta cinco puertas con el menú `.rmenu` de los rollos: Contar lo que hay, Los pedidos ya hechos gastaron otra cosa, Un paquete traía piezas distintas, Corregir un pedido (selector de pedido nuevo) e Historial de correcciones (diálogo, dirección `?cuadrar=historial`). Los cajones y la página del pedido conservan sus botones. Ajustes pierde «Correcciones»; `/ajustes#set-corrections` redirige al historial.
+- **Clics:** por la cabecera suben 1 (Recalcular 1→2, Dividir 4→5); los caminos nuevos (Contar, Corregir un pedido) cuestan 5; los de antes que siguen (cajón, pedido, aviso, historial) no suben. El selector + «Siguiente» se conserva (un `select` que avanza al elegir perjudica al teclado). *Para revisión.*
+- «Por pedido» comparte las secciones, las tarjetas por pedido y la casilla + etiqueta; Recalcular no tiene la casilla «Corregir también el costo» (nunca toca costos) y la tabla de costo del paso 3 de Dividir sigue siendo suya.

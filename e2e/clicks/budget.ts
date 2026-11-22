@@ -40,6 +40,12 @@ export const BUDGET = {
   supplyPurchase: { today: 3, fieldsClicked: 1 },
   supplyPurchaseFromPurchases: { today: 2, fieldsClicked: 1 },
   supplyUse: { today: 3, fieldsClicked: 0 },
+  // Insumos › Cuadrar ▾ (ronda 9 · C): the clicks to reach each dialog; the supply or the order is chosen in a select (2) and «Siguiente» (1).
+  cuadrarCount: { today: 5, fieldsClicked: 0 },
+  cuadrarRecalc: { today: 2, fieldsClicked: 0 },
+  cuadrarSplit: { today: 5, fieldsClicked: 0 },
+  cuadrarOrder: { today: 5, fieldsClicked: 0 },
+  cuadrarHistory: { today: 2, fieldsClicked: 0 },
   // Clientes, Gastos, Impresoras
   newCustomer: { today: 4, fieldsClicked: 1 },
   saleFromCustomer: { today: 4, fieldsClicked: 0 },

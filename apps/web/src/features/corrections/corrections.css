@@ -78,3 +78,13 @@
 .lnk { color: var(--ink); text-decoration: underline; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .gas .ga .tbl td:first-child { padding-left: 0; }
 .msg.rc-notice, .msg.rc-done { margin: 14px 0 0; }
+
+/* Ronda 9 · «Cuadrar ▾»: the menu of a spool (`.rmenu`, filament/spools.css) with a bold title, a pill and a line of help in each entry.
+   Only widths, the two lines of an entry and the rule before the history are new; colors and radii are the menu's own. */
+.cua { position: relative; display: inline-block; }
+.cua .rmenu { width: min(380px, calc(100vw - 32px)); }
+.cua .rmenu button { display: grid; gap: 2px; }
+.cua .rmenu b { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 600; }
+.cua .rmenu .meta { line-height: 1.35; }
+.cua .rmenu .cua-h { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+@media (max-width: 480px) { .cua .rmenu { right: auto; left: 0; } }

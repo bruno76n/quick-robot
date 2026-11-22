@@ -73,7 +73,7 @@ test('recalc-spent: Insumos › Recalcular lo gastado (everything that does not 
   await sent(page, 'recalc-spent', dlg.getByRole('button', { name: /^Aplicar a \d+ insumos?$/ }), 'Recalculado');
 });
 
-test('fix-order-spent and undo-correction: a delivered order, Corregir lo gastado, then Correcciones › Deshacer', async ({ page, request }) => {
+test('fix-order-spent and undo-correction: a delivered order, Corregir lo gastado, then Cuadrar › Historial › Deshacer', async ({ page, request }) => {
   const s = await seed(request, server.url);
   const { supply, order } = await deliveredWithSupply(request, server.url, s, 'A');
   const dlg = await openFixSpent(page, server.url, order.id);

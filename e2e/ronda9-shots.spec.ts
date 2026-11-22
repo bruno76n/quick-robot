@@ -10,7 +10,7 @@ import { expect, test } from './support/test';
 import { startServer, type LocalServer } from './support/server';
 import { api, seed } from './support/order-helpers';
 import { deliveredWithSupply, fitToContent, R9_DIR, r9Run, settle } from './support/ronda9';
-import { openAddSpool, openAdjustSupply, openFixSpent, openNewExpense, openRecalc, openRegisterPrint, openSplit } from './support/ronda9-doors';
+import { openAddSpool, openAdjustSupply, openCuadrar, openFixSpent, openNewExpense, openRecalc, openRegisterPrint, openSplit } from './support/ronda9-doors';
 
 const SIZES = [{ width: 1440, height: 900 }, { width: 820, height: 1180 }, { width: 390, height: 844 }];
 /** The screens of the menu, by the file name of their capture. `identical` ones are compared with their baseline. */
@@ -80,6 +80,9 @@ for (const size of SIZES) {
       { name: 'recalcular-gastado', open: (page) => openRecalc(page, server.url) },
       { name: 'dividir-insumo', open: (page) => openSplit(page, server.url, ids.supply) },
       { name: 'corregir-gastado', open: (page) => openFixSpent(page, spent.url, fix.orderId) },
+      // Ronda 9 · C: the menu itself (open, as the mockup shows it) and the history it opens.
+      { name: 'cuadrar-menu', open: async (page) => { await page.goto(`${spent.url}/materiales?tab=insumos`); await page.getByRole('button', { name: 'Cuadrar' }).click(); return page.getByRole('menu', { name: 'Cuadrar' }); } },
+      { name: 'historial-correcciones', open: (page) => openCuadrar(page, spent.url, 'Historial de correcciones') },
     ];
     for (const d of dialogs) {
       test(`dialog ${d.name}`, async ({ page }) => {

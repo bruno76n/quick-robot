@@ -1,8 +1,9 @@
-// Ronda 7 (docs/mejoras/ronda-7.md §5): correct what a delivered order spent, see «Corregido», undo it from Ajustes › Correcciones;
+// Ronda 7 (docs/mejoras/ronda-7.md §5): correct what a delivered order spent, see «Corregido», undo it from Cuadrar › Historial de correcciones;
 // and divide a supply (dividir-1…3) with the live sum, the revision step and the real apply.
 import { expect, test } from './support/test';
 import { startServer, type LocalServer } from './support/server';
 import { api, isoDays, seed, type Seed } from './support/order-helpers';
+import { openCorrections } from './support/ronda9-doors';
 import type { APIRequestContext } from '@playwright/test';
 
 let server: LocalServer;
@@ -24,7 +25,7 @@ async function scenario(request: APIRequestContext, s: Seed, tag: string) {
   return { supply, product, order: o };
 }
 
-test('correct what a delivered order spent, see «Corregido» and undo it from Ajustes › Correcciones', async ({ page, request }) => {
+test('correct what a delivered order spent, see «Corregido» and undo it from Cuadrar › Historial de correcciones', async ({ page, request }) => {
   const s = await seed(request, server.url);
   const { supply, order } = await scenario(request, s, 'A');
   await page.goto(`${server.url}/pedidos/pedido?id=${order.id}`);
@@ -49,8 +50,8 @@ test('correct what a delivered order spent, see «Corregido» and undo it from A
   expect(detail.items[0]!.costRevised).toBe(true);
   expect((await api<{ stock: number }>(request, server.url, 'GET', `/supplies/${supply.id}`)).stock).toBe(80);
 
-  // Ajustes › Correcciones: the correction is the first row and «Deshacer» gives everything back.
-  await page.goto(`${server.url}/ajustes`);
+  // Cuadrar › Historial de correcciones (it was Ajustes › Correcciones): the correction is the first row and «Deshacer» gives everything back.
+  await openCorrections(page, server.url);
   const row = page.getByTestId('correction-row').first();
   await expect(row).toContainText(`Corregir lo gastado · Pedido #${order.number}`);
   await row.getByTestId('undo-correction').click();
@@ -97,7 +98,7 @@ test('divide a supply with «Corregir también el costo»: the sum is checked wh
   const list = await api<{ items: { name: string; stock: number }[] }>(request, server.url, 'GET', '/supplies?pageSize=200');
   expect(list.items.find((x) => x.name === 'Argolla')!.stock).toBe(56);
   expect(list.items.find((x) => x.name === 'Cadena')!.stock).toBe(34);
-  await page.goto(`${server.url}/ajustes`);
+  await openCorrections(page, server.url);
   await expect(page.getByTestId('correction-row').first()).toContainText('Dividir «Paquete B»');
   const detail = await api<{ items: { costRevised: boolean }[] }>(request, server.url, 'GET', `/orders/${order.id}`);
   expect(detail.items[0]!.costRevised).toBe(true);
@@ -126,7 +127,7 @@ test('divide a supply with the cost box off: the order keeps its cost, no «Corr
   await page.goto(`${server.url}/pedidos/pedido?id=${order.id}`);
   await expect(page.getByRole('heading', { name: 'Insumos gastados' })).toBeVisible();
   await expect(page.getByTestId('revised-note')).toHaveCount(0);
-  await page.goto(`${server.url}/ajustes`);
+  await openCorrections(page, server.url);
   const row = page.getByTestId('correction-row').first();
   await expect(row).toContainText('Dividir «Paquete D»');
   await expect(row).toContainText('Sin efecto en la ganancia');
