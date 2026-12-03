@@ -4,6 +4,7 @@ import type { QuoteInput, QuoteOverridesInput, QuoteView } from '@app/contract';
 import { quoteTotals } from '@app/core';
 import type { Business, DocSource } from '../../components/DocumentSheet';
 import { documentText } from '../../components/DocumentSheet';
+import { parseGrams } from '../../lib/input';
 
 export type QuoteState = 'draft' | 'sent' | 'expired' | 'accepted' | 'lost';
 export type QuoteFilter = 'all' | 'draft' | 'sent' | 'accepted' | 'lost';
@@ -68,7 +69,7 @@ export function toInput(d: Draft): QuoteInput {
     customerId: d.customerId || null, customerName: d.customerId ? null : d.customerName.trim() || null, ...(d.validUntil ? { validUntil: d.validUntil } : {}), note: d.note.trim() || null,
     items: d.items.map((it) => ({
       productId: it.productId, ...(it.productId ? {} : { name: it.name.trim() }), quantity: it.qty, priceCents: Math.round(it.price * 100),
-      overrides: { ...it.overrides, hours: it.hours }, colorHours: it.colorHours,
+      overrides: { ...it.overrides, ...(it.overrides.filaments ? { filaments: it.overrides.filaments.map((f) => ({ ...f, grams: parseGrams(f.grams) })) } : {}), hours: it.hours }, colorHours: it.colorHours,
     })),
   };
 }

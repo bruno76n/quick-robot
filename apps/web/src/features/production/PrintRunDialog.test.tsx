@@ -21,11 +21,12 @@ const order = (id: string, number: number, productId: string) => ({ id, number, 
 const ORDERS = [order('o10', 10, 'p1'), order('o11', 11, 'p2')];
 
 /** The API of the dialog; `posts` collects what «Registrar impresión» sends. */
-function mount(extra: { onDone?: () => void } = {}) {
+function mount(extra: { onDone?: () => void } = {}, reject?: { path: string; rule: string; params?: Record<string, number> }) {
   const posts: unknown[] = [];
   vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => {
     const path = new URL(url, 'http://x').pathname.replace('/api/v1', '');
     if (init?.method === 'POST' && path === '/print-runs') posts.push(JSON.parse(String(init.body)));
+    if (reject && init?.method === 'POST') return Promise.resolve(new Response(JSON.stringify({ code: 'VALIDATION_ERROR', message: 'x', details: { fields: [reject] } }), { status: 422, headers: { 'content-type': 'application/json' } }));
     const answers: Record<string, unknown> = {
       '/filaments': { items: [FILAMENT], page: 1, pageSize: 200, total: 1, nextSpoolNumber: 6 },
       '/products/options': { items: [{ id: 'p1', displayName: 'Llavero con nombre' }, { id: 'p2', displayName: 'Maceta' }] },
@@ -206,6 +207,35 @@ describe('each answer of the table sends the body it always sent', () => {
       expect(await sent(posts)).toMatchObject({ kind, text: 'Llavero robot, prueba en blanco', hours: 1.5, printerId: 'pr1', orderId: null, filaments: [{ filamentId: 'f1', grams: 18 }] });
       cleanup(); vi.unstubAllGlobals();
     }
+  });
+
+  it('grams with the two decimals of the slicer are sent with one (the server rejects more): a piece charged to an order, a test and «Otra cosa»', async () => {
+    let posts = await open();
+    pick('Pedido');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Gramos usados de PLA Rojo' }), { target: { value: '12.37' } });
+    submit();
+    expect(await sent(posts)).toMatchObject({ reason: 'order', orderId: 'o10', filaments: [{ filamentId: 'f1', grams: 12.4 }] });
+    cleanup(); vi.unstubAllGlobals();
+
+    posts = await open();
+    pick('Prueba'); type('texto', 'Torre'); type('gt', '217.64');
+    submit();
+    expect(await sent(posts)).toMatchObject({ filaments: [{ filamentId: 'f1', grams: 217.6 }] });
+    cleanup(); vi.unstubAllGlobals();
+
+    posts = await open();
+    pick('Otra cosa'); type('np-nombre', 'Soporte'); type('np-gramos-0', '8.06');
+    submit();
+    expect(await sent(posts)).toMatchObject({ filaments: [{ filamentId: 'f1', grams: 8.1 }] });
+  });
+
+  it('a field the server rejects is named in the notice (the dialog marks none)', async () => {
+    const posts = mount({}, { path: 'hours', rule: 'too_big', params: { max: 1000 } });
+    await screen.findByTestId('spool-use');
+    type('horas', '1250');
+    submit();
+    await sent(posts);
+    await waitFor(() => expect(useToast.getState().text).toBe('El tiempo debe ser de 1000 horas como máximo.'));
   });
 
   it('a name and some grams are asked for before sending anything', async () => {

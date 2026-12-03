@@ -12,7 +12,7 @@ import { UnitInput } from '../../components/UnitInput';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { grams as fmtGrams } from '../../lib/format';
-import { parseNumber } from '../../lib/input';
+import { parseGrams } from '../../lib/input';
 import { filamentName, perGram, spoolName, SpoolTag, toSpoolInput } from './spools';
 
 const L = es.screens.spoolUse;
@@ -36,8 +36,8 @@ export function spoolPicks(f: FilamentListItem | undefined, c: SpoolChoice | und
   const r = resolve(f, c);
   if (!r.first) return undefined;
   if (!c.split || !r.second) return [{ spoolId: r.first }];
-  const g = parseNumber(c.firstGrams ?? '');
-  return [{ spoolId: r.first, ...(g > 0 ? { grams: Math.round(g * 10) / 10 } : {}) }, { spoolId: r.second }];
+  const g = parseGrams(c.firstGrams);
+  return [{ spoolId: r.first, ...(g > 0 ? { grams: g } : {}) }, { spoolId: r.second }];
 }
 
 export function planOf(f: FilamentListItem, grams: number, purgePct: number, c: SpoolChoice | undefined): SpoolPlan {

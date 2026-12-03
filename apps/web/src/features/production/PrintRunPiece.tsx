@@ -5,7 +5,7 @@ import { UnitInput } from '../../components/UnitInput';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { grams as fmtGrams } from '../../lib/format';
-import { parseNumber } from '../../lib/input';
+import { parseGrams } from '../../lib/input';
 import { SpoolUse } from '../filament/SpoolUse';
 import { LossBlock } from './LossBlock';
 import type { PrintRunForm } from './usePrintRunForm';
@@ -33,7 +33,7 @@ export function PrintRunPiece({ f }: { f: PrintRunForm }) {
             <Field label={L.filament}><select name="fil" value={f.testFil} onChange={(e) => f.setTestFil(e.target.value)}>{f.withSpools.map((x) => <option key={x.id} value={x.id}>{t('screens.production.filamentOption', { name: `${x.material} ${x.color}`, grams: fmtGrams(x.remainingGrams) })}</option>)}</select></Field>
             <Field label={L.gramsUsed}><UnitInput unit="g" name="gt" inputMode="decimal" value={f.testGrams} onChange={(e) => f.setTestGrams(e.target.value)} placeholder="0" /></Field>
           </div>
-          {fil(f.testFil) ? <div className="mt"><SpoolUse key={f.testFil} fold f={fil(f.testFil)!} grams={parseNumber(f.testGrams)} purgePct={f.purge} choice={f.choices[f.testFil]} onChange={f.choose(f.testFil)} /></div> : null}
+          {fil(f.testFil) ? <div className="mt"><SpoolUse key={f.testFil} fold f={fil(f.testFil)!} grams={parseGrams(f.testGrams)} purgePct={f.purge} choice={f.choices[f.testFil]} onChange={f.choose(f.testFil)} /></div> : null}
         </div>
       ) : (
         <div>{f.products.length ? <Field label={L.piece}><select name="prod" value={f.pieceId} onChange={(e) => f.setPieceId(e.target.value)}>{f.products.map((p) => <option key={p.id} value={p.id}>{p.displayName}</option>)}</select></Field> : null}</div>
@@ -57,7 +57,7 @@ export function PrintRunPiece({ f }: { f: PrintRunForm }) {
             {ready ? (ready.filaments.length ? ready.filaments.map((rf) => {
               const x = fil(rf.filamentId);
               const input = <UnitInput unit="g" className="g" inputMode="decimal" value={f.gramsOf(rf.filamentId)} onChange={(e) => f.setGramsOf(rf.filamentId, e.target.value)} aria-label={t('screens.production.gramsOf', { name: x ? `${x.material} ${x.color}` : '' })} />;
-              return x ? <SpoolUse key={rf.filamentId} fold f={x} grams={parseNumber(f.gramsOf(rf.filamentId))} purgePct={f.purge} choice={f.choices[rf.filamentId]} onChange={f.choose(rf.filamentId)} gramsInput={input} /> : null;
+              return x ? <SpoolUse key={rf.filamentId} fold f={x} grams={parseGrams(f.gramsOf(rf.filamentId))} purgePct={f.purge} choice={f.choices[rf.filamentId]} onChange={f.choose(rf.filamentId)} gramsInput={input} /> : null;
             }) : <p className="muted">{L.noPieceFilaments}</p>) : null}
           </div>
           <small>{L.gramsHint}</small>

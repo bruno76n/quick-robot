@@ -143,3 +143,9 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Producción y Registrar impresión | D | terminada | [`mejoras/informe-ronda9-d.md`](mejoras/informe-ronda9-d.md): la cola solo en Producción, Impresoras sin cola, Registrar impresión con las preguntas del plan; cuerpos, números y píxeles iguales; clics sin subir |
 | Gastos y la ganancia | E | terminada | [`mejoras/informe-ronda9-e.md`](mejoras/informe-ronda9-e.md): casos 10.2–10.5 en `core`, migración `0013`, Salidas · Gastos de operación · Compra de material, «Dinero que entró y salió»; con el seed y v7 todos los números iguales |
 | Cierre | F | terminada | [`mejoras/informe-ronda9-f.md`](mejoras/informe-ronda9-f.md): atención «N insumos no cuadran» en Inicio, textos y documentos; línea base contra final. No se corrió el e2e completo final ni el rendimiento de `/home` con 25 000 ventas |
+
+## Correcciones tras el uso real
+
+| Parte | Estado | Notas |
+|---|---|---|
+| Registrar impresión rechazaba gramos con dos decimales; el aviso quedaba detrás del cuadro | terminada | 2026-12-03, `.dmg` 0.8.1. `docs/decisiones.md`; pruebas en `PrintRunDialog.test.tsx`, `helpers.test.tsx`, `e2e/ronda9-production.spec.ts`. Falta la confirmación con el registro real |

@@ -8,7 +8,7 @@ import { t } from '../../i18n/t';
 import { api } from '../../lib/api';
 import { errorText } from '../../lib/errors';
 import { grams as fmtGrams } from '../../lib/format';
-import { parseNumber, todayLocal } from '../../lib/input';
+import { parseGrams, parseNumber, todayLocal } from '../../lib/input';
 import { keys, useSettings, type usePrinters, type useProducts } from '../../lib/queries';
 import type { useFilaments } from '../filament/api';
 import { spoolPicks, type SpoolChoice } from '../filament/SpoolUse';
@@ -97,8 +97,8 @@ export function usePrintRunForm({ productId, onClose, onDone, filaments, product
     (settings ? previewFailure({ hours: hrs, printerId: printer, filaments: rows }, printers, (id) => fil(id)?.costPerGram ?? 0, settings) : null);
   const npPrinterId = npPrinter ?? printers[0]?.id ?? '';
   const loss = !isLoss ? null : other
-    ? costOf(parseNumber(npHours), npPrinterId, npRows.map((r) => ({ filamentId: r.filamentId, grams: parseNumber(r.grams) })))
-    : costOf(parseNumber(hours), printerId, test ? [{ filamentId: testFil, grams: parseNumber(testGrams) }] : (ready?.filaments ?? []).map((f) => ({ filamentId: f.filamentId, grams: parseNumber(gramsOf(f.filamentId)) })));
+    ? costOf(parseNumber(npHours), npPrinterId, npRows.map((r) => ({ filamentId: r.filamentId, grams: parseGrams(r.grams) })))
+    : costOf(parseNumber(hours), printerId, test ? [{ filamentId: testFil, grams: parseGrams(testGrams) }] : (ready?.filaments ?? []).map((f) => ({ filamentId: f.filamentId, grams: parseGrams(gramsOf(f.filamentId)) })));
 
   const save = useWriteWithWarnings((input: PrintRunInput) => productionApi.create(input), {
     touches: ['printRuns', 'filaments', 'stock', 'supplies', 'printers', 'purchases', 'home', 'products'],
@@ -111,15 +111,16 @@ export function usePrintRunForm({ productId, onClose, onDone, filaments, product
       return [head, after, ...warningTexts(ws)].filter(Boolean).join(' ');
     },
     onDone: () => { onDone?.(); onClose(); },
+    form: 'printRun',
   });
 
   const submit = () => {
     const built = other
-      ? buildNoPiece({ name: npName, kind: npKind, printerId: npPrinterId, hours: parseNumber(npHours), orderId, photoFileId: photo?.id ?? null, rows: npRows.map((r) => ({ filamentId: r.filamentId, grams: parseNumber(r.grams), ...picks(r.filamentId) })) }, todayLocal())
+      ? buildNoPiece({ name: npName, kind: npKind, printerId: npPrinterId, hours: parseNumber(npHours), orderId, photoFileId: photo?.id ?? null, rows: npRows.map((r) => ({ filamentId: r.filamentId, grams: parseGrams(r.grams), ...picks(r.filamentId) })) }, todayLocal())
       : !test && !ready ? undefined
         : buildRun({
           on: todayLocal(), why, result, printerId, hours: parseNumber(hours), photoFileId: photo?.id ?? null, orderId, productId: ready?.id ?? '', qty: n, text,
-          filaments: test ? [{ filamentId: testFil, grams: parseNumber(testGrams), ...picks(testFil) }] : (ready?.filaments ?? []).map((f) => ({ filamentId: f.filamentId, grams: parseNumber(gramsOf(f.filamentId)), ...picks(f.filamentId) })),
+          filaments: test ? [{ filamentId: testFil, grams: parseGrams(testGrams), ...picks(testFil) }] : (ready?.filaments ?? []).map((f) => ({ filamentId: f.filamentId, grams: parseGrams(gramsOf(f.filamentId)), ...picks(f.filamentId) })),
         });
     if (!built) return;
     if ('error' in built) { toast(errorMessage(built.error)); return; }

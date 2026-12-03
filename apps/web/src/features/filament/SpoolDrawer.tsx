@@ -14,7 +14,7 @@ import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { api } from '../../lib/api';
 import { centsTotal, date, grams } from '../../lib/format';
-import { parseNumber, todayLocal } from '../../lib/input';
+import { parseGrams, parseNumber, todayLocal } from '../../lib/input';
 import { useWrite } from '../../lib/mutate';
 import { useSettings } from '../../lib/queries';
 import { useFilament } from './api';
@@ -49,8 +49,8 @@ function SpoolDetail({ s, f, focus, onEdit, onFinish }: { s: Spool; f: FilamentL
   }, [focus, detail]);
   const tareValue = tare ?? (savedTare !== null && savedTare !== undefined ? String(savedTare) : '');
   const typed = scale.trim() !== '' && tareValue.trim() !== '';
-  const w = typed ? weighSpool({ grams: s.grams, remaining: s.remainingGrams }, parseNumber(scale), parseNumber(tareValue)) : null;
-  const save = useWrite(() => api.spools.weigh(s.id, { scaleGrams: parseNumber(scale), tareGrams: Math.round(parseNumber(tareValue)), on: todayLocal() }), {
+  const w = typed ? weighSpool({ grams: s.grams, remaining: s.remainingGrams }, parseGrams(scale), parseNumber(tareValue)) : null;
+  const save = useWrite(() => api.spools.weigh(s.id, { scaleGrams: parseGrams(scale), tareGrams: Math.round(parseNumber(tareValue)), on: todayLocal() }), {
     touches: [...TOUCHES, 'settings'],
     ok: (out) => (out.adjustmentGrams ? t('screens.filaments.weighedAdjust', { leftGrams: out.leftGrams, adjustmentGrams: out.adjustmentGrams }) : t('screens.filaments.weighed', { leftGrams: out.leftGrams })),
     onDone: () => { setScale(''); setTare(null); },

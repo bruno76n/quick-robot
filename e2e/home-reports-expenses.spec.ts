@@ -20,7 +20,9 @@ test('Inicio shows the brief and the attentions; each button goes to its element
   await expect(sum).toContainText('▲ 14.6%');
   const att = page.getByTestId('attentions');
   // Ronda 2: every attention is shown, grouped by priority (the "Y 3 avisos más." line is gone).
-  await expect(att.locator('li')).toHaveCount(9);
+  // Ronda 9 · F: the supplies that do not match add the tenth (docs/decisiones.md).
+  await expect(att.locator('li')).toHaveCount(10);
+  await expect(att.getByText(/no cuadran? con los pedidos ya hechos/)).toBeVisible();
   await expect(page.getByText(/avisos? más/)).toHaveCount(0);
   await expect(att).toContainText('Pedido #5 de Tacos El Güero: faltan 535 g de PLA Negro (disponible 410 g).');
 
