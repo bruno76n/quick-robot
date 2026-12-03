@@ -1,6 +1,6 @@
 {
   "name": "@app/desktop",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "type": "module",
   "description": "Electron shell for personal use on a Mac: starts the same server on 127.0.0.1 and opens a window. No screens, no rules.",
