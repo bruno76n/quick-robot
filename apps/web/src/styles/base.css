@@ -270,8 +270,10 @@ dialog .refs { margin-top: 6px; }
 .chk input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 2px 0 0; accent-color: var(--accent); }
 .chk span { font-weight: 600; }
 .chk small { grid-column: 2; color: var(--ink-3t); line-height: 1.35; }
-.toast { position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 16px); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: var(--r-in); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 90; max-width: calc(100vw - 32px); text-align: center; }
+.toast { position: fixed; inset: auto auto max(22px, env(safe-area-inset-bottom, 0px)) 50%; margin: 0; border: 0; overflow: visible; transform: translate(-50%, 16px); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: var(--r-in); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 90; max-width: calc(100vw - 32px); text-align: center; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
+/* Over a dialog it goes at the top: at the bottom it would cover the dialog's buttons. */
+body:has(dialog[open]) .toast { inset: max(22px, env(safe-area-inset-top, 0px)) auto auto 50%; }
 .rowa { display: inline-flex; gap: 6px; }
 .search.wide { display: block; width: 100%; }
 .pick { border: 1px solid var(--line-2); border-radius: var(--r-panel); max-height: 262px; overflow-y: auto; margin: 10px 0 18px; padding: 4px; background: var(--bg); }
