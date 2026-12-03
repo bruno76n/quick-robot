@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '../../components/Toast';
 import { has, t } from '../../i18n/t';
 import type { Result } from '../../lib/api';
-import { errorText } from '../../lib/errors';
+import { errorText, fieldErrors, fieldText } from '../../lib/errors';
 import { invalidate, type keys } from '../../lib/queries';
 
 /** Spanish text of each warning (docs/13 › warnings); a warning with items gives one sentence per item. */
@@ -26,7 +26,7 @@ export function shortfallGrams(ws: readonly Warning[]): number {
   }, 0);
 }
 
-export function useWriteWithWarnings<I, O>(fn: (input: I) => Promise<Result<O>>, opts: { touches: (keyof typeof keys)[]; ok: (out: O, warnings: Warning[], input: I) => string; onDone?: (out: O) => void }) {
+export function useWriteWithWarnings<I, O>(fn: (input: I) => Promise<Result<O>>, opts: { touches: (keyof typeof keys)[]; ok: (out: O, warnings: Warning[], input: I) => string; onDone?: (out: O) => void; form?: string }) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,
@@ -35,6 +35,10 @@ export function useWriteWithWarnings<I, O>(fn: (input: I) => Promise<Result<O>>,
       toast(opts.ok(res.data, res.warnings, input));
       opts.onDone?.(res.data);
     },
-    onError: (e) => toast(errorText(e).text),
+    onError: (e) => {
+      // These dialogs mark no field, so the notice itself says which one is wrong (docs/13 §6).
+      const field = opts.form ? fieldErrors(e).find((x) => has(`fields.${opts.form}.${x.path.split(/[.[]/)[0]}.${x.rule}`)) : undefined;
+      toast(field ? fieldText(opts.form!, field) : errorText(e).text);
+    },
   });
 }

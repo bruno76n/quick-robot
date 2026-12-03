@@ -49,6 +49,12 @@ describe('the quote while typing', () => {
     d.items[0] = { ...d.items[0]!, qty: 0 };
     expect(draftValid(d)).toBe(false);
   });
+  it('grams typed with the two decimals of the slicer are sent with one, the only form the server takes', () => {
+    const d = draftOf(quote);
+    d.items[1] = { ...d.items[1]!, overrides: { filaments: [{ filamentId: 'neg', grams: 18.26 }] } };
+    expect(toInput(d).items[1]!.overrides!.filaments).toEqual([{ filamentId: 'neg', grams: 18.3 }]);
+    expect(toInput(d).items[0]!.overrides).not.toHaveProperty('filaments');
+  });
   it('swapping a color keeps the grams and takes the hours typed for that color; hours typed for the color in use are the item hours', () => {
     const base = productItem({ id: 'p2', displayName: 'Llavero robot', listCents: 3000, hours: 1.5 });
     const own = [{ filamentId: 'bla', grams: 18 }];

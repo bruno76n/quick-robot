@@ -168,6 +168,32 @@ test('«Se carga a»: a failure under Existencias charged to an open order lands
   await expect(page.getByTestId('order-failure-row')).toContainText('Fallos de impresión (1)');
 });
 
+test('grams with the two decimals of the slicer are saved with one, and a notice shows in front of the dialog', async ({ page, request }) => {
+  const s = await seed(request, server.url);
+  const order = await createOrder(request, server.url, s, { accepted: false, items: [{ name: 'Letrero de taquería', qty: 1 }] });
+  const dlg = await openRegisterPrint(page, server.url, { what: 'piece', why: 'order', result: 'fail' });
+  await dlg.locator('select[name=prod]').selectOption({ label: 'Letrero de taquería' });
+  await dlg.getByTestId('order-pick').getByText(`#${order.number}`).click();
+  await dlg.getByRole('textbox', { name: /^Gramos usados de/ }).first().fill('12.37');
+  // A rejected field: the notice names it and nothing covers it (the dialog and its backdrop are in the browser's top layer).
+  await dlg.locator('input[name=horas]').fill('1250');
+  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await expect(status(page)).toHaveText('El tiempo debe ser de 1000 horas como máximo.');
+  const popover = await page.evaluate(() => {
+    const el = document.querySelector('.toast')!;
+    const box = el.getBoundingClientRect();
+    const buttons = document.querySelector('dialog[open] .dlg-f')!.getBoundingClientRect();
+    return { inTopLayer: el.matches(':popover-open'), coversButtons: box.bottom > buttons.top, fullWidth: box.width > 700 };
+  });
+  expect(popover).toEqual({ inTopLayer: true, coversButtons: false, fullWidth: false });
+  await dlg.locator('input[name=horas]').fill('2.15');
+  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await expect(status(page)).toContainText('Impresión registrada');
+  const run = (await api<{ items: { orderId: string | null; result: string; filaments: { grams: number }[] }[] }>(request, server.url, 'GET', '/print-runs?pageSize=200')).items.find((r) => r.orderId === order.id)!;
+  expect(run.result).toBe('fail');
+  expect(run.filaments[0]!.grams).toBe(12.4);
+});
+
 test('«Cambiar rollo»: the suggested spool is one line; the choice opens on request and the print takes from the spool chosen', async ({ page, request }) => {
   type Spool = { number: number; remainingGrams: number };
   const spools = async () => (await api<{ items: { material: string; color: string; spools: Spool[] }[] }>(request, server.url, 'GET', '/filaments?pageSize=200')).items.find((f) => f.material === 'PLA' && f.color === 'Blanco')!.spools;

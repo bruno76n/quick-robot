@@ -9,7 +9,7 @@ import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { api } from '../../lib/api';
 import { date, grams } from '../../lib/format';
-import { parseNumber, todayLocal } from '../../lib/input';
+import { parseGrams, todayLocal } from '../../lib/input';
 import { useWrite } from '../../lib/mutate';
 
 const L = es.screens.movementDialog;
@@ -24,13 +24,13 @@ export function MovementDialog({ f, spoolId, onClose }: { f: FilamentDetail; spo
   const name = `${f.material} ${f.color}`;
   const s = f.spools.find((x) => x.id === spool);
   const save = useWrite(() => {
-    const amount = parseNumber(g);
+    const amount = parseGrams(g);
     const k = kind.startsWith('adjustment') ? 'adjustment' : (kind as 'consumption');
     return api.spools.move(spool, { kind: k, grams: kind === 'adjustment+' ? amount : -amount, on: todayLocal(), ...(note.trim() ? { note } : {}) });
   }, { touches: ['filaments', 'products', 'collections'], ok: () => es.toast['spool.movementRecorded'], onDone: onClose });
   return (
     <Dialog open title={t('screens.movementDialog.title', { name })} onClose={onClose} submitLabel={L.register} busy={save.isPending} onSubmit={() => {
-      const amount = parseNumber(g);
+      const amount = parseGrams(g);
       if (amount <= 0) { toast(es.fields['spoolMovement.grams.required']); return; }
       if (kind !== 'adjustment+' && s && amount > s.remainingGrams + 0.05) { toast(t('errors.SPOOL_INSUFFICIENT', { availableGrams: s.remainingGrams })); return; }
       save.mutate(undefined);

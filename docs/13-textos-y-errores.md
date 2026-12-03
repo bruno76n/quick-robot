@@ -303,7 +303,7 @@ Los que traen **Deshacer** (`undo: true`) llaman a `restore<Entidad>` (`12`). En
 
 ## 6. Mensajes de campos (`fields`)
 
-Salen de `VALIDATION_ERROR.details.fields[]` (`path` + `rule`). Aparecen **debajo del campo** y también se enfoca el primero inválido.
+Salen de `VALIDATION_ERROR.details.fields[]` (`path` + `rule`). Aparecen **debajo del campo** y también se enfoca el primero inválido. En Registrar impresión, que no marca campos, el aviso dice cuál está mal (`printRun.*`).
 
 ### Reglas generales (último recurso)
 | Regla | Texto |
@@ -333,6 +333,11 @@ Salen de `VALIDATION_ERROR.details.fields[]` (`path` + `rule`). Aparecen **debaj
 | `spool.reference.required` | Falta el precio de referencia por kilo. |
 | `spoolMovement.grams.required` | Falta la cantidad en gramos. |
 | `printRun.text.required` | Falta describir la prueba. |
+| `printRun.text.too_long` | La descripción es demasiado larga (máximo {max} caracteres). |
+| `printRun.hours.too_big` | El tiempo debe ser de {max} horas como máximo. |
+| `printRun.qty.too_big` | La cantidad debe ser de {max} piezas como máximo. |
+| `printRun.filaments.too_big` | Los gramos de un filamento deben ser {max} como máximo. |
+| `printRun.filaments.invalid_format` | Los gramos van con un decimal como máximo. |
 | `customer.name.required` | Falta el nombre del cliente. |
 | `channel.name.required` | Falta el nombre del canal. |
 | `expense.concept.required` | Falta el concepto del gasto. |
