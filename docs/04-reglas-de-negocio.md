@@ -115,6 +115,16 @@ El tiempo de trabajo de la persona **no entra**: el precio es libre.
 > Caso 2.1a (fallo) — 30 g de PLA Blanco, 2.5 h en la A1 mini: M **11.97** · L **0.60** · Q **4.50** → fallo **$17.07**.
 > Caso 2.1b (fallo) — Tacita llavero completa (51 min, 8.6 g blanco, 1.2 g rojo): M 3.8976 · L 0.2040 · Q 1.5300 → **$5.6316**.
 
+**Con otro filamento (ronda 10, `docs/mejoras/ronda-10.md §2.2–2.4`).** La pieza no cambia. Una impresión, un artículo de pedido o un artículo de venta puede decir, por **ranura** (la posición del filamento en la lista de la pieza), con qué filamento se hizo y cuántos gramos lleva **por pieza**: `cambios = [{ ranura, filamento, gramos }]`. Solo se guarda lo que es otro filamento; lo demás es «el de la pieza». Sin cambios todo se calcula como arriba.
+
+- **Gramos por material.** Cada material tiene una densidad (g/cm³; por omisión PLA 1.24 · PETG 1.27 · ABS 1.04 · ASA 1.07 · TPU 1.21 · PC 1.20 · Nylon 1.14, y un nombre que empieza con uno de ellos seguido de espacio o signo —«PLA+», «PLA Silk», «TPU 95A»— toma esa). `gramos nuevos = gramos de la pieza × densidad nueva ÷ densidad de la pieza`, a 0.1 g. Mismo material (otro color) o un material sin densidad: los mismos gramos. Los gramos se pueden escribir a mano; la purga se suma igual sobre los gramos nuevos.
+- **Costo.** La misma fórmula con `M` hecho con los filamentos y gramos de la impresión (el costo por gramo de cada filamento elegido); `L`, `Q`, `E` y la reserva por fallos son los de la pieza. El artículo guarda ese costo como foto del momento; el **precio** no cambia solo (es el de la pieza y se puede cambiar como siempre).
+
+> Caso R10.1 — Cocodrilo articulado, 50 g de PLA Verde. En PETG Blanco → **51.2 g** (50 × 1.27 ÷ 1.24 = 51.21). En PLA Blanco → **50 g**. En un material sin densidad → **50 g**.
+> Caso R10.2 — Material (sin purga): PLA Verde $0.34/g × 50 g = **$17.00**; PETG Blanco $0.38/g × 51.2 g = **$19.46** (+$2.46). Luz, máquina, extras e insumos, los de la pieza.
+
+(Los casos de esta ronda llevan «R10» porque `§10` ya tiene sus casos 10.1–10.5.)
+
 **Promedio de impresoras** (cuando la pieza no fija una): `costo/vida + mant` y `kW` son el promedio simple de todas; vida = 1, mant = 0. Si no hay impresoras: todo en 0.
 
 ---
@@ -166,6 +176,8 @@ Un artículo es una **pieza** (`k:'p'`) o un **set** (`k:'c'`). Al crearse guard
 
 > Caso 4.1 — Artículo: 10 llaveros, `uso = {llavero: 4}` → se imprimen 6, salen 4 de Existencias, material y horas de **6**.
 
+**Artículo en otro filamento (ronda 10).** Un artículo de **pieza** puede llevar `cambios` (arriba, §2): su costo es el de la pieza en esos filamentos, su material por imprimir usa esos filamentos y gramos, y sus piezas salen de —o entran a— las existencias **de ese filamento** (§5). Un **set** usa siempre los filamentos de sus piezas.
+
 **Costo del artículo con lote (ronda 5).** Pieza suelta de cantidad `q` con `s` de Existencias y `n = q − s` por imprimir: `costo c/u = (s × costo_pieza + n × costo_con_lote) / q`. En un set, cada pieza aporta lo mismo con sus cantidades y el costo del set es esa suma más los extras del set. El artículo guarda ese costo (foto del momento). **Tiempo y material** de lo que se imprime (cola, horas de impresora, registros de producción, descuento de filamento, plan): si la pieza tiene lote válido, `minutos` y `gramos` del lote reemplazan a `horas × n` y `gramos × n`; la purga se suma donde se suma hoy. **Cuándo se quita un lote:** si las piezas por imprimir cambian (cantidad, Existencias, `STOCK_SHORT`) se borra con aviso `BATCH_DISCARDED`; si ya no se imprime nada, sin aviso; editar la pieza no toca lotes guardados; en producción o después queda como historial.
 
 > Caso 2.3a — 25 tacitas, 5 de Existencias, 20 por imprimir con lote de 304 min, 165 g blanco, 19 g rojo: costo con lote **5.23961**; c/u = (5·6.77011 + 20·5.23961)/25 = **5.54571**; el artículo **$138.64**.
@@ -203,6 +215,18 @@ libres    = max(0, físicas − apartadas)
 **Sets armables hoy** = mínimo, entre las piezas del set, de `floor(libres / cantidad requerida)`; si alguna pieza no lleva existencias, 0.
 
 **Al aceptar un pedido** se apartan las piezas planeadas; si ya no alcanzan, se aparta lo que haya y **el resto se imprime**. El sistema regresa cuántas faltaron para avisar.
+
+**Existencias por filamento (ronda 10, `docs/mejoras/ronda-10.md §2.5`).** Las existencias de una pieza se cuentan por **combinación de filamentos** (`fil_key`: `''` = el de la pieza; si no, «ranura:filamento» de cada ranura cambiada, por ranura). Cada combinación es una repisa con sus físicas, apartadas y libres (las fórmulas de arriba). Todo lo guardado antes de la ronda está en la del filamento de la pieza.
+
+- La pieza se ve como una **familia** de sus repisas: la suma de todas y el **estado de familia** (caso 5.3). Con una sola repisa, como siempre. Una repisa de otro filamento en cero deja de verse cuando pasan **30 días** sin movimientos (los movimientos se conservan); la del filamento de la pieza siempre se ve.
+- **Apartar:** un artículo aparta solo de la repisa de su filamento; uno sin cambio, solo de la del filamento de la pieza. Lo que no alcanza se imprime **en ese filamento**. Al quedar listo, lo impreso entra a esa repisa y al entregar sale de ella.
+- **Vender de existencias:** la venta dice de qué repisa sale (con varias se pregunta «¿Cuál?»); su costo es el de la pieza en ese filamento.
+- **Ajustar** dice la repisa. **Sets armables** cuentan la repisa del filamento de la pieza. Las **variantes** siguen con sus propias existencias.
+- Una pieza con existencias en cualquier repisa no se puede eliminar (como siempre).
+
+> Caso R10.3 — Cocodrilo: 3 en PLA Verde (de la pieza) y 2 en PETG Blanco, nada apartado → pieza: **5** existencias, **5** disponibles; PETG Blanco tiene 2 libres → **«Pocas»** por la regla de familia.
+> Caso R10.4 — Vender 1 de PETG Blanco: PETG Blanco 2 → **1**; PLA Verde sigue en **3**; costo de la venta = el del cocodrilo en PETG Blanco.
+> Caso R10.5 — Pedido con «2 × Cocodrilo articulado» en PETG Blanco, aceptado con PETG Blanco 2 libres y PLA Verde 3 libres → aparta **2 de PETG Blanco**; PLA Verde no se toca; nada por imprimir. Con PETG Blanco 1 libre → aparta 1 y **1 por imprimir en PETG Blanco**.
 
 ---
 
