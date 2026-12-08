@@ -1,7 +1,8 @@
 // Orders (docs/04 §7): totals, payment, states, next step, and what marking ready and delivering write.
 import { failureExcess, failureReserve } from './failures';
 import { round2 } from './money';
-import { itemCost, itemNeed, itemPieces, itemToPrintCount, itemTotal, type LineItemData } from './line-items';
+import { splitStockKey, stockKey } from './fil-swap';
+import { itemCost, itemFilKey, itemPieces, itemStockNeed, itemToPrintCount, itemTotal, type LineItemData } from './line-items';
 import type { OrderStatus } from './stock';
 
 export const ORDER_FLOW: readonly OrderStatus[] = ['quoted', 'accepted', 'in_production', 'ready', 'delivered'];
@@ -52,24 +53,33 @@ export function allowedFrom(step: OrderStep | 'cancel' | 'reassign', o: Pick<Ord
   }
 }
 
+/** A movement of Existencias on one shelf; `filKey` only when the pieces are in another filament (ronda 10 §2.5). */
+export interface ShelfMovement { productId: string; filKey?: string; qty: number }
+const onShelf = (key: string, qty: number): ShelfMovement => { const { productId, filKey } = splitStockKey(key); return filKey ? { productId, filKey, qty } : { productId, qty }; };
+
 /**
  * Marking ready: every needed piece that tracks stock stays reserved (stk), and the printed ones enter stock as
- * "order_print" (case 7.2: 10 needed, 4 from the shelf → reserved 10, +6).
+ * "order_print" (case 7.2: 10 needed, 4 from the shelf → reserved 10, +6). Each on the shelf of its filament (case R10.5): `reserved` is
+ * keyed like `stockKey` (the piece's id without a change).
  */
 export function planReady(items: readonly LineItemData[], tracksStock: (productId: string) => boolean) {
   const need: Record<string, number> = {};
-  for (const it of items) for (const [id, n] of Object.entries(itemNeed(it))) need[id] = (need[id] ?? 0) + n;
+  const fromShelf: Record<string, number> = {};
+  for (const it of items) {
+    for (const [key, n] of Object.entries(itemStockNeed(it))) need[key] = (need[key] ?? 0) + n;
+    const fk = itemFilKey(it);
+    for (const [id, n] of Object.entries(it.fromStock ?? {})) { const key = stockKey(id, fk); fromShelf[key] = (fromShelf[key] ?? 0) + n; }
+  }
   const reserved: Record<string, number> = {};
-  const movements: { productId: string; qty: number }[] = [];
-  for (const [id, n] of Object.entries(need)) {
-    if (!tracksStock(id)) continue;
-    reserved[id] = n;
-    const fromShelf = items.reduce((a, it) => a + (it.fromStock?.[id] ?? 0), 0);
-    const printed = n - Math.min(n, fromShelf);
-    if (printed) movements.push({ productId: id, qty: printed });
+  const movements: ShelfMovement[] = [];
+  for (const [key, n] of Object.entries(need)) {
+    if (!tracksStock(splitStockKey(key).productId)) continue;
+    reserved[key] = n;
+    const printed = n - Math.min(n, fromShelf[key] ?? 0);
+    if (printed) movements.push(onShelf(key, printed));
   }
   return { reserved, movements };
 }
 
-/** Delivering takes the reserved pieces out of stock (case 7.2: −10). */
-export const planDelivery = (reserved: Readonly<Record<string, number>>) => Object.entries(reserved).filter(([, n]) => n > 0).map(([productId, n]) => ({ productId, qty: -n }));
+/** Delivering takes the reserved pieces out of stock (case 7.2: −10), each from the shelf of its filament. */
+export const planDelivery = (reserved: Readonly<Record<string, number>>): ShelfMovement[] => Object.entries(reserved).filter(([, n]) => n > 0).map(([key, n]) => onShelf(key, -n));

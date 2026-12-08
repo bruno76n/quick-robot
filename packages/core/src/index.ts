@@ -1,5 +1,6 @@
 export * from './money';
 export * from './filament';
+export * from './fil-swap';
 export * from './catalog';
 export * from './costs';
 export * from './batches';

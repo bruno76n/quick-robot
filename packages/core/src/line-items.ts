@@ -1,5 +1,6 @@
 // Line items of a sale or an order (docs/04 §4). A piece or a set, with the photo of the moment:
 // price charged, list price and cost; sets also keep the parts they had that day.
+import { effectiveFilaments, filKeyOf, stockKey, type FilamentOverride } from './fil-swap';
 
 export interface ItemPart { productId: string; name: string; qty: number; list: number; cost: number }
 /** What the slicer says for one plate of a piece printed in an order (docs/04 §2, ronda 5): total minutes and grams per filament for `n` pieces. */
@@ -22,6 +23,8 @@ export interface LineItemData {
   fromStock?: Readonly<Record<string, number>>;
   /** Orders only: the slicer's time and grams of the pieces that are printed (optional, ronda 5). */
   printBatches?: readonly PrintBatch[];
+  /** A piece item printed or sold in another filament (ronda 10 §2.2): the changed slots and their grams per piece; absent = the piece's own. */
+  filamentOverrides?: readonly FilamentOverride[];
 }
 
 export const itemTotal = (it: LineItemData) => it.qty * it.price;
@@ -40,6 +43,22 @@ export function itemNeed(it: LineItemData): Record<string, number> {
   const out: Record<string, number> = {};
   for (const p of itemParts(it)) out[p.productId] = (out[p.productId] ?? 0) + p.qty;
   return out;
+}
+
+/** The combination of filaments of the item's pieces (ronda 10 §2.5): a piece item may be in another filament; a set's pieces are always their own. */
+export const itemFilKey = (it: LineItemData) => (it.kind === 'piece' ? filKeyOf(it.filamentOverrides) : '');
+
+/** The shelf of Existencias each piece of the item belongs to: stock key (`stockKey`) → pieces. Without a change the key is the piece's id. */
+export function itemStockNeed(it: LineItemData): Record<string, number> {
+  const out: Record<string, number> = {};
+  const key = itemFilKey(it);
+  for (const p of itemParts(it)) { const k = stockKey(p.productId, key); out[k] = (out[k] ?? 0) + p.qty; }
+  return out;
+}
+
+/** The filaments one piece of the item is printed with: the piece's, with the item's changes when it is the item's own piece. */
+export function itemFilaments(it: LineItemData, productId: string, own: readonly { filamentId: string; grams: number }[]): { filamentId: string; grams: number }[] {
+  return it.kind === 'piece' && it.productId === productId && it.filamentOverrides?.length ? effectiveFilaments(own, it.filamentOverrides) : own.map((f) => ({ filamentId: f.filamentId, grams: f.grams }));
 }
 
 /** What is printed: the need minus what comes from the shelf (case 4.1). */
@@ -70,15 +89,16 @@ export function itemHours(it: LineItemData, hoursOf: (productId: string) => numb
   }, 0);
 }
 
-/** Grams of filament of the part that is printed, per filament (the batch's grams replace the piece's). */
+/** Grams of filament of the part that is printed, per filament (the batch's grams replace the piece's; a changed slot uses its filament and grams). */
 export function itemMaterial(it: LineItemData, filamentsOf: (productId: string) => readonly { filamentId: string; grams: number }[]): Record<string, number> {
   const out: Record<string, number> = {};
   for (const [id, n] of Object.entries(itemToPrint(it))) {
     const b = activeBatch(it, id);
+    const fils = itemFilaments(it, id, filamentsOf(id));
     if (b) {
-      for (const f of filamentsOf(id)) out[f.filamentId] = (out[f.filamentId] ?? 0) + (b.grams[f.filamentId] ?? 0);
+      for (const f of fils) out[f.filamentId] = (out[f.filamentId] ?? 0) + (b.grams[f.filamentId] ?? 0);
     } else {
-      for (const f of filamentsOf(id)) out[f.filamentId] = (out[f.filamentId] ?? 0) + f.grams * n;
+      for (const f of fils) out[f.filamentId] = (out[f.filamentId] ?? 0) + f.grams * n;
     }
   }
   return out;

@@ -1,6 +1,7 @@
 // Finished pieces (docs/04 §5) and the purchase list (docs/04 §9). Never "there are 7": it is summed.
+import { stockKey } from './fil-swap';
 import type { LineItemData } from './line-items';
-import { itemNeed } from './line-items';
+import { itemFilKey, itemNeed } from './line-items';
 
 export type StockMovementKind = 'initial' | 'print' | 'order_print' | 'sale' | 'return' | 'delivery' | 'adjustment';
 export type StockStatus = 'out' | 'all_reserved' | 'few' | 'ok';
@@ -10,18 +11,24 @@ export interface OrderStockView { id: string; status: OrderStatus; items: readon
 
 export const physical = (movementQtys: readonly number[]) => Math.max(0, movementQtys.reduce((a, b) => a + b, 0));
 
-/** How many of a piece an order took from the shelf (its items' fromStock). */
-export const orderFromStock = (o: OrderStockView, productId: string) => o.items.reduce((a, it) => a + (it.fromStock?.[productId] ?? 0), 0);
+/**
+ * How many pieces of one shelf an order took (its items' fromStock). A shelf is a piece in one combination of filaments (`stockKey`,
+ * ronda 10 §2.5): an item in PETG Blanco takes from the piece's PETG Blanco shelf; without a change, from the piece's own (its id, as always).
+ */
+export const orderFromStock = (o: OrderStockView, key: string) => o.items.reduce((a, it) => {
+  const fk = itemFilKey(it);
+  return a + Object.entries(it.fromStock ?? {}).reduce((x, [pid, n]) => x + (stockKey(pid, fk) === key ? n : 0), 0);
+}, 0);
 
 /**
- * Reserved: accepted or in production → what each order chose to take from the shelf; ready → what was left
- * reserved (stk). Quoted, delivered and cancelled do not count (case 5.1).
+ * Reserved of a shelf (a piece's id, or `stockKey` for another filament): accepted or in production → what each order chose to take from
+ * it; ready → what was left reserved (stk, by the same key). Quoted, delivered and cancelled do not count (case 5.1).
  */
-export function reserved(productId: string, orders: readonly OrderStockView[], exceptOrderId?: string): number {
+export function reserved(key: string, orders: readonly OrderStockView[], exceptOrderId?: string): number {
   return orders.reduce((a, o) => {
     if (o.id === exceptOrderId) return a;
-    if (o.status === 'accepted' || o.status === 'in_production') return a + orderFromStock(o, productId);
-    if (o.status === 'ready') return a + (o.reserved?.[productId] ?? 0);
+    if (o.status === 'accepted' || o.status === 'in_production') return a + orderFromStock(o, key);
+    if (o.status === 'ready') return a + (o.reserved?.[key] ?? 0);
     return a;
   }, 0);
 }
@@ -60,19 +67,22 @@ export function buildableSets(parts: readonly { productId: string; qty: number }
 
 /**
  * Accepting an order reserves the planned pieces; if they do not reach, it takes what there is and the rest is
- * printed. Returns the new fromStock per item and how many were missing (docs/04 §5).
+ * printed. Returns the new fromStock per item and how many were missing (docs/04 §5). Each item reserves only from the shelf of its own
+ * filament (`freeOf` gets the stock key: the piece's id, or the key of the item's combination; case R10.5).
  */
-export function reserveForOrder(items: readonly LineItemData[], freeOf: (productId: string) => number): { fromStock: (Record<string, number> | undefined)[]; missing: number } {
+export function reserveForOrder(items: readonly LineItemData[], freeOf: (key: string) => number): { fromStock: (Record<string, number> | undefined)[]; missing: number } {
   const left: Record<string, number> = {};
   let missing = 0;
   const fromStock = items.map((it) => {
     if (!it.fromStock) return undefined;
+    const fk = itemFilKey(it);
     const out: Record<string, number> = {};
     for (const [id, want] of Object.entries(it.fromStock)) {
-      if (!(id in left)) left[id] = Math.max(0, freeOf(id));
-      const take = Math.min(want, left[id]!);
+      const key = stockKey(id, fk);
+      if (!(key in left)) left[key] = Math.max(0, freeOf(key));
+      const take = Math.min(want, left[key]!);
       missing += want - take;
-      left[id] = left[id]! - take;
+      left[key] = left[key]! - take;
       if (take > 0) out[id] = take;
     }
     return Object.keys(out).length ? out : undefined;
