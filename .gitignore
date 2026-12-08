@@ -14,3 +14,6 @@ playwright-report/
 docs/mejoras/medidas-ronda9/capturas/*
 !docs/mejoras/medidas-ronda9/capturas/0-antes/
 !docs/mejoras/medidas-ronda9/capturas/f-despues/
+docs/mejoras/medidas-ronda10/capturas/*
+!docs/mejoras/medidas-ronda10/capturas/0-antes/
+!docs/mejoras/medidas-ronda10/capturas/f-despues/
