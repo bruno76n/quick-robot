@@ -6,7 +6,8 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { api, type Seed } from './order-helpers';
 import { diffJson, formatDiffs } from './r9-diff';
 
-export const R9_DIR = join(process.cwd(), 'docs/mejoras/medidas-ronda9');
+// MEASURE_DIR lets a later round (ronda 10) keep its captures in its own folder with the same specs.
+export const R9_DIR = join(process.cwd(), process.env.MEASURE_DIR ?? 'docs/mejoras/medidas-ronda9');
 /** R9_PHASE + R9_WHEN (for example `B` and `antes`) say where the collector wants the measure of this run. */
 export const r9Run = process.env.R9_PHASE && process.env.R9_WHEN ? { phase: process.env.R9_PHASE, when: process.env.R9_WHEN } : null;
 export const writingBase = process.env.R9_WRITE_BASE === '1';
@@ -57,17 +58,18 @@ export const BODIES_BASE = join(R9_DIR, 'cuerpos-base.json');
 const writeJson = (p: string, v: unknown) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, `${JSON.stringify(v, null, 2)}\n`); };
 
 /** Differences of one form against the baseline (empty when R9_WRITE_BASE=1: the baseline is being written). */
-export function bodiesDiff(form: string, got: RecordedRequest[]): string {
-  if (writingBase) return '';
-  if (!existsSync(BODIES_BASE)) return `There is no baseline (${BODIES_BASE}); create it with R9_WRITE_BASE=1.`;
-  const base = JSON.parse(readFileSync(BODIES_BASE, 'utf8')) as RecordedForms;
+export function bodiesDiff(form: string, got: RecordedRequest[], file = BODIES_BASE, writing = writingBase): string {
+  if (writing) return '';
+  if (!existsSync(file)) return `There is no baseline (${file}); create it with R9_WRITE_BASE=1 (ronda 10: R10_WRITE_BASE=1).`;
+  const base = JSON.parse(readFileSync(file, 'utf8')) as RecordedForms;
   return formatDiffs(diffJson(base[form] ?? null, got, `$.${form}`));
 }
 
 /** Saves the recorded forms where this run asks: the baseline, or `<phase>-<when>/cuerpos.json`. */
-export function saveBodies(forms: RecordedForms) {
-  if (writingBase) writeJson(BODIES_BASE, forms);
-  if (r9Run) writeJson(join(R9_DIR, `${r9Run.phase}-${r9Run.when}`, 'cuerpos.json'), forms);
+export function saveBodies(forms: RecordedForms, opts: { file?: string; dir?: string; writing?: boolean; run?: { phase: string; when: string } | null } = {}) {
+  if (opts.writing ?? writingBase) writeJson(opts.file ?? BODIES_BASE, forms);
+  const run = opts.run === undefined ? r9Run : opts.run;
+  if (run) writeJson(join(opts.dir ?? R9_DIR, `${run.phase}-${run.when}`, 'cuerpos.json'), forms);
 }
 
 /** A day `n` days from 2026-11-01, the day the dev server's clock is fixed at (the real date would put dates in the screenshots). */
