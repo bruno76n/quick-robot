@@ -24,7 +24,7 @@ Punto de partida: el estado del mockup (esquema v7). Aquí se traduce a tablas. 
 | `subscription` *(solo nube)* | `workspace_id`, `plan`, `status`, `current_period_end`, `provider_customer_id` |
 | `workspace_settings` | `workspace_id` (PK), `kwh_price_cents`, `failure_pct`, `purge_pct`, `min_margin_pct`, `formula_margin_pct`, `business` (jsonb: `name`, `trade`, `phone`, `email`, `city`, `quote_valid_days`, `footer`), `last_backup_on` (date, nulo si nunca), `cost_avg_purchases` (int, 3; de 1 a 10: compras con costo que forman el costo por gramo de un filamento, `04 §1`) |
 | `sales_channel` | `id`, `workspace_id`, `name` (único por negocio, sin importar mayúsculas), `commission_pct`, `position` |
-| `catalog_item` | `workspace_id`, `kind` (`material` \| `color` \| `brand` \| `customer_type` \| `expense_category`), `name`, `name_key` (único por tipo, sin mayúsculas ni acentos), `hex` (solo colores), `spool_tare_grams` (int, nulo; solo marcas: peso del carrete vacío, lo guarda `weighSpool`); `is_material_purchase` (bool, falso; solo en `expense_category`: la categoría es una compra de material o equipo, ronda 9 §2.6) |
+| `catalog_item` | `workspace_id`, `kind` (`material` \| `color` \| `brand` \| `customer_type` \| `expense_category`), `name`, `name_key` (único por tipo, sin mayúsculas ni acentos), `hex` (solo colores), `spool_tare_grams` (int, nulo; solo marcas: peso del carrete vacío, lo guarda `weighSpool`); `is_material_purchase` (bool, falso; solo en `expense_category`: la categoría es una compra de material o equipo, ronda 9 §2.6); `density` (numeric(4,2), nulo; solo materiales: g/cm³ entre 0.5 y 3 para pasar los gramos de una pieza a otro material, ronda 10 §2.3; nulo = sin densidad, los mismos gramos) |
 
 *En modo local* hay exactamente una fila de `workspace`, `user`, `membership`, con ids fijos.
 
@@ -56,9 +56,9 @@ Punto de partida: el estado del mockup (esquema v7). Aquí se traduce a tablas. 
 
 | Tabla | Columnas principales |
 |---|---|
-| `stock_movement` | `workspace_id`, `product_id`, `on`, `kind` (`initial` \| `print` \| `order_print` \| `sale` \| `return` \| `delivery` \| `adjustment`), `qty` (±), `note`, `ref_id?` |
+| `stock_movement` | `workspace_id`, `product_id`, `on`, `kind` (`initial` \| `print` \| `order_print` \| `sale` \| `return` \| `delivery` \| `adjustment`), `qty` (±), `note`, `ref_id?`, `fil_key` (texto, `''` por omisión = el filamento de la pieza; ronda 10: «ranura:filamento» de cada ranura cambiada, por ranura) |
 
-*Físicas*, *apartadas* y *libres* **no se guardan**: se calculan (suma de movimientos, y pedidos en cierto estado). Para listas grandes se usa una vista que agrupa por pieza.
+*Físicas*, *apartadas* y *libres* **no se guardan**: se calculan (suma de movimientos, y pedidos en cierto estado) **por pieza y `fil_key`** (cada combinación de filamentos es una repisa, ronda 10 §2.5). Para listas grandes se usa una vista que agrupa por pieza y `fil_key`. En `order.stock_reserved` y en `core` una repisa se nombra `pieza` (la del filamento de la pieza) o `pieza/fil_key`.
 
 ## Clientes, ventas y pedidos
 
@@ -67,13 +67,26 @@ Punto de partida: el estado del mockup (esquema v7). Aquí se traduce a tablas. 
 | `customer` | `workspace_id`, `name`, `type` (`Restaurante` \| `Empresa` \| `Persona` \| `Otro`), `phone`, `has_logo`, `logo_file_id?`, `note`, `created_on` | El tipo es un catálogo por negocio |
 | `order` | `workspace_id`, `number` (folio por negocio, correlativo), `customer_id` (obligatorio), `status`, `channel_id`, `note`, `created_on`, `due_on`, `ready_on?`, `delivered_on?`, `production_on?`, `filament_deducted` (bool), `runs_logged` (bool), `stock_reserved` (jsonb: pieza → cantidad apartada al quedar listo), `cancellation` (jsonb: fecha, motivo, reembolso) | `status`: `quoted`, `accepted`, `in_production`, `ready`, `delivered`, `cancelled` |
 | `sale` | `workspace_id`, `on`, `channel_id`, `customer_id?`, `order_id?`, `note`, `tracks_payments` (bool: sin lista de pagos = pagada completa), `return` (jsonb: fecha, repone, reembolso, nota), `order_supplies_cost_cents` (int, 0 por omisión: el costo de los insumos del pedido al entregarlo, ronda 5), `failure_reserve_cents` y `failure_cost_cents` (int, 0 por omisión: la parte del costo que es reserva por fallos y el exceso de los fallos del pedido, copiados al crear la venta, ronda 6) | Una venta nace de una venta directa o al **entregar** un pedido |
-| `line_item` | `workspace_id`, `parent_kind` (`order` \| `sale`), `parent_id`, `kind` (`piece` \| `set`), `product_id?`, `collection_id?`, `name`, `qty`, `price_cents`, `list_cents`, `cost_cents` (numeric(14,4): costo unitario con precisión completa), `extras_cents`, `parts` (jsonb, congelado), `printer_id?`, `from_stock` (jsonb: pieza → cantidad de existencias), `print_batches?` (jsonb, ronda 5: `[{ productId, n, minutes, grams: { filamentId → g } }]`, el tiempo y los gramos del laminador de la placa; solo pedidos; nulo = sin lote) | `price/list/cost` son la foto del momento; `cost` ya incluye el lote |
+| `line_item` | `workspace_id`, `parent_kind` (`order` \| `sale`), `parent_id`, `kind` (`piece` \| `set`), `product_id?`, `collection_id?`, `name`, `qty`, `price_cents`, `list_cents`, `cost_cents` (numeric(14,4): costo unitario con precisión completa), `extras_cents`, `parts` (jsonb, congelado), `printer_id?`, `from_stock` (jsonb: pieza → cantidad de existencias), `print_batches?` (jsonb, ronda 5: `[{ productId, n, minutes, grams: { filamentId → g } }]`, el tiempo y los gramos del laminador de la placa; solo pedidos; nulo = sin lote), `filament_overrides?` (jsonb, ronda 10: `[{ slot, filamentId, grams }]`, solo artículos de pieza; nulo = el filamento de la pieza) | `price/list/cost` son la foto del momento; `cost` ya incluye el lote y el filamento del artículo |
 | `order_supply` | `workspace_id`, `order_id`, `supply_id`, `quantity` (numeric(12,2) > 0), `unit_cost_cents` (copia del costo del insumo al agregarlo) | Ronda 5: insumos gastados en un pedido completo; única por (`order_id`, `supply_id`) |
 | `payment` | `workspace_id`, `parent_kind` (`order` \| `sale`), `parent_id`, `on`, `amount_cents` (negativo = reembolso), `note` | |
 
 El folio del pedido (`order.number`) se asigna con un contador por negocio dentro de la transacción de creación.
 
 **Canales por id, no por nombre.** El mockup guardaba el nombre del canal en cada venta y pedido y, al renombrarlo, reescribía todos los registros. En el producto cada venta y pedido apunta a `channel_id`, así que renombrar un canal cambia **una** fila. Un canal con ventas o pedidos no se puede quitar (`CHANNEL_IN_USE`). La comisión que se aplica es la **actual** del canal (regla de `04 §6`); cambiarla recalcula las ganancias mostradas, como en el mockup.
+
+## Imprimir con otro filamento (ronda 10)
+
+**Ranura** = la posición de un filamento en la lista de la pieza (`product_filament.position`). Un cambio dice qué filamento llenó esa ranura y cuántos gramos lleva **por pieza**; lo que no se cambió no se guarda (sigue siendo «el de la pieza»).
+
+| Dónde | Columna |
+|---|---|
+| `catalog_item` (materiales) | `density` |
+| `print_run`, `line_item` | `filament_overrides` (jsonb, nulo) |
+| `stock_movement` | `fil_key` (texto, `''`) |
+| `stock_levels` | por pieza **y** `fil_key`, con `last_on` |
+
+Migración `0014_filament_overrides`: agrega las columnas con su valor por omisión (`''` y nulo), da la densidad por omisión a los materiales que existen con esos nombres (PLA, PETG, ABS, ASA, TPU, PC, Nylon y los que empiezan con ellos seguidos de espacio o signo) y rehace `stock_levels`. Ningún movimiento ni número cambia (prueba: `packages/db/test/migration-filament-overrides.test.ts` con `reference/mockup-backup-v7.json`). Un respaldo anterior entra con todo en el filamento de la pieza y sus materiales con la densidad por omisión; al importar, los ids dentro de `fil_key` y de las llaves de `stock_reserved` se cambian como los demás.
 
 ## Correcciones y cotizaciones (ronda 7)
 
@@ -96,7 +109,7 @@ Migración `0011_corrections_quotes`: solo agrega tablas y columnas nulas, ensan
 
 | Tabla | Columnas principales |
 |---|---|
-| `print_run` | `workspace_id`, `on`, `product_id?`, `qty`, `printer_id?`, `result` (`ok` \| `fail`), `hours`, `reason` (`stock` \| `order` \| `test`), `text`, `order_id?` (el pedido al que se carga un fallo, ronda 6), `photo_file_id?`, `loss_cents?` (int ≥ 0: costo real de un fallo, ronda 6; nulo en impresiones correctas y en fallos anteriores) |
+| `print_run` | `workspace_id`, `on`, `product_id?`, `qty`, `printer_id?`, `result` (`ok` \| `fail`), `hours`, `reason` (`stock` \| `order` \| `test`), `text`, `order_id?` (el pedido al que se carga un fallo, ronda 6), `photo_file_id?`, `loss_cents?` (int ≥ 0: costo real de un fallo, ronda 6; nulo en impresiones correctas y en fallos anteriores), `filament_overrides?` (jsonb, ronda 10: `[{ slot, filamentId, grams }]` por pieza; nulo = el filamento de la pieza) |
 | `print_run_filament` | `workspace_id`, `print_run_id`, `filament_id`, `grams` |
 | `print_queue_entry` | `workspace_id`, `printer_id`, `order_id`, `text`, `minutes`, `position`, `started_at?` (una entrada por impresora y pedido en producción) |
 
@@ -123,7 +136,7 @@ Para que listas y saldos no sumen fila por fila en la aplicación (`15 §3`):
 | Vista | Qué agrupa |
 |---|---|
 | `spool_levels` | restante por rollo y por filamento (suma de `spool_movement`, sin rollos borrados) |
-| `stock_levels` | físicas por pieza (suma de `stock_movement`); las apartadas salen de los pedidos en cierto estado (`04 §5`) |
+| `stock_levels` | físicas por pieza y `fil_key` (suma de `stock_movement`, nunca menos de 0) y la fecha de su último movimiento (`last_on`); las apartadas salen de los pedidos en cierto estado (`04 §5`) |
 | `supply_levels` | existencia por insumo (suma de `supply_movement` que no fueron reemplazados por una corrección) |
 
 Son vistas de lectura; la fuente de verdad siguen siendo los libros de movimientos.

@@ -1,6 +1,6 @@
 // Producción: print runs (docs/04 §8, docs/06 §9, docs/12 §8 › Producción y existencias).
 import { BusinessError, type LinkPrintRunInput, type PrintRunInput, type Warning } from '@app/contract';
-import { failureCost, printRunEffects, printRunLock } from '@app/core';
+import { failureCost, filKeyOf, printRunEffects, printRunLock, stockKey } from '@app/core';
 import {
   addPrinterHours, deleteLedgerRowsOfPrintRun, getOrder, listQueue, deletePrintRun as deleteRun, getFile, getPrinter, getProduct, getPrintRun, insertPrintRun, insertPrintRunFilaments,
   insertStockMovements, listAllFilaments, updatePrintRun, listOrders, listPrinters, listSpoolMovements, listPrintRunFilaments, listPrintRuns, printRunTotals, listProducts, listSpools, stockMovementsByRef, transaction, updateProduct,
@@ -8,8 +8,10 @@ import {
 } from '@app/db';
 import type { Deps } from '../../deps';
 import { notFound } from '../../http';
-import { ACTIVE, loadStock } from './common';
-import { loadCostingContext } from '../../views/costing';
+import { ACTIVE, loadStock, overridesOf } from './common';
+import { asPrinted, loadCostingContext } from '../../views/costing';
+import { saveVariantIn, variantInputOf } from '../products';
+import { filamentLabels, slotsView } from './fil-view';
 import { markReadyIn } from './orders';
 import { dequeue } from './queue';
 import { assertSpoolPicks, deductFilament, shortfall, useSupplies, type SpoolPicks } from './material';
@@ -23,6 +25,10 @@ export async function printRunList(_deps: Deps, ex: Executor, ctx: Ctx, f: { rea
   const products = new Map((await listProducts(ex, ctx, { withDeleted: true })).map((p) => [p.id, p.name]));
   const printers = new Map((await listPrinters(ex, ctx)).map((p) => [p.id, p.name]));
   const fils = new Map((await listAllFilaments(ex, ctx)).map((x) => [x.id, x]));
+  // Prints in another filament show it per slot (ronda 10); without one, nothing is added.
+  const changed = runs.some((r) => r.filamentOverrides?.length);
+  const labels = changed ? await filamentLabels(ex, ctx) : new Map();
+  const pieces = new Map(changed ? (await listProducts(ex, ctx, { withDeleted: true })).map((p) => [p.id, p]) : []);
   const orderIds = [...new Set(runs.map((r) => r.orderId).filter((x): x is string => !!x))];
   const orders = new Map((orderIds.length ? await listOrders(ex, ctx, { ids: orderIds }) : []).map((o) => [o.id, o.number]));
   const items = runs.map((r) => {
@@ -32,6 +38,7 @@ export async function printRunList(_deps: Deps, ex: Executor, ctx: Ctx, f: { rea
       printerName: r.printerId ? printers.get(r.printerId) ?? null : null, result: r.result, hours: r.hours, reason: r.reason, kind: r.kind, orderId: r.orderId, orderNumber: r.orderId ? orders.get(r.orderId) ?? null : null, lossCents: r.lossCents,
       photoUrl: r.photoFileId ? `/api/v1/files/${r.photoFileId}` : null, grams: Math.round(fs.reduce((a, x) => a + x.grams, 0) * 10) / 10,
       filaments: fs.map((x) => ({ filamentId: x.filamentId, name: fils.get(x.filamentId) ? `${fils.get(x.filamentId)!.material} ${fils.get(x.filamentId)!.color}` : '', hex: fils.get(x.filamentId)?.hex ?? '#c9c9d1', grams: x.grams })),
+      ...(r.filamentOverrides?.length ? { filamentOverrides: r.filamentOverrides, slots: slotsView(pieces.get(r.productId ?? '')?.filaments ?? [], r.filamentOverrides, labels) } : {}),
     };
   });
   const t = await printRunTotals(ex, ctx, { reason: f.reason, ids: f.ids });
@@ -64,18 +71,33 @@ export async function printRunDetail(deps: Deps, ex: Executor, ctx: Ctx, id: str
   const view = (await printRunList(deps, ex, ctx, { page: 1, pageSize: 1, ids: [id] })).items[0]!;
   // What undoing it would do (mockup prodDlg): pieces it added, filament it gives back, or why it is locked.
   const piecesAdded = (await stockMovementsByRef(ex, ctx, id)).filter((m) => m.kind === 'print').reduce((a, m) => a + m.qty, 0);
-  const free = r.productId ? (await loadStock(ex, ctx)).free(r.productId) : 0;
+  const free = r.productId ? (await loadStock(ex, ctx)).free(stockKey(r.productId, filKeyOf(r.filamentOverrides))) : 0;
   const lock = await lockOf(ex, ctx, r, piecesAdded, free);
   let returnGrams = 0;
   for (const f of view.filaments) returnGrams += (await listSpoolMovements(ex, ctx, f.filamentId)).filter((m) => m.refId === id).reduce((a, m) => a + Math.abs(m.grams), 0);
   return { ...view, piecesAdded, returnGrams: Math.round(returnGrams * 10) / 10, lock };
 }
 
-/** A run deducts its filament (with purge; from the chosen spools first), adds pieces when it is for stock, uses supplies unless it is a test. */
+/** The piece a run is of, and its filaments if they are not its own; with «Guardar también como variante», the new variant (§2.7). */
+async function printedPiece(deps: Deps, tx: Executor, ctx: Ctx, input: PrintRunInput) {
+  const piece = input.productId ? await getProduct(tx, ctx, input.productId) : undefined;
+  if (input.productId && !piece) throw notFound('product');
+  if (!piece || !input.filamentOverrides?.length) return { p: piece, overrides: null };
+  const overrides = overridesOf(piece, input.filamentOverrides, await loadCostingContext(tx, ctx));
+  if (!input.saveAsVariant) return { p: piece, overrides };
+  if (!overrides) throw new BusinessError('VALIDATION_ERROR', { fields: [{ path: 'saveAsVariant', rule: 'invalid' }] });
+  const { id } = await saveVariantIn(deps, tx, ctx, piece.id, variantInputOf(piece, asPrinted(piece, overrides).filaments, input.saveAsVariant.label));
+  return { p: await getProduct(tx, ctx, id), overrides: null };
+}
+
+/**
+ * A run deducts its filament (with purge; from the chosen spools first), adds pieces when it is for stock, uses supplies unless it is a test.
+ * In another filament (ronda 10 §2.2) its pieces go to that filament's shelf; with «Guardar también como variante» the variant is created
+ * with those filaments and the run is of it, all in this transaction.
+ */
 export async function logPrintRun(deps: Deps, ctx: Ctx, input: PrintRunInput) {
   return transaction(deps.db, async (tx) => {
-    const p = input.productId ? await getProduct(tx, ctx, input.productId) : undefined;
-    if (input.productId && !p) throw notFound('product');
+    const { p, overrides } = await printedPiece(deps, tx, ctx, input);
     if (input.printerId && !(await getPrinter(tx, ctx, input.printerId))) throw notFound('printer');
     if (input.photoFileId && !(await getFile(tx, ctx, input.photoFileId))) throw notFound('file');
     const fils = new Map((await listAllFilaments(tx, ctx)).map((x) => [x.id, x]));
@@ -111,6 +133,7 @@ export async function logPrintRun(deps: Deps, ctx: Ctx, input: PrintRunInput) {
     await insertPrintRun(tx, ctx, {
       id, on: input.on, productId: p?.id ?? null, qty, printerId: input.printerId ?? null, result, hours: Math.round(input.hours * 100) / 100,
       reason, text: input.text?.trim() ?? '', orderId: input.orderId ?? null, photoFileId: input.photoFileId ?? null, lossCents, kind: withoutPiece ? input.kind! : null,
+      ...(overrides ? { filamentOverrides: overrides } : {}),
     });
     await insertPrintRunFilaments(tx, ctx, used.map((filamentId) => ({ id: deps.ids.next(), printRunId: id, filamentId, grams: Math.round(grams[filamentId]! * 10) / 10 })));
     const note = p ? `${qty} × ${p.name}` : input.text?.trim() || 'Prueba';
@@ -120,7 +143,7 @@ export async function logPrintRun(deps: Deps, ctx: Ctx, input: PrintRunInput) {
       const startsTracking = !p.tracksStock && result === 'ok' && reason === 'stock';
       if (startsTracking) await updateProduct(tx, ctx, p.id, { tracksStock: true });
       const fx = printRunEffects({ result, reason, qty, tracksStock: p.tracksStock || startsTracking }, p.supplies.map((s) => ({ supplyId: s.supplyId, qty: s.qty })));
-      if (fx.stockQty) await insertStockMovements(tx, ctx, [{ id: deps.ids.next(), productId: p.id, on: input.on, kind: 'print', qty: fx.stockQty, note: 'Impresión para existencias', refId: id }]);
+      if (fx.stockQty) await insertStockMovements(tx, ctx, [{ id: deps.ids.next(), productId: p.id, filKey: filKeyOf(overrides), on: input.on, kind: 'print', qty: fx.stockQty, note: 'Impresión para existencias', refId: id }]);
       await useSupplies(tx, ctx, fx.supplyUse, { on: input.on, note, refId: id, nextId: () => deps.ids.next() });
     }
     if (input.printerId && input.hours > 0) await addPrinterHours(tx, ctx, input.printerId, Math.round(input.hours * 100) / 100);
@@ -150,7 +173,7 @@ export async function deletePrintRun(deps: Deps, ctx: Ctx, id: string): Promise<
     const r = await getPrintRun(tx, ctx, id, { forUpdate: true });
     if (!r) throw notFound('print_run');
     const added = (await stockMovementsByRef(tx, ctx, id)).filter((m) => m.kind === 'print').reduce((a, m) => a + m.qty, 0);
-    const free = r.productId ? (await loadStock(tx, ctx)).free(r.productId) : 0;
+    const free = r.productId ? (await loadStock(tx, ctx)).free(stockKey(r.productId, filKeyOf(r.filamentOverrides))) : 0;
     const lock = await lockOf(tx, ctx, r, added, free);
     if (lock) throw new BusinessError('PRINT_RUN_LOCKED', lock);
     const hadFilament = (await listPrintRunFilaments(tx, ctx, [id])).length > 0;

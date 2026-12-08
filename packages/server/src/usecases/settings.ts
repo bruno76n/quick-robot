@@ -1,8 +1,10 @@
 // updateSettings, addChannel, updateChannel, removeChannel and the starting values of a workspace (docs/06 §15, docs/12 §4).
-import { BusinessError, type AddChannelInput, type Catalogs, type ChannelView, type SettingsOutput, type SettingsView, type UpdateChannelInput, type UpdateSettingsInput } from '@app/contract';
-import { DEFAULT_CHANNELS, DEFAULT_CUSTOMER_TYPES, DEFAULT_EXPENSE_CATEGORIES, DEFAULT_SETTINGS, MATERIAL_EXPENSE_CATEGORIES, defaultCatalog, normalizeName, toCents } from '@app/core';
 import {
-  addCatalogItems, deleteChannel, getChannel, getSettings, getWorkspace, insertChannel, insertSettings, listCatalog, listChannels,
+  BusinessError, type AddChannelInput, type Catalogs, type ChannelView, type MaterialDensityInput, type SettingsOutput, type SettingsView, type UpdateChannelInput, type UpdateSettingsInput,
+} from '@app/contract';
+import { DEFAULT_CHANNELS, DEFAULT_CUSTOMER_TYPES, DEFAULT_EXPENSE_CATEGORIES, DEFAULT_SETTINGS, MATERIAL_EXPENSE_CATEGORIES, defaultCatalog, defaultDensity, normalizeName, tidyName, toCents } from '@app/core';
+import {
+  addCatalogItems, deleteChannel, getChannel, getSettings, getWorkspace, insertChannel, insertSettings, listCatalog, listChannels, saveMaterialDensity,
   transaction, updateChannel as updateChannelRow, updateSettings as updateSettingsRow, type ChannelRow, type Ctx, type Executor, type SettingsRow,
 } from '@app/db';
 import type { Deps } from '../deps';
@@ -31,7 +33,7 @@ export async function ensureWorkspaceDefaults(deps: Deps, ctx: Ctx, ex: Executor
   }
   const c = defaultCatalog();
   await addCatalogItems(ex, ctx, [
-    ...c.material.map((x) => ({ kind: 'material', name: x.name })), ...c.color.map((x) => ({ kind: 'color', name: x.name, hex: x.hex ?? null })),
+    ...c.material.map((x) => ({ kind: 'material', name: x.name, density: defaultDensity(x.name) })), ...c.color.map((x) => ({ kind: 'color', name: x.name, hex: x.hex ?? null })),
     ...c.brand.map((x) => ({ kind: 'brand', name: x.name })), ...DEFAULT_CUSTOMER_TYPES.map((name) => ({ kind: 'customer_type', name })),
     ...DEFAULT_EXPENSE_CATEGORIES.map((name) => ({ kind: 'expense_category', name, isMaterialPurchase: (MATERIAL_EXPENSE_CATEGORIES as readonly string[]).includes(name) })),
   ].map((x) => ({ id: deps.ids.next(), nameKey: normalizeName(x.name), hex: null, ...x })));
@@ -48,7 +50,8 @@ export async function loadCatalogs(ex: Executor, ctx: Ctx): Promise<Catalogs> {
   const rows = await listCatalog(ex, ctx);
   const of = (kind: string) => rows.filter((r) => r.kind === kind).map((r) => ({ name: r.name, hex: r.hex ?? null }));
   const brands = rows.filter((r) => r.kind === 'brand').map((r) => ({ name: r.name, hex: null, tareGrams: r.spoolTareGrams ?? null }));
-  return { materials: of('material'), colors: of('color'), brands, customerTypes: of('customer_type'), expenseCategories: expenseCategoriesOf(rows) };
+  const materials = rows.filter((r) => r.kind === 'material').map((r) => ({ name: r.name, hex: null, density: r.density === null ? null : Number(r.density) }));
+  return { materials, colors: of('color'), brands, customerTypes: of('customer_type'), expenseCategories: expenseCategoriesOf(rows) };
 }
 
 export async function getSettingsOutput(deps: Deps, ctx: Ctx): Promise<SettingsOutput> {
@@ -109,5 +112,19 @@ export async function removeChannel(deps: Deps, ctx: Ctx, id: string): Promise<v
     const used = await channelUsage(tx, ctx, id);
     if (used.sales || used.orders) throw new BusinessError('CHANNEL_IN_USE', { name: ch.name, ...used });
     await deleteChannel(tx, ctx, id);
+  });
+}
+
+/**
+ * The density of a material (ronda 10 §2.3), edited where the materials are. A material that is not in the list yet is added with it;
+ * null = without density (a print in it keeps the piece's grams). Returns the list of materials.
+ */
+export async function setMaterialDensity(deps: Deps, ctx: Ctx, input: MaterialDensityInput): Promise<Catalogs['materials']> {
+  return transaction(deps.db, async (tx) => {
+    const name = tidyName(input.material);
+    const key = normalizeName(name);
+    const existing = (await listCatalog(tx, ctx, ['material'])).find((r) => r.nameKey === key);
+    await saveMaterialDensity(tx, ctx, { id: existing?.id ?? deps.ids.next(), name: existing?.name ?? name, nameKey: key }, input.density);
+    return (await loadCatalogs(tx, ctx)).materials;
   });
 }

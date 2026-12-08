@@ -70,6 +70,13 @@ export async function saveBrandTare(ex: Executor, ctx: Ctx, brand: { id: string;
     .onConflictDoUpdate({ target: [catalogItem.workspaceId, catalogItem.kind, catalogItem.nameKey], set: { spoolTareGrams: tareGrams, updatedAt: new Date() } });
 }
 
+/** Density of a material (ronda 10 §2.3): adds the material to the pick list when it is not there; null = without density. */
+export async function saveMaterialDensity(ex: Executor, ctx: Ctx, material: { id: string; name: string; nameKey: string }, density: number | null) {
+  inWorkspace(catalogItem.workspaceId, ctx);
+  await ex.insert(catalogItem).values({ ...material, kind: 'material', workspaceId: ctx.workspaceId, density })
+    .onConflictDoUpdate({ target: [catalogItem.workspaceId, catalogItem.kind, catalogItem.nameKey], set: { density, updatedAt: new Date() } });
+}
+
 export async function insertFile(ex: Executor, ctx: Ctx, row: Omit<typeof file.$inferInsert, 'workspaceId'>): Promise<FileRow> {
   inWorkspace(file.workspaceId, ctx);
   const [r] = await ex.insert(file).values({ ...row, workspaceId: ctx.workspaceId }).returning();

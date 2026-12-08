@@ -44,6 +44,7 @@ const SAMPLES: Record<string, { path: () => string; body?: () => unknown }> = {
   'GET /api/v1/products/:id': { path: () => `/api/v1/products/${first(s.b.product)}` },
   'PUT /api/v1/products/:id': { path: () => `/api/v1/products/${first(s.b.product)}`, body: product },
   'POST /api/v1/products/:id/variant': { path: () => `/api/v1/products/${first(s.b.product)}/variant`, body: () => ({ ...product(), variantLabel: 'Azul' }) },
+  'GET /api/v1/products/:id/variant-by-filaments': { path: () => `/api/v1/products/${first(s.b.product)}/variant-by-filaments?filKey=0:${first(s.b.filament)}` },
   'DELETE /api/v1/products/:id': { path: () => `/api/v1/products/${first(s.b.product)}` },
   'POST /api/v1/products/:id/restore': { path: () => `/api/v1/products/${first(s.b.product)}/restore` },
   'GET /api/v1/collections/:id': { path: () => `/api/v1/collections/${first(s.b.collection)}` },

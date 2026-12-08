@@ -1,6 +1,6 @@
 // Ventas (docs/04 §6, docs/06 §4, docs/12 §6).
 import { BusinessError, type PaymentInput, type ReturnSaleInput, type SaleInput, type SalePatch } from '@app/contract';
-import { failureReserve, itemTotal, saleCommission, saleCost, saleGross, saleIncome, saleOwed, salePaid, saleProfit } from '@app/core';
+import { failureReserve, itemTotal, saleCommission, saleCost, saleGross, saleIncome, saleOwed, salePaid, saleProfit, splitStockKey, stockKey } from '@app/core';
 import {
   deletePayment, getChannel, getCustomer, getSale, getSettings, insertLineItems, insertPayments, insertSale, insertStockMovements, listChannels, listCustomers,
   listOrders, listProducts, saleFacts, saleTotals, setSaleDeleted, stockMovementsByRef, transaction, updateSale, type Ctx, type Executor, type SaleFilter, type SaleRow,
@@ -9,6 +9,7 @@ import { originalCosts } from '../corrections/views';
 import type { Deps } from '../../deps';
 import { notFound } from '../../http';
 import { displayNames } from '../../views/costing';
+import { filamentLabels, slotsView } from './fil-view';
 import { totalsOf } from './fast';
 import { assertStock, buildItems, cents, childrenOf, commissionOf, factSale, lineItemData, loadStock, needOf, saleData } from './common';
 
@@ -51,6 +52,10 @@ export async function saleDetail(_deps: Deps, ex: Executor, ctx: Ctx, id: string
   const ch = await childrenOf(ex, ctx, 'sale', [id]);
   const d = saleData(s, ch.items(id), ch.payments(id), commissionOf(channels, s.channelId));
   const original = await originalCosts(ex, ctx, ch.items(id).map((r) => r.id));
+  // Items in another filament show it (ronda 10); without one, nothing is added.
+  const changed = ch.items(id).some((r) => r.filamentOverrides?.length);
+  const labels = changed ? await filamentLabels(ex, ctx) : new Map();
+  const pieces = new Map(changed ? (await listProducts(ex, ctx, { withDeleted: true })).map((p) => [p.id, p]) : []);
   return {
     id: s.id, on: s.on, channelId: s.channelId, channel: channelName(s.channelId), commissionPct: d.commissionPct, customerId: s.customerId,
     customer: s.customerId ? customers.get(s.customerId) ?? '' : '', orderId: s.orderId, orderNumber: s.orderId ? folios.get(s.orderId) ?? null : null, note: s.note, tracksPayments: s.tracksPayments,
@@ -58,6 +63,7 @@ export async function saleDetail(_deps: Deps, ex: Executor, ctx: Ctx, id: string
     items: ch.items(id).map((r) => ({
       id: r.id, kind: r.kind, productId: r.productId, collectionId: r.collectionId, name: r.name, qty: r.qty, priceCents: r.priceCents, listCents: r.listCents,
       costCents: Math.round(r.costCents), costRevised: original.has(r.id), costBeforeCents: original.has(r.id) ? Math.round(original.get(r.id)!) : null, extrasCents: r.extrasCents, totalCents: cents(itemTotal(lineItemData(r))), parts: (r.parts ?? []).map((p) => ({ ...p, costCents: Math.round(p.costCents) })),
+      ...(r.filamentOverrides?.length ? { filamentOverrides: r.filamentOverrides, filaments: slotsView(pieces.get(r.productId ?? '')?.filaments ?? [], r.filamentOverrides, labels) } : {}),
     })),
     payments: ch.payments(id).map((p) => ({ id: p.id, on: p.on, amountCents: p.amountCents, note: p.note })),
     totals: { grossCents: cents(saleGross(d)), incomeCents: cents(saleIncome(d)), commissionCents: cents(saleCommission(d)), costCents: cents(saleCost(d)), profitCents: cents(saleProfit(d)), paidCents: cents(salePaid(d)), owedCents: cents(saleOwed(d)) },
@@ -69,14 +75,17 @@ async function assertRefs(tx: Executor, ctx: Ctx, channelId?: string, customerId
   if (customerId && !(await getCustomer(tx, ctx, customerId))) throw notFound('customer');
 }
 
-/** Pieces that track stock leave the shelf ("sale" movements); the check uses the free pieces. */
+/** Movements of Existencias on the shelves of `need` (by shelf key) of the pieces that track stock. */
+const shelfMovements = <T>(need: Record<string, number>, tracks: ReadonlyMap<string, boolean>, row: (m: { productId: string; filKey: string; n: number }) => T): T[] =>
+  Object.entries(need).map(([key, n]) => ({ ...splitStockKey(key), n })).filter((m) => tracks.get(m.productId) && m.n > 0).map(row);
+
+/** Pieces that track stock leave the shelf of their filament ("sale" movements); the check uses its free pieces (case R10.4). */
 async function takeFromShelf(deps: Deps, tx: Executor, ctx: Ctx, saleId: string, items: readonly ReturnType<typeof lineItemData>[], on: string, note: string) {
   const products = await listProducts(tx, ctx);
   const st = await loadStock(tx, ctx, products);
   const need = needOf(items);
   assertStock(need, st, displayNames(products));
-  await insertStockMovements(tx, ctx, Object.entries(need).filter(([id, n]) => st.tracks.get(id) && n > 0)
-    .map(([productId, n]) => ({ id: deps.ids.next(), productId, on, kind: 'sale', qty: -n, note: note || 'Venta', refId: saleId })));
+  await insertStockMovements(tx, ctx, shelfMovements(need, st.tracks, (m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey, on, kind: 'sale', qty: -m.n, note: note || 'Venta', refId: saleId })));
 }
 
 export async function createSale(deps: Deps, ctx: Ctx, input: SaleInput) {
@@ -108,10 +117,10 @@ export async function updateSaleUc(deps: Deps, ctx: Ctx, id: string, input: Sale
   return saleDetail(deps, deps.db, ctx, id);
 }
 
-/** Net pieces that are out because of this sale (its "sale" and "return" movements). */
+/** Net pieces that are out because of this sale (its "sale" and "return" movements), by shelf key. */
 async function outBySale(tx: Executor, ctx: Ctx, s: SaleRow) {
   const net = new Map<string, number>();
-  for (const m of await stockMovementsByRef(tx, ctx, s.id)) net.set(m.productId, (net.get(m.productId) ?? 0) + m.qty);
+  for (const m of await stockMovementsByRef(tx, ctx, s.id)) { const k = stockKey(m.productId, m.filKey); net.set(k, (net.get(k) ?? 0) + m.qty); }
   return net;
 }
 
@@ -120,7 +129,7 @@ export async function deleteSale(deps: Deps, ctx: Ctx, id: string) {
     const s = await getSale(tx, ctx, id, { forUpdate: true });
     if (!s) throw notFound('sale');
     const out = await outBySale(tx, ctx, s);
-    await insertStockMovements(tx, ctx, [...out].filter(([, n]) => n < 0).map(([productId, n]) => ({ id: deps.ids.next(), productId, on: deps.clock.today(), kind: 'return', qty: -n, note: 'Venta eliminada', refId: id })));
+    await insertStockMovements(tx, ctx, [...out].filter(([, n]) => n < 0).map(([key, n]) => ({ id: deps.ids.next(), ...splitStockKey(key), on: deps.clock.today(), kind: 'return', qty: -n, note: 'Venta eliminada', refId: id })));
     await setSaleDeleted(tx, ctx, id, deps.clock.now());
   });
 }
@@ -177,8 +186,8 @@ export async function returnSale(deps: Deps, ctx: Ctx, id: string, input: Return
       const products = await listProducts(tx, ctx);
       const tracks = new Map(products.map((p) => [p.id, p.tracksStock]));
       const ch = await childrenOf(tx, ctx, 'sale', [id]);
-      await insertStockMovements(tx, ctx, Object.entries(needOf(ch.items(id).map(lineItemData))).filter(([pid, n]) => tracks.get(pid) && n > 0)
-        .map(([productId, n]) => ({ id: deps.ids.next(), productId, on: input.on, kind: 'return', qty: n, note: input.note?.trim() || 'Devolución', refId: id })));
+      await insertStockMovements(tx, ctx, shelfMovements(needOf(ch.items(id).map(lineItemData)), tracks,
+        (m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey, on: input.on, kind: 'return', qty: m.n, note: input.note?.trim() || 'Devolución', refId: id })));
     }
   });
   return saleDetail(deps, deps.db, ctx, id);

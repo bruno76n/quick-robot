@@ -2,14 +2,14 @@
 // and conversions from rows to the shapes core computes with.
 import { BusinessError, type LineItemInput, type Warning } from '@app/contract';
 import {
-  activeBatch, blendedPieceCost, free as freeOf, itemNeed, itemToPrint, partQty, physical, pruneBatches, reserved, roundBatchGrams, setCost, setPrice, validateBatch,
-  type LineItemData, type OrderStatus, type OrderStockView, type SaleData, type SetPart,
+  activeBatch, blendedPieceCost, effectiveFilaments, free as freeOf, itemNeed, itemStockNeed, itemToPrint, normalizeOverrides, overrideProblem, partQty, physical, pruneBatches, reserved,
+  roundBatchGrams, setCost, setPrice, splitStockKey, stockKey, validateBatch, type FilamentOverride, type LineItemData, type OrderStatus, type OrderStockView, type SaleData, type SetPart,
 } from '@app/core';
 import {
-  failureRunsOfOrders, getCollection, getFilament, getSettings, listCollections, listLineItems, listOrderSupplies, listOrders, listPayments, listProducts, physicalStock,
+  failureRunsOfOrders, getCollection, getFilament, getSettings, listCollections, listLineItems, listOrderSupplies, listOrders, listPayments, listProducts, stockShelves,
   type Ctx, type Executor, type FailureRunRow, type LineItemRow, type OrderRow, type OrderSupplyRow, type PaymentRow, type PrintBatchRow, type ProductFull, type SaleFact, type SaleRow,
 } from '@app/db';
-import { batchCostOf, type CostingContext, costOf, displayNames, loadCostingContext, priceOf, setPartsOf, supplyIdsOf } from '../../views/costing';
+import { asPrinted, batchCostOf, type CostingContext, costOf, displayNames, loadCostingContext, priceOf, setPartsOf, supplyIdsOf, withGrams } from '../../views/costing';
 import { notFound } from '../../http';
 
 export const ACTIVE: readonly OrderStatus[] = ['quoted', 'accepted', 'in_production', 'ready'];
@@ -22,6 +22,7 @@ export function lineItemData(r: LineItemRow): LineItemData {
     parts: (r.parts ?? []).map((p) => ({ productId: p.productId, name: p.name, qty: p.qty, list: p.listCents / 100, cost: p.costCents / 100 })),
     ...(r.fromStock ? { fromStock: r.fromStock } : {}),
     ...(r.printBatches?.length ? { printBatches: r.printBatches } : {}),
+    ...(r.filamentOverrides?.length ? { filamentOverrides: r.filamentOverrides } : {}),
   };
 }
 
@@ -32,40 +33,76 @@ export const groupBy = <T, K>(rows: readonly T[], key: (r: T) => K) => {
 };
 
 // ---------- Stock state ----------
+/** A shelf of Existencias: a piece in one combination of filaments ('' = the piece's own), ronda 10 §2.5. */
+export interface Shelf { key: string; productId: string; filKey: string; physical: number; lastOn: string | null }
+
+/**
+ * Existencias per shelf. Every method takes a shelf's key (`stockKey`): without a change of filament it is the piece's id, so what was
+ * there before ronda 10 reads the same. `shelves(productId)` lists the piece's shelves, its own first.
+ */
 export interface StockState {
   physical: Map<string, number>;
   tracks: Map<string, boolean>;
   orders: (OrderStockView & { number: number })[];
-  reserved(productId: string, exceptOrderId?: string): number;
-  free(productId: string, exceptOrderId?: string): number;
+  reserved(key: string, exceptOrderId?: string): number;
+  free(key: string, exceptOrderId?: string): number;
+  shelves(productId: string): Shelf[];
 }
 
-/** Physical per piece (ledger), and the orders that reserve pieces (docs/04 §5). */
+/** Physical per shelf (ledger), and the orders that reserve pieces (docs/04 §5). */
 export async function loadStock(ex: Executor, ctx: Ctx, products?: readonly ProductFull[]): Promise<StockState> {
   const list = products ?? await listProducts(ex, ctx);
-  const ph = await physicalStock(ex, ctx);
+  const rows = await stockShelves(ex, ctx);
+  const ph = new Map(rows.map((r) => [stockKey(r.productId, r.filKey), r.physical]));
+  const byProduct = groupBy(rows.map((r): Shelf => ({ key: stockKey(r.productId, r.filKey), ...r })), (r) => r.productId);
   const orders = await listOrders(ex, ctx, { statuses: RESERVING });
   const items = groupBy(await listLineItems(ex, ctx, 'order', orders.map((o) => o.id)), (r) => r.parentId);
   const views = orders.map((o) => ({ id: o.id, number: o.number, status: o.status as OrderStatus, items: (items.get(o.id) ?? []).map(lineItemData), reserved: o.stockReserved }));
   const tracks = new Map(list.map((p) => [p.id, p.tracksStock]));
-  const res = (id: string, except?: string) => (tracks.get(id) ? reserved(id, views, except) : 0);
+  const tracked = (key: string) => tracks.get(splitStockKey(key).productId) ?? false;
+  const res = (key: string, except?: string) => (tracked(key) ? reserved(key, views, except) : 0);
+  // Shelves that only orders know of (reserved but with no movement yet) still exist.
+  const reservedKeys = new Set(views.flatMap((o) => [...Object.keys(o.reserved ?? {}), ...o.items.flatMap((it) => Object.keys(itemStockNeed(it)))]));
   return {
     physical: ph, tracks, orders: views, reserved: res,
-    free: (id, except) => (tracks.get(id) ? freeOf(physical([ph.get(id) ?? 0]), res(id, except)) : 0),
+    free: (key, except) => (tracked(key) ? freeOf(physical([ph.get(key) ?? 0]), res(key, except)) : 0),
+    shelves: (productId) => {
+      const own = byProduct.get(productId) ?? [];
+      const extra = [...reservedKeys].map(splitStockKey).filter((k) => k.productId === productId && k.filKey && !own.some((s) => s.filKey === k.filKey) && res(stockKey(k.productId, k.filKey)) > 0)
+        .map((k): Shelf => ({ key: stockKey(k.productId, k.filKey), productId, filKey: k.filKey, physical: 0, lastOn: null }));
+      const all = [...own, ...extra];
+      if (!all.some((s) => !s.filKey)) all.push({ key: productId, productId, filKey: '', physical: 0, lastOn: null });
+      return all.sort((a, b) => Number(!!a.filKey) - Number(!!b.filKey) || a.filKey.localeCompare(b.filKey));
+    },
   };
 }
 
-/** INSUFFICIENT_STOCK when a sale needs more free pieces than there are. */
+/** INSUFFICIENT_STOCK when a sale needs more free pieces of a shelf than there are (`need` by shelf key). */
 export function assertStock(need: Record<string, number>, st: StockState, names: Map<string, string>) {
-  const short = Object.entries(need).filter(([id, n]) => st.tracks.get(id) && n > st.free(id))
-    .map(([id, n]) => ({ productId: id, name: names.get(id) ?? '', requested: n, free: st.free(id) }));
+  const short = Object.entries(need).map(([key, n]) => ({ key, n, productId: splitStockKey(key).productId }))
+    .filter(({ key, n, productId }) => st.tracks.get(productId) && n > st.free(key))
+    .map(({ key, n, productId }) => ({ productId, filKey: splitStockKey(key).filKey, name: names.get(productId) ?? '', requested: n, free: st.free(key) }));
   if (short.length) throw new BusinessError('INSUFFICIENT_STOCK', { items: short, productId: short[0]!.productId, name: short[0]!.name, requested: short[0]!.requested, free: short[0]!.free });
 }
 
+/** The pieces some items take from or give back to Existencias, by shelf key (each item from its own filament's shelf). */
 export function needOf(items: readonly LineItemData[]) {
   const out: Record<string, number> = {};
-  for (const it of items) for (const [id, n] of Object.entries(itemNeed(it))) out[id] = (out[id] ?? 0) + n;
+  for (const it of items) for (const [key, n] of Object.entries(itemStockNeed(it))) out[key] = (out[key] ?? 0) + n;
   return out;
+}
+
+/** The changes of filament of a piece item as the server keeps them: only real changes, checked against the piece, with their grams. */
+export function overridesOf(p: ProductFull, input: readonly { slot: number; filamentId: string; grams?: number | undefined }[] | null | undefined, c: CostingContext, path = 'filamentOverrides'): FilamentOverride[] | null {
+  if (!input?.length) return null;
+  for (const o of input) if (!c.filaments.has(o.filamentId)) throw notFound('filament');
+  const full = withGrams(p, input, c);
+  const problem = overrideProblem(p.filaments, full);
+  if (problem) {
+    const i = full.findIndex((o) => o.slot === problem.slot);
+    throw new BusinessError('VALIDATION_ERROR', { fields: [{ path: `${path}[${Math.max(0, i)}].${problem.field}`, rule: 'invalid' }] });
+  }
+  return normalizeOverrides(p.filaments, full);
 }
 
 // ---------- Photo of the moment ----------
@@ -79,7 +116,10 @@ type CostedPart = SetPart & { name: string };
  */
 export function costItem(
   byId: ReadonlyMap<string, ProductFull>, c: CostingContext,
-  it: { kind: 'piece' | 'set'; productId: string | null; qty: number; extrasCents: number; fromStock: Record<string, number> | null; printBatches: readonly PrintBatchRow[] | null },
+  it: {
+    kind: 'piece' | 'set'; productId: string | null; qty: number; extrasCents: number; fromStock: Record<string, number> | null; printBatches: readonly PrintBatchRow[] | null;
+    filamentOverrides?: readonly FilamentOverride[] | null;
+  },
   parts: readonly CostedPart[],
 ): { cost: number; partCosts: number[] } {
   const data: LineItemData = {
@@ -89,13 +129,15 @@ export function costItem(
   };
   const need = itemNeed(data);
   const toPrint = itemToPrint(data);
+  // A piece item in another filament is costed as printed in it (ronda 10 §2.4), from the shelf or printed.
+  const pieceOf = (productId: string) => { const p = byId.get(productId); return p && it.kind === 'piece' ? asPrinted(p, it.filamentOverrides) : p; };
   const average = (productId: string, base: number) => {
     const b = activeBatch(data, productId);
-    const p = byId.get(productId);
+    const p = pieceOf(productId);
     return b && p ? blendedPieceCost(need[productId] ?? 0, toPrint[productId] ?? 0, base, batchCostOf(p, c, b).total) : base;
   };
   if (it.kind === 'piece') {
-    const p = byId.get(it.productId!);
+    const p = pieceOf(it.productId!);
     return { cost: p ? average(p.id, costOf(p, c).total) : 0, partCosts: [] };
   }
   const partCosts = parts.map((p) => average(p.productId, p.cost));
@@ -109,8 +151,11 @@ export async function assertOwnFilaments(ex: Executor, ctx: Ctx, lists: Iterable
   for (const id of ids) if (!(await getFilament(ex, ctx, id))) throw notFound('filament');
 }
 
-/** What the person sent as batches of an item, checked and ready to store with its `n` (BATCH_INVALID otherwise). */
-export function batchRows(input: NonNullable<LineItemInput['printBatches']>, toPrint: Readonly<Record<string, number>>, byId: ReadonlyMap<string, ProductFull>): PrintBatchRow[] {
+/**
+ * What the person sent as batches of an item, checked and ready to store with its `n` (BATCH_INVALID otherwise). The filaments of a piece
+ * item in another filament are the ones it is printed with (`overrides`).
+ */
+export function batchRows(input: NonNullable<LineItemInput['printBatches']>, toPrint: Readonly<Record<string, number>>, byId: ReadonlyMap<string, ProductFull>, overrides?: readonly FilamentOverride[] | null): PrintBatchRow[] {
   const seen = new Set<string>();
   return input.map((b) => {
     const dup = seen.has(b.productId);
@@ -118,7 +163,7 @@ export function batchRows(input: NonNullable<LineItemInput['printBatches']>, toP
     const grams: Record<string, number> = {};
     let repeated = false;
     for (const g of b.grams) { repeated ||= g.filamentId in grams; grams[g.filamentId] = g.grams; }
-    const filamentsOf = (id: string) => (byId.get(id)?.filaments ?? []).map((f) => f.filamentId);
+    const filamentsOf = (id: string) => effectiveFilaments(byId.get(id)?.filaments ?? [], overrides).map((f) => f.filamentId);
     const problem = dup ? { productId: b.productId, field: 'piece' as const } : validateBatch({ productId: b.productId, minutes: b.minutes, grams }, toPrint, filamentsOf);
     if (problem) throw new BusinessError('BATCH_INVALID', { ...problem });
     if (repeated) throw new BusinessError('BATCH_INVALID', { productId: b.productId, field: 'filament' });
@@ -139,24 +184,26 @@ export async function buildItems(ex: Executor, ctx: Ctx, inputs: readonly LineIt
   const c = await loadCostingContext(ex, ctx, supplyIdsOf(products));
   const cols = new Map((await listCollections(ex, ctx)).map((x) => [x.id, x]));
   return Promise.all(inputs.map(async (it, position): Promise<NewItem> => {
-    const base = { id: nextId(), position, qty: it.qty, priceCents: it.priceCents, printerId: null, printBatches: null as PrintBatchRow[] | null };
+    const base = { id: nextId(), position, qty: it.qty, priceCents: it.priceCents, printerId: null, printBatches: null as PrintBatchRow[] | null, filamentOverrides: null as FilamentOverride[] | null };
     // Batches: sent ones are checked against what is printed; absent ones are kept if the item is the same and its `n` did not change.
     const withBatches = (row: NewItem, parts: readonly CostedPart[]): NewItem => {
       if (!opts.keepFromStock) return row; // sales never carry batches
       const data = lineItemData({ ...row, workspaceId: ctx.workspaceId, parentKind: 'order', parentId: '', createdAt: new Date(), updatedAt: new Date() } as LineItemRow);
       const toPrint = itemToPrint(data);
       let batches: PrintBatchRow[] = [];
-      if (it.printBatches) batches = batchRows(it.printBatches, toPrint, byId);
+      if (it.printBatches) batches = batchRows(it.printBatches, toPrint, byId, row.filamentOverrides);
       else {
         const before = opts.previous?.[position];
-        const same = before && before.kind === row.kind && before.productId === row.productId && before.collectionId === row.collectionId;
+        // A batch was made for some filaments: another filament on the item is another plate (ronda 10).
+        const same = before && before.kind === row.kind && before.productId === row.productId && before.collectionId === row.collectionId
+          && JSON.stringify(before.filamentOverrides ?? null) === JSON.stringify(row.filamentOverrides ?? null);
         if (same && before.printBatches?.length) {
           const pruned = pruneBatches({ ...data, printBatches: before.printBatches });
           batches = pruned.batches;
           for (const d of pruned.discarded) opts.warnings?.push(discardedWarning(d, byId, names));
         }
       }
-      const { cost, partCosts } = costItem(byId, c, { kind: row.kind as 'piece' | 'set', productId: row.productId, qty: row.qty, extrasCents: row.extrasCents, fromStock: row.fromStock, printBatches: batches }, parts);
+      const { cost, partCosts } = costItem(byId, c, { kind: row.kind as 'piece' | 'set', productId: row.productId, qty: row.qty, extrasCents: row.extrasCents, fromStock: row.fromStock, printBatches: batches, filamentOverrides: row.filamentOverrides }, parts);
       return {
         ...row, printBatches: batches.length ? batches : null, costCents: cost * 100,
         parts: row.parts ? row.parts.map((p, i) => ({ ...p, costCents: partCosts[i]! * 100 })) : null,
@@ -165,9 +212,12 @@ export async function buildItems(ex: Executor, ctx: Ctx, inputs: readonly LineIt
     if (it.kind === 'piece') {
       const p = byId.get(it.productId!);
       if (!p) throw notFound('product');
-      const total = costOf(p, c).total;
+      // The list price is the piece's; the cost, the piece's in the item's filament (ronda 10 §2.4).
+      const filamentOverrides = overridesOf(p, it.filamentOverrides, c, `items[${position}].filamentOverrides`);
+      const listCents = Math.round(priceOf(p, c) * 100);
+      const total = costOf(asPrinted(p, filamentOverrides), c).total;
       const fromStock = opts.keepFromStock && it.fromStock?.[p.id] ? { [p.id]: Math.min(it.qty, it.fromStock[p.id]!) } : null;
-      return withBatches({ ...base, kind: 'piece', productId: p.id, collectionId: null, name: names.get(p.id) ?? p.name, listCents: Math.round(priceOf(p, c, total) * 100), costCents: total * 100, extrasCents: 0, parts: null, fromStock }, []);
+      return withBatches({ ...base, kind: 'piece', productId: p.id, collectionId: null, name: names.get(p.id) ?? p.name, listCents, costCents: total * 100, extrasCents: 0, parts: null, fromStock, filamentOverrides }, []);
     }
     const col = cols.get(it.collectionId!) ?? await getCollection(ex, ctx, it.collectionId!);
     if (!col) throw notFound('collection');
@@ -200,7 +250,7 @@ export function pruneRow(row: LineItemRow, byId: ReadonlyMap<string, ProductFull
   if (!row.printBatches?.length) return null;
   const { batches, discarded } = pruneBatches(lineItemData(row));
   if (batches.length === row.printBatches.length) return null;
-  const { cost, partCosts } = costItem(byId, c, { kind: row.kind as 'piece' | 'set', productId: row.productId, qty: row.qty, extrasCents: row.extrasCents, fromStock: row.fromStock, printBatches: batches }, setParts);
+  const { cost, partCosts } = costItem(byId, c, { kind: row.kind as 'piece' | 'set', productId: row.productId, qty: row.qty, extrasCents: row.extrasCents, fromStock: row.fromStock, printBatches: batches, filamentOverrides: row.filamentOverrides }, setParts);
   return {
     patch: { printBatches: batches.length ? batches : null, costCents: cost * 100, ...(row.parts ? { parts: row.parts.map((p, i) => ({ ...p, costCents: partCosts[i]! * 100 })) } : {}) },
     warnings: discarded.map((d) => discardedWarning(d, byId, names)),

@@ -1,7 +1,7 @@
 // Pieces and collections (docs/12 §5).
 import { recipeImpact } from './corrections';
 import { z } from 'zod';
-import { cents, grams, id, LIMITS, name, note, pct } from './common';
+import { cents, filKey, grams, id, LIMITS, name, note, pct } from './common';
 
 const tag = z.string().trim().min(1).max(LIMITS.short);
 export const productSpec = z.object({
@@ -24,6 +24,8 @@ export const saveProductInput = z.object({
 /** A variant label: 1–60 letters (mejoras/ronda-2.md §3.1); required to create a variant. */
 export const variantLabel = z.string().trim().min(1).max(60);
 export const saveProductAsVariantInput = saveProductInput.extend({ variantLabel });
+/** GET /products/:id/variant-by-filaments?filKey=…: the variant of the family that has those filaments, slot by slot (ronda 10 §2.7). */
+export const variantByFilamentsQuery = z.object({ filKey: filKey.min(1) });
 
 export const breakdown = z.object({ materialCents: z.number().int(), powerCents: z.number().int(), machineCents: z.number().int(), extrasCents: z.number().int(), failureReserveCents: z.number().int(), costCents: z.number().int() });
 export const productListItem = z.object({
@@ -81,6 +83,7 @@ export const uploadOutput = z.object({ fileId: id, url: z.string() });
 export type SaveProductInput = z.infer<typeof saveProductInput>;
 export type ProductListItem = z.infer<typeof productListItem>;
 export type SaveProductAsVariantInput = z.infer<typeof saveProductAsVariantInput>;
+export type VariantByFilamentsQuery = z.infer<typeof variantByFilamentsQuery>;
 export type ProductFamilyFilter = z.infer<typeof productFamilyFilter>;
 export type ProductVariantItem = z.infer<typeof productVariantItem>;
 export type ProductFamily = z.infer<typeof productFamily>;

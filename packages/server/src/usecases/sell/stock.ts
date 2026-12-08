@@ -1,23 +1,38 @@
 // Existencias (docs/04 §5, docs/06 §11, docs/12 §8 › Producción y existencias).
 import { BusinessError, type AdjustStockInput, type EnableStockInput } from '@app/contract';
-import { soldCounts, stockStatus, variantDisplayName } from '@app/core';
+import { familyStockStatus, filamentRowVisible, soldCounts, stockKey, stockStatus, variantDisplayName } from '@app/core';
 import {
   getProduct, insertStockMovements, listChannels, listCustomers, listOrders, listSales, listStockMovements, transaction, updateProduct,
   type Ctx, type Executor,
 } from '@app/db';
 import type { Deps } from '../../deps';
 import { notFound } from '../../http';
-import { costOf, loadCostingContext, priceOf, supplyIdsOf } from '../../views/costing';
+import { asPrinted, costOf, loadCostingContext, priceOf, shelfOverrides, supplyIdsOf } from '../../views/costing';
 import { photoUrl } from '../products';
-import { ACTIVE, childrenOf, commissionOf, loadStock, saleData, type StockState } from './common';
+import { ACTIVE, childrenOf, commissionOf, loadStock, saleData, type Shelf, type StockState } from './common';
+import { filamentLabels, shelfView } from './fil-view';
 
-const level = (st: StockState, id: string) => {
-  const physical = st.physical.get(id) ?? 0;
-  const reserved = Math.min(physical, st.reserved(id));
+/** One shelf: a piece in one combination of filaments (its key; the piece's id is its own filament). */
+export const shelfLevel = (st: StockState, key: string) => {
+  const physical = st.physical.get(key) ?? 0;
+  const reserved = Math.min(physical, st.reserved(key));
   return { physical, reserved, free: Math.max(0, physical - reserved), status: stockStatus(physical, reserved) };
 };
 
-/** Stock of some pieces, for product tiles and the checks of phase 2 (PRODUCT_HAS_STOCK…). */
+/** The shelves of a piece that are shown (ronda 10 §2.5): its own always; another filament while it has pieces or moved in the last 30 days. */
+export const visibleShelves = (st: StockState, productId: string, today: string): (Shelf & ReturnType<typeof shelfLevel>)[] =>
+  st.shelves(productId).map((s) => ({ ...s, ...shelfLevel(st, s.key) })).filter((s) => filamentRowVisible({ filKey: s.filKey, physical: s.physical, reserved: s.reserved, lastMovedOn: s.lastOn }, today));
+
+/** A piece: the sum of its shelves and the family rule (case 5.3) when it has more than one; with one, as it always was. */
+export const level = (st: StockState, id: string, today = '9999-12-31') => {
+  const all = st.shelves(id).map((s) => shelfLevel(st, s.key));
+  if (all.length === 1) return all[0]!;
+  const sum = (k: 'physical' | 'reserved' | 'free') => all.reduce((a, x) => a + x[k], 0);
+  const shown = visibleShelves(st, id, today);
+  return { physical: sum('physical'), reserved: sum('reserved'), free: sum('free'), status: shown.length > 1 ? familyStockStatus(shown) : stockStatus(sum('physical'), sum('reserved')) };
+};
+
+/** Stock of some pieces (every filament together), for product tiles and the checks of phase 2 (PRODUCT_HAS_STOCK…). */
 export async function stockOf(ex: Executor, ctx: Ctx, productIds: readonly string[]) {
   const st = await loadStock(ex, ctx);
   return new Map(productIds.map((id) => [id, level(st, id)]));
@@ -38,40 +53,66 @@ export async function soldOf(ex: Executor, ctx: Ctx) {
   return soldCounts(sales.map((s) => saleData(s, ch.items(s.id), ch.payments(s.id), commissionOf(channels, s.channelId))));
 }
 
-export async function stockDetail(deps: Deps, ex: Executor, ctx: Ctx, productId: string) {
+/**
+ * The drawer of one shelf of a piece (`filKey`, '' = its own filament): its pieces, the orders that reserve them and its movements, at the
+ * cost of the piece in that filament. A piece with other filaments also lists its shelves (ronda 10 §2.5).
+ */
+export async function stockDetail(deps: Deps, ex: Executor, ctx: Ctx, productId: string, filKey = '') {
   const p = await getProduct(ex, ctx, productId);
   if (!p) throw notFound('product');
   const st = await loadStock(ex, ctx);
   const c = await loadCostingContext(ex, ctx, supplyIdsOf([p]));
-  const total = costOf(p, c).total;
+  const key = stockKey(productId, filKey);
+  const total = costOf(asPrinted(p, shelfOverrides(p, filKey, c)), c).total;
   const customers = new Map((await listCustomers(ex, ctx, { withDeleted: true })).map((x) => [x.id, x.name]));
   const orders = await listOrders(ex, ctx, { ids: st.orders.map((o) => o.id) });
-  const reservedBy = st.orders.map((o) => ({ o, n: st.reserved(productId) - st.reserved(productId, o.id) })).filter((x) => x.n > 0)
+  const reservedBy = st.orders.map((o) => ({ o, n: st.reserved(key) - st.reserved(key, o.id) })).filter((x) => x.n > 0)
     .map(({ o, n }) => ({ orderId: o.id, number: o.number, status: o.status, customer: customers.get(orders.find((r) => r.id === o.id)?.customerId ?? '') ?? '', qty: n }));
+  const shelves = visibleShelves(st, productId, deps.clock.today());
+  const labels = shelves.length > 1 || filKey ? await filamentLabels(ex, ctx) : new Map();
   return {
     productId: p.id, name: p.name, tracksStock: p.tracksStock, photoUrl: await photoUrl(deps, ctx, p.photoFileId),
-    listCents: Math.round(priceOf(p, c, total) * 100), costCents: Math.round(total * 100), ...level(st, p.id), reservedBy,
-    movements: (await listStockMovements(ex, ctx, productId)).map((m) => ({ id: m.id, on: m.on, kind: m.kind, qty: m.qty, note: m.note, refId: m.refId })),
+    listCents: Math.round(priceOf(p, c) * 100), costCents: Math.round(total * 100), ...shelfLevel(st, key), reservedBy,
+    movements: (await listStockMovements(ex, ctx, productId, { filKey })).map((m) => ({ id: m.id, on: m.on, kind: m.kind, qty: m.qty, note: m.note, refId: m.refId })),
+    ...(filKey ? { filKey, filaments: shelfView(filKey, labels) } : {}),
+    ...(shelves.length > 1 ? { shelves: shelves.map((s) => ({ filKey: s.filKey, filaments: shelfView(s.filKey, labels), physical: s.physical, reserved: s.reserved, free: s.free, status: s.status })) } : {}),
   };
 }
 
+/** A shelf named by the interface must be one the piece can have: its slots and filaments of this business (VALIDATION_ERROR / 404). */
+async function assertShelf(tx: Executor, ctx: Ctx, p: { filaments: readonly unknown[] }, filKey: string) {
+  if (!filKey) return;
+  const c = await loadCostingContext(tx, ctx);
+  const seen = new Set<number>();
+  for (const part of filKey.split(',')) {
+    const [slot, filamentId] = [Number(part.slice(0, part.indexOf(':'))), part.slice(part.indexOf(':') + 1)];
+    if (slot >= p.filaments.length || seen.has(slot)) throw new BusinessError('VALIDATION_ERROR', { fields: [{ path: 'filKey', rule: 'invalid' }] });
+    seen.add(slot);
+    if (!c.filaments.has(filamentId)) throw notFound('filament');
+  }
+}
+
 export async function enableStockTracking(deps: Deps, ctx: Ctx, productId: string, input: EnableStockInput) {
+  const filKey = input.filKey ?? '';
   await transaction(deps.db, async (tx) => {
     const p = await getProduct(tx, ctx, productId, { forUpdate: true });
     if (!p) throw notFound('product');
+    await assertShelf(tx, ctx, p, filKey);
     if (!p.tracksStock) await updateProduct(tx, ctx, productId, { tracksStock: true });
-    if (input.initialCount > 0) await insertStockMovements(tx, ctx, [{ id: deps.ids.next(), productId, on: deps.clock.today(), kind: 'initial', qty: input.initialCount, note: '' }]);
+    if (input.initialCount > 0) await insertStockMovements(tx, ctx, [{ id: deps.ids.next(), productId, filKey, on: deps.clock.today(), kind: 'initial', qty: input.initialCount, note: '' }]);
   });
-  return stockDetail(deps, deps.db, ctx, productId);
+  return stockDetail(deps, deps.db, ctx, productId, filKey);
 }
 
 /** Count (the real total) or a delta; never below what is reserved for orders (docs/06 §11). */
 export async function adjustStock(deps: Deps, ctx: Ctx, productId: string, input: AdjustStockInput) {
+  const filKey = input.filKey ?? '';
   await transaction(deps.db, async (tx) => {
     const p = await getProduct(tx, ctx, productId, { forUpdate: true });
     if (!p || !p.tracksStock) throw notFound('product');
+    await assertShelf(tx, ctx, p, filKey);
     const st = await loadStock(tx, ctx);
-    const { physical, reserved, free } = level(st, productId);
+    const { physical, reserved, free } = shelfLevel(st, stockKey(productId, filKey));
     const delta = input.mode === 'count' ? input.value - physical : input.value;
     if (input.mode === 'count' && input.value < reserved) throw new BusinessError('VALIDATION_ERROR', { fields: [{ path: 'value', rule: 'too_small', params: { min: reserved } }] });
     if (delta === 0) throw new BusinessError('COUNT_UNCHANGED');
@@ -80,7 +121,7 @@ export async function adjustStock(deps: Deps, ctx: Ctx, productId: string, input
       const name = variantDisplayName(p.name, parent?.name, p.variantLabel);
       throw new BusinessError('INSUFFICIENT_STOCK', { items: [{ productId, name, requested: -delta, free }], productId, name, requested: -delta, free });
     }
-    await insertStockMovements(tx, ctx, [{ id: deps.ids.next(), productId, on: deps.clock.today(), kind: 'adjustment', qty: delta, note: input.note?.trim() ?? '' }]);
+    await insertStockMovements(tx, ctx, [{ id: deps.ids.next(), productId, filKey, on: deps.clock.today(), kind: 'adjustment', qty: delta, note: input.note?.trim() ?? '' }]);
   });
-  return stockDetail(deps, deps.db, ctx, productId);
+  return stockDetail(deps, deps.db, ctx, productId, filKey);
 }

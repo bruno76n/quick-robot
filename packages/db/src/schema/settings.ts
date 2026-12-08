@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { boolean, check, date, index, integer, jsonb, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
-import { idCol, pctCol, timestamps } from './columns';
+import { idCol, numericNumber, pctCol, timestamps } from './columns';
 import { workspace } from './workspace';
 
 export interface BusinessData { name: string; trade: string; phone: string; email: string; city: string; quoteValidDays: number; footer: string }
@@ -42,9 +42,12 @@ export const catalogItem = pgTable('catalog_item', {
   spoolTareGrams: integer('spool_tare_grams'),
   /** Expense categories only (ronda 9 §2.6): the category is a purchase of material or equipment (counts as money out, not as an expense of the profit). */
   isMaterialPurchase: boolean('is_material_purchase').notNull().default(false),
+  /** Materials only (ronda 10 §2.3): g/cm³, to turn the grams of a piece into another material; null = without density (the same grams). */
+  density: numericNumber('density', { precision: 4, scale: 2 }),
   ...timestamps,
 }, (t) => [
   check('catalog_item_tare', sql`${t.spoolTareGrams} is null or ${t.spoolTareGrams} >= 0`),
+  check('catalog_item_density', sql`${t.density} is null or (${t.density} >= 0.5 and ${t.density} <= 3)`),
   unique('catalog_item_ws_kind_key').on(t.workspaceId, t.kind, t.nameKey),
   check('catalog_item_kind', sql`${t.kind} in ('material', 'color', 'brand', 'customer_type', 'expense_category')`),
 ]);

@@ -2,7 +2,7 @@
 import {
   adjustStockInput, assignmentsInput, cancelInput, customerInput, customerPatch, deliverInput, enableStockInput, expenseInput, expenseQuery, orderInput,
   linkPrintRunInput, orderQuery, orderUpdateInput, pageQuery, paymentInput, printRunInput, printRunQuery, reportQuery, returnSaleInput, saleInput, salePatch, saleQuery, stockQuery,
-  searchQuery, startProductionInput,
+  searchQuery, startProductionInput, stockDetailQuery,
 } from '@app/contract';
 import { body, idParam, noContent, ok, query } from '../http';
 import { createCustomer, customerDetail, customerList, deleteCustomer, removeCustomerLogo, restoreCustomer, updateCustomerUc } from '../usecases/sell/customers';
@@ -19,7 +19,7 @@ import type { Router } from './router';
 
 export function sellRoutes(r: Router) {
   r.get('/stock', 'stock.read', async (c) => ok(c, await stockList(c.get('deps'), c.get('deps').db, c.get('ctx'), query(c, stockQuery))));
-  r.get('/stock/:productId', 'stock.read', async (c) => ok(c, await stockDetail(c.get('deps'), c.get('deps').db, c.get('ctx'), idParam(c, 'productId', 'product'))));
+  r.get('/stock/:productId', 'stock.read', async (c) => ok(c, await stockDetail(c.get('deps'), c.get('deps').db, c.get('ctx'), idParam(c, 'productId', 'product'), query(c, stockDetailQuery).filKey)));
   r.post('/stock/:productId/enable', 'stock.adjust', async (c) => ok(c, await enableStockTracking(c.get('deps'), c.get('ctx'), idParam(c, 'productId', 'product'), await body(c, enableStockInput))));
   r.post('/stock/:productId/adjust', 'stock.adjust', async (c) => ok(c, await adjustStock(c.get('deps'), c.get('ctx'), idParam(c, 'productId', 'product'), await body(c, adjustStockInput))));
 
