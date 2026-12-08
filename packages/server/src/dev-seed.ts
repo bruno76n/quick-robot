@@ -6,7 +6,7 @@ import {
 } from '@app/db';
 import { loadMockupBackup, SPEC_KEYS, SPOOL_MOVEMENT_KIND, SUPPLY_MOVEMENT_KIND, type MockupBackup } from '@app/db/seed';
 import { seedSellData } from './dev-seed-sell';
-import { normalizeName, toCents } from '@app/core';
+import { defaultDensity, normalizeName, toCents } from '@app/core';
 import type { Deps } from './deps';
 import { addSpool } from './usecases/add-spool';
 import { saveCollection, saveProduct } from './usecases/products';
@@ -41,7 +41,7 @@ export async function applyMockupBackup(deps: Deps, ctx: Ctx, b: MockupBackup, h
     if (position >= 0 && position !== ch.position) await updateChannel(deps, ctx, ch.id, { position });
   }
   await transaction(deps.db, (tx) => addCatalogItems(tx, ctx, [
-    ...b.cat.materiales.map((name) => ({ kind: 'material', name })), ...b.cat.colores.map((c) => ({ kind: 'color', name: c.n, hex: c.hex })), ...b.cat.marcas.map((name) => ({ kind: 'brand', name })),
+    ...b.cat.materiales.map((name) => ({ kind: 'material', name, density: defaultDensity(name) })), ...b.cat.colores.map((c) => ({ kind: 'color', name: c.n, hex: c.hex })), ...b.cat.marcas.map((name) => ({ kind: 'brand', name })),
   ].map((x) => ({ id: deps.ids.next(), nameKey: normalizeName(x.name), hex: null, ...x }))));
 
   const supplierIds = new Map<string, string>();

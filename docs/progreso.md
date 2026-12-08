@@ -144,6 +144,18 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Gastos y la ganancia | E | terminada | [`mejoras/informe-ronda9-e.md`](mejoras/informe-ronda9-e.md): casos 10.2–10.5 en `core`, migración `0013`, Salidas · Gastos de operación · Compra de material, «Dinero que entró y salió»; con el seed y v7 todos los números iguales |
 | Cierre | F | terminada | [`mejoras/informe-ronda9-f.md`](mejoras/informe-ronda9-f.md): atención «N insumos no cuadran» en Inicio, textos y documentos; línea base contra final. No se corrió el e2e completo final ni el rendimiento de `/home` con 25 000 ventas |
 
+## Ronda 10 · Imprimir con otro filamento (`mejoras/ronda-10.md`)
+
+| Parte | Fase | Estado | Notas |
+|---|---|---|---|
+| Línea base y herramientas de medida | 0 | terminada | [`mejoras/informe-ronda10-0.md`](mejoras/informe-ronda10-0.md): números de pedidos, ventas y existencias con seed y v7, cuerpos de 9 formularios, capturas; `pnpm measure:r10` |
+| Reglas | A | terminada | [`mejoras/informe-ronda10-a.md`](mejoras/informe-ronda10-a.md): `core/src/fil-swap.ts`, repisas por filamento en `stock.ts` y `orders.ts`; casos R10.1–R10.5 |
+| Datos y operaciones | B | terminada | [`mejoras/informe-ronda10-b.md`](mejoras/informe-ronda10-b.md): migración `0014`, `filamentOverrides` en impresión, artículos y «Poner en producción», repisas en Existencias, densidad por material, `variant-by-filaments`, respaldo; sin cambio de filamento los números y cuerpos son los de antes |
+| Registrar impresión y Poner en producción | C | pendiente | |
+| Pedidos, ventas y Existencias | D | pendiente | |
+| Variantes rápidas | E | pendiente | |
+| Cierre | F | pendiente | |
+
 ## Correcciones tras el uso real
 
 | Parte | Estado | Notas |

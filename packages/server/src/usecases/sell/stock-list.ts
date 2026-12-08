@@ -7,6 +7,8 @@ import type { Deps } from '../../deps';
 import { costOf, displayNames, loadCostingContext, priceOf, supplyIdsOf } from '../../views/costing';
 import { photoUrl } from '../products';
 import { loadStock } from './common';
+import { filamentLabels, shelfView } from './fil-view';
+import { visibleShelves } from './stock';
 
 const STATUS_KEY = { all: 'all', few: 'few', all_reserved: 'allReserved', ok: 'ok', out: 'out' } as const;
 
@@ -19,16 +21,23 @@ export async function stockList(deps: Deps, ex: Executor, ctx: Ctx, q: StockQuer
   const alive = new Map(products.map((p) => [p.id, p]));
   const rootOf = (p: ProductFull) => (p.parentId && alive.has(p.parentId) ? p.parentId : p.id);
 
+  const today = deps.clock.today();
+  let labels: Awaited<ReturnType<typeof filamentLabels>> | null = null;
+  // A piece printed in other filaments is a family of its shelves (ronda 10 §2.5): the sum and the family rule; one per filament below.
   const member = async (p: ProductFull): Promise<StockMember> => {
-    const physical = st.physical.get(p.id) ?? 0;
-    const reserved = Math.min(physical, st.reserved(p.id));
+    const shelves = visibleShelves(st, p.id, today);
+    const physical = shelves.reduce((a, s) => a + s.physical, 0);
+    const reserved = shelves.reduce((a, s) => a + s.reserved, 0);
     const total = costOf(p, c).total;
     const isOriginal = rootOf(p) === p.id;
+    const many = shelves.length > 1;
+    if (many) labels ??= await filamentLabels(ex, ctx);
     return {
       productId: p.id, name: p.name, displayName: names.get(p.id) ?? p.name, label: isOriginal ? null : p.variantLabel, isOriginal,
       photoUrl: await photoUrl(deps, ctx, p.photoFileId), hexes: p.filaments.map((f) => c.filaments.get(f.filamentId)?.hex ?? '#c9c9d1'),
       listCents: Math.round(priceOf(p, c, total) * 100), costCents: Math.round(total * 100), printerName: p.printerId ? printers.get(p.printerId) ?? null : null,
-      physical, reserved, free: Math.max(0, physical - reserved), status: stockStatus(physical, reserved),
+      physical, reserved, free: shelves.reduce((a, s) => a + s.free, 0), status: many ? familyStockStatus(shelves) : stockStatus(physical, reserved),
+      ...(many ? { shelves: shelves.map((s) => ({ filKey: s.filKey, filaments: shelfView(s.filKey, labels!), physical: s.physical, reserved: s.reserved, free: s.free, status: s.status })) } : {}),
     };
   };
 
@@ -42,6 +51,7 @@ export async function stockList(deps: Deps, ex: Executor, ctx: Ctx, q: StockQuer
     if (needle && !ms.some(hit)) continue;
     const list = await Promise.all([...ms].sort((a, b) => Number(rootOf(a) !== a.id) - Number(rootOf(b) !== b.id)).map(member));
     if (list.length === 1) { const { label: _l, isOriginal: _o, ...one } = list[0]!; rows.push({ ...one, name: one.displayName, members: [] }); continue; }
+    // A family of variants: each member with its own shelves; the family status follows its members (case 5.3).
     const root = alive.get(rootId)!;
     const head = list.find((m) => m.isOriginal) ?? await member(root);
     const sum = (k: 'physical' | 'reserved' | 'free') => list.reduce((a, m) => a + m[k], 0);

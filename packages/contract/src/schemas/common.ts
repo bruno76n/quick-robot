@@ -42,7 +42,24 @@ export const cents = (max: number = LIMITS.amountCents) => z.number().int().min(
 /** Grams with at most one decimal. */
 export const grams = (max: number = LIMITS.spoolGrams) => z.number().min(0).max(max).refine((g) => Math.abs(g * 10 - Math.round(g * 10)) < 1e-6, { message: 'one decimal' });
 export const pct = z.number().min(0).max(LIMITS.pctMax);
+
+/**
+ * A slot of the piece (its position in the piece's filament list) printed in another filament (ronda 10 §2.2). `grams` per piece is
+ * optional: without it the server turns the piece's grams into the new material by density (docs/04 §2). Rules (a slot the piece does not
+ * have, one twice) answer VALIDATION_ERROR with their path.
+ */
+export const filamentOverride = z.object({
+  slot: z.number().int().min(0).max(LIMITS.filamentsPerProduct - 1), filamentId: id,
+  grams: grams(LIMITS.movementGrams).refine((g) => g > 0, { message: 'too_small' }).optional(),
+}).strict();
+export const filamentOverrides = z.array(filamentOverride).max(LIMITS.filamentsPerProduct);
+/** The combination of filaments of a shelf of Existencias: '' = the piece's own; otherwise «slot:filamentId» of each changed slot, by slot. */
+export const filKey = z.string().max(LIMITS.filamentsPerProduct * 40)
+  .regex(/^$|^\d{1,2}:[0-9a-f-]{36}(,\d{1,2}:[0-9a-f-]{36})*$/i);
+/** Density of a material, g/cm³ (ronda 10 §2.3). */
+export const density = z.number().min(0.5).max(3).refine((d) => Math.abs(d * 100 - Math.round(d * 100)) < 1e-6, { message: 'two decimals' });
 export const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+export type FilamentOverrideInput = z.infer<typeof filamentOverride>;
 
 export const pageQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),

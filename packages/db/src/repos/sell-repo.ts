@@ -31,16 +31,27 @@ async function insertMany<T extends PgTable & { workspaceId: PgColumn }>(ex: Exe
 // ---------- Stock ----------
 export const insertStockMovements = (ex: Executor, ctx: Ctx, rows: readonly Omit<typeof stockMovement.$inferInsert, 'workspaceId' | 'createdAt'>[]) => insertMany(ex, ctx, stockMovement, rows);
 
-export async function listStockMovements(ex: Executor, ctx: Ctx, productId: string, limit = 200): Promise<StockMovementRow[]> {
-  return ex.select().from(stockMovement).where(and(inWorkspace(stockMovement.workspaceId, ctx), eq(stockMovement.productId, productId)))
-    .orderBy(desc(stockMovement.on), desc(stockMovement.createdAt), desc(stockMovement.id)).limit(limit);
+/** Movements of a piece, newest first; with `filKey`, only those of that combination of filaments ('' = the piece's own). */
+export async function listStockMovements(ex: Executor, ctx: Ctx, productId: string, opts: { filKey?: string | undefined; limit?: number } = {}): Promise<StockMovementRow[]> {
+  return ex.select().from(stockMovement)
+    .where(and(inWorkspace(stockMovement.workspaceId, ctx), eq(stockMovement.productId, productId), opts.filKey !== undefined ? eq(stockMovement.filKey, opts.filKey) : undefined))
+    .orderBy(desc(stockMovement.on), desc(stockMovement.createdAt), desc(stockMovement.id)).limit(opts.limit ?? 200);
 }
 
-/** Physical pieces per live product (stock_levels view). */
-export async function physicalStock(ex: Executor, ctx: Ctx, productIds?: readonly string[]): Promise<Map<string, number>> {
-  if (productIds && !productIds.length) return new Map();
+export interface StockShelfRow { productId: string; filKey: string; physical: number; lastOn: string | null }
+
+/** Physical pieces per live product and combination of filaments, and the date of its last movement (stock_levels view, ronda 10 §2.5). */
+export async function stockShelves(ex: Executor, ctx: Ctx, productIds?: readonly string[]): Promise<StockShelfRow[]> {
+  if (productIds && !productIds.length) return [];
   const rows = await ex.select().from(stockLevels).where(and(inWorkspace(stockLevels.workspaceId, ctx), productIds ? inArray(stockLevels.productId, [...productIds]) : undefined));
-  return new Map(rows.map((r) => [r.productId, Number(r.physical)]));
+  return rows.map((r) => ({ productId: r.productId, filKey: r.filKey, physical: Number(r.physical), lastOn: r.lastOn }));
+}
+
+/** Physical pieces per live product, every combination of filaments together (stock_levels view). */
+export async function physicalStock(ex: Executor, ctx: Ctx, productIds?: readonly string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  for (const r of await stockShelves(ex, ctx, productIds)) out.set(r.productId, (out.get(r.productId) ?? 0) + r.physical);
+  return out;
 }
 
 export async function stockMovementsByRef(ex: Executor, ctx: Ctx, refId: string) {
@@ -215,7 +226,7 @@ export async function deleteLineItems(ex: Executor, ctx: Ctx, parentKind: Parent
   return ex.delete(lineItem).where(and(inWorkspace(lineItem.workspaceId, ctx), eq(lineItem.parentKind, parentKind), eq(lineItem.parentId, parentId)));
 }
 
-export async function updateLineItem(ex: Executor, ctx: Ctx, id: string, patch: Partial<Pick<LineItemRow, 'printerId' | 'fromStock' | 'printBatches' | 'costCents' | 'parts'>>) {
+export async function updateLineItem(ex: Executor, ctx: Ctx, id: string, patch: Partial<Pick<LineItemRow, 'printerId' | 'fromStock' | 'printBatches' | 'costCents' | 'parts' | 'filamentOverrides'>>) {
   const [r] = await ex.update(lineItem).set({ ...patch, updatedAt: new Date() }).where(and(inWorkspace(lineItem.workspaceId, ctx), eq(lineItem.id, id))).returning();
   return r;
 }

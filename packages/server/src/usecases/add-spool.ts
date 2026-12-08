@@ -2,7 +2,7 @@
 // not exist (docs/04 §1, docs/06 §6, docs/12 §8, ronda-4 §4).
 // Material, color and brand join the workspace pick lists when they are new (docs/06 §15).
 import { BusinessError, type AddSpoolInput, type AddSpoolOutput } from '@app/contract';
-import { canonicalEntry, filamentKey, nextSpoolNumbers, normalizeName, splitCents, tidyName } from '@app/core';
+import { canonicalEntry, defaultDensity, filamentKey, nextSpoolNumbers, normalizeName, splitCents, tidyName } from '@app/core';
 import {
   addCatalogItems, findFilamentByKey, getFilament, getSupplier, insertFilament, insertSpool, insertSpoolMovements, maxSpoolNumber, transaction, updateFilament,
   type Ctx, type Executor, type FilamentRow,
@@ -30,7 +30,7 @@ export async function resolveFilament(deps: Deps, tx: Executor, ctx: Ctx, input:
   const m = canonicalEntry('material', catalogs.materials, input.filament!.material);
   const c = canonicalEntry('color', catalogs.colors, input.filament!.color, input.filament!.hex);
   const fresh = [
-    ...(m.isNew ? [{ id: deps.ids.next(), kind: 'material', name: m.name, nameKey: normalizeName(m.name) }] : []),
+    ...(m.isNew ? [{ id: deps.ids.next(), kind: 'material', name: m.name, nameKey: normalizeName(m.name), density: defaultDensity(m.name) }] : []),
     ...(c.isNew ? [{ id: deps.ids.next(), kind: 'color', name: c.name, nameKey: normalizeName(c.name), hex: c.hex }] : []),
   ];
   await addCatalogItems(tx, ctx, fresh);

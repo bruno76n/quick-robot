@@ -8,9 +8,15 @@ export const stockQuery = pageQuery.extend({
   sort: z.enum(['free_asc', 'free_desc']).default('free_asc'),
 });
 const level = { physical: z.number(), reserved: z.number(), free: z.number(), status: stockStatus };
+/** A changed slot of a shelf, to name it and show its swatch. */
+export const shelfFilament = z.object({ slot: z.number().int(), filamentId: id, name: z.string(), hex: z.string() });
+/** A piece in one combination of filaments (ronda 10 §2.5); `filKey` '' and no filaments = the piece's own. */
+export const stockShelf = z.object({ filKey: z.string(), filaments: z.array(shelfFilament), ...level });
 const pieceFields = {
   productId: id, name: z.string(), displayName: z.string(), photoUrl: z.string().nullable(), hexes: z.array(z.string()),
   listCents: z.number().int(), costCents: z.number().int(), printerName: z.string().nullable(), ...level,
+  /** Only when the piece has more than one shelf to show: one per filament, its own first. */
+  shelves: z.array(stockShelf).optional(),
 };
 /** A member of a family (original first, `label` null for it). */
 export const stockMember = z.object({ ...pieceFields, label: z.string().nullable(), isOriginal: z.boolean() });
@@ -38,6 +44,7 @@ export const homeOutput = z.object({
 export type StockQuery = z.infer<typeof stockQuery>;
 export type StockRow = z.infer<typeof stockRow>;
 export type StockMember = z.infer<typeof stockMember>;
+export type StockShelf = z.infer<typeof stockShelf>;
 export type StockPage = z.infer<typeof stockPage>;
 export type AttentionSeverity = z.infer<typeof attentionSeverity>;
 export type Attention = z.infer<typeof attention>;

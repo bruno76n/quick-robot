@@ -1,6 +1,6 @@
 // Settings, channels and pick lists (docs/12 §4).
 import { z } from 'zod';
-import { calendarDate, cents, id, LIMITS, name, note, pct, short } from './common';
+import { calendarDate, cents, density, id, LIMITS, name, note, pct, short } from './common';
 
 export const business = z.object({
   name: z.string().trim().max(LIMITS.name), trade: z.string().trim().max(LIMITS.name), phone: short, email: z.string().trim().max(LIMITS.name),
@@ -12,7 +12,13 @@ export const settingsView = z.object({
 });
 export const channelView = z.object({ id, name: z.string(), commissionPct: z.number(), position: z.number().int() });
 /** `tareGrams`: brands only, the weight of their empty spool saved by weighSpool (ronda-4 §2.7). */
-export const catalogEntry = z.object({ name: z.string(), hex: z.string().nullable().optional(), tareGrams: z.number().int().nullable().optional(), /** Expense categories (ronda 9): a purchase of material or equipment. */ isMaterialPurchase: z.boolean().optional() });
+export const catalogEntry = z.object({
+  name: z.string(), hex: z.string().nullable().optional(), tareGrams: z.number().int().nullable().optional(), /** Expense categories (ronda 9): a purchase of material or equipment. */ isMaterialPurchase: z.boolean().optional(),
+  /** Materials (ronda 10 §2.3): g/cm³; null = without density (the same grams in another material). */
+  density: z.number().nullable().optional(),
+});
+/** PUT /settings/material-density: the density of a material of the list (added to it when it is not there). */
+export const materialDensityInput = z.object({ material: short.min(1), density: density.nullable() }).strict();
 export const catalogs = z.object({
   materials: z.array(catalogEntry), colors: z.array(catalogEntry), brands: z.array(catalogEntry),
   customerTypes: z.array(catalogEntry), expenseCategories: z.array(catalogEntry),
@@ -35,3 +41,4 @@ export type SettingsOutput = z.infer<typeof settingsOutput>;
 export type UpdateSettingsInput = z.infer<typeof updateSettingsInput>;
 export type AddChannelInput = z.infer<typeof addChannelInput>;
 export type UpdateChannelInput = z.infer<typeof updateChannelInput>;
+export type MaterialDensityInput = z.infer<typeof materialDensityInput>;

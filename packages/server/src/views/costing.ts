@@ -2,11 +2,11 @@
 // The server always recalculates; it never trusts a cost sent by the client (CLAUDE.md rule 4).
 import type { Breakdown, CollectionDetail, CollectionListItem, ProductDetail, ProductListItem } from '@app/contract';
 import {
-  costProduct, costWithBatch, effectiveMargin, floorPrice, isTechnicalMaterial, listPrice, looseSum, partQty, profitAt,
-  setCost, setPrice, suggestedPrice, toCents, variantDisplayName, type CostSettings, type PrinterCost, type SetPart,
+  costProduct, costWithBatch, defaultDensity, effectiveMargin, floorPrice, gramsInMaterial, isTechnicalMaterial, listPrice, looseSum, normalizeName, partQty, profitAt,
+  setCost, setPrice, slotsOfKey, suggestedPrice, toCents, variantDisplayName, type CostSettings, type FilamentOverride, type PrinterCost, type SetPart,
 } from '@app/core';
 import {
-  getSettings, listAllFilaments, listChannels, listPrinters, listSpools, type CollectionFull, type Ctx, type Executor, type FilamentRow,
+  getSettings, listAllFilaments, listCatalog, listChannels, listPrinters, listSpools, type CollectionFull, type Ctx, type Executor, type FilamentRow,
   type ProductFull, type PrinterRow,
 } from '@app/db';
 import { getSuppliesByIds } from '@app/db';
@@ -22,6 +22,8 @@ export interface CostingContext {
   filaments: Map<string, FilamentRow>;
   supplyCost: Map<string, number>;
   channels: { id: string; name: string; commissionPct: number }[];
+  /** Density per material of the list (normalized name → g/cm³ or null = without density), ronda 10 §2.3. */
+  densities: Map<string, number | null>;
 }
 
 export const printerCost = (p: PrinterRow): PrinterCost => ({ costPesos: p.costCents / 100, lifeHours: p.lifeHours, maintenancePerHour: p.maintenanceCentsPerHour / 100, kw: p.kw });
@@ -43,7 +45,38 @@ export async function loadCostingContext(ex: Executor, ctx: Ctx, supplyIds: read
     filaments: new Map(filaments.map((f) => [f.id, f])),
     supplyCost: new Map(supplies.map((x) => [x.id, x.costCents / 100])),
     channels: (await listChannels(ex, ctx)).map((c) => ({ id: c.id, name: c.name, commissionPct: c.commissionPct })),
+    densities: new Map((await listCatalog(ex, ctx, ['material'])).map((m) => [m.nameKey, m.density === null ? null : Number(m.density)])),
   };
+}
+
+/** Density of a material: the one of the list; a material that is not in the list takes its density by default (ronda 10 §2.3). */
+export const densityOf = (c: Pick<CostingContext, 'densities'>, material: string) => {
+  const k = normalizeName(material);
+  return c.densities.has(k) ? c.densities.get(k)! : defaultDensity(material);
+};
+const materialDensity = (c: Pick<CostingContext, 'densities' | 'filaments'>, filamentId: string) => {
+  const m = c.filaments.get(filamentId)?.material ?? '';
+  return { material: m, density: densityOf(c, m) };
+};
+
+/** Grams per piece of a slot of the piece printed in another filament: the piece's grams turned into that material by density (case R10.1). */
+export function slotGrams(p: Pick<ProductFull, 'filaments'>, slot: number, filamentId: string, c: Pick<CostingContext, 'densities' | 'filaments'>): number {
+  const own = p.filaments[slot];
+  if (!own) return 0;
+  return gramsInMaterial(own.grams, materialDensity(c, own.filamentId), materialDensity(c, filamentId));
+}
+
+/** The changes as the server keeps them: grams given are kept, missing ones come from the density (ronda 10 §2.3). */
+export const withGrams = (p: Pick<ProductFull, 'filaments'>, overrides: readonly { slot: number; filamentId: string; grams?: number | undefined }[], c: Pick<CostingContext, 'densities' | 'filaments'>): FilamentOverride[] =>
+  overrides.map((o) => ({ slot: o.slot, filamentId: o.filamentId, grams: o.grams ?? slotGrams(p, o.slot, o.filamentId, c) }));
+
+/** The changes of a shelf of Existencias (its key has no grams): the grams by density (to value its pieces). */
+export const shelfOverrides = (p: Pick<ProductFull, 'filaments'>, filKey: string, c: Pick<CostingContext, 'densities' | 'filaments'>) => withGrams(p, slotsOfKey(filKey), c);
+
+/** The piece as printed in other filaments (ronda 10 §2.4): its filaments with the changed slots in their place; the rest is the piece's. */
+export function asPrinted(p: ProductFull, overrides: readonly FilamentOverride[] | null | undefined): ProductFull {
+  if (!overrides?.length) return p;
+  return { ...p, filaments: p.filaments.map((f, slot) => { const o = overrides.find((x) => x.slot === slot); return o ? { ...f, filamentId: o.filamentId, grams: o.grams } : f; }) };
 }
 
 /** Supplies used by a set of pieces (to load their costs). */

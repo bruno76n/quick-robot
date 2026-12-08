@@ -1,13 +1,16 @@
 // Stock, customers, sales, orders, production, expenses, reports and home (docs/12 §6, §7, §8 › Producción, §9).
 import { z } from 'zod';
-import { calendarDate, cents, grams, id, LIMITS, name, note, pageQuery, short } from './common';
+import { calendarDate, cents, filamentOverrides, filKey, grams, id, LIMITS, name, note, pageQuery, short } from './common';
+import { variantLabel } from './products';
 
 const qty = z.number().int().min(1).max(LIMITS.qtyPerItem);
 const fromStock = z.record(id, z.number().int().min(0).max(LIMITS.qtyPerItem));
 
 // ---------- Stock ----------
-export const enableStockInput = z.object({ initialCount: z.number().int().min(0).max(LIMITS.qtyPerItem) });
-export const adjustStockInput = z.object({ mode: z.enum(['count', 'delta']), value: z.number().int().min(-LIMITS.qtyPerItem).max(LIMITS.qtyPerItem), note: note.optional() });
+/** `filKey`: the shelf of the piece (ronda 10 §2.5); absent or '' = the piece's own filament. */
+export const enableStockInput = z.object({ initialCount: z.number().int().min(0).max(LIMITS.qtyPerItem), filKey: filKey.optional() });
+export const adjustStockInput = z.object({ mode: z.enum(['count', 'delta']), value: z.number().int().min(-LIMITS.qtyPerItem).max(LIMITS.qtyPerItem), note: note.optional(), filKey: filKey.optional() });
+export const stockDetailQuery = z.object({ filKey: filKey.optional() });
 
 // ---------- Customers ----------
 export const customerInput = z.object({ name, type: short.min(1), phone: short.optional(), note: note.optional(), logoFileId: id.nullable().optional(), hasLogo: z.boolean().optional() });
@@ -24,11 +27,15 @@ export const printBatchInput = z.object({
 }).strict();
 const printBatches = z.array(printBatchInput).max(LIMITS.itemsPerDocument);
 
-/** What the interface sends; name, list, cost and parts are the server's photo of the moment (docs/12 §3). */
+/**
+ * What the interface sends; name, list, cost and parts are the server's photo of the moment (docs/12 §3). A piece item may be in another
+ * filament (`filamentOverrides`, ronda 10 §2.2): it is costed with it and its pieces come from, or go to, that filament's shelf.
+ */
 export const lineItemInput = z.object({
   kind: z.enum(['piece', 'set']), productId: id.optional(), collectionId: id.optional(), qty,
-  priceCents: cents(LIMITS.unitPriceCents), fromStock: fromStock.optional(), printBatches: printBatches.optional(),
-}).refine((x) => (x.kind === 'piece' ? !!x.productId : !!x.collectionId), { path: ['productId'], message: 'required' });
+  priceCents: cents(LIMITS.unitPriceCents), fromStock: fromStock.optional(), printBatches: printBatches.optional(), filamentOverrides: filamentOverrides.optional(),
+}).refine((x) => (x.kind === 'piece' ? !!x.productId : !!x.collectionId), { path: ['productId'], message: 'required' })
+  .refine((x) => x.kind === 'piece' || !x.filamentOverrides?.length, { path: ['filamentOverrides'], message: 'invalid' });
 const items = z.array(lineItemInput).max(LIMITS.itemsPerDocument);
 
 // ---------- Sales ----------
@@ -58,6 +65,8 @@ export const startProductionInput = z.object({
   assignments: z.array(z.object({
     lineItemId: id, printerId: id,
     startSpools: z.array(z.object({ filamentId: id, spoolId: id })).max(LIMITS.filamentsPerProduct).optional(),
+    /** Changes the item's filament before planning (ronda 10 §2.6); `[]` = back to the piece's own. Absent = as it is. */
+    filamentOverrides: filamentOverrides.optional(),
   })).max(LIMITS.itemsPerDocument),
   deductFilament: z.boolean(),
   /** Puts, fixes or removes (`[]`) the slicer's batches of those items before planning (ronda-5 §4). */
@@ -83,9 +92,15 @@ export const printRunInput = z.object({
   orderId: id.nullable().optional(),
   /** Present = a print without a piece: `text` is its name (1–80), no `productId`, `qty`, `result` or `reason`. */
   kind: printRunKind.optional(),
+  /** The piece printed in another filament (ronda 10 §2.2): its pieces go to that filament's shelf. */
+  filamentOverrides: filamentOverrides.optional(),
+  /** «Guardar también como variante» (ronda 10 §2.7): creates the variant with those filaments and what is printed goes to it. */
+  saveAsVariant: z.object({ label: variantLabel }).strict().optional(),
 }).superRefine((x, ctx) => {
   const bad = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
   if (x.kind) {
+    if (x.filamentOverrides?.length) bad('filamentOverrides', 'invalid');
+    if (x.saveAsVariant) bad('saveAsVariant', 'invalid');
     if (x.productId) bad('productId', 'invalid');
     if (x.qty !== undefined) bad('qty', 'invalid');
     if (x.result !== undefined && x.result !== 'fail') bad('result', 'invalid');
@@ -99,6 +114,8 @@ export const printRunInput = z.object({
   if (x.reason === undefined) bad('reason', 'required');
   else if (x.reason !== 'test' && !x.productId) bad('productId', 'required');
   if (x.orderId && !(x.result === 'fail' && x.reason === 'order')) bad('orderId', 'invalid');
+  if (x.filamentOverrides?.length && !x.productId) bad('filamentOverrides', 'invalid');
+  if (x.saveAsVariant && !x.filamentOverrides?.length) bad('saveAsVariant', 'invalid');
 });
 /** Links a failed print to an order, or lets it go (`null`) (ronda-6 §4). */
 export const linkPrintRunInput = z.object({ orderId: id.nullable() }).strict();
@@ -112,6 +129,7 @@ export const searchQuery = z.object({ q: z.string().trim().min(2).max(LIMITS.nam
 
 export type EnableStockInput = z.infer<typeof enableStockInput>;
 export type AdjustStockInput = z.infer<typeof adjustStockInput>;
+export type StockDetailQuery = z.infer<typeof stockDetailQuery>;
 export type CustomerInput = z.infer<typeof customerInput>;
 export type CustomerPatch = z.infer<typeof customerPatch>;
 export type PrintBatchInput = z.infer<typeof printBatchInput>;

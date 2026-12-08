@@ -3,7 +3,7 @@ import {
   BusinessError, type CollectionDetail, type CollectionListItem, type ProductDetail, type ProductFamilyFilter, type ProductFamilyPage, type ProductListItem,
   type ProductVariantItem, type SaveCollectionInput, type SaveProductAsVariantInput, type SaveProductInput,
 } from '@app/contract';
-import { TECHNICAL_MATERIALS, tidyName } from '@app/core';
+import { effectiveFilaments, sameFilaments, slotsOfKey, TECHNICAL_MATERIALS, tidyName, variantDisplayName } from '@app/core';
 import {
   countLiveVariants, getCollection, getFile, getFilament, getPrinter, getProduct, getSupply, insertCollection, insertProduct, listCollections, listPrinters, listProductFamilies, listProducts,
   replaceCollectionParts, replaceProductParts, setCollectionDeleted, setProductDeleted, transaction, updateCollection, updateProduct,
@@ -177,6 +177,31 @@ export async function saveVariantIn(deps: Deps, tx: Executor, ctx: Ctx, sourceId
   const p = await insertProduct(tx, ctx, { id: deps.ids.next(), parentId: rootId, ...productRow(input), variantLabel: tidyName(input.variantLabel) });
   await writeParts(deps, tx, ctx, p.id, input);
   return { id: p.id };
+}
+
+/** Everything of a piece as the input to save a copy of it (a variant with other filaments, ronda 10 §2.7): only the filaments change. */
+export function variantInputOf(p: ProductFull, filaments: readonly { filamentId: string; grams: number }[], label: string): SaveProductAsVariantInput {
+  return {
+    name: p.name, tags: [...p.tags], mode: p.mode as 'value' | 'formula', priceCents: p.priceCents, marginPct: p.marginPct, printerId: p.printerId, hours: p.hours,
+    batchSize: p.batchSize, extrasCents: p.extrasCents, tracksStock: p.tracksStock, filaments: filaments.map((f) => ({ filamentId: f.filamentId, grams: f.grams })),
+    supplies: p.supplies.map((x) => ({ supplyId: x.supplyId, qty: x.qty })), spec: p.spec ?? null, note: p.note, photoFileId: p.photoFileId, variantLabel: label,
+  };
+}
+
+/**
+ * The piece of the family (the original or a variant, not `productId` itself) whose filaments are, slot by slot, the ones of `productId`
+ * with the changes of `filKey` (ronda 10 §2.7, «Ya tienes la variante»). Null when there is none.
+ */
+export async function variantByFilaments(_deps: Deps, ex: Executor, ctx: Ctx, productId: string, filKey: string) {
+  const p = await getProduct(ex, ctx, productId);
+  if (!p) throw notFound('product');
+  const want = effectiveFilaments(p.filaments, slotsOfKey(filKey).map((x) => ({ ...x, grams: 0 })));
+  const rootId = p.parentId ?? p.id;
+  const family = (await listProducts(ex, ctx)).filter((x) => x.id !== p.id && (x.id === rootId || x.parentId === rootId));
+  const found = family.find((x) => sameFilaments(x.filaments, want));
+  if (!found) return { variant: null };
+  const root = family.find((x) => x.id === rootId) ?? p;
+  return { variant: { id: found.id, label: found.parentId ? found.variantLabel : null, displayName: variantDisplayName(found.name, found.parentId ? root.name : null, found.variantLabel) } };
 }
 
 export async function saveProductAsVariant(deps: Deps, ctx: Ctx, sourceId: string, input: SaveProductAsVariantInput): Promise<ProductDetail> {

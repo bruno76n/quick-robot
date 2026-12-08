@@ -4,8 +4,8 @@ import {
   type StartProductionInput, type Warning,
 } from '@app/contract';
 import {
-  activeBatch, allowedFrom, isActive, itemMaterial, itemToPrint, itemToPrintCount, nextStep, orderCommission, orderCost, orderFailureExcess, orderFailureReserve, orderOwed, orderPaid, orderProfit, orderTotal,
-  planDelivery, planReady, printRunEffects, reserveForOrder, type OrderStatus, type OrderStep,
+  activeBatch, allowedFrom, isActive, itemFilKey, itemMaterial, itemToPrint, itemToPrintCount, nextStep, orderCommission, orderCost, orderFailureExcess, orderFailureReserve, orderOwed, orderPaid, orderProfit, orderTotal,
+  planDelivery, planReady, printRunEffects, reserveForOrder, stockKey, type OrderStatus, type OrderStep,
 } from '@app/core';
 import {
   addPrinterHours, deleteLineItems, deletePayment, getChannel, getCustomer, getOrder, getPrinter, getSuppliesByIds, insertLineItems, insertOrder, insertPayments,
@@ -13,11 +13,12 @@ import {
   listQueue, nextOrderNumber, setOrderDeleted, transaction, updateLineItem, updateOrder, type Ctx, type Executor, type LineItemRow, type OrderRow, type OrderSupplyRow,
 } from '@app/db';
 import type { Deps } from '../../deps';
-import { displayNames, loadCostingContext, supplyIdsOf } from '../../views/costing';
+import { asPrinted, displayNames, loadCostingContext, supplyIdsOf } from '../../views/costing';
 import { notFound } from '../../http';
 import { originalCosts, spentByItem } from '../corrections/views';
 import { spentWithoutRuns, suggestedCancelLoss } from './cancellation';
-import { buildItems, cents, childrenOf, commissionOf, itemsText, lineItemData, loadStock, orderData, partsOfRow, pruneRow } from './common';
+import { buildItems, cents, childrenOf, commissionOf, costItem, itemsText, lineItemData, loadStock, orderData, overridesOf, partsOfRow, pruneRow } from './common';
+import { filamentLabels, slotsView } from './fil-view';
 import { applyOrderSupplies, applyStartBatches, useOrderSupplies } from './order-extras';
 import { assertSpoolPicks, deductFilament, shortfall, useSupplies } from './material';
 import { dequeue, enqueue, queueViews } from './queue';
@@ -112,6 +113,10 @@ export async function orderDetail(deps: Deps, ex: Executor, ctx: Ctx, id: string
   const queues = await queueViews(ex, ctx, { orderId: id }, deps.clock.now());
   const st = await loadStock(ex, ctx, products);
   const mat = materialOf(ch.items(id), products);
+  // Items in another filament show it (ronda 10); without one, nothing is added.
+  const changed = ch.items(id).some((r) => r.filamentOverrides?.length);
+  const labels = changed ? await filamentLabels(ex, ctx) : new Map();
+  const pieceById = new Map(products.map((p) => [p.id, p]));
   const original = await originalCosts(ex, ctx, ch.items(id).map((r) => r.id));
   const spent = await spentByItem(ex, ctx, o, ch.items(id));
   const warn = o.status === 'accepted' || o.status === 'quoted' ? await shortfall(ex, ctx, mat) : null;
@@ -129,7 +134,9 @@ export async function orderDetail(deps: Deps, ex: Executor, ctx: Ctx, id: string
         extrasCents: r.extrasCents, totalCents: r.qty * r.priceCents, parts: (r.parts ?? []).map((p) => ({ ...p, costCents: Math.round(p.costCents) })),
         fromStock: r.fromStock ?? {}, toPrint, printBatches: (r.printBatches ?? []).map((b) => ({ productId: b.productId, n: b.n, minutes: b.minutes, grams: Object.entries(b.grams).map(([filamentId, grams]) => ({ filamentId, grams })) })),
         printerId: r.printerId, printerName: r.printerId ? printers.get(r.printerId) ?? null : null,
-        freeNow: Object.fromEntries(Object.keys({ ...(r.productId ? { [r.productId]: 1 } : {}), ...Object.fromEntries((r.parts ?? []).map((p) => [p.productId, 1])) }).map((pid) => [pid, st.free(pid, id)])),
+        // Free pieces of the shelf the item takes from: its own filament's (case R10.5).
+        freeNow: Object.fromEntries(Object.keys({ ...(r.productId ? { [r.productId]: 1 } : {}), ...Object.fromEntries((r.parts ?? []).map((p) => [p.productId, 1])) }).map((pid) => [pid, st.free(stockKey(pid, itemFilKey(it)), id)])),
+        ...(r.filamentOverrides?.length ? { filamentOverrides: r.filamentOverrides, filaments: slotsView(pieceById.get(r.productId ?? '')?.filaments ?? [], r.filamentOverrides, labels) } : {}),
       };
     }),
     payments: ch.payments(id).map((p) => ({ id: p.id, on: p.on, amountCents: p.amountCents, note: p.note })),
@@ -279,8 +286,10 @@ async function startSpoolsOf(tx: Executor, ctx: Ctx, items: readonly LineItemRow
 
 export async function startProduction(deps: Deps, ctx: Ctx, id: string, input: StartProductionInput): Promise<Result<Awaited<ReturnType<typeof orderDetail>>>> {
   const warnings = await transaction(deps.db, async (tx) => {
-    const { o, items: loaded } = await load(tx, ctx, id);
-    assertState(o, 'start_production', loaded);
+    const { o, items: first } = await load(tx, ctx, id);
+    assertState(o, 'start_production', first);
+    const swapped = await applyStartFilaments(tx, ctx, id, first, input.assignments);
+    const loaded = swapped.items;
     const batched = await applyStartBatches(tx, ctx, loaded, input.batches);
     const assigned = await assign(tx, ctx, batched.items, input);
     const products = await listProducts(tx, ctx);
@@ -290,9 +299,41 @@ export async function startProduction(deps: Deps, ctx: Ctx, id: string, input: S
     const warn = await shortfall(tx, ctx, mat);
     if (input.deductFilament) await deductFilament(tx, ctx, mat, { on: deps.clock.today(), note: `Pedido #${o.number}`, refId: o.id, nextId: () => deps.ids.next(), starts });
     await updateOrder(tx, ctx, id, { status: 'in_production', productionOn: deps.clock.today(), filamentDeducted: input.deductFilament });
-    return warn ? [...batched.warnings, warn] : batched.warnings;
+    return [...swapped.warnings, ...batched.warnings, ...(warn ? [warn] : [])];
   });
   return { data: await orderDetail(deps, deps.db, ctx, id), warnings };
+}
+
+/**
+ * «Poner en producción» can change the filament of a piece item (ronda 10 §2.6): the item is recosted in it, its batches (made for the
+ * other filament) are dropped, and it reserves again from the shelf of its new filament, up to what it took before (the rest is printed).
+ */
+async function applyStartFilaments(tx: Executor, ctx: Ctx, orderId: string, items: readonly LineItemRow[], assignments: StartProductionInput['assignments']) {
+  const asked = assignments.filter((a) => a.filamentOverrides !== undefined);
+  if (!asked.length) return { items: [...items], warnings: [] as Warning[] };
+  const products = await listProducts(tx, ctx);
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const c = await loadCostingContext(tx, ctx, supplyIdsOf(products));
+  const out = [...items];
+  let moved = false;
+  for (const a of asked) {
+    const k = out.findIndex((it) => it.id === a.lineItemId);
+    if (k < 0) throw notFound('lineItem');
+    const row = out[k]!;
+    const p = row.kind === 'piece' && row.productId ? byId.get(row.productId) : undefined;
+    if (!p) {
+      if (a.filamentOverrides!.length) throw new BusinessError('VALIDATION_ERROR', { fields: [{ path: `assignments[${assignments.indexOf(a)}].filamentOverrides`, rule: 'invalid' }] });
+      continue;
+    }
+    const next = overridesOf(p, a.filamentOverrides, c, `assignments[${assignments.indexOf(a)}].filamentOverrides`);
+    if (JSON.stringify(next) === JSON.stringify(row.filamentOverrides ?? null)) continue;
+    const { cost } = costItem(byId, c, { kind: 'piece', productId: p.id, qty: row.qty, extrasCents: row.extrasCents, fromStock: row.fromStock, printBatches: null, filamentOverrides: next }, []);
+    out[k] = (await updateLineItem(tx, ctx, row.id, { filamentOverrides: next, printBatches: null, costCents: cost * 100 }))!;
+    moved = true;
+  }
+  if (!moved) return { items: out, warnings: [] as Warning[] };
+  const warnings = await reserve(tx, ctx, orderId, out);
+  return { items: (await load(tx, ctx, orderId)).items, warnings };
 }
 
 export async function reassignPrinters(deps: Deps, ctx: Ctx, id: string, input: AssignmentsInput) {
@@ -317,8 +358,10 @@ async function logOrderRuns(deps: Deps, tx: Executor, ctx: Ctx, o: OrderRow, ite
       const batch = activeBatch(data, pid);
       // With the slicer's batch the plate counts as given; without it, the piece's time and grams times the pieces (ronda-5 §2.4).
       const hours = Math.round((batch ? batch.minutes / 60 : p.hours * n) * 100) / 100;
-      const run = await insertPrintRun(tx, ctx, { id: deps.ids.next(), on: deps.clock.today(), productId: pid, qty: n, printerId: it.printerId, result: 'ok', hours, reason: 'order', orderId: o.id, text: '' });
-      const grams = p.filaments.map((f) => ({ filamentId: f.filamentId, grams: Math.round((batch ? batch.grams[f.filamentId] ?? 0 : f.grams * n) * 10) / 10 })).filter((f) => f.grams > 0);
+      // A piece item in another filament is printed in it (ronda 10 §2.6); a set's pieces in their own.
+      const overrides = it.kind === 'piece' && it.productId === pid && it.filamentOverrides?.length ? it.filamentOverrides : null;
+      const run = await insertPrintRun(tx, ctx, { id: deps.ids.next(), on: deps.clock.today(), productId: pid, qty: n, printerId: it.printerId, result: 'ok', hours, reason: 'order', orderId: o.id, text: '', ...(overrides ? { filamentOverrides: overrides } : {}) });
+      const grams = asPrinted(p, overrides).filaments.map((f) => ({ filamentId: f.filamentId, grams: Math.round((batch ? batch.grams[f.filamentId] ?? 0 : f.grams * n) * 10) / 10 })).filter((f) => f.grams > 0);
       await insertPrintRunFilaments(tx, ctx, grams.map((f) => ({ id: deps.ids.next(), printRunId: run.id, ...f })));
       const fx = printRunEffects({ result: 'ok', reason: 'order', qty: n, tracksStock: p.tracksStock }, p.supplies.map((s) => ({ supplyId: s.supplyId, qty: s.qty })));
       await useSupplies(tx, ctx, fx.supplyUse, { on: deps.clock.today(), note: `Pedido #${o.number}`, refId: run.id, nextId: () => deps.ids.next() });
@@ -335,7 +378,7 @@ export async function markReadyIn(deps: Deps, tx: Executor, ctx: Ctx, id: string
   if (o.filamentDeducted && !o.runsLogged) await logOrderRuns(deps, tx, ctx, o, items);
   const tracks = new Map((await listProducts(tx, ctx)).map((p) => [p.id, p.tracksStock]));
   const plan = planReady(items.map(lineItemData), (pid) => tracks.get(pid) ?? false);
-  await insertStockMovements(tx, ctx, plan.movements.map((m) => ({ id: deps.ids.next(), productId: m.productId, on: deps.clock.today(), kind: 'order_print', qty: m.qty, note: `Pedido #${o.number}`, refId: o.id })));
+  await insertStockMovements(tx, ctx, plan.movements.map((m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey ?? '', on: deps.clock.today(), kind: 'order_print', qty: m.qty, note: `Pedido #${o.number}`, refId: o.id })));
   await useOrderSupplies(tx, ctx, o, () => deps.ids.next(), deps.clock.today());
   await updateOrder(tx, ctx, id, { status: 'ready', readyOn: deps.clock.today(), stockReserved: plan.reserved, runsLogged: o.runsLogged || o.filamentDeducted });
 }
@@ -362,8 +405,9 @@ export async function deliverOrder(deps: Deps, ctx: Ctx, id: string, input: Deli
     await insertLineItems(tx, ctx, items.map((it) => ({
       id: deps.ids.next(), parentKind: 'sale', parentId: saleId, position: it.position, kind: it.kind, productId: it.productId, collectionId: it.collectionId, name: it.name,
       qty: it.qty, priceCents: it.priceCents, listCents: it.listCents, costCents: it.costCents, extrasCents: it.extrasCents, parts: it.parts, printerId: null, fromStock: null, printBatches: null,
+      filamentOverrides: it.filamentOverrides ?? null,
     })));
-    await insertStockMovements(tx, ctx, planDelivery(o.stockReserved ?? {}).map((m) => ({ id: deps.ids.next(), productId: m.productId, on: input.on, kind: 'delivery', qty: m.qty, note: `Pedido #${o.number}`, refId: o.id })));
+    await insertStockMovements(tx, ctx, planDelivery(o.stockReserved ?? {}).map((m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey ?? '', on: input.on, kind: 'delivery', qty: m.qty, note: `Pedido #${o.number}`, refId: o.id })));
     return saleId;
   });
   return { order: await orderDetail(deps, deps.db, ctx, id), saleId };

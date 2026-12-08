@@ -1,7 +1,7 @@
 // Export, import (own format or the mockup's v7 backup), automatic backups, restore and "Vaciar negocio" (docs/12 §10,
 // docs/05 › Importar el mockup). An import always saves a backup first and is applied in one transaction.
-import { BusinessError } from '@app/contract';
-import { COST_AVG_PURCHASES, MATERIAL_EXPENSE_CATEGORIES, normalizeName, numberSpools } from '@app/core';
+import { BusinessError, filKey as filKeySchema, LIMITS } from '@app/contract';
+import { COST_AVG_PURCHASES, defaultDensity, MATERIAL_EXPENSE_CATEGORIES, normalizeName, numberSpools } from '@app/core';
 import {
   columnsOf, dumpWorkspace, getFile, getSettings, loadWorkspace, schemaVersion, tableByName, transaction, updateSettings, wipeWorkspace,
   type Ctx, type Db,
@@ -228,6 +228,36 @@ function normalizeRonda9(tables: Record<string, Record<string, unknown>[]>, next
   }
 }
 
+const overridesRows = z.array(z.object({
+  slot: z.number().int().min(0).max(LIMITS.filamentsPerProduct - 1), filamentId: z.uuid(), grams: z.number().finite().positive().max(LIMITS.movementGrams),
+}).strict()).max(LIMITS.filamentsPerProduct).nullable();
+
+/**
+ * Ronda 10 columns (docs/05, migration 0014). Backups made before them have every print, item and movement in the piece's own filament,
+ * and their materials get the density by default, like the migration; values that are there must be valid or the file is refused.
+ */
+function normalizeRonda10(tables: Record<string, Record<string, unknown>[]>) {
+  for (const [i, r] of (tables.catalog_item ?? []).entries()) {
+    if (r.kind !== 'material') { if (r.density !== undefined && r.density !== null) throw invalid(`value:catalog_item.density#${i}`); continue; }
+    if (r.density === undefined) r.density = defaultDensity(String(r.name ?? ''));
+    else if (r.density !== null && !(typeof r.density === 'number' && r.density >= 0.5 && r.density <= 3)) throw invalid(`value:catalog_item.density#${i}`);
+  }
+  for (const table of ['print_run', 'line_item']) {
+    for (const [i, r] of (tables[table] ?? []).entries()) {
+      if (r.filamentOverrides === undefined) continue;
+      if (!overridesRows.safeParse(r.filamentOverrides).success) throw invalid(`value:${table}.filamentOverrides#${i}`);
+    }
+  }
+  for (const [i, r] of (tables.stock_movement ?? []).entries()) {
+    if (r.filKey === undefined) r.filKey = '';
+    else if (!filKeySchema.safeParse(r.filKey).success) throw invalid(`value:stock_movement.filKey#${i}`);
+  }
+}
+
+/** A shelf key («piece/slot:filament,…») or a combination of filaments («slot:filament,…»): its ids are remapped like any other. */
+const COMPOUND = /^(?:[0-9a-f-]{36}\/)?\d{1,2}:[0-9a-f-]{36}(?:,\d{1,2}:[0-9a-f-]{36})*$/i;
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+
 export interface ImportResult { format: 'workspace' | 'mockup-v7'; counts: Record<string, number>; differences: string[]; notes: string[]; backupId: string | null }
 
 function parse(bytes: Uint8Array): unknown {
@@ -249,12 +279,15 @@ export async function importWorkspace(deps: Deps, ctx: Ctx, bytes: Uint8Array, o
     normalizeRonda6(valid);
     normalizeRonda7(valid);
     normalizeRonda9(valid, () => deps.ids.next(), deps.clock.now());
-    // New ids for every row, with every reference remapped (columns and ids inside JSON: parts, fromStock, stockReserved):
-    // the file can be restored in place or loaded into another business of the same database.
+    normalizeRonda10(valid);
+    // New ids for every row, with every reference remapped (columns and ids inside JSON: parts, fromStock, stockReserved, filament
+    // overrides, and inside the keys of shelves: fil_key and the keys of stockReserved): the file can be restored in place or loaded into
+    // another business of the same database.
     const ids = new Map<string, string>();
     for (const rows of Object.values(valid)) for (const row of rows) if (typeof row.id === 'string') ids.set(row.id, deps.ids.next());
-    const remap = (v: unknown): unknown => (typeof v === 'string' ? ids.get(v) ?? v : Array.isArray(v) ? v.map(remap)
-      : v && typeof v === 'object' && !(v instanceof Date) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [ids.get(k) ?? k, remap(x)])) : v);
+    const swap = (t: string) => ids.get(t) ?? (COMPOUND.test(t) ? t.replace(UUID, (m) => ids.get(m) ?? m) : t);
+    const remap = (v: unknown): unknown => (typeof v === 'string' ? swap(v) : Array.isArray(v) ? v.map(remap)
+      : v && typeof v === 'object' && !(v instanceof Date) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [swap(k), remap(x)])) : v);
     const tables = remap(valid) as typeof valid;
     const files = Object.fromEntries(Object.entries(r.data.files ?? {}).map(([k, v]) => [ids.get(k) ?? k, v]));
     const backup = opts.backupFirst === false ? null : await createBackup(deps, ctx);

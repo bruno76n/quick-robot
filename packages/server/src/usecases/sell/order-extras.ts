@@ -80,9 +80,9 @@ export async function applyStartBatches(tx: Executor, ctx: Ctx, items: readonly 
     if (pruned) { current = (await updateLineItem(tx, ctx, row.id, pruned.patch))!; warnings.push(...pruned.warnings); }
     const sent = asked.get(row.id);
     if (sent) {
-      const batches = batchRows(sent, itemToPrint(lineItemData(current)), byId);
+      const batches = batchRows(sent, itemToPrint(lineItemData(current)), byId, current.filamentOverrides);
       const parts = current.kind === 'set' ? partsOfRow(current, byId, c) : [];
-      const { cost, partCosts } = costItem(byId, c, { kind: current.kind as 'piece' | 'set', productId: current.productId, qty: current.qty, extrasCents: current.extrasCents, fromStock: current.fromStock, printBatches: batches }, current.kind === 'piece' ? [] : parts);
+      const { cost, partCosts } = costItem(byId, c, { kind: current.kind as 'piece' | 'set', productId: current.productId, qty: current.qty, extrasCents: current.extrasCents, fromStock: current.fromStock, printBatches: batches, filamentOverrides: current.filamentOverrides }, current.kind === 'piece' ? [] : parts);
       current = (await updateLineItem(tx, ctx, row.id, {
         printBatches: batches.length ? batches : null, costCents: cost * 100,
         ...(current.parts ? { parts: current.parts.map((p, i) => ({ ...p, costCents: partCosts[i]! * 100 })) } : {}),

@@ -19,6 +19,8 @@ export const stockMovement = pgTable('stock_movement', {
   qty: integer('qty').notNull(),
   note: text('note').notNull().default(''),
   refId: uuid('ref_id'),
+  /** The combination of filaments of these pieces (ronda 10 §2.5): '' = the piece's own; otherwise «slot:filamentId» of each changed slot, by slot. */
+  filKey: text('fil_key').notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   foreignKey({ name: 'stock_movement_product_fk', columns: [t.workspaceId, t.productId], foreignColumns: [product.workspaceId, product.id] }),
@@ -110,6 +112,9 @@ export interface PrintBatchRow { productId: string; n: number; minutes: number; 
 
 export interface FrozenPart { productId: string; name: string; qty: number; listCents: number; costCents: number }
 
+/** A slot of the piece printed in another filament, with its grams per piece (ronda 10 §2.2). */
+export interface FilamentOverrideRow { slot: number; filamentId: string; grams: number }
+
 export const lineItem = pgTable('line_item', {
   id: idCol(),
   workspaceId: uuid('workspace_id').notNull().references(() => workspace.id),
@@ -131,6 +136,8 @@ export const lineItem = pgTable('line_item', {
   fromStock: jsonb('from_stock').$type<Record<string, number> | null>(),
   /** Orders only: batches of the printed pieces (null = none). */
   printBatches: jsonb('print_batches').$type<PrintBatchRow[] | null>(),
+  /** A piece item in another filament (ronda 10 §2.2); null = the piece's own. */
+  filamentOverrides: jsonb('filament_overrides').$type<FilamentOverrideRow[] | null>(),
   ...timestamps,
 }, (t) => [
   unique('line_item_ws_id').on(t.workspaceId, t.id),
@@ -174,6 +181,8 @@ export const printRun = pgTable('print_run', {
   lossCents: integer('loss_cents'),
   /** Only on a print without a piece (its name is `text`): test, waste or fail (ronda 7 §2.8). */
   kind: text('kind'),
+  /** The piece printed in another filament (ronda 10 §2.2); null = the piece's own. */
+  filamentOverrides: jsonb('filament_overrides').$type<FilamentOverrideRow[] | null>(),
   ...timestamps,
 }, (t) => [
   unique('print_run_ws_id').on(t.workspaceId, t.id),
