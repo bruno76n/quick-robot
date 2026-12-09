@@ -21,6 +21,9 @@ const PETG_BLANCO = filament('f2', 'PETG', 'Blanco', '#f4f4f4', [spool('s2', 'f2
 const PLA_BLANCO = filament('f3', 'PLA', 'Blanco', '#ffffff', [spool('s3', 'f3', 3, 500)]);
 const PRINTER = { id: 'pr1', name: 'P1S', costCents: 380000, lifeHours: 4000, maintenanceCentsPerHour: 40, kw: 0.12, hours: 10, purchasedOn: null, status: 'idle', queue: [], maintenance: [], roi: { recoveredCents: 0, pct: 0 } };
 
+let sameVariant: { id: string; label: string; displayName: string } | null = null;
+afterEach(() => { sameVariant = null; });
+
 function mount() {
   const posts: Record<string, unknown>[] = [];
   vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => {
@@ -28,12 +31,14 @@ function mount() {
     if (init?.method === 'POST' && path === '/print-runs') posts.push(JSON.parse(String(init.body)));
     const answers: Record<string, unknown> = {
       '/filaments': { items: [PETG_BLANCO, PLA_BLANCO, PLA_VERDE], page: 1, pageSize: 200, total: 3, nextSpoolNumber: 4 },
-      '/products/options': { items: [{ id: 'p1', displayName: 'Cocodrilo articulado' }] },
+      '/products/options': { items: [{ id: 'p1', displayName: 'Cocodrilo articulado' }, { id: 'p9', displayName: 'Cocodrilo articulado · PETG Blanco' }] },
       '/products/p1': { id: 'p1', name: 'Cocodrilo articulado', filaments: [{ filamentId: 'f1', grams: 50 }], hours: 2, printerId: 'pr1', tracksStock: true },
       '/printers': { items: [PRINTER] },
       '/settings': { settings: { purgePct: 0, kwhPriceCents: 300, failurePct: 5 }, catalogs: { materials: [{ name: 'PLA', density: 1.24 }, { name: 'PETG', density: 1.27 }] } },
       '/orders': { items: [], page: 1, pageSize: 200, total: 0 },
       '/print-runs': { id: 'r1', returnGrams: 51.2 },
+      '/products/p1/variant-by-filaments': { variant: sameVariant },
+      '/products/p9': { id: 'p9', name: 'Cocodrilo articulado', variantLabel: 'PETG Blanco', filaments: [{ filamentId: 'f2', grams: 51 }], hours: 2, printerId: 'pr1', tracksStock: true },
     };
     return Promise.resolve(path in answers
       ? new Response(JSON.stringify({ data: answers[path], warnings: [] }), { status: 200, headers: { 'content-type': 'application/json' } })
@@ -118,5 +123,52 @@ describe('Cambiar filamento in Registrar impresión', () => {
     fireEvent.keyDown(search(), { key: 'Enter' });
     expect(screen.getByText('en lugar de PLA Verde')).toBeTruthy();
     expect(gramsBox().value).toBe('51.2');
+  });
+});
+
+describe('a variant with the filament chosen (ronda 10 §2.7)', () => {
+  const box = () => screen.queryByTestId('save-as-variant') as HTMLInputElement | null;
+
+  it('no change: no box; in PETG Blanco: «Guardar también como variante «PETG Blanco»», unchecked, and the body of before', async () => {
+    const posts = await open();
+    expect(box()).toBeNull();
+    choose(/PETG Blanco/);
+    await waitFor(() => expect(box()).not.toBeNull());
+    expect(box()!.checked).toBe(false);
+    expect(screen.getByText('Guardar también como variante «PETG Blanco»')).toBeTruthy();
+    submit();
+    expect(await sent(posts)).not.toHaveProperty('saveAsVariant');
+  });
+
+  it('checked: the body carries saveAsVariant with its label, and the toast says it', async () => {
+    const posts = await open();
+    choose(/PETG Blanco/);
+    await waitFor(() => expect(box()).not.toBeNull());
+    fireEvent.click(box()!);
+    submit();
+    const body = await sent(posts);
+    expect(body.saveAsVariant).toEqual({ label: 'PETG Blanco' });
+    expect(body.filamentOverrides).toEqual([{ slot: 0, filamentId: 'f2', grams: 51.2 }]);
+    await waitFor(() => expect(useToast.getState().text).toContain('Se guardó la variante «PETG Blanco».'));
+  });
+
+  it('a failed print does not offer it, nor does a print for an order', async () => {
+    await open();
+    choose(/PETG Blanco/);
+    await waitFor(() => expect(box()).not.toBeNull());
+    fireEvent.click(screen.getByRole('radio', { name: /Falló/ }));
+    expect(box()).toBeNull();
+  });
+
+  it('the family already has it: «Ya tienes la variante «PETG Blanco».», no box, and «Usarla» picks that piece', async () => {
+    sameVariant = { id: 'p9', label: 'PETG Blanco', displayName: 'Cocodrilo articulado · PETG Blanco' };
+    await open();
+    choose(/PETG Blanco/);
+    const note = await screen.findByTestId('has-variant');
+    expect(note.textContent).toContain('Ya tienes la variante «PETG Blanco».');
+    expect(box()).toBeNull();
+    fireEvent.click(within(note).getByRole('button', { name: 'Usarla' }));
+    await waitFor(() => expect(screen.queryByTestId('has-variant')).toBeNull());
+    expect(screen.queryByText(/en lugar de/)).toBeNull();
   });
 });

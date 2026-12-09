@@ -940,7 +940,7 @@ El dato corto bajo el título va sin punto final (es un dato, no una frase): `sc
 - **Atención** `screens.home.att.supply_mismatch`: «{count} {count|insumo no cuadra|insumos no cuadran} con los pedidos ya hechos.» (el número en negrita); botón `screens.home.btn.reconcile`: «Cuadrar». Grupo «Para revisar».
 - **Estado vacío de Gastos** y **ayuda de Insumos** (arriba, §9.14): actualizados para decir que una compra de material se anota en Gastos y que Dividir un insumo se hace desde «Cuadrar».
 
-## 9.16 Textos de la ronda 10 · Imprimir con otro filamento (`mejoras/ronda-10.md §5`, fases C y D)
+## 9.16 Textos de la ronda 10 · Imprimir con otro filamento (`mejoras/ronda-10.md §5`, fases C, D y E)
 
 Van en `es.ts › screens.filSwap` y los usa la línea de filamento de Registrar impresión y de Poner en producción (y en la fase D, los artículos de pedido y venta).
 
@@ -963,6 +963,12 @@ Van en `es.ts › screens.filSwap` y los usa la línea de filamento de Registrar
 | `density` · `noDensity2` · `densityChange` | Densidad del {material}: {density} g/cm³ · Sin densidad del {material}: al cambiar a otro material se usan los mismos gramos. · Cambiar | Línea del cajón del filamento (fase D) *(no están en la maqueta)* |
 | `densityTitle` · `densityField` · `densityHint` | Densidad del {material} · Densidad · Con ella se pasan los gramos de una pieza a otro material. Vacía: los mismos gramos. | Diálogo de la densidad |
 | `densitySaved` · `densityInvalid` | Densidad del {material} guardada. · Escribir una densidad entre 0.5 y 3, o dejarla vacía. | Aviso al guardar · al escribir una fuera de rango |
+| `hasVariant` · `useIt` | Ya tienes la variante «{label}». · Usarla | Aviso cuando la familia ya tiene una variante con los filamentos elegidos (fase E): «+ Variante», Registrar impresión y los artículos de un pedido |
+| `saveAsVariant` · `saveAsVariantHint` | Guardar también como variante «{label}» · Solo si lo vas a repetir: queda en Productos con su costo y lo impreso entra a sus existencias. | Casilla de Registrar impresión con un filamento cambiado, Existencias y «Bien» (fase E) |
+| `variantCreated` | Se guardó la variante «{label}». | Se agrega al aviso de la impresión registrada cuando se marcó la casilla |
+| `variantTitle` · `whatChanges` · `onlyFilament` · `moreThings` | Variante de {name} · ¿Qué cambia? · Solo el filamento · Más cosas | Diálogo «+ Variante» (maqueta `variante`) |
+| `variantName` · `variantNameHint` · `saveVariant` | Nombre de la variante · Se llena con el filamento elegido; se puede escribir otro. · Guardar variante | Mismo diálogo *(la pista no está en la maqueta)* |
+| `variantNeedsChange` · `variantCopies` | Cambiar al menos un filamento para guardar la variante. Para cambiar otra cosa: «Más cosas». · Lo demás es de la pieza: impresora, tiempo, insumos, foto y ajustes de impresión. | Nota bajo las cifras del diálogo, antes y después de cambiar un filamento *(no están en la maqueta)* |
 
 En `es.ts › screens.stock` (Existencias, fase D):
 

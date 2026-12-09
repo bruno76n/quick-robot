@@ -80,21 +80,21 @@ export function swapOptions(filaments: readonly Fil[], ownId: string): PickerOpt
 }
 
 /** «en lugar de PLA Verde» (when it changed) and «Cambiar filamento», which opens the list. */
-export function SwapControl({ own, current, filaments, onChange }: { own: Fil; current: string; filaments: readonly Fil[]; onChange: (filamentId: string) => void }) {
+export function SwapControl({ own, current, filaments, autoOpen = false, onChange }: { own: Fil; current: string; filaments: readonly Fil[]; autoOpen?: boolean; onChange: (filamentId: string) => void }) {
   return (
     <>
       {current !== own.id ? <span className="meta">{t('screens.filSwap.insteadOf', { name: filamentName(own) })}</span> : null}{' '}
       <Picker trigger={L.change} label={t('screens.filSwap.pickerLabel', { name: filamentName(own) })} value={current} options={swapOptions(filaments, own.id)}
-        placeholder={filamentName(own)} searchPlaceholder={L.search} onChange={onChange} />
+        placeholder={filamentName(own)} searchPlaceholder={L.search} autoOpen={autoOpen} onChange={onChange} />
     </>
   );
 }
 
 /** One slot in a line (Poner en producción): its swatch and name, «en lugar de …», «Cambiar filamento» and the note of its grams. */
-export function SlotLine({ own, current, filaments, note, onChange }: { own: Fil; current: Fil; filaments: readonly Fil[]; note?: string | null; onChange: (filamentId: string) => void }) {
+export function SlotLine({ own, current, filaments, note, autoOpen, onChange }: { own: Fil; current: Fil; filaments: readonly Fil[]; note?: string | null; autoOpen?: boolean; onChange: (filamentId: string) => void }) {
   return (
     <div className="fswap" data-testid="fil-slot">
-      <p className="fswap"><Swatch hex={current.hex} /><b>{filamentName(current)}</b> <SwapControl own={own} current={current.id} filaments={filaments} onChange={onChange} /></p>
+      <p className="fswap"><Swatch hex={current.hex} /><b>{filamentName(current)}</b> <SwapControl own={own} current={current.id} filaments={filaments} autoOpen={autoOpen ?? false} onChange={onChange} /></p>
       {note ? <p className="note" data-testid="fil-note">{note}</p> : null}
     </div>
   );

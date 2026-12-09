@@ -8,6 +8,7 @@ import { grams as fmtGrams } from '../../lib/format';
 import { parseGrams } from '../../lib/input';
 import { SpoolUse } from '../filament/SpoolUse';
 import { SwapControl } from '../filament/swap';
+import { HasVariant } from '../filament/sameVariant';
 import { LossBlock } from './LossBlock';
 import type { PrintRunForm } from './usePrintRunForm';
 
@@ -65,11 +66,22 @@ export function PrintRunPiece({ f }: { f: PrintRunForm }) {
             }) : <p className="muted">{L.noPieceFilaments}</p>) : null}
           </div>
           <small>{L.gramsHint}</small>
+          <VariantChoice f={f} />
         </div>
       )}
       {notice ? <p className="note ok" data-testid="print-effect">{notice}</p> : null}
       {f.loss ? <LossBlock cost={f.loss} orders={f.openOrders} orderId={f.orderId} onPick={f.setPickedOrder} /> : null}
     </>
+  );
+}
+
+/** Ronda 10 §2.7: «Ya tienes la variante» with «Usarla», or the box «Guardar también como variante». */
+function VariantChoice({ f }: { f: PrintRunForm }) {
+  if (f.sameVariant) return <HasVariant label={f.sameVariant.label} onUse={f.pickVariant} />;
+  if (!f.canSaveVariant) return null;
+  return (
+    <label className="chk mt"><input type="checkbox" data-testid="save-as-variant" checked={f.asVariant} onChange={(e) => f.setAsVariant(e.target.checked)} />
+      <span>{t('screens.filSwap.saveAsVariant', { label: f.variantLabel })}</span><small>{es.screens.filSwap.saveAsVariantHint}</small></label>
   );
 }
 

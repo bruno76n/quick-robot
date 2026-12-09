@@ -34,6 +34,8 @@ for (const { width, original, label } of CASES) {
     const before = await totalOf(page, original);
     expect(before.physical).toBeGreaterThan(0);
     await tile(page, original).getByRole('button', { name: 'Variante', exact: true }).click();
+    // Ronda 10 §2.7: «+ Variante» asks «¿Qué cambia?»; «Más cosas» is the calculator copy of always.
+    await page.getByRole('dialog').getByTestId('variant-more').click();
     await expect(page.getByRole('heading', { name: `Nueva variante de ${original}` })).toBeVisible();
     await page.getByLabel('Nombre de la variante').fill(label);
     await page.getByRole('button', { name: 'Guardar en el catálogo' }).click();

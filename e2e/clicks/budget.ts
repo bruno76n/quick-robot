@@ -10,7 +10,10 @@ export const BUDGET = {
   newPieceFull: { today: 8, fieldsClicked: 2 },
   addFilamentToPiece: { today: 4, fieldsClicked: 0 },
   addSupplyToPiece: { today: 4, fieldsClicked: 0 },
-  newVariant: { today: 2, fieldsClicked: 0 },
+  // Ronda 10: «+ Variante» asks «¿Qué cambia?»; the calculator copy («Más cosas») takes one tap more (was 2). A variant in another
+  // filament: 3 taps and nothing typed (before, in the calculator: Variante, the filament's picker, the option, Guardar = 4, plus its name).
+  newVariant: { today: 3, fieldsClicked: 0 },
+  newVariantFilament: { today: 3, fieldsClicked: 0 },
   quote: { today: 3, fieldsClicked: 0 },
   newCollection: { today: 6, fieldsClicked: 0 },
   // Ventas

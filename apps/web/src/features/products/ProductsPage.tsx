@@ -14,6 +14,7 @@ import { go } from '../../lib/nav';
 import { useCollections } from '../../lib/queries';
 import { useProductFamilies } from './api';
 import { Figures, FamilyTiles } from './FamilyTiles';
+import { QuickVariantHost } from './QuickVariant';
 import { FamilyTable } from './FamilyTable';
 import { MarginBar } from './MarginBar';
 import { PieceThumb } from '../../components/PieceThumb';
@@ -98,6 +99,7 @@ export function ProductsPage() {
           {view === 'lista' ? <p className="foot-note">{L.piecesFoot}</p> : null}
         </>
       )}
+      <QuickVariantHost />
     </>
   );
 }
