@@ -59,8 +59,11 @@ export function partsOf(plan: SpoolPlan) {
   return out;
 }
 
-/** `fold`: the suggested spool in one line with «Cambiar rollo», which opens the choice (Registrar impresión, ronda 9 · D); without it the choice is always open. */
-export function SpoolUse({ f, grams, purgePct, choice, onChange, gramsInput, fold }: { f: FilamentListItem; grams: number; purgePct: number; choice: SpoolChoice | undefined; onChange: (c: SpoolChoice) => void; gramsInput?: ReactNode; fold?: boolean }) {
+/**
+ * `fold`: the suggested spool in one line with «Cambiar rollo», which opens the choice (Registrar impresión, ronda 9 · D); without it the choice is always open.
+ * `swap`: the line under the filament's name with «Cambiar filamento» and what the grams become (ronda 10).
+ */
+export function SpoolUse({ f, grams, purgePct, choice, onChange, gramsInput, fold, swap }: { f: FilamentListItem; grams: number; purgePct: number; choice: SpoolChoice | undefined; onChange: (c: SpoolChoice) => void; gramsInput?: ReactNode; fold?: boolean; swap?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const r = resolve(f, choice);
   const need = Math.max(0, grams) * (1 + purgePct / 100);
@@ -75,6 +78,7 @@ export function SpoolUse({ f, grams, purgePct, choice, onChange, gramsInput, fol
         <Swatch hex={f.hex} /><b>{name}</b>{gramsInput}
         <span className="meta num">{gramsInput ? t('screens.spoolUse.plusPurge', { purgePct, needGrams: need }) : t('screens.spoolUse.need', { pieceGrams: grams, purgePct, needGrams: need })}</span>
       </div>
+      {swap}
       {fold && r.spools.length ? <SpoolLine spools={r.spools} first={r.first} second={c.split ? r.second : undefined} suggested={r.suggested} open={open} onToggle={() => setOpen(!open)} /> : null}
       {r.spools.length ? (fold && !open ? <Rest plan={plan} parts={parts} spools={f.spools} first={r.first} /> : c.split && r.second ? (
         <Split f={f} spools={r.spools} first={r.first!} second={r.second} c={c} onChange={onChange} parts={parts} need={need} />

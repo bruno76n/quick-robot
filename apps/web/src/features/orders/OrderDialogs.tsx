@@ -1,6 +1,6 @@
 // Dialogs of an order (mockup pagoDlg, entregarDlg, empezarDlg, cancelarDlg). The server recalculates everything.
 import type { Warning } from '@app/contract';
-import { itemHours, itemMaterial, itemToPrint, proposeAssignment, type LineItemData } from '@app/core';
+import { itemFilaments, itemHours, itemMaterial, itemToPrint, proposeAssignment, type LineItemData } from '@app/core';
 import { useState } from 'react';
 import { Dialog } from '../../components/Dialog';
 import { Field } from '../../components/Field';
@@ -21,6 +21,7 @@ import { ordersApi, ORDER_TOUCHES, useOrder, type OrderDetail, type OrderItem } 
 import { MatRows, Shortfall, useMaterial } from './Material';
 import { shortfallGrams } from '../production/write';
 import { usePieceFilaments, useStartSpools } from './StartSpools';
+import { useStartFilaments } from './StartFilaments';
 import { useFilaments } from '../filament/api';
 import { BatchBox } from '../builder/BatchBox';
 import { activeBatch, draftFromServer, toInput, type BatchDraft } from '../builder/batch';
@@ -39,6 +40,7 @@ export const lineData = (it: OrderItem): LineItemData => ({
   kind: it.kind, productId: it.productId, collectionId: it.collectionId, name: it.name, qty: it.qty, price: it.priceCents / 100, list: it.listCents / 100, cost: it.costCents / 100,
   extras: it.extrasCents / 100, parts: it.parts.map((p) => ({ productId: p.productId, name: p.name, qty: p.qty, list: p.listCents / 100, cost: p.costCents / 100 })), fromStock: it.fromStock,
   printBatches: (it.printBatches ?? []).map((b) => ({ productId: b.productId, n: b.n, minutes: b.minutes, grams: Object.fromEntries(b.grams.map((g) => [g.filamentId, g.grams])) })),
+  ...(it.filamentOverrides?.length ? { filamentOverrides: it.filamentOverrides } : {}),
 });
 
 export function PaymentDialog({ id, onClose }: { id: string; onClose: () => void }) {
@@ -111,6 +113,10 @@ function ProductionForm({ o, printers, reassign, onClose }: { o: OrderDetail; pr
   const filamentList = filamentsQuery.data?.items ?? [];
   const settingsQuery = useSettings();
   const failurePct = settingsQuery.data?.settings.failurePct ?? 0;
+  // Ronda 10: «Cambiar filamento» of each piece item; the rest of the dialog works with the filaments chosen.
+  const swap = useStartFilaments(filamentsOf, filamentList);
+  /** The filaments of a piece as the item prints it (its own, or the ones it changed to). */
+  const printedWith = (it: OrderItem, pid: string) => itemFilaments(lineData(it), pid, filamentsOf(pid));
   // The slicer's time and grams (ronda 5): what the person puts or fixes here goes first to the plan, the queue and the material.
   const [edits, setEdits] = useState<Record<string, Record<string, BatchDraft | null>>>({});
   const draftOf = (it: OrderItem, pid: string): BatchDraft | undefined => {
@@ -123,12 +129,12 @@ function ProductionForm({ o, printers, reassign, onClose }: { o: OrderDetail; pr
     if (!edits[it.id]) return it;
     const printBatches = Object.entries(itemToPrint(lineData(it))).flatMap(([pid, n]) => {
       const d = draftOf(it, pid);
-      const act = d ? activeBatch(d, n, filamentsOf(pid).map((f) => f.filamentId)) : null;
+      const act = d ? activeBatch(d, n, printedWith(it, pid).map((f) => f.filamentId)) : null;
       return act ? [{ productId: pid, n, minutes: act.minutes, grams: Object.entries(act.grams).map(([filamentId, grams]) => ({ filamentId, grams })) }] : [];
     });
     return { ...it, printBatches };
   };
-  const its = o.items.filter((it) => it.toPrint > 0).map(withEdits);
+  const its = o.items.filter((it) => it.toPrint > 0).map(swap.apply).map(withEdits);
   const itemH = its.map((it) => itemHours(lineData(it), hoursOf));
   // Minutes until each printer is free, without this order's own jobs.
   const base = new Map(printers.map((p) => [p.id, p.queue.filter((q) => q.orderId !== o.id).reduce((a, q, k) => a + (k === 0 ? q.remainingMinutes : q.minutes), 0)]));
@@ -136,7 +142,7 @@ function ProductionForm({ o, printers, reassign, onClose }: { o: OrderDetail; pr
   const [pick, setPick] = useState<Record<string, string>>({});
   const chosen = its.map((it, k) => pick[it.id] ?? (reassign && it.printerId && base.has(it.printerId) ? it.printerId : proposed[k]!));
   const edited = Object.keys(edits).length > 0;
-  const needs = edited ? Object.entries(its.reduce<Record<string, number>>((acc, it) => { for (const [id, g] of Object.entries(itemMaterial(lineData(it), filamentsOf))) acc[id] = (acc[id] ?? 0) + g; return acc; }, {})).map(([filamentId, grams]) => ({ filamentId, grams })) : o.material.needs;
+  const needs = edited || swap.any(o.items) ? Object.entries(its.reduce<Record<string, number>>((acc, it) => { for (const [id, g] of Object.entries(itemMaterial(lineData(it), filamentsOf))) acc[id] = (acc[id] ?? 0) + g; return acc; }, {})).map(([filamentId, grams]) => ({ filamentId, grams })) : o.material.needs;
   const mat = useMaterial(needs);
   const [deduct, setDeduct] = useState(true);
   const g = mat.total;
@@ -145,7 +151,7 @@ function ProductionForm({ o, printers, reassign, onClose }: { o: OrderDetail; pr
   const materialLoading = !reassign && (filamentsOf.loading || filamentsQuery.isLoading || settingsQuery.isLoading);
   const deEx = fromStockOf(o);
   const spools = useStartSpools(its, lineData, mat.purge, !reassign && deduct && g > 0); // ronda 4: «Empezar con el rollo»
-  const assignments = its.map((it, k) => ({ lineItemId: it.id, printerId: chosen[k]!, ...spools.startSpools(it.id) }));
+  const assignments = its.map((it, k) => ({ lineItemId: it.id, printerId: chosen[k]!, ...spools.startSpools(it.id), ...(reassign ? {} : swap.assignment(o.items.find((x) => x.id === it.id)!)) }));
   const save = useWrite(async () => ({ data: reassign ? await ordersApi.reassign(o.id, { assignments }) : await ordersApi.start(o.id, { assignments, deductFilament: deduct && g > 0, ...(edited ? { batches: Object.keys(edits).map((lineItemId) => ({ lineItemId, printBatches: its.filter((x) => x.id === lineItemId).flatMap((x) => x.printBatches.map((b) => toInput(b.productId, { n: b.n, minutes: b.minutes, grams: Object.fromEntries(b.grams.map((gr) => [gr.filamentId, gr.grams])) }))) })) } : {}) }) }), {
     touches: [...ORDER_TOUCHES],
     ok: ({ warnings }) => (reassign ? es.toast['order.printersUpdated'] : startedText(o.number, deduct ? g : 0, warnings)),
@@ -173,8 +179,9 @@ function ProductionForm({ o, printers, reassign, onClose }: { o: OrderDetail; pr
                 <select name={`imp${k}`} value={chosen[k]} onChange={(e) => setPick({ ...pick, [it.id]: e.target.value })} data-testid="printer-select">
                   {printers.map((p) => <option key={p.id} value={p.id}>{(base.get(p.id) ?? 0) > 0 ? t('screens.order.printerFreeIn', { name: p.name, time: queueDuration(base.get(p.id)!) }) : t('screens.order.printerFree', { name: p.name })}</option>)}
                 </select></label>
+              {reassign ? null : swap.render(o.items.find((x) => x.id === it.id)!)}
               {reassign ? null : Object.entries(itemToPrint(lineData(it))).map(([pid, n]) => (
-                <BatchBox key={pid} piece={{ hours: hoursOf(pid), filaments: filamentsOf(pid) }} printN={n} draft={draftOf(it, pid)} filaments={filamentList} purgePct={mat.purge} failurePct={failurePct}
+                <BatchBox key={pid} piece={{ hours: hoursOf(pid), filaments: printedWith(it, pid) }} printN={n} draft={draftOf(it, pid)} filaments={filamentList} purgePct={mat.purge} failurePct={failurePct}
                   onChange={(d) => setEdits({ ...edits, [it.id]: { ...(edits[it.id] ?? {}), [pid]: d } })} />
               ))}
               {spools.render(it)}

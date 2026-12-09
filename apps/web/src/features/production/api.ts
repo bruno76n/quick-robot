@@ -12,6 +12,9 @@ export interface PrintRunView {
   /** Real cost of a failed print, frozen when it was registered; null in good prints and in failures from before ronda 6. */
   lossCents: number | null;
   filaments: { filamentId: string; name: string; hex: string; grams: number }[];
+  /** Ronda 10: only a run in another filament; `slots` says what each slot of the piece was printed in. */
+  filamentOverrides?: { slot: number; filamentId: string; grams: number }[];
+  slots?: { slot: number; filamentId: string; name: string; hex: string; grams: number; changed: boolean }[];
 }
 export interface PrintRunDetail extends PrintRunView {
   piecesAdded: number; returnGrams: number; lock: { reason: 'order_history' | 'pieces_unavailable' | 'order_delivered'; pieces: number } | null;
@@ -24,6 +27,10 @@ export interface PrintRunInput {
   filaments: { filamentId: string; grams: number }[]; photoFileId?: string | null;
   /** Only a failed print for an order (ronda 6); null = «todavía no hay pedido». */
   orderId?: string | null;
+  /** Ronda 10: the slots printed in another filament (grams of one piece); absent = the piece's own. */
+  filamentOverrides?: { slot: number; filamentId: string; grams?: number }[];
+  /** Ronda 10 §2.7: «Guardar también como variante». */
+  saveAsVariant?: { label: string };
 }
 
 export const productionApi = {

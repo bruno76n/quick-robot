@@ -25,7 +25,11 @@ export interface OrderItem {
   printBatches: { productId: string; n: number; minutes: number; grams: { filamentId: string; grams: number }[] }[];
   /** Ronda 7: the cost was corrected (costBeforeCents is the original unit cost) and what the item spent, or its recipe asks for. */
   costRevised: boolean; costBeforeCents: number | null; spentSupplies: { supplyId: string; name: string; unit: string; quantity: number }[];
+  /** Ronda 10: the piece in another filament (only when it changed): what changed per slot, and every slot as it is printed. */
+  filamentOverrides?: FilamentOverride[]; filaments?: SlotView[];
 }
+export interface FilamentOverride { slot: number; filamentId: string; grams: number }
+export interface SlotView { slot: number; filamentId: string; name: string; hex: string; grams: number; changed: boolean }
 export interface OrderSupplyView { supplyId: string; name: string; unit: string; quantity: number; unitCostCents: number }
 export interface OrderQueueEntry {
   id: string; orderId: string; orderNumber: number; text: string; minutes: number; startedAt: string | null; remainingMinutes: number; progress: number; waitMinutes: number;
@@ -52,7 +56,7 @@ export const ordersApi = {
   list: (p: { view?: 'board' | 'list' | 'calendar'; month?: string; status?: string; pageSize?: number }) => request<Page<OrderListItem>>('GET', `/orders${qs({ ...p, pageSize: p.pageSize ?? 200 })}`),
   get: (id: string) => request<OrderDetail>('GET', `/orders/${enc(id)}`),
   accept: (id: string) => request<OrderDetail>('POST', `/orders/${enc(id)}/accept`),
-  start: (id: string, input: { assignments: { lineItemId: string; printerId: string; startSpools?: { filamentId: string; spoolId: string }[] }[]; deductFilament: boolean; batches?: { lineItemId: string; printBatches: { productId: string; minutes: number; grams: { filamentId: string; grams: number }[] }[] }[] }) => request<OrderDetail>('POST', `/orders/${enc(id)}/start-production`, input),
+  start: (id: string, input: { assignments: { lineItemId: string; printerId: string; startSpools?: { filamentId: string; spoolId: string }[]; filamentOverrides?: FilamentOverride[] }[]; deductFilament: boolean; batches?: { lineItemId: string; printBatches: { productId: string; minutes: number; grams: { filamentId: string; grams: number }[] }[] }[] }) => request<OrderDetail>('POST', `/orders/${enc(id)}/start-production`, input),
   update: (id: string, input: OrderUpdateInput) => request<OrderDetail>('PUT', `/orders/${enc(id)}`, input),
   reassign: (id: string, input: { assignments: { lineItemId: string; printerId: string }[] }) => request<OrderDetail>('POST', `/orders/${enc(id)}/reassign-printers`, input),
   ready: (id: string) => request<OrderDetail>('POST', `/orders/${enc(id)}/ready`),

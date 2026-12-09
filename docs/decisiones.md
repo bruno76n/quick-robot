@@ -635,3 +635,11 @@ Al entregar `reference/ronda-3/` la persona pidió adoptar el diseño nuevo **co
 - **Sin cambio de filamento las respuestas son las de antes**: `filamentOverrides`, `filaments`, `slots`, `shelves` y `filKey` solo aparecen cuando hay otro filamento (los números del seed y del v7 dan igual incluso en modo estricto).
 - **Importar:** los ids dentro de `fil_key` y de las llaves de `stock_reserved` («pieza/ranura:filamento») se cambian como los demás; un valor que no tiene esa forma se rechaza antes de escribir (`IMPORT_INVALID_FILE`).
 - Errores: no hay códigos nuevos. Una ranura que la pieza no tiene, repetida, o un cambio en un set → `VALIDATION_ERROR` con su `path`; un filamento de otro negocio → 404.
+
+## 2026-12-08 · Ronda 10 · Fase C · Imprimir en otro filamento
+- **La lista para elegir es el `Picker` de siempre** (el de los artículos y filamentos de la ronda 2), abierto desde el enlace «Cambiar filamento» (`trigger`), con «Buscar material o color». Sin `reference/ronda-10/` y con la indicación de conservar el estilo, no se dibujó un componente nuevo.
+- **Registrar impresión ofrece solo los filamentos con rollos** (y los de la pieza): una impresión descuenta de un rollo y sin rollos el servidor responde `NO_SPOOLS`. «Poner en producción» ofrece todos: sin material se avisa el faltante como siempre.
+- **Gramos que se mandan:** los de la fila (lo que se descuenta) y, en el cambio, los de una pieza = fila ÷ cantidad, a 0.1 g. Sin tocar los gramos, son los de la densidad.
+- **Al cambiar el filamento de un artículo en «Poner en producción» se quitan sus datos del laminador** (eran de otro filamento), como hace el servidor; se pueden volver a poner ahí mismo.
+- **La muestra de color de la cola** (`hexes` por trabajo) solo la trae `GET /printers` (Producción); la cola del pedido no cambia de forma.
+- Texto agregado que no está en el documento: «Sin densidad del {material}: los mismos {grams}…» (un material de la lista sin densidad).

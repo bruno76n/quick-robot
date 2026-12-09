@@ -192,6 +192,16 @@ export const es = {
       change: 'Cambiar rollo', useSuggestedOpen: 'Sale del rollo {number} (el sugerido: el que ya está abierto)', useSuggested: 'Sale del rollo {number} (el sugerido)',
       useChosen: 'Sale del rollo {number}', useSplit: 'Sale de los rollos {first} y {second}',
     },
+    // Ronda 10: imprimir, vender o apartar una pieza en otro filamento sin tocar la pieza.
+    filSwap: {
+      change: 'Cambiar filamento', insteadOf: 'en lugar de {name}', own: 'El de la pieza', search: 'Buscar material o color',
+      pickerLabel: 'Filamento que reemplaza a {name}', backToOwn: 'Volver al de la pieza',
+      heavier: 'El {to} pesa un poco más que el {from}: {pieceGrams} de la pieza son {grams}. Si tu laminador dice otra cosa, corrígelo.',
+      lighter: 'El {to} pesa un poco menos que el {from}: {pieceGrams} de la pieza son {grams}. Si tu laminador dice otra cosa, corrígelo.',
+      sameMaterial: 'Mismo material: los mismos {grams}. Solo cambia el costo por gramo.',
+      noDensity: 'Sin densidad del {material}: los mismos {grams}. Si tu laminador dice otra cosa, corrígelo.',
+      perPiece: '{name} · en lugar de {own} · {grams} por pieza',
+    },
     materials: {
       title: 'Materiales', sub: 'Filamentos, insumos y lo que hay que comprar', tabsAria: 'Secciones de Materiales',
       tabs: { filamentos: 'Filamentos', insumos: 'Insumos', comprar: 'Por comprar' }, shortcut: 'Materiales · {section}',

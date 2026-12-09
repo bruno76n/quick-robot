@@ -14,7 +14,9 @@ export const maintenanceView = z.object({
   id, task: z.string(), everyHours: z.number(), lastHours: z.number(), lastOn: calendarDate.nullable(),
   remaining: z.number(), usage: z.number(), status: z.enum(['ok', 'soon', 'due']),
 });
-export const queueEntryView = z.object({ id, orderId: id, orderNumber: z.number().int(), text: z.string(), minutes: z.number(), startedAt: z.string().nullable(), remainingMinutes: z.number(), progress: z.number() });
+export const queueEntryView = z.object({ id, orderId: id, orderNumber: z.number().int(), text: z.string(), minutes: z.number(), startedAt: z.string().nullable(), remainingMinutes: z.number(), progress: z.number(),
+  /** Ronda 10 §2.6: the colors of the filaments the job prints with (the changed ones included). */
+  hexes: z.array(z.string()).optional() });
 export const printerView = z.object({
   id, name: z.string(), costCents: z.number().int(), lifeHours: z.number(), maintenanceCentsPerHour: z.number().int(), kw: z.number(), hours: z.number(),
   purchasedOn: calendarDate.nullable(), status: z.enum(['printing', 'idle']), queue: z.array(queueEntryView), maintenance: z.array(maintenanceView),

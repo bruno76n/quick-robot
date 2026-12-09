@@ -14,6 +14,8 @@ export interface RunDraft {
   orderId: string | null;
   productId: string; qty: number; text: string;
   filaments: readonly { filamentId: string; grams: number; spools?: SpoolPick[] | undefined }[];
+  /** Ronda 10: the slots printed in another filament; empty or absent = the piece's own (the body is the one of before). */
+  filamentOverrides?: readonly { slot: number; filamentId: string; grams?: number }[] | undefined;
 }
 
 /** One filament as the server takes it: the spools only when the person chose them (nothing chosen = the automatic order). */
@@ -34,5 +36,6 @@ export function buildRun(d: RunDraft): { error: RunError } | { input: PrintRunIn
   // Choosing an order in «Se carga a» under Existencias is «Ligar a un pedido»: the server saves it with reason `order`, so that is what is sent.
   const toOrder = d.why === 'order' || (d.result === 'fail' && d.orderId !== null);
   const filaments = d.filaments.filter((f) => f.grams > 0).map(part);
-  return { input: { ...base, reason: toOrder ? 'order' : 'stock', productId: d.productId, qty: d.qty, filaments, ...(toOrder ? { orderId: d.orderId } : {}) } };
+  const swapped = d.filamentOverrides?.length ? { filamentOverrides: [...d.filamentOverrides] } : {};
+  return { input: { ...base, reason: toOrder ? 'order' : 'stock', productId: d.productId, qty: d.qty, filaments, ...(toOrder ? { orderId: d.orderId } : {}), ...swapped } };
 }

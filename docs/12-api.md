@@ -345,7 +345,7 @@ Ver `mejoras/ronda-7.md §2–§4`. Cada corrección es **una transacción**: se
 
 | Operación | Entrada | Salida | Errores |
 |---|---|---|---|
-| `GET /printers` | — | Lista con estado (imprimiendo/libre), `queue[]` con avance y tiempo restante, horas, `maintenance[]` con estado (`ok` \| `soon` \| `due`) y `roi { recoveredCents, pct }` | — |
+| `GET /printers` | — | Lista con estado (imprimiendo/libre), `queue[]` con avance y tiempo restante (ronda 10: cada trabajo trae `hexes[]`, los colores de los filamentos con que imprime sus artículos, los cambiados incluidos; la cola de `GET /orders/:id` no los trae), horas, `maintenance[]` con estado (`ok` \| `soon` \| `due`) y `roi { recoveredCents, pct }` | — |
 | `createPrinter` · `POST /printers` | `{ name, costCents, lifeHours, maintenanceCentsPerHour, kw, purchasedOn }`. Crea las 3 tareas base | Impresora | — |
 | `updatePrinter` · `PATCH /printers/:id` | Los mismos campos | Impresora | — |
 | `deletePrinter` · `DELETE /printers/:id` | — | 204 (borrado suave; sus registros de producción, horas y mantenimiento se conservan, y las piezas que la usaban se calculan con el promedio mientras esté borrada) | `PRINTER_HAS_QUEUE` |

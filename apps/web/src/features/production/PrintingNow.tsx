@@ -4,7 +4,7 @@ import type { PrinterView } from '@app/contract';
 import { Button } from '../../components/Button';
 import { Meter } from '../../components/Meter';
 import { Panel } from '../../components/Panel';
-import { Pill } from '../../components/Pill';
+import { Pill, Swatch } from '../../components/Pill';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { pct, queueDuration } from '../../lib/format';
@@ -37,7 +37,7 @@ function PrinterJob({ printer: p }: { printer: PrinterView }) {
   return (
     <li data-testid="printer-job">
       <div className="prn-h"><b>{p.name}</b><span className="num">{pct(job.progress)}</span></div>
-      <span className="meta">{job.text} · <a className="link" href={orderHref(job.orderId)} onClick={(ev) => { ev.preventDefault(); go(orderHref(job.orderId)); }}>{t('screens.production.order', { folio: job.orderNumber })}</a></span>
+      <span className="meta">{job.hexes?.length ? <span className="job-sw" data-testid="job-swatches">{job.hexes.map((h) => <Swatch key={h} hex={h} />)}</span> : null}{job.text} · <a className="link" href={orderHref(job.orderId)} onClick={(ev) => { ev.preventDefault(); go(orderHref(job.orderId)); }}>{t('screens.production.order', { folio: job.orderNumber })}</a></span>
       <Meter value={job.progress} />
       <span className="meta">{left}</span>
       <FinishJobButton printer={p} />

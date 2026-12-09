@@ -32,6 +32,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .pkr-b.empty .pkr-v { color: var(--ink-3t); }
 .pkr-b[aria-expanded='true'] { border-color: var(--accent); }
 .pkr-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* «Cambiar filamento» (ronda 10): the same list, opened from a link. */
+.pkr.inl { display: inline-block; }
+.pkr.inl .pkr-pop { min-width: 280px; }
 .pkr-pop { position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; min-width: 100%; width: max-content; max-width: min(380px, calc(100vw - 32px)); background: var(--bg); border: 1px solid var(--line-2); border-radius: var(--r-in); box-shadow: var(--sh-up); overflow: hidden; }
 .pkr-q { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; min-height: 36px; outline: none; }
 .pkr-q:focus-visible { outline: none; box-shadow: inset 0 -2px 0 var(--accent); }
