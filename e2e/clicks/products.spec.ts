@@ -72,10 +72,24 @@ test('nueva variante from the tile', async ({ page }) => {
   const c = await countedPage(page);
   await c.start(`${server.url}/productos`);
   await tile(page, 'Servilletero con logo').getByRole('button', { name: 'Variante', exact: true }).click();
+  // Ronda 10 §2.7: «¿Qué cambia?» first; «Más cosas» is the calculator of always (one tap more than before).
+  await page.getByRole('dialog').getByTestId('variant-more').click();
   await c.fill(page.getByLabel('Nombre de la variante'), 'Negro');
   await page.getByRole('button', { name: 'Guardar en el catálogo' }).click();
   await expect(status(page)).toHaveText('Variante guardada en el catálogo');
   await c.expectBudget(BUDGET.newVariant);
+});
+
+test('nueva variante, solo el filamento (ronda 10): the list is born open, the name fills itself', async ({ page }) => {
+  const c = await countedPage(page);
+  await c.start(`${server.url}/productos`);
+  await tile(page, 'Llavero con nombre').getByRole('button', { name: 'Variante', exact: true }).click();
+  const dlg = page.getByRole('dialog');
+  await dlg.getByRole('listbox').getByRole('option', { name: /PETG Negro/ }).click();
+  await expect(dlg.getByTestId('variant-name')).toHaveValue('PETG Negro');
+  await dlg.getByRole('button', { name: 'Guardar variante' }).click();
+  await expect(status(page)).toHaveText('Variante guardada en el catálogo');
+  await c.expectBudget(BUDGET.newVariantFilament);
 });
 
 test('cotizar: open the piece, quote 10 and copy the message', async ({ page, context }) => {

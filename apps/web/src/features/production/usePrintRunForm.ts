@@ -13,6 +13,7 @@ import { keys, useSettings, type usePrinters, type useProducts } from '../../lib
 import type { useFilaments } from '../filament/api';
 import { spoolPicks, type SpoolChoice } from '../filament/SpoolUse';
 import { swapGrams, swapNote, useDensityOf } from '../filament/swap';
+import { useSameVariant, variantLabelOf } from '../filament/sameVariant';
 import { useOrderList } from '../orders/api';
 import { productionApi, type PrintRunInput, type PrintRunKind } from './api';
 import { OPEN_FOR_FAILURES } from './FailureParts';
@@ -82,6 +83,13 @@ export function usePrintRunForm({ productId, onClose, onDone, filaments, product
     const changed = filamentId !== f.filamentId;
     return { slot, own: f.filamentId, filamentId, changed, pieceGrams: f.grams, perPiece: changed ? swapGrams(fil(f.filamentId), fil(filamentId), f.grams, densityOf) : f.grams, note: swapNote(fil(f.filamentId), fil(filamentId), f.grams, densityOf) };
   });
+  // Ronda 10 §2.7: the family already has a variant with these filaments («Usarla»), or this print can save one («Guardar también como variante»).
+  const changedSlots = slots.filter((s) => s.changed);
+  const same = useSameVariant(pieceId, changedSlots, !test && !other);
+  const variantLabel = variantLabelOf(changedSlots, fil);
+  const [asVariantFor, setAsVariantFor] = useState('');
+  const canSaveVariant = !test && !other && why === 'stock' && result === 'ok' && changedSlots.length > 0 && !same.variant && !same.checking && variantLabel !== '';
+  const asVariant = canSaveVariant && asVariantFor === `${pieceId}|${same.filKey}`;
   const setSwap = (slot: number, filamentId: string) => {
     const next = { ...slotSwaps };
     if (filamentId === slots[slot]?.own) delete next[slot]; else next[slot] = filamentId;
@@ -127,7 +135,8 @@ export function usePrintRunForm({ productId, onClose, onDone, filaments, product
       const after = input.reason === 'test' || input.kind ? '' : input.result === 'ok'
         ? `${t('screens.production.piecesAdded', { count: input.qty ?? 1 })}${ready && !ready.tracksStock ? ` ${L.nowTracks}` : ''}`
         : L.failedNoAddShort;
-      return [head, after, ...warningTexts(ws)].filter(Boolean).join(' ');
+      const variant = input.saveAsVariant ? t('screens.filSwap.variantCreated', { label: input.saveAsVariant.label }) : '';
+      return [head, after, variant, ...warningTexts(ws)].filter(Boolean).join(' ');
     },
     onDone: () => { onDone?.(); onClose(); },
     form: 'printRun',
@@ -142,6 +151,7 @@ export function usePrintRunForm({ productId, onClose, onDone, filaments, product
           filaments: test ? [{ filamentId: testFil, grams: parseGrams(testGrams), ...picks(testFil) }] : slots.map((s) => ({ filamentId: s.filamentId, grams: parseGrams(gramsOf(s)), ...picks(s.filamentId) })),
           // Ronda 10: grams of one piece in each changed slot (what the person typed, divided by the pieces).
           filamentOverrides: test ? [] : slots.filter((s) => s.changed).map((s) => { const g = Math.round((parseGrams(gramsOf(s)) / n) * 10) / 10; return { slot: s.slot, filamentId: s.filamentId, ...(g > 0 ? { grams: g } : {}) }; }),
+          ...(asVariant ? { saveAsVariant: { label: variantLabel } } : {}),
         });
     if (!built) return;
     if ('error' in built) { toast(errorMessage(built.error)); return; }
@@ -158,6 +168,8 @@ export function usePrintRunForm({ productId, onClose, onDone, filaments, product
     save, submit, upload, uploading, photo, setPhoto, products, printers, withSpools, noPieces, fil, purge, choices, choose,
     other, setOther, why, switchWhy, result, setResult, test, forOrder, pieceId, setPieceId, ready, qty, setQty, n, text, setText, testFil, setTestFil, testGrams, setTestGrams,
     hours, setHours, printerId, setPrinter: (value: string) => setPrinterTyped({ pieceId, value }), gramsOf, setGramsOf, productId, slots, setSwap,
+    sameVariant: same.variant, pickVariant: () => { if (same.variant) setPieceId(same.variant.id); }, variantLabel, canSaveVariant, asVariant,
+    setAsVariant: (on: boolean) => setAsVariantFor(on ? `${pieceId}|${same.filKey}` : ''),
     // What can be chosen: the filaments with spools (a print takes grams from a spool) and the piece's own ones, whatever they have.
     swapChoices: filaments.filter((x) => x.spoolCount > 0 || slots.some((s) => s.own === x.id)),
     npName, setNpName, npKind, setNpKind, npHours, setNpHours, npPrinterId, setNpPrinter, npRows, setNpRows,

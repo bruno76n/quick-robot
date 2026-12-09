@@ -107,6 +107,7 @@ test('a new variant from Productos: the calculator copy, its panel, the sale pic
   const salto = tile(page, 'Spider-Man · salto');
   await salto.getByTestId('variants-toggle').click();
   await panel(page).getByRole('button', { name: 'Nueva variante' }).click();
+  await page.getByRole('dialog').getByTestId('variant-more').click(); // ronda 10: «¿Qué cambia?» › «Más cosas»
   await expect(page).toHaveURL(/\/productos\/pieza\?variante=/);
   await expect(page.getByRole('heading', { name: 'Nueva variante de Spider-Man · salto' })).toBeVisible();
   const label = page.getByLabel('Nombre de la variante');
@@ -159,11 +160,13 @@ test('390: "+ Variante" of a list row and "Guardar como variante nueva" open the
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto(`${server.url}/productos?vista=lista`);
   await page.getByTestId('family-row').filter({ hasText: 'Doctor Doom' }).getByRole('button', { name: 'Variante' }).click();
+  await page.getByRole('dialog').getByTestId('variant-more').click();
   await expect(page.getByRole('heading', { name: 'Nueva variante de Doctor Doom · busto' })).toBeVisible();
   await expect(page.getByLabel('Nombre de la variante')).toBeFocused();
   await page.goto(`${server.url}/productos?vista=lista`);
   await page.getByTestId('family-row').filter({ hasText: 'Hulk' }).click();
   await page.getByRole('button', { name: 'Guardar como variante nueva' }).click();
+  await page.getByRole('dialog').getByTestId('variant-more').click();
   await expect(page.getByRole('heading', { name: 'Nueva variante de Hulk · puño' })).toBeVisible();
   await expect(page.getByLabel('Nombre de la variante')).toBeFocused();
   await page.getByLabel('Nombre de la variante').fill('Verde');

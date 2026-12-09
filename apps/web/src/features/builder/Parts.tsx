@@ -15,6 +15,7 @@ import { BatchBox } from './BatchBox';
 import { timeText } from './batch';
 import { share, type Calc, type Defs, type Line, type Row } from './calc';
 import { SlotLine, swapNote, useDensityOf } from '../filament/swap';
+import { HasVariant, useSameVariant } from '../filament/sameVariant';
 import { swapOfKey } from './shelves';
 
 const L = es.screens.builder;
@@ -136,6 +137,8 @@ function LineFoot({ r, dsc, g1, onChange, onRemove, onSplit }: { r: Row; dsc: nu
 function LineFilament({ r, order, own, shelves, filaments, onChange }: { r: Row; order: boolean; own: readonly { filamentId: string; grams: number }[]; shelves: ProductListItem['shelves']; filaments: FilamentListItem[]; onChange: (p: Partial<Line>) => void }) {
   const fil = (id: string) => filaments.find((f) => f.id === id);
   const densityOf = useDensityOf();
+  // Ronda 10 §2.7: the family already has a variant with these filaments: «Usarla» puts it in the line instead (no duplicates).
+  const same = useSameVariant(r.line.id, r.overrides, order);
   if (order) {
     const pick = (slot: number, id: string) => {
       const next = { ...(r.line.swap ?? {}) };
@@ -147,7 +150,7 @@ function LineFilament({ r, order, own, shelves, filaments, onChange }: { r: Row;
       const cur = fil(r.line.swap?.[slot] ?? f.filamentId);
       if (!o || !cur) return null;
       return <SlotLine key={slot} own={o} current={cur} filaments={filaments} note={cur.id !== o.id ? swapNote(o, cur, f.grams, densityOf) : null} onChange={(id) => pick(slot, id)} />;
-    })}</div>;
+    })}{same.variant ? <HasVariant label={same.variant.label} onUse={() => onChange({ id: same.variant!.id, swap: {}, batches: {}, man: {} })} /> : null}</div>;
   }
   if (!shelves || shelves.length < 2) return null;
   const nameOf = (filKey: string) => {

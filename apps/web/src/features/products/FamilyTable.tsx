@@ -9,6 +9,7 @@ import { t } from '../../i18n/t';
 import { centsTotal, money, number1 } from '../../lib/format';
 import { go } from '../../lib/nav';
 import { newVariantPath, sellPath } from './api';
+import { openVariant } from './variantStore';
 import { Chevron, MemberStock, membersOf, openPiece, printerOf, ratio } from './FamilyTiles';
 import { MarginBar } from './MarginBar';
 
@@ -33,7 +34,7 @@ export function FamilyTable({ items, anyPieces, open, onToggle }: { items: Produ
               <td className={`r num ${gain >= 0 ? 'pos' : 'neg'}`} data-k={L.colProfit}>{centsTotal(gain)}</td>
               <td className="r num hide-m">{ratio(p.listCents, p.costCents)}</td>
               <td className="r num" data-k={L.colSold}>{number1(p.sold)}</td>
-              <td className="r acts" onClick={(e) => e.stopPropagation()}><span className="rowa"><Button size="sm" onClick={() => go(sellPath(p.id, p.free))}>{p.free > 0 ? L.sell : L.order}</Button><Button size="sm" variant="ghost" icon="plus" onClick={() => go(newVariantPath(p.id))}>{L.variants.add}</Button></span></td>
+              <td className="r acts" onClick={(e) => e.stopPropagation()}><span className="rowa"><Button size="sm" onClick={() => go(sellPath(p.id, p.free))}>{p.free > 0 ? L.sell : L.order}</Button><Button size="sm" variant="ghost" icon="plus" onClick={() => openVariant(p.id, newVariantPath(p.id))}>{L.variants.add}</Button></span></td>
             </tr>
             {isOpen ? <VariantRows f={p} /> : null}
             </Fragment>
@@ -64,7 +65,7 @@ function VariantRows({ f }: { f: ProductFamily }) {
           </tr>
         );
       })}
-      <tr className="var-add"><td className="pc" colSpan={9}><div className="var-add-in"><Button size="sm" icon="plus" className="dashed" onClick={() => go(newVariantPath(f.id))}>{t('screens.products.variants.addTo', { name: f.name })}</Button></div></td></tr>
+      <tr className="var-add"><td className="pc" colSpan={9}><div className="var-add-in"><Button size="sm" icon="plus" className="dashed" onClick={() => openVariant(f.id, newVariantPath(f.id))}>{t('screens.products.variants.addTo', { name: f.name })}</Button></div></td></tr>
     </>
   );
 }

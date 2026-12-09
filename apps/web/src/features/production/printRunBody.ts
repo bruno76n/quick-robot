@@ -16,6 +16,8 @@ export interface RunDraft {
   filaments: readonly { filamentId: string; grams: number; spools?: SpoolPick[] | undefined }[];
   /** Ronda 10: the slots printed in another filament; empty or absent = the piece's own (the body is the one of before). */
   filamentOverrides?: readonly { slot: number; filamentId: string; grams?: number }[] | undefined;
+  /** Ronda 10 §2.7: «Guardar también como variante» (only a good print for Existencias in another filament). */
+  saveAsVariant?: { label: string } | undefined;
 }
 
 /** One filament as the server takes it: the spools only when the person chose them (nothing chosen = the automatic order). */
@@ -37,5 +39,6 @@ export function buildRun(d: RunDraft): { error: RunError } | { input: PrintRunIn
   const toOrder = d.why === 'order' || (d.result === 'fail' && d.orderId !== null);
   const filaments = d.filaments.filter((f) => f.grams > 0).map(part);
   const swapped = d.filamentOverrides?.length ? { filamentOverrides: [...d.filamentOverrides] } : {};
-  return { input: { ...base, reason: toOrder ? 'order' : 'stock', productId: d.productId, qty: d.qty, filaments, ...(toOrder ? { orderId: d.orderId } : {}), ...swapped } };
+  const asVariant = !toOrder && d.result === 'ok' && d.saveAsVariant && d.filamentOverrides?.length ? { saveAsVariant: d.saveAsVariant } : {};
+  return { input: { ...base, reason: toOrder ? 'order' : 'stock', productId: d.productId, qty: d.qty, filaments, ...(toOrder ? { orderId: d.orderId } : {}), ...swapped, ...asVariant } };
 }

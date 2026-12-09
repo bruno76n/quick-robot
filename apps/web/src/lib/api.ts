@@ -113,6 +113,8 @@ export const api = {
     update: (id: string, input: SaveProductInput) => request<ProductDetail>('PUT', `/products/${id}`, input),
     /** A copy of the piece as a new variant of its original (the calculator asks for the label). */
     variant: (id: string, input: SaveProductAsVariantInput) => request<ProductDetail>('POST', `/products/${id}/variant`, input),
+    /** Ronda 10 §2.7: the piece of the family with those filaments, slot by slot («Ya tienes la variante»). */
+    variantByFilaments: (id: string, filKey: string) => request<{ variant: { id: string; label: string; displayName: string } | null }>('GET', `/products/${id}/variant-by-filaments${qs({ filKey })}`),
     remove: (id: string) => request<void>('DELETE', `/products/${id}`),
     restore: (id: string) => request<ProductDetail>('POST', `/products/${id}/restore`),
   },

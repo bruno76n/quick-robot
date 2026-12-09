@@ -127,6 +127,7 @@ Pedido: `docs/mejoras/ronda-10.md` (imprimir, vender y apartar una pieza en otro
 - **B · Datos y operaciones** (`informe-ronda10-b.md`): migración `0014`, operaciones con `filamentOverrides`, repisas, densidades, respaldo. Números, cuerpos y píxeles iguales a la línea base.
 - **C · Imprimir** (`informe-ronda10-c.md`): «Cambiar filamento» en Registrar impresión y Poner en producción; color del trabajo en la cola. `pnpm test` 1288, `pnpm e2e` 302.
 - **D · Pedidos, ventas y existencias** (`informe-ronda10-d.md`): «Cambiar filamento» en el artículo, Existencias por filamento, «¿Cuál?» al vender, ajustar por filamento, densidad en el cajón del filamento. `pnpm test` 1294, `pnpm e2e` 307.
+- **E · Variantes** (`informe-ronda10-e.md`): «+ Variante» pregunta «¿Qué cambia?» (Solo el filamento · Más cosas); casilla «Guardar también como variante» al registrar; «Ya tienes la variante» con Usarla. `pnpm test` 1298, `pnpm e2e` 314.
 
 ### Estado al cerrar la fase B
 - `pnpm test` 1282 (7 omitidas), `pnpm test:tz` 286, `pnpm e2e` 300 (5 omitidas), lint 0 errores, typecheck bien, `pnpm size` 263 KB de 350.
@@ -197,7 +198,7 @@ Es la última condición de la fase 4. Anota aquí, con fecha, lo que no se sien
 
 ## Pendientes
 - **`pnpm audit` en rojo (2026-12-08):** avisos altos y uno crítico en herramientas, no en la app: `cross-env › cross-spawn` (solo Windows; la versión corregida 7.1.1 cumple dos semanas el 2026-12-12), `jsdom › ws` (pruebas de la web; 8.23.0 ya cumple dos semanas) y `electron-builder › app-builder-lib › tar` (solo al empaquetar; la corrección está en tar 8 y ningún `electron-builder` la usa todavía). Hace falta que la persona decida: subir versiones, esperar o anotar excepciones en `pnpm-workspace.yaml` (no se agregaron sin su visto bueno).
-- **Ronda 10:** fases E y F (variantes y cierre).
+- **Ronda 10:** fase F (cierre: textos y documentos).
 - **Seguridad:** desde el **2026-11-16**, subir `hono` (≥ 4.13.16) y `@hono/node-server` (≥ 1.19.18) en `packages/server` y `apps/desktop`; correr `pnpm security`, `pnpm test` y `pnpm e2e` (`decisiones.md`, 2026-11-14). Electron ya está en 42.11.18 y sin excepción.
 - **En la Mac:** el `.dmg` 0.5.0 ya está compilado (2026-11-14). Falta instalarlo, pasar los datos del mockup y usarlo una semana (última condición de la fase 4); medir `pnpm perf` y la apertura de la app. En la nube quedaron entre 1× y 2× del presupuesto:
 

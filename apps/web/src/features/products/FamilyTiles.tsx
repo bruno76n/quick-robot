@@ -11,6 +11,7 @@ import { centsTotal, hours, money, number1 } from '../../lib/format';
 import { PieceThumb } from '../../components/PieceThumb';
 import { go } from '../../lib/nav';
 import { newVariantPath, sellPath } from './api';
+import { openVariant } from './variantStore';
 
 const L = es.screens.products;
 export const openPiece = (id: string) => go(`/productos/pieza?id=${id}`);
@@ -92,7 +93,7 @@ function FamilyTile({ p, isOpen, onToggle }: { p: ProductFamily; isOpen: boolean
       </div>
       <div className="pt-a" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
         <Button size="sm" onClick={() => go(sellPath(p.id, p.free))}>{p.free > 0 ? L.sell : L.order}</Button>
-        <Button size="sm" variant="ghost" icon="plus" onClick={() => go(newVariantPath(p.id))}>{L.variants.add}</Button>
+        <Button size="sm" variant="ghost" icon="plus" onClick={() => openVariant(p.id, newVariantPath(p.id))}>{L.variants.add}</Button>
       </div>
     </article>
   );
@@ -121,7 +122,7 @@ export function VariantsPanel({ f, notch }: { f: ProductFamily; notch: number })
     <section className="vpanel" style={{ ['--notch' as string]: `${notch * 100}%` }} aria-label={t('screens.products.variants.panelTitle', { name: f.name })} data-testid="variants-panel">
       <div className="vp-h">
         <b>{t('screens.products.variants.panelTitle', { name: f.name })}</b>
-        <Button size="sm" icon="plus" onClick={() => go(newVariantPath(f.id))}>{L.variants.new}</Button>
+        <Button size="sm" icon="plus" onClick={() => openVariant(f.id, newVariantPath(f.id))}>{L.variants.new}</Button>
       </div>
       <div className="vp-t" role="table">
         <div className="vp-r vp-hd" role="row"><span role="columnheader">{L.colVariant}</span><span role="columnheader">{L.colMaterial}</span><span role="columnheader" className="r">{L.colCost}</span><span role="columnheader" className="r">{L.colPrice}</span><span role="columnheader" className="r">{L.colProfit}</span><span role="columnheader" className="r">{L.colInStock}</span><span role="columnheader" className="r">{L.colSold}</span><span role="columnheader"><span className="sr">{es.common.detail}</span></span></div>

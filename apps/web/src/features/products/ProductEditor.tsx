@@ -1,5 +1,5 @@
 // Calculadora (docs/06 §3.1): the piece form and its live breakdown. Save sends the inputs; the server costs it.
-import type { ChannelView, CorrectionEffect, ProductDetail, SaveProductInput } from '@app/contract';
+import type { ChannelView, CorrectionEffect, SaveProductInput } from '@app/contract';
 import { PRICE_TAGS } from '@app/core';
 import { useQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
@@ -24,6 +24,9 @@ import { useFilaments } from '../filament/api';
 import { SpoolDialog } from '../filament/SpoolDialog';
 import { CostInfo } from '../filament/spools';
 import { draftHours, num, previewCost, priceOf, type Catalog, type Draft } from './costing';
+import { blank, fromDetail, toInput } from './draft';
+import { QuickVariantHost } from './QuickVariant';
+import { useQuickVariant } from './variantStore';
 import { RecipeNotice } from '../corrections/RecipeNotice';
 import { PieceResult } from './PieceResult';
 import { PhotoField } from './PhotoField';
@@ -33,32 +36,6 @@ import './products.css';
 const L = es.screens.calculator;
 const SPEC: [string, string, string, string][] = [['layer', L.layer, 'mm', '0.20'], ['infill', L.infill, '%', '15'], ['walls', L.walls, '', '3']];
 const SPEC2: [string, string, string, string][] = [['nozzle', L.nozzle, '°C', '215'], ['bed', L.bed, '°C', '60']];
-
-function fromDetail(p: ProductDetail): Draft {
-  const h = Math.floor(p.hours + 1e-9);
-  return {
-    name: p.name, tags: p.tags, mode: p.mode, price: p.priceCents ? String(p.priceCents / 100) : '', margin: p.marginPct === null ? '' : String(p.marginPct),
-    printerId: p.printerId ?? '', hours: h ? String(h) : '', minutes: Math.round((p.hours - h) * 60) ? String(Math.round((p.hours - h) * 60)) : '',
-    batch: String(p.batchSize), extras: p.extrasCents ? String(p.extrasCents / 100) : '', filaments: p.filaments.length ? p.filaments.map((f) => ({ filamentId: f.filamentId, grams: String(f.grams) })) : [{ filamentId: '', grams: '' }],
-    supplies: p.supplies.map((s) => ({ supplyId: s.supplyId, qty: String(s.qty) })), spec: Object.fromEntries(Object.entries(p.spec ?? {}).map(([k, v]) => [k, String(v ?? '')])),
-    note: p.note, tracksStock: p.tracksStock, photoFileId: p.photoFileId, photoUrl: p.photoUrl, parentId: p.parentId, variantLabel: p.variantLabel ?? '',
-  };
-}
-const blank = (printerId: string): Draft => ({ name: '', tags: [], mode: 'value', price: '', margin: '', printerId, hours: '', minutes: '', batch: '1', extras: '', filaments: [{ filamentId: '', grams: '' }], supplies: [], spec: {}, note: '', tracksStock: false, photoFileId: null, photoUrl: null, parentId: null, variantLabel: '' });
-
-function toInput(d: Draft, c: Catalog): SaveProductInput {
-  const spec = Object.fromEntries(Object.entries(d.spec).filter(([, v]) => v.trim()));
-  const total = previewCost(d, c).total;
-  return {
-    name: d.name, tags: d.tags, mode: d.mode, priceCents: Math.round((d.mode === 'value' ? num(d.price) : priceOf(d, c, total)) * 100), marginPct: d.margin === '' ? null : num(d.margin),
-    printerId: d.printerId || null, hours: Math.round((num(d.hours) + num(d.minutes) / 60) * 100) / 100, batchSize: Math.max(1, Math.round(num(d.batch, 1)) || 1),
-    extrasCents: Math.round(num(d.extras) * 100), tracksStock: d.tracksStock,
-    filaments: d.filaments.filter((f) => f.filamentId && num(f.grams) > 0).map((f) => ({ filamentId: f.filamentId, grams: Math.round(num(f.grams) * 10) / 10 })),
-    supplies: d.supplies.filter((s) => s.supplyId && num(s.qty) > 0).map((s) => ({ supplyId: s.supplyId, qty: num(s.qty) })),
-    spec: Object.keys(spec).length ? spec : null, note: d.note, photoFileId: d.photoFileId,
-    ...(d.variantLabel.trim() ? { variantLabel: d.variantLabel.trim() } : {}),
-  };
-}
 
 interface Root { id: string; name: string }
 
@@ -244,13 +221,15 @@ function PieceForm({ initial, parent, root, c, channels, editId, fromId }: { ini
               {d.mode === 'formula' ? <Field label={L.margin} hint={L.marginHint}><UnitInput unit="%" inputMode="decimal" value={d.margin === '' ? String(c.settings.formulaMarginPct) : d.margin} onChange={(e) => set({ margin: e.target.value })} /></Field> : null}
             </>} />
           <div className="res-act">
-            {editId && !newOf ? <Button block onClick={() => { setNewOf(root ?? { id: editId, name: d.name }); setD({ ...d, variantLabel: '', photoFileId: null, photoUrl: null }); }}>{L.saveVariant}</Button> : null}
+            {/* Ronda 10 §2.7: the quick dialog first («Solo el filamento»); «Más cosas» is the copy of the edits of always. */}
+            {editId && !newOf ? <Button block onClick={() => useQuickVariant.getState().open(editId, () => { setNewOf(root ?? { id: editId, name: d.name }); setD({ ...d, variantLabel: '', photoFileId: null, photoUrl: null }); })}>{L.saveVariant}</Button> : null}
             {editId && !newOf ? <ConfirmButton variant="ghost" danger block confirmText={es.confirm.tapAgainDelete} onConfirm={() => del.mutate(undefined)}>{L.deletePiece}</ConfirmButton> : <Button variant="ghost" block onClick={() => go('/productos')}>{L.discard}</Button>}
           </div>
         </aside>
       </div>
       {spoolFor !== null ? <SpoolDialog filaments={c.filaments} onClose={() => setSpoolFor(null)} onAdded={(id) => { const i = spoolFor; setSpoolFor(null); if (i >= 0) fil(i, { filamentId: id }); else set({ filaments: [...d.filaments, { filamentId: id, grams: '' }] }); }} /> : null}
       {notice ? <RecipeNotice productId={notice.id} name={notice.name} open={notice.open} done={notice.done} onClose={() => setNotice(null)} onDone={() => go('/productos')} /> : null}
+      <QuickVariantHost />
       {quote ? <QuoteDialog name={isVariant && root ? `${root.name} · ${d.variantLabel.trim()}` : d.name} price={price} colors={d.filaments.map((f) => c.filaments.find((x) => x.id === f.filamentId)?.color.toLocaleLowerCase('es') ?? '').filter(Boolean)} attendedBy={c.settings.business.name} onClose={() => setQuote(false)} /> : null}
     </>
   );
