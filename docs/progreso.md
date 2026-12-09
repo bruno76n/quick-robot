@@ -154,7 +154,7 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Registrar impresión y Poner en producción | C | terminada | [`mejoras/informe-ronda10-c.md`](mejoras/informe-ronda10-c.md): «Cambiar filamento» con la lista de siempre, gramos por densidad, rollo y faltante del elegido; color del trabajo en la cola; cuerpos, números y píxeles de las 6 pantallas iguales |
 | Pedidos, ventas y Existencias | D | terminada | [`mejoras/informe-ronda10-d.md`](mejoras/informe-ronda10-d.md): «Cambiar filamento» en el artículo (armar y página del pedido, con precio), Existencias por filamento con cajón propio, «¿Cuál?» al vender, ajustar por filamento, densidad en el cajón del filamento; casos 10.3–10.5 en pantalla; cuerpos, números y píxeles de las 6 pantallas iguales |
 | Variantes rápidas | E | terminada | [`mejoras/informe-ronda10-e.md`](mejoras/informe-ronda10-e.md): «+ Variante» con «¿Qué cambia?» (Solo el filamento · Más cosas), la casilla «Guardar también como variante» en Registrar impresión, «Ya tienes la variante» con Usarla; variante de solo filamento en 3 toques sin escribir; cuerpos, números y píxeles de las 6 pantallas iguales |
-| Cierre | F | pendiente | |
+| Cierre | F | terminada | [`mejoras/informe-ronda10-f.md`](mejoras/informe-ronda10-f.md): documentos de §8, tabla línea base → final (números, cuerpos y píxeles de las 6 pantallas iguales; 1299 unidades, 314 e2e, 48 de clics, 270 KB), «Ya tienes la variante» solo para Existencias al registrar; `pnpm audit` en rojo esperando decisión |
 
 ## Correcciones tras el uso real
 

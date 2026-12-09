@@ -85,7 +85,7 @@ export function usePrintRunForm({ productId, onClose, onDone, filaments, product
   });
   // Ronda 10 §2.7: the family already has a variant with these filaments («Usarla»), or this print can save one («Guardar también como variante»).
   const changedSlots = slots.filter((s) => s.changed);
-  const same = useSameVariant(pieceId, changedSlots, !test && !other);
+  const same = useSameVariant(pieceId, changedSlots, !test && !other && why === 'stock');
   const variantLabel = variantLabelOf(changedSlots, fil);
   const [asVariantFor, setAsVariantFor] = useState('');
   const canSaveVariant = !test && !other && why === 'stock' && result === 'ok' && changedSlots.length > 0 && !same.variant && !same.checking && variantLabel !== '';

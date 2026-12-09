@@ -340,3 +340,16 @@ Haz las fases 0, A, B, C, D, E y F de corrido, midiendo antes y después de cada
 aprobación entre una y otra. Regla de oro: ningún número ni cuerpo de formulario cambia (salvo la regla de §2.6). El diseño actual
 (el switch gris, los cajones, los paneles) se conserva. Datos reales intocables; copia de seguridad antes de la migración.
 ```
+
+## 12. Ronda 10
+
+La ronda 10 (imprimir con otro filamento) se trabaja en siete fases, 0 y A–F, con el mismo ciclo medir → construir → medir de la ronda 9 (`mejoras/ronda-10.md §6`, herramientas en `mejoras/medidas-ronda10/`). Sus maquetas no llegaron al repositorio: el estilo del sistema se queda. El prompt:
+
+```
+Hay una ronda nueva: Imprimir con otro filamento (docs/mejoras/ronda-10.md). Lee completos CLAUDE.md, docs/mejoras/ronda-10.md,
+docs/mejoras/ronda-9.md §6, docs/04 (§2, §3 y §5), docs/05, docs/06, docs/12, docs/13 y el informe de la última ronda.
+Haz las fases 0, A, B, C, D, E y F de corrido, midiendo antes y después de cada una (pnpm measure:r10 <fase> <antes|despues>), sin pedir
+aprobación entre una y otra. Regla de oro: sin cambiar el filamento, ningún número, cuerpo de formulario ni píxel de Productos y la
+pieza cambia. La maqueta es referencia; el estilo del sistema (el switch gris, Dialog, Drawer, Picker) se queda. Datos reales
+intocables; copia de seguridad antes de la migración.
+```

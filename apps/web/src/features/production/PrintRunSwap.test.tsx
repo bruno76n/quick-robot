@@ -158,6 +158,18 @@ describe('a variant with the filament chosen (ronda 10 §2.7)', () => {
     await waitFor(() => expect(box()).not.toBeNull());
     fireEvent.click(screen.getByRole('radio', { name: /Falló/ }));
     expect(box()).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: /Bien/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Pedido/ }));
+    expect(box()).toBeNull();
+  });
+
+  it('for an order, «Ya tienes la variante» is not offered (the order\'s item is the piece)', async () => {
+    sameVariant = { id: 'p9', label: 'PETG Blanco', displayName: 'Cocodrilo articulado · PETG Blanco' };
+    await open();
+    fireEvent.click(screen.getByRole('radio', { name: /Pedido/ }));
+    choose(/PETG Blanco/);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByTestId('has-variant')).toBeNull();
   });
 
   it('the family already has it: «Ya tienes la variante «PETG Blanco».», no box, and «Usarla» picks that piece', async () => {
