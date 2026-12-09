@@ -643,3 +643,15 @@ Al entregar `reference/ronda-3/` la persona pidió adoptar el diseño nuevo **co
 - **Al cambiar el filamento de un artículo en «Poner en producción» se quitan sus datos del laminador** (eran de otro filamento), como hace el servidor; se pueden volver a poner ahí mismo.
 - **La muestra de color de la cola** (`hexes` por trabajo) solo la trae `GET /printers` (Producción); la cola del pedido no cambia de forma.
 - Texto agregado que no está en el documento: «Sin densidad del {material}: los mismos {grams}…» (un material de la lista sin densidad).
+
+## 2026-12-08 · Ronda 10 · Fase D · Pedidos, ventas y existencias
+- **«¿Cuál?» usa el `seg` de siempre** (botones con `aria-pressed`, como el switch de Productos), no un componente nuevo. Las reglas de `.seg` no se tocan (prueba de tokens).
+- **El armador sabe las repisas por `GET /products/options › shelves`** (solo de las piezas con más de un filamento a la vista); `free` de cada pieza sigue siendo la suma, para que la lista para elegir diga lo mismo que hoy. Una venta trae los filamentos de la pieza solo si tiene repisas: sin ellas, las consultas de siempre.
+- **Qué filamento viene elegido al vender:** el de la pieza; si no tiene disponibles, el primero que sí (en el orden de Existencias); desde Existencias, el de la fila (`?fil=`). Lo más simple que no hace preguntar dos veces.
+- **El costo que muestra el armador con otro filamento** es el de `core` con los gramos por densidad y el costo por gramo de ese filamento (luz, máquina, extras, insumos y reserva de la pieza, §2.4). El servidor recalcula y guarda el suyo.
+- **Una línea de pedido en otro filamento no lleva datos del laminador en el armador** (se quitan al cambiar, como en Poner en producción); se ponen en Poner en producción.
+- **«Cambiar filamento» del artículo en la página del pedido solo con el pedido cotizado o aceptado**, porque `updateOrder` no cambia artículos en producción (decisión de la fase B, marcada para revisión: la ronda dice «mientras no esté entregado»). En producción se cambia desde Poner en producción antes de empezar. El diálogo manda el pedido como está (sin `printBatches`: el servidor los conserva donde nada cambió) y solo ese artículo con su filamento y su precio.
+- **Existencias:** una pieza con más de un filamento se ve como familia aunque no tenga variantes; una variante en varios filamentos lleva sus filas de filamento debajo de la suya y su fila es solo la suma (sin cajón propio: cada filamento tiene el suyo). En Fichas, cada filamento es un botón como los de las variantes.
+- **Ajustar desde el cajón de un filamento ajusta ese filamento** (`filKey`) y lo dice en el título; así «pide el filamento» sin otra pregunta. **«Llevar existencias de otra pieza» no pregunta el filamento:** una pieza sin existencias nunca tiene más de uno.
+- **La densidad se edita en el cajón del filamento** (Materiales › Filamentos): los materiales no tienen pantalla propia y ahí es donde se ve el material. Vale para todos los colores de ese material.
+- La medida «antes» de esta fase es `c-despues` (mismo commit de la rama principal, 90cc67e), como en las fases A a C.

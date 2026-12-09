@@ -23,7 +23,7 @@ import { ExpensesPage } from '../features/expenses/ExpensesPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
 import { LEGACY, materialsHref, materialsSearch, validateMaterialsSearch } from '../lib/materials';
 import { setNavigator } from '../lib/nav';
-import { flag, idSearch } from '../lib/search';
+import { filSearch, flag, idSearch } from '../lib/search';
 import { NotYet } from './NotYet';
 import { Root } from './Root';
 
@@ -43,7 +43,7 @@ const BUILT: Record<string, AnyRoute> = {
   '/ventas': route('/ventas', SalesPage, (s) => ({ ...idSearch('v')(s), ...(typeof s.q === 'string' ? { q: s.q.slice(0, 120) } : {}), ...flag('abono')(s) })),
   '/pedidos': route('/pedidos', OrdersPage, (s) => ({ ...(['tablero', 'lista', 'calendario'].includes(String(s.vista)) ? { vista: String(s.vista) } : {}), ...(typeof s.mes === 'string' && /^\d{4}-\d{2}$/.test(s.mes) ? { mes: s.mes } : {}) })),
   '/produccion': route('/produccion', ProductionPage, (s) => ({ ...(['stock', 'order', 'test'].includes(String(s.motivo)) ? { motivo: String(s.motivo) } : {}), ...(s.resultado === 'fallidas' ? { resultado: 'fallidas' } : {}) })),
-  '/existencias': route('/existencias', StockPage, (s) => ({ ...idSearch('p')(s), ...(['fichas', 'lista'].includes(String(s.vista)) ? { vista: String(s.vista) } : {}) })),
+  '/existencias': route('/existencias', StockPage, (s) => ({ ...idSearch('p')(s), ...filSearch('fil')(s), ...(['fichas', 'lista'].includes(String(s.vista)) ? { vista: String(s.vista) } : {}) })),
   '/clientes': route('/clientes', CustomersPage),
   '/gastos': route('/gastos', ExpensesPage),
   '/reportes': route('/reportes', ReportsPage, (s) => (['7', '30', '90', 'todo'].includes(String(s.periodo)) ? { periodo: String(s.periodo) } : {})),
@@ -57,7 +57,7 @@ const extra = [
   route('/pedidos/eliminados', DeletedOrdersPage),
   route('/pedidos/cotizacion', QuotePage, idSearch('id')),
   route('/clientes/cliente', CustomerPage, idSearch('id')),
-  route('/armar', BuilderPage, (s) => ({ ...(s.modo === 'pedido' ? { modo: 'pedido' } : { modo: 'venta' }), ...idSearch('id')(s), ...idSearch('cliente')(s), ...idSearch('pieza')(s), ...idSearch('coleccion')(s) })),
+  route('/armar', BuilderPage, (s) => ({ ...(s.modo === 'pedido' ? { modo: 'pedido' } : { modo: 'venta' }), ...idSearch('id')(s), ...idSearch('cliente')(s), ...idSearch('pieza')(s), ...filSearch('fil')(s), ...idSearch('coleccion')(s) })),
 ];
 /** The addresses of before (ronda-9 §2.2): `/insumos?i=…&compra=1` lands in Materiales › Insumos with the same parameters. The router keeps the
  *  raw parameters next to the validated ones, so the valid ones are picked again here: an invalid value is dropped, as before. */

@@ -9,6 +9,7 @@ import { t } from '../../i18n/t';
 import { parseNumber } from '../../lib/input';
 import { useWrite } from '../../lib/mutate';
 import { stockApi, type StockDetail } from './api';
+import { shelfName } from './shelf';
 
 const L = es.screens.stock;
 type Reason = 'gift' | 'damaged' | 'extra' | 'count';
@@ -31,9 +32,11 @@ export function AdjustDialog({ detail: s, onClose }: { detail: StockDetail; onCl
   const save = useWrite(() => stockApi.adjust(s.productId, {
     mode: reason === 'count' ? 'count' : 'delta', value: reason === 'count' ? n : delta,
     note: note.trim() ? t('screens.stock.noteWith', { reason: NOTE[reason], note: note.trim() }) : NOTE[reason],
+    // Ronda 10: a piece in more than one filament is adjusted in the filament of its drawer.
+    ...(s.filKey ? { filKey: s.filKey } : {}),
   }), { touches: [...TOUCHES], ok: (out) => t('toast.stock.summary', { name: out.name, physical: out.physical }), onDone: onClose });
   return (
-    <Dialog open title={t('screens.stock.adjustTitle', { name: s.name })} submitLabel={L.registerAdjust} onClose={onClose} busy={save.isPending}
+    <Dialog open title={s.filKey || s.shelves ? t('screens.stock.shelfAdjustTitle', { name: s.name, shelf: shelfName({ filKey: s.filKey ?? '', filaments: s.filaments ?? [] }) }) : t('screens.stock.adjustTitle', { name: s.name })} submitLabel={L.registerAdjust} onClose={onClose} busy={save.isPending}
       onSubmit={() => { if (problem) { toast(problem); return; } save.mutate(undefined); }}>
       <p>{tb('screens.stock.counts', { total: s.physical, free: s.free, reserved: s.reserved })}</p>
       {/* The four reasons at sight, like "Motivo" of Registrar impresión (ronda-2 §12, D8): one tap, arrows move. */}

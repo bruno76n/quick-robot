@@ -6,3 +6,6 @@ const UUID = /^[0-9a-f-]{36}$/i;
 export const flag = (key: string) => (s: SearchIn): Record<string, string> => (s[key] === 1 || s[key] === '1' ? { [key]: '1' } : {});
 /** `?f=<id>`: the id of a row to open, only when it looks like one. */
 export const idSearch = (key: string) => (s: SearchIn): Record<string, string> => (typeof s[key] === 'string' && UUID.test(s[key] as string) ? { [key]: s[key] as string } : {});
+const FIL_KEY = /^\d{1,2}:[0-9a-f-]{36}(,\d{1,2}:[0-9a-f-]{36})*$/i;
+/** `?fil=<filKey>`: a shelf of a piece in other filaments (ronda 10 §2.5), only when it looks like one. */
+export const filSearch = (key: string) => (s: SearchIn): Record<string, string> => (typeof s[key] === 'string' && (s[key] as string).length <= 480 && FIL_KEY.test(s[key] as string) ? { [key]: s[key] as string } : {});

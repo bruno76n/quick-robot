@@ -61,6 +61,10 @@
 .sk-members .sk-row.click:hover, .sk-members .sk-row.sel { background: var(--soft-2); }
 .sk-members .sk-cell-piece { padding-left: 54px; }
 .sk-members .sk-name b { display: inline; font-weight: 500; }
+/* ronda 10: una fila por filamento de una pieza (y de una variante, un poco más adentro) */
+.sk-dots { display: inline-flex; gap: 2px; flex: none; }
+.sk-members .sk-shelf .sk-cell-piece { padding-left: 76px; }
+.sk-name small.blk { display: block; }
 .sk-lbl { display: none; }
 .sk-thumb { width: 36px; height: 36px; }
 .sk-row .sk-thumb .thumb { width: 36px !important; height: 36px !important; }

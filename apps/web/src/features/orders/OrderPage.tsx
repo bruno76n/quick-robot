@@ -1,7 +1,7 @@
 // Pedido (docs/06 §5.1): header with the next step, progress, money band and tabs Piezas · Cobro · Producción · Datos.
 import { itemHours, itemLines, type LineItemData } from '@app/core';
 import { useSearch } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { PageHead } from '../../components/PageHead';
 import { Meter } from '../../components/Meter';
 import { Panel } from '../../components/Panel';
@@ -20,7 +20,10 @@ import { todayLocal } from '../../lib/input';
 import { useWrite } from '../../lib/mutate';
 import { go } from '../../lib/nav';
 import { useProducts, useSettings } from '../../lib/queries';
-import { isActive, ordersApi, ORDER_TOUCHES, STEPS, useOrder, type OrderDetail } from './api';
+import { isActive, ordersApi, ORDER_TOUCHES, STEPS, useOrder, type OrderDetail, type OrderItem } from './api';
+import { ItemFilamentDialog } from './ItemFilament';
+import { usePieceFilaments } from './StartSpools';
+import { useFilaments } from '../filament/api';
 import { FailuresPanel } from './FailuresPanel';
 import { CustomerPanel } from './OrderSide';
 import { MatRows, Shortfall, useMaterial } from './Material';
@@ -149,6 +152,12 @@ function rowsOf(o: OrderDetail) {
 function Pieces({ o }: { o: OrderDetail }) {
   const rows = rowsOf(o);
   const count = sumCounts(rows.map(countTags));
+  const [fil, setFil] = useState<OrderItem | null>(null);
+  // Only an order with an item in another filament reads its pieces and the filaments (to name the one it replaces).
+  const swapped = o.items.filter((it) => it.filamentOverrides?.length);
+  const own = usePieceFilaments(swapped);
+  const filaments = useFilaments(swapped.length > 0).data?.items ?? [];
+  const nameOf = (id: string) => { const f = filaments.find((x) => x.id === id); return f ? `${f.material} ${f.color}`.trim() : ''; };
   const de = fromStockOf(o);
   const stk = Object.values(o.stockReserved ?? {}).reduce((a, x) => a + x, 0);
   const note = o.status === 'quoted' && de ? t('screens.order.apartQuoted', { count: de })
@@ -157,9 +166,28 @@ function Pieces({ o }: { o: OrderDetail }) {
   return (
     <fieldset className="blk dsg-blk"><legend>{L.breakdown}</legend>
       <div className="dsg-sum"><Capas count={count} /><CapasLegend count={count} /></div>
-      <Breakdown o={o} rows={rows} />
+      <Breakdown o={o} rows={rows} extra={(it) => <ItemFilament o={o} it={it} own={own} name={nameOf} onChange={() => setFil(it)} />} />
       {note ? <p className="hint">{note}</p> : null}
+      {fil ? <ItemFilamentDialog o={o} it={fil} onClose={() => setFil(null)} /> : null}
     </fieldset>
+  );
+}
+
+/**
+ * Ronda 10: under a piece item, the slots it prints in another filament («PETG Blanco · en lugar de PLA Verde · 51.2 g por pieza»)
+ * and, while the order is quoted or accepted, «Cambiar filamento». Nothing else changes for an item in the piece's own filament.
+ */
+function ItemFilament({ o, it, own, name, onChange }: { o: OrderDetail; it: OrderItem; own: (pid: string) => readonly { filamentId: string }[]; name: (id: string) => string; onChange: () => void }) {
+  if (it.kind !== 'piece' || !it.productId) return null;
+  const pid = it.productId;
+  const changed = (it.filaments ?? []).filter((x) => x.changed);
+  const open = o.status === 'quoted' || o.status === 'accepted';
+  if (!changed.length && !open) return null;
+  return (
+    <small className="blk itm-fil" data-testid="item-filaments">
+      {changed.map((x) => <span key={x.slot} className="blk">{t('screens.filSwap.perPiece', { name: x.name, own: name(own(pid)[x.slot]?.filamentId ?? ''), grams: fmtGrams(x.grams) })}</span>)}
+      {open ? <button type="button" className="link" data-testid="item-filament-change" aria-label={t('screens.filSwap.changeAria', { name: it.name })} onClick={onChange}>{es.screens.filSwap.change}</button> : null}
+    </small>
   );
 }
 
@@ -168,7 +196,7 @@ function vsList(list: number, price: number) {
   return Math.abs(d) >= 1 ? <small className="blk">{t(d > 0 ? 'screens.order.belowList' : 'screens.order.aboveList', { n: Math.round(Math.abs(d)) })}</small> : null;
 }
 
-function Breakdown({ o, rows }: { o: OrderDetail; rows: PieceRow[][] }) {
+function Breakdown({ o, rows, extra }: { o: OrderDetail; rows: PieceRow[][]; extra?: (it: OrderItem) => ReactNode }) {
   const cm = o.commissionPct / 100;
   const sum = { total: 0, cost: 0, gain: 0 };
   const hasSet = o.items.some((it) => it.kind === 'set' && it.parts.length > 0);
@@ -181,7 +209,7 @@ function Breakdown({ o, rows }: { o: OrderDetail; rows: PieceRow[][] }) {
     const cls = (g: number) => `r num c-gan ${g >= 0 ? 'pos' : 'neg'}`;
     if (!(it.kind === 'set' && it.parts.length)) {
       return <tbody className="dg" key={it.id}><tr>
-        <td className="pz-n"><b>{it.name}</b>{it.printBatches.length ? <small className="blk" data-testid="batch-mark">{t('screens.order.batchTag', { time: timeText(batchSum(it).minutes), grams: fmtGrams(batchSum(it).grams) })}</small> : null}</td><td className="r num">{r[0]?.qty ?? it.qty}</td>
+        <td className="pz-n"><b>{it.name}</b>{it.printBatches.length ? <small className="blk" data-testid="batch-mark">{t('screens.order.batchTag', { time: timeText(batchSum(it).minutes), grams: fmtGrams(batchSum(it).grams) })}</small> : null}{extra?.(it)}</td><td className="r num">{r[0]?.qty ?? it.qty}</td>
         <td className="r num c-pre">{money(it.priceCents / 100)}{vsList(it.listCents, it.priceCents)}</td><td className="r num c-tot">{money(total)}</td>
         <td className="r num c-cos">{centsTotal(cost * 100)}</td><td className={cls(gain)}>{centsTotal(gain * 100)}</td><td className="c-ori"><Where tags={r[0]?.tags ?? []} /></td>
       </tr></tbody>;

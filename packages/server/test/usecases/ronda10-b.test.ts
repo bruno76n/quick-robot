@@ -70,6 +70,10 @@ describe('a print in another filament (§2.2)', () => {
     expect(row).toMatchObject({ physical: 5, free: 5, status: 'few' });
     expect(row.shelves).toHaveLength(2);
     expect((await call('GET', `/print-runs/${r.data.id}`)).data.lock).toBeNull();
+    // «¿Cuál?» when selling (phase D): the options carry the shelves of a piece in more than one filament, and only of those.
+    const opts = (await call('GET', '/products/options')).data.items as J[];
+    expect(opts.find((x) => x.id === croc)?.shelves.map((x: J) => [x.filKey, x.free])).toEqual([['', 3], [petgKey(), 2]]);
+    expect(opts.find((x) => x.id === crocPetg)).not.toHaveProperty('shelves');
   });
 
   it('grams written by hand are kept; a slot the piece does not have or a filament of another business is refused', async () => {

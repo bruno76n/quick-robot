@@ -1,7 +1,7 @@
 // Pieces and collections (docs/04 §2–3, docs/06 §3, docs/12 §5). The server recalculates every cost and price.
 import {
   BusinessError, type CollectionDetail, type CollectionListItem, type ProductDetail, type ProductFamilyFilter, type ProductFamilyPage, type ProductListItem,
-  type ProductVariantItem, type SaveCollectionInput, type SaveProductAsVariantInput, type SaveProductInput,
+  type ProductVariantItem, type SaveCollectionInput, type SaveProductAsVariantInput, type SaveProductInput, type StockShelf,
 } from '@app/contract';
 import { effectiveFilaments, sameFilaments, slotsOfKey, TECHNICAL_MATERIALS, tidyName, variantDisplayName } from '@app/core';
 import {
@@ -20,8 +20,10 @@ export interface ProductHooks {
   activeOrderFolios(tx: Executor, ctx: Ctx, productId: string): Promise<number[]>;
   /** Pieces sold (also inside sets) and sets sold, from phase 3. */
   sold(tx: Executor, ctx: Ctx, productIds?: readonly string[]): Promise<{ products: Map<string, number>; collections: Map<string, number> }>;
+  /** Ronda 10: the shelves of the pieces that have more than one in sight (the others are not in the map). */
+  shelves(tx: Executor, ctx: Ctx, productIds: readonly string[], today: string): Promise<Map<string, StockShelf[]>>;
 }
-export const productHooks: ProductHooks = { stock: async () => new Map(), activeOrderFolios: async () => [], sold: async () => ({ products: new Map(), collections: new Map() }) };
+export const productHooks: ProductHooks = { stock: async () => new Map(), activeOrderFolios: async () => [], sold: async () => ({ products: new Map(), collections: new Map() }), shelves: async () => new Map() };
 const NO_STOCK = { physical: 0, reserved: 0, free: 0 };
 
 export async function photoUrl(_deps: Deps, _ctx: Ctx, fileId: string | null): Promise<string | null> {
@@ -62,7 +64,9 @@ export async function productOptions(deps: Deps, ex: Executor, ctx: Ctx): Promis
   const rootOf = (p: ProductFull) => (p.parentId && alive.has(p.parentId) ? p.parentId : p.id);
   const order = new Map(products.filter((p) => rootOf(p) === p.id).map((p, i) => [p.id, i]));
   const sorted = products.map((p, i) => ({ p, i })).sort((a, b) => order.get(rootOf(a.p))! - order.get(rootOf(b.p))! || Number(rootOf(a.p) !== a.p.id) - Number(rootOf(b.p) !== b.p.id) || a.i - b.i);
-  return Promise.all(sorted.map(async ({ p }) => productListView(p, c, await extras(p))));
+  // Ronda 10: selling or reserving asks «¿Cuál?» when a piece has pieces in more than one filament.
+  const shelves = await productHooks.shelves(ex, ctx, products.filter((p) => p.tracksStock).map((p) => p.id), deps.clock.today());
+  return Promise.all(sorted.map(async ({ p }) => ({ ...productListView(p, c, await extras(p)), ...(shelves.has(p.id) ? { shelves: shelves.get(p.id)! } : {}) })));
 }
 
 const matches = (p: ProductFull, needle: string) => [p.name, p.variantLabel ?? '', ...p.tags].some((x) => x.toLocaleLowerCase('es').includes(needle));

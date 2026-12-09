@@ -1,5 +1,5 @@
 // Existencias (docs/04 §5, docs/06 §11, docs/12 §8 › Producción y existencias).
-import { BusinessError, type AdjustStockInput, type EnableStockInput } from '@app/contract';
+import { BusinessError, type AdjustStockInput, type EnableStockInput, type StockShelf } from '@app/contract';
 import { familyStockStatus, filamentRowVisible, soldCounts, stockKey, stockStatus, variantDisplayName } from '@app/core';
 import {
   getProduct, insertStockMovements, listChannels, listCustomers, listOrders, listSales, listStockMovements, transaction, updateProduct,
@@ -36,6 +36,20 @@ export const level = (st: StockState, id: string, today = '9999-12-31') => {
 export async function stockOf(ex: Executor, ctx: Ctx, productIds: readonly string[]) {
   const st = await loadStock(ex, ctx);
   return new Map(productIds.map((id) => [id, level(st, id)]));
+}
+
+/** Ronda 10: the shelves in sight of the pieces that have more than one (for «¿Cuál?» when selling or reserving). */
+export async function shelvesOf(ex: Executor, ctx: Ctx, productIds: readonly string[], today: string) {
+  const st = await loadStock(ex, ctx);
+  const out = new Map<string, StockShelf[]>();
+  let labels: Awaited<ReturnType<typeof filamentLabels>> | null = null;
+  for (const id of productIds) {
+    const shelves = visibleShelves(st, id, today);
+    if (shelves.length < 2) continue;
+    labels ??= await filamentLabels(ex, ctx);
+    out.set(id, shelves.map((s) => ({ filKey: s.filKey, filaments: shelfView(s.filKey, labels!), physical: s.physical, reserved: s.reserved, free: s.free, status: s.status })));
+  }
+  return out;
 }
 
 /** Folios of active orders that use a piece (PRODUCT_IN_ACTIVE_ORDERS). */

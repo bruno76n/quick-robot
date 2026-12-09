@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { useFilament } from './api';
 import { FILAMENT_TONE } from './tone';
 import { MovementDialog } from './MovementDialog';
+import { DensityLine } from './swap';
 import { costSourceShort, perGram, spoolName, SpoolTag } from './spools';
 
 type Spool = FilamentDetail['spools'][number];
@@ -41,6 +42,7 @@ export function FilamentDrawer({ id, onClose, onAddSpool, onEditSpool, onOpenSpo
             <div><dt>{L.costPerGram}</dt><dd className="num">{perGram(f.costPerGram)}<small>{costSourceShort(f)}</small></dd></div>
             <div><dt>{L.spoolsWithMaterial}</dt><dd className="num">{withMaterial.length}</dd></div>
           </dl>
+          <DensityLine material={f.material} />
           {withMaterial.length > 1 ? <p className="note ok">{t('screens.filaments.asOne', { count: withMaterial.length, grams: grams(f.remainingGrams), name })}</p> : null}
           <h3 className="lbl">{L.spools}</h3>
           {f.spools.length ? (

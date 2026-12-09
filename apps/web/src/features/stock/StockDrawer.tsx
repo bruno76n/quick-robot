@@ -10,6 +10,7 @@ import { cents, centsTotal, date } from '../../lib/format';
 import { go } from '../../lib/nav';
 import { PieceThumb } from '../../components/PieceThumb';
 import { useStockDetail, type StockDetail, type StockMovementKind, type StockStatus } from './api';
+import { shelfHexes, shelfName } from './shelf';
 
 const L = es.screens.stock;
 export const STOCK_TONE: Record<StockStatus, Tone> = { out: 'bad', all_reserved: 'info', few: 'warn', ok: 'good' };
@@ -21,14 +22,17 @@ export function MiniPiece({ photoUrl, hexes }: { photoUrl: string | null; hexes:
   return <PieceThumb photoUrl={photoUrl} hexes={hexes} size={38} />;
 }
 
-export function StockDrawer({ id, hexes, onClose, open }: { id: string | null; hexes: string[]; onClose: () => void; open: (d: Dlg) => void }) {
-  const { data: s, isError } = useStockDetail(id);
+/** Of a piece in more than one filament, the drawer is the one of a filament (`fil`, ronda 10 §2.5): its numbers, orders and movements. */
+export function StockDrawer({ id, fil = '', hexes, onClose, open }: { id: string | null; fil?: string; hexes: string[]; onClose: () => void; open: (d: Dlg) => void }) {
+  const { data: s, isError } = useStockDetail(id, fil);
+  const shelf = s && (s.filKey || s.shelves) ? shelfName({ filKey: s.filKey ?? '', filaments: s.filaments ?? [] }) : null;
+  const sell = s ? `/armar?modo=venta&pieza=${s.productId}${s.filKey ? `&fil=${s.filKey}` : ''}` : '';
   const moves = [...(s?.movements ?? [])].sort((a, b) => b.on.localeCompare(a.on)).slice(0, 14);
   return (
     <Drawer open={Boolean(id) && !isError} kind={L.drawerKind} onClose={onClose}>
       {s ? (
         <>
-          <div className="det-h"><MiniPiece photoUrl={s.photoUrl} hexes={hexes} /><div><h2>{s.name}</h2><small>{t('screens.stock.priceLine', { price: centsTotal(s.listCents), cost: cents(s.costCents) })}</small></div></div>
+          <div className="det-h"><MiniPiece photoUrl={s.photoUrl} hexes={shelfHexes(hexes, s.filaments)} /><div><h2>{s.name}</h2>{shelf ? <small className="blk" data-testid="drawer-shelf">{shelf}</small> : null}<small>{t('screens.stock.priceLine', { price: centsTotal(s.listCents), cost: cents(s.costCents) })}</small></div></div>
           <dl className="dl">
             <div><dt>{L.total}</dt><dd className="num">{s.physical}<small><Pill tone={STOCK_TONE[s.status]}>{es.status.stock[s.status]}</Pill></small></dd></div>
             <div><dt>{L.free}</dt><dd className="num">{s.free}</dd></div>
@@ -39,7 +43,7 @@ export function StockDrawer({ id, hexes, onClose, open }: { id: string | null; h
             <Button size="sm" variant="primary" onClick={() => open({ kind: 'print', productId: s.productId })}>{L.register}</Button>
             <Button size="sm" onClick={() => open({ kind: 'adjust', detail: s })}>{L.adjust}</Button>
             {s.free > 0
-              ? <Button size="sm" onClick={() => go(`/armar?modo=venta&pieza=${s.productId}`)}>{L.sell}</Button>
+              ? <Button size="sm" onClick={() => go(sell)}>{L.sell}</Button>
               : <Button size="sm" onClick={() => go(`/armar?modo=pedido&pieza=${s.productId}`)}>{L.makeOrder}</Button>}
           </div>
           {s.reservedBy.length ? (

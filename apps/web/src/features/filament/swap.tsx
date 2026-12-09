@@ -7,6 +7,13 @@ import { Picker, type PickerOption } from '../../components/Picker';
 import { Swatch } from '../../components/Pill';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
+import { useState } from 'react';
+import { Dialog } from '../../components/Dialog';
+import { toast } from '../../components/Toast';
+import { UnitInput } from '../../components/UnitInput';
+import { api } from '../../lib/api';
+import { parseNumber } from '../../lib/input';
+import { useWrite } from '../../lib/mutate';
 import { useSettings } from '../../lib/queries';
 import { filamentName } from './spools';
 
@@ -22,6 +29,33 @@ export function useDensityOf(): DensityOf {
 }
 
 const side = (f: Fil, densityOf: DensityOf) => ({ material: f.material, density: densityOf(f.material) });
+
+/** «Densidad del PETG: 1.27 g/cm³ · Cambiar» (ronda 10 §2.3), in the drawer of a filament: where its material is seen. */
+export function DensityLine({ material }: { material: string }) {
+  const densityOf = useDensityOf();
+  const [open, setOpen] = useState(false);
+  const d = densityOf(material);
+  return (
+    <p className="meta" data-testid="density-line">
+      {d === null ? t('screens.filSwap.noDensity2', { material }) : t('screens.filSwap.density', { material, density: number2(d) })}{' · '}
+      <button type="button" className="link" onClick={() => setOpen(true)}>{es.screens.filSwap.densityChange}</button>
+      {open ? <DensityDialog material={material} density={d} onClose={() => setOpen(false)} /> : null}
+    </p>
+  );
+}
+
+function DensityDialog({ material, density, onClose }: { material: string; density: number | null; onClose: () => void }) {
+  const [v, setV] = useState(density === null ? '' : number2(density));
+  const n = v.trim() === '' ? null : Math.round(parseNumber(v) * 100) / 100;
+  const bad = n !== null && !(n >= 0.5 && n <= 3);
+  const save = useWrite(() => api.settings.materialDensity({ material, density: n }), { touches: ['settings', 'filaments', 'products'], ok: () => t('screens.filSwap.densitySaved', { material }), onDone: onClose });
+  return (
+    <Dialog open title={t('screens.filSwap.densityTitle', { material })} busy={save.isPending} onClose={onClose} onSubmit={() => { if (bad) { toast(es.screens.filSwap.densityInvalid); return; } save.mutate(undefined); }}>
+      <label className="fld"><span>{es.screens.filSwap.densityField}</span><UnitInput unit="g/cm³" inputMode="decimal" data-testid="density-input" value={v} onChange={(e) => setV(e.target.value)} /><small>{es.screens.filSwap.densityHint}</small></label>
+    </Dialog>
+  );
+}
+const number2 = (x: number) => String(Math.round(x * 100) / 100);
 
 /** Grams of one piece of a slot printed in `to` (case R10.1): the same in the same material or without density. */
 export function swapGrams(own: Fil | undefined, to: Fil | undefined, grams: number, densityOf: DensityOf): number {

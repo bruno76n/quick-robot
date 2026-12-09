@@ -152,7 +152,7 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Reglas | A | terminada | [`mejoras/informe-ronda10-a.md`](mejoras/informe-ronda10-a.md): `core/src/fil-swap.ts`, repisas por filamento en `stock.ts` y `orders.ts`; casos R10.1–R10.5 |
 | Datos y operaciones | B | terminada | [`mejoras/informe-ronda10-b.md`](mejoras/informe-ronda10-b.md): migración `0014`, `filamentOverrides` en impresión, artículos y «Poner en producción», repisas en Existencias, densidad por material, `variant-by-filaments`, respaldo; sin cambio de filamento los números y cuerpos son los de antes |
 | Registrar impresión y Poner en producción | C | terminada | [`mejoras/informe-ronda10-c.md`](mejoras/informe-ronda10-c.md): «Cambiar filamento» con la lista de siempre, gramos por densidad, rollo y faltante del elegido; color del trabajo en la cola; cuerpos, números y píxeles de las 6 pantallas iguales |
-| Pedidos, ventas y Existencias | D | pendiente | |
+| Pedidos, ventas y Existencias | D | terminada | [`mejoras/informe-ronda10-d.md`](mejoras/informe-ronda10-d.md): «Cambiar filamento» en el artículo (armar y página del pedido, con precio), Existencias por filamento con cajón propio, «¿Cuál?» al vender, ajustar por filamento, densidad en el cajón del filamento; casos 10.3–10.5 en pantalla; cuerpos, números y píxeles de las 6 pantallas iguales |
 | Variantes rápidas | E | pendiente | |
 | Cierre | F | pendiente | |
 

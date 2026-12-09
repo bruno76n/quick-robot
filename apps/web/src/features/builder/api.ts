@@ -5,7 +5,8 @@ import type { SaleDetail } from '../sales/api';
 
 export interface OrderForEdit {
   id: string; number: number; status: string; customerId: string; channelId: string; note: string; createdOn: string; dueOn: string;
-  items: { id: string; kind: 'piece' | 'set'; productId: string | null; collectionId: string | null; qty: number; priceCents: number; fromStock: Record<string, number>; freeNow: Record<string, number>; printBatches?: { productId: string; n: number; minutes: number; grams: { filamentId: string; grams: number }[] }[] }[];
+  items: { id: string; kind: 'piece' | 'set'; productId: string | null; collectionId: string | null; qty: number; priceCents: number; fromStock: Record<string, number>; freeNow: Record<string, number>; printBatches?: { productId: string; n: number; minutes: number; grams: { filamentId: string; grams: number }[] }[];
+    /** Ronda 10: the item in another filament (only when it changed). */ filamentOverrides?: { slot: number; filamentId: string; grams: number }[] }[];
   supplies?: { supplyId: string; name: string; unit: string; quantity: number; unitCostCents: number }[];
   totals: { totalCents: number };
 }
