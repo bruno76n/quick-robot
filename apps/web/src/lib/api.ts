@@ -72,6 +72,8 @@ export const api = {
     addChannel: (input: AddChannelInput) => request<ChannelView>('POST', '/channels', input),
     updateChannel: (id: string, input: UpdateChannelInput) => request<ChannelView>('PATCH', `/channels/${id}`, input),
     removeChannel: (id: string) => request<void>('DELETE', `/channels/${id}`),
+    /** Ronda 10 §2.3: the density of a material (null = without density). */
+    materialDensity: (input: { material: string; density: number | null }) => request<unknown>('PUT', '/settings/material-density', input),
   },
   suppliers: {
     list: () => request<SupplierView[]>('GET', '/suppliers'),

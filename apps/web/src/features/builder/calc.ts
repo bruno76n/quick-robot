@@ -1,14 +1,26 @@
 // The builder's live preview (mockup bAlloc, bCalc, bShare). Money in pesos; the server recalculates on save.
-import { blendedPieceCost, floorPrice, type CostBreakdown } from '@app/core';
+import { blendedPieceCost, effectiveFilaments, filKeyOf, floorPrice, stockKey, type CostBreakdown, type FilamentOverride } from '@app/core';
 import { parseNumber } from '../../lib/input';
 import { activeBatch, type ActiveBatch, type BatchDraft } from './batch';
 
-export interface Line { kind: 'piece' | 'set'; id: string; qty: string; unit: string; man?: Record<string, number>; /** Slicer batches by piece (ronda-5). */ batches?: Record<string, BatchDraft> }
+export interface Line {
+  kind: 'piece' | 'set'; id: string; qty: string; unit: string; man?: Record<string, number>; /** Slicer batches by piece (ronda-5). */ batches?: Record<string, BatchDraft>;
+  /** Ronda 10: a piece line in another filament, slot → filament (only the slots that changed). */
+  swap?: Record<number, string>;
+}
 export interface PieceDef { id: string; name: string; list: number; cost: number; hours: number; tracks: boolean; filaments?: readonly { filamentId: string; grams: number }[];
   /** Cost of ONE piece with the batch (core `costWithBatch`); only once the piece's details are known. */ batchCost?: (b: ActiveBatch) => number;
-  /** Breakdown of one piece with its own data and with a batch, for the «Impresión» box. */ view?: { piece: CostBreakdown; batch: (b: ActiveBatch) => CostBreakdown } }
+  /** Breakdown of one piece with its own data and with a batch, for the «Impresión» box. */ view?: { piece: CostBreakdown; batch: (b: ActiveBatch) => CostBreakdown };
+  /** Ronda 10: cost of ONE piece printed with these filaments (core `costProduct`); only once the piece's details are known. */ costWith?: (filaments: readonly { filamentId: string; grams: number }[]) => number }
 export interface SetDef { id: string; name: string; list: number; cost: number; parts: readonly { productId: string; qty: number }[] }
-export interface Defs { pieces: Map<string, PieceDef>; sets: Map<string, SetDef>; free: (productId: string) => number }
+/** `free` takes a shelf (core `stockKey`: the piece's id is its own filament). `overridesOf`: the slots a piece line changed, with grams of one piece. */
+export interface Defs { pieces: Map<string, PieceDef>; sets: Map<string, SetDef>; free: (key: string) => number; overridesOf?: (l: Line) => FilamentOverride[] }
+
+/** The slots a line prints in another filament (empty = the piece's own) and the shelf its pieces come from. */
+export function lineFil(l: Line, d: Defs): { overrides: FilamentOverride[]; filKey: string } {
+  const overrides = l.kind === 'piece' && l.swap && Object.keys(l.swap).length ? d.overridesOf?.(l) ?? [] : [];
+  return { overrides, filKey: filKeyOf(overrides) };
+}
 
 export const lineQty = (l: Line) => Math.max(1, Math.round(parseNumber(l.qty, 1)));
 
@@ -23,14 +35,17 @@ export function lineNeed(l: Line, d: Defs): Record<string, number> {
 /** Where each piece comes from: the free pieces first (lines in order), the rest is printed. In an order the person can lower it. */
 export function allocate(lines: readonly Line[], d: Defs, order: boolean): Record<string, number>[] {
   const rem = new Map<string, number>();
-  const left = (pid: string) => { if (!rem.has(pid)) rem.set(pid, d.pieces.get(pid)?.tracks ? d.free(pid) : 0); return rem.get(pid)!; };
+  const left = (key: string, pid: string) => { if (!rem.has(key)) rem.set(key, d.pieces.get(pid)?.tracks ? d.free(key) : 0); return rem.get(key)!; };
   return lines.map((l) => {
     const use: Record<string, number> = {};
+    // Ronda 10: a line in another filament takes only from that filament's shelf; the others only from the piece's own (case R10.5).
+    const { filKey } = lineFil(l, d);
     for (const [pid, need] of Object.entries(lineNeed(l, d))) {
-      const can = Math.max(0, Math.min(need, left(pid)));
+      const key = l.kind === 'piece' ? stockKey(pid, filKey) : pid;
+      const can = Math.max(0, Math.min(need, left(key, pid)));
       const u = order && l.man?.[pid] !== undefined ? Math.min(can, Math.max(0, l.man[pid]!)) : can;
       use[pid] = u;
-      rem.set(pid, left(pid) - u);
+      rem.set(key, left(key, pid) - u);
     }
     return use;
   });
@@ -42,6 +57,8 @@ export interface Row {
   /** Batches that count (their n is what is printed and the time is over zero), and the ones that no longer fit. */
   batch: Record<string, ActiveBatch>; stale: { productId: string; from: number; to: number }[];
   material: Record<string, number>;
+  /** Ronda 10: the slots this line prints in another filament (empty = the piece's own) and its shelf. */
+  overrides: FilamentOverride[]; filKey: string;
 }
 const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
 
@@ -52,10 +69,13 @@ export function calc(lines: readonly Line[], d: Defs, o: { order: boolean; gPct:
     const def = line.kind === 'set' ? d.sets.get(line.id) : d.pieces.get(line.id);
     if (!def) return;
     const n = lineQty(line), unit = Math.max(0, parseNumber(line.unit)), need = lineNeed(line, d), use = uses[i]!, print: Record<string, number> = {};
+    const { overrides, filKey } = lineFil(line, d);
+    const filsOf = (pid: string) => { const own = d.pieces.get(pid)?.filaments ?? []; return line.kind === 'piece' && overrides.length ? effectiveFilaments(own, overrides) : own; };
     for (const [pid, q] of Object.entries(need)) { const k = q - (use[pid] ?? 0); if (k > 0) print[pid] = k; }
     // Batches: only for orders, only what still covers exactly the pieces that are printed (docs/04 §2.5).
     const batch: Record<string, ActiveBatch> = {}, stale: Row['stale'] = [];
-    if (o.order) {
+    // A line in another filament has no slicer batch here (it would be for the other filament): it is set in Poner en producción.
+    if (o.order && !overrides.length) {
       for (const [pid, draft] of Object.entries(line.batches ?? {})) {
         const k = print[pid] ?? 0, piece = d.pieces.get(pid);
         const act = piece?.batchCost ? activeBatch(draft, k, (piece.filaments ?? []).map((f) => f.filamentId)) : null;
@@ -67,7 +87,7 @@ export function calc(lines: readonly Line[], d: Defs, o: { order: boolean; gPct:
     const material: Record<string, number> = {};
     for (const [pid, k] of Object.entries(print)) {
       const b = batch[pid];
-      for (const fl of d.pieces.get(pid)?.filaments ?? []) material[fl.filamentId] = (material[fl.filamentId] ?? 0) + (b ? (b.grams[fl.filamentId] ?? 0) : fl.grams * k);
+      for (const fl of filsOf(pid)) material[fl.filamentId] = (material[fl.filamentId] ?? 0) + (b ? (b.grams[fl.filamentId] ?? 0) : fl.grams * k);
     }
     // Cost of one unit of the line: each piece averages the shelf (its own cost) and the printed ones (batch cost, case 2.3).
     const avg = (pid: string) => {
@@ -75,7 +95,9 @@ export function calc(lines: readonly Line[], d: Defs, o: { order: boolean; gPct:
       return blendedPieceCost(need[pid] ?? 0, print[pid] ?? 0, p.cost, b ? p.batchCost!(b) : p.cost);
     };
     let c1 = def.cost;
-    if (Object.keys(batch).length) {
+    const swapped = overrides.length ? (def as PieceDef).costWith : undefined;
+    if (swapped) c1 = swapped(filsOf(line.id));
+    else if (Object.keys(batch).length) {
       if (line.kind === 'piece') c1 = avg(line.id);
       else {
         const parts = d.sets.get(line.id)!.parts.filter((p) => d.pieces.has(p.productId));
@@ -83,7 +105,7 @@ export function calc(lines: readonly Line[], d: Defs, o: { order: boolean; gPct:
         c1 = parts.reduce((a, p) => a + Math.max(1, p.qty) * avg(p.productId), 0) + extras;
       }
     }
-    rows.push({ i, line, name: def.name, set: line.kind === 'set', n, unit, c1, list: def.list, total: n * unit, cost: n * c1, need, use, print, hours, pieces: sum(need), printN: sum(print), useN: sum(need) - sum(print), batch, stale, material });
+    rows.push({ i, line, name: def.name, set: line.kind === 'set', n, unit, c1, list: def.list, total: n * unit, cost: n * c1, need, use, print, hours, pieces: sum(need), printN: sum(print), useN: sum(need) - sum(print), batch, stale, material, overrides, filKey });
   });
   const f = 1 - o.gPct / 100;
   const sup = Math.max(0, o.suppliesCost ?? 0);

@@ -17,6 +17,7 @@ import { PieceThumb } from '../../components/PieceThumb';
 import { useStock, type StockFilter, type StockMember, type StockRow, type StockSort, type StockStatus } from './api';
 import { AdjustDialog, EnableDialog } from './StockDialogs';
 import { StockDrawer, type Dlg } from './StockDrawer';
+import { shelfHexes, shelfName } from './shelf';
 import './stock.css';
 
 const L = es.screens.stock;
@@ -61,9 +62,11 @@ const STATE_PILL: Record<StockStatus, string> = { out: 'bad', all_reserved: 'inf
 const memberName = (m: StockMember) => (m.isOriginal ? m.name : m.label ?? m.displayName);
 /** The piece whose drawer a card opens: the original if it carries stock, else the first member. */
 const drawerIdOf = (r: StockRow) => r.members[0]?.productId ?? r.productId;
+type Open = (id: string, fil?: string) => void;
+interface Sel { p: string | null; fil: string }
 
 export function StockPage() {
-  const search = useSearch({ strict: false }) as { p?: string; vista?: string };
+  const search = useSearch({ strict: false }) as { p?: string; fil?: string; vista?: string };
   const [stored, setStored] = useState<View | null>(storedView);
   const view: View = search.vista === 'fichas' || search.vista === 'lista' ? search.vista : stored ?? 'lista';
   const [status, setStatus] = useState<StockFilter>('all');
@@ -75,15 +78,17 @@ export function StockPage() {
   const first = query.data?.pages[0];
   const rows = query.data?.pages.flatMap((pg) => pg.items) ?? [];
 
-  const href = (p: string | null, vista: View | undefined) => {
+  const href = (p: string | null, vista: View | undefined, fil = '') => {
     const s = new URLSearchParams();
     if (vista) s.set('vista', vista);
     if (p) s.set('p', p);
+    if (p && fil) s.set('fil', fil);
     return `/existencias${s.size ? `?${s}` : ''}`;
   };
   const urlView = search.vista === 'fichas' || search.vista === 'lista' ? search.vista : undefined;
-  const select = (id: string | null) => go(href(id, urlView), true);
-  const setView = (v: View) => { rememberView(v); setStored(v); go(href(search.p ?? null, v), true); };
+  const select = (id: string | null, fil = '') => go(href(id, urlView, fil), true);
+  const setView = (v: View) => { rememberView(v); setStored(v); go(href(search.p ?? null, v, search.fil), true); };
+  const sel: Sel = { p: search.p ?? null, fil: search.fil ?? '' };
   const enable = () => { if (first && !first.untracked.length) toast(es.toast['stock.allTracked']); else setDlg({ kind: 'enable' }); };
   const T = first?.totals;
   const anyStock = Boolean(first && (first.counts.all > 0 || needle));
@@ -122,13 +127,13 @@ export function StockPage() {
             </div>
           </div>
           {view === 'lista'
-            ? <StockList rows={rows} selected={search.p ?? null} needle={needle} sort={sort} onSort={() => setSort(sort === 'free_asc' ? 'free_desc' : 'free_asc')} onOpen={select} foot={sets} />
-            : <><StockCards rows={rows} selected={search.p ?? null} onOpen={select} />{sets ? <div className="panel sk-sets-p">{sets}</div> : null}</>}
+            ? <StockList rows={rows} sel={sel} needle={needle} sort={sort} onSort={() => setSort(sort === 'free_asc' ? 'free_desc' : 'free_asc')} onOpen={select} foot={sets} />
+            : <><StockCards rows={rows} sel={sel} onOpen={select} />{sets ? <div className="panel sk-sets-p">{sets}</div> : null}</>}
           {query.data && !rows.length ? <p className="muted">{L.noMatch}</p> : null}
           {query.hasNextPage ? <div className="sk-more"><Button onClick={() => void query.fetchNextPage()} disabled={query.isFetchingNextPage}>{L.more}</Button></div> : null}
         </>
       )}
-      <StockDrawer id={search.p ?? null} hexes={hexesOf(search.p ?? null)} onClose={() => select(null)} open={setDlg} />
+      <StockDrawer id={search.p ?? null} fil={sel.fil} hexes={hexesOf(search.p ?? null)} onClose={() => select(null)} open={setDlg} />
       {dlg?.kind === 'print' ? <PrintRunDialog productId={dlg.productId} onClose={() => setDlg(null)} /> : null}
       {dlg?.kind === 'adjust' ? <AdjustDialog detail={dlg.detail} onClose={() => setDlg(null)} /> : null}
       {dlg?.kind === 'enable' && first ? <EnableDialog candidates={first.untracked} onClose={() => setDlg(null)} onDone={(id) => { setDlg(null); select(id); }} /> : null}
@@ -137,9 +142,10 @@ export function StockPage() {
 }
 
 /** Lista (ronda-3 existencias.html): Producto · Existencia · Apartadas · Disponibles · Precio de lista · Estado; a family row unfolds its members; Sets at the foot. */
-function StockList({ rows, selected, needle, sort, onSort, onOpen, foot }: {
-  rows: StockRow[]; selected: string | null; needle: string; sort: StockSort; onSort: () => void; onOpen: (id: string) => void; foot: ReactNode;
+function StockList({ rows, sel, needle, sort, onSort, onOpen, foot }: {
+  rows: StockRow[]; sel: Sel; needle: string; sort: StockSort; onSort: () => void; onOpen: Open; foot: ReactNode;
 }) {
+  const selected = sel.p;
   const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
   const flip = (id: string) => setToggled((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const lower = needle.toLocaleLowerCase('es');
@@ -151,17 +157,19 @@ function StockList({ rows, selected, needle, sort, onSort, onOpen, foot }: {
         <span className="r">{L.col.listPrice}</span><span className="r">{L.col.state}</span><span />
       </div>
       {rows.map((r) => {
-        const family = r.members.length > 0;
-        // A search that only matches a variant, or a selected member, shows the family open.
-        const auto = family && ((lower !== '' && !r.name.toLocaleLowerCase('es').includes(lower)) || r.members.some((m) => m.productId === selected));
+        // A piece in more than one filament (ronda 10 §2.5) unfolds like a family: one row per filament.
+        const shelved = !r.members.length && Boolean(r.shelves);
+        const family = r.members.length > 0 || shelved;
+        // A search that only matches a variant, or a selected member or filament, shows the family open.
+        const auto = family && ((lower !== '' && !r.name.toLocaleLowerCase('es').includes(lower)) || r.members.some((m) => m.productId === selected) || (shelved && r.productId === selected));
         const open = family && toggled.has(r.productId) !== auto;
-        const sub = [r.printerName, family ? t('screens.stock.variantsSub', { count: r.members.length }) : null].filter(Boolean).join(' · ');
+        const sub = [r.printerName, r.members.length ? t('screens.stock.variantsSub', { count: r.members.length }) : shelved ? t('screens.stock.filamentsSub', { count: r.shelves!.length }) : null].filter(Boolean).join(' · ');
         return (
           <div key={r.productId} className="sk-item" data-testid="stock-row" data-family={family ? 'true' : undefined}>
             <div className={`sk-row sk ${r.status} click${!family && selected === r.productId ? ' sel' : ''}`} onClick={() => (family ? flip(r.productId) : onOpen(r.productId))}>
               <div className="sk-cell-piece">
                 {family
-                  ? <button type="button" className="sk-chev" aria-expanded={open} aria-label={open ? L.hideVariants : L.showVariants} onClick={(e) => { e.stopPropagation(); flip(r.productId); }}><Chevron /></button>
+                  ? <button type="button" className="sk-chev" aria-expanded={open} aria-label={shelved ? (open ? L.hideFilaments : L.showFilaments) : open ? L.hideVariants : L.showVariants} onClick={(e) => { e.stopPropagation(); flip(r.productId); }}><Chevron /></button>
                   : <span className="sk-gap" />}
                 <Thumb p={r} />
                 <div className="sk-name"><b>{r.name}</b>{sub ? <small>{sub}</small> : null}</div>
@@ -171,15 +179,20 @@ function StockList({ rows, selected, needle, sort, onSort, onOpen, foot }: {
             </div>
             {open ? (
               <div className="sk-members">
+                {shelved ? <ShelfRows p={r} sel={sel} onOpen={onOpen} /> : null}
                 {r.members.map((m) => (
-                  <div key={m.productId} className={`sk-row sk ${m.status} click${selected === m.productId ? ' sel' : ''}`} data-testid="stock-member" onClick={() => onOpen(m.productId)}>
-                    <div className="sk-cell-piece">
-                      <Dot hex={m.hexes[0]} />
-                      <div className="sk-name"><b>{memberName(m)}</b>{m.isOriginal ? <> <span className="sk-orig">{L.original}</span></> : null}</div>
+                  <Fragment key={m.productId}>
+                    {/* A member in more than one filament is the head of its filaments (its numbers are their sum). */}
+                    <div className={`sk-row sk ${m.status}${m.shelves ? '' : ' click'}${!m.shelves && selected === m.productId ? ' sel' : ''}`} data-testid="stock-member" onClick={m.shelves ? undefined : () => onOpen(m.productId)}>
+                      <div className="sk-cell-piece">
+                        <Dot hex={m.hexes[0]} />
+                        <div className="sk-name"><b>{memberName(m)}</b>{m.isOriginal ? <> <span className="sk-orig">{L.original}</span></> : null}{m.shelves ? <small>{t('screens.stock.filamentsSub', { count: m.shelves.length })}</small> : null}</div>
+                      </div>
+                      <Cells x={m} />
+                      <span className="sk-act">{m.shelves ? null : <>{m.free > 0 ? <SellBtn id={m.productId} name={m.displayName} /> : null}<OpenBtn name={m.displayName} onClick={() => onOpen(m.productId)} /></>}</span>
                     </div>
-                    <Cells x={m} />
-                    <span className="sk-act">{m.free > 0 ? <SellBtn id={m.productId} name={m.displayName} /> : null}<OpenBtn name={m.displayName} onClick={() => onOpen(m.productId)} /></span>
-                  </div>
+                    {m.shelves ? <ShelfRows p={m} sel={sel} onOpen={onOpen} nested /> : null}
+                  </Fragment>
                 ))}
               </div>
             ) : null}
@@ -191,7 +204,29 @@ function StockList({ rows, selected, needle, sort, onSort, onOpen, foot }: {
   );
 }
 
-function Cells({ x }: { x: StockRow | StockMember }) {
+/** Ronda 10 §2.5: one row per filament of a piece, with its swatches, «el de la pieza» on its own, its numbers and its drawer. */
+function ShelfRows({ p, sel, onOpen, nested }: { p: StockRow | StockMember; sel: Sel; onOpen: Open; nested?: boolean }) {
+  return (
+    <>
+      {(p.shelves ?? []).map((sh) => {
+        const name = `${p.displayName} · ${shelfName(sh)}`;
+        return (
+          <div key={sh.filKey} className={`sk-row sk ${sh.status} click${nested ? ' sk-shelf' : ''}${sel.p === p.productId && sel.fil === sh.filKey ? ' sel' : ''}`} data-testid="stock-shelf" data-fil={sh.filKey}
+            onClick={() => onOpen(p.productId, sh.filKey)}>
+            <div className="sk-cell-piece">
+              <span className="sk-dots">{shelfHexes(p.hexes, sh.filaments).map((h, i) => <Dot key={i} hex={h} />)}</span>
+              <div className="sk-name"><b>{shelfName(sh)}</b></div>
+            </div>
+            <Cells x={{ ...sh, listCents: p.listCents }} />
+            <span className="sk-act">{sh.free > 0 ? <SellBtn id={p.productId} fil={sh.filKey} name={name} /> : null}<OpenBtn name={name} onClick={() => onOpen(p.productId, sh.filKey)} /></span>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function Cells({ x }: { x: { physical: number; reserved: number; free: number; listCents: number; status: StockStatus } }) {
   return (
     <>
       <span className="r sk-num tot"><span className="sk-lbl">{L.col.total}</span><span data-testid="stock-total">{x.physical}</span></span>
@@ -208,12 +243,13 @@ const OpenBtn = ({ name, onClick }: { name: string; onClick: () => void }) => (
 );
 
 /** "Vender" on the row of a piece with free units (ronda-2 §12, D4): the same sale the drawer opens. */
-const SellBtn = ({ id, name }: { id: string; name: string }) => (
-  <Button size="sm" className="sk-sell" aria-label={t('screens.stock.sellOne', { name })} onClick={(e) => { e.stopPropagation(); go(`/armar?modo=venta&pieza=${id}`); }}>{L.sell}</Button>
+const SellBtn = ({ id, fil, name }: { id: string; fil?: string; name: string }) => (
+  <Button size="sm" className="sk-sell" aria-label={t('screens.stock.sellOne', { name })} onClick={(e) => { e.stopPropagation(); go(`/armar?modo=venta&pieza=${id}${fil ? `&fil=${fil}` : ''}`); }}>{L.sell}</Button>
 );
 
 /** Fichas: one card per family; a big free number, a thin bar of free against reserved, and free per variant. */
-function StockCards({ rows, selected, onOpen }: { rows: StockRow[]; selected: string | null; onOpen: (id: string) => void }) {
+function StockCards({ rows, sel, onOpen }: { rows: StockRow[]; sel: Sel; onOpen: Open }) {
+  const selected = sel.p;
   return (
     <div className="sk-grid">
       {rows.map((r) => {
@@ -236,15 +272,27 @@ function StockCards({ rows, selected, onOpen }: { rows: StockRow[]; selected: st
               {r.reserved > 0 ? <span className="a" style={{ flex: `${r.reserved} 1 0%` }} /> : null}
             </div>
             <div className="sk-foot"><span>{t('screens.stock.card.reserved', { count: r.reserved })}</span><span className="sk-foot-r">{!r.members.length && r.free > 0 ? <SellBtn id={r.productId} name={r.name} /> : null}<b>{centsTotal(r.listCents)}</b></span></div>
+            {!r.members.length && r.shelves ? (
+              <div className="sk-vars">
+                <div>{t('screens.stock.filamentsSub', { count: r.shelves.length })}</div>
+                {r.shelves.map((sh) => (
+                  <button key={sh.filKey} type="button" className={`sk-var sk ${sh.status}${selected === r.productId && sel.fil === sh.filKey ? ' sel' : ''}`} data-testid="stock-shelf"
+                    aria-label={t('screens.stock.open', { name: `${r.name} · ${shelfName(sh)}` })} onClick={(e) => { e.stopPropagation(); onOpen(r.productId, sh.filKey); }}>
+                    <span className="sk-dots">{shelfHexes(r.hexes, sh.filaments).map((h, i) => <Dot key={i} hex={h} />)}</span><span>{shelfName(sh)}</span><span className="sk-free">{sh.free}</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
             {r.members.length ? (
               <div className="sk-vars">
                 <div>{t('screens.stock.card.variantsFree', { count: r.members.length })}</div>
-                {r.members.map((m) => (
-                  <button key={m.productId} type="button" className={`sk-var sk ${m.status}${selected === m.productId ? ' sel' : ''}`} data-testid="stock-variant"
-                    aria-label={t('screens.stock.open', { name: m.displayName })} onClick={(e) => { e.stopPropagation(); onOpen(m.productId); }}>
-                    <Dot hex={m.hexes[0]} /><span>{m.isOriginal ? L.original : memberName(m)}</span><span className="sk-free">{m.free}</span>
+                {r.members.flatMap((m) => (m.shelves ?? [null]).map((sh) => (
+                  <button key={`${m.productId}/${sh?.filKey ?? ''}`} type="button" className={`sk-var sk ${sh?.status ?? m.status}${selected === m.productId && (!sh || sel.fil === sh.filKey) ? ' sel' : ''}`} data-testid={sh ? 'stock-shelf' : 'stock-variant'}
+                    aria-label={t('screens.stock.open', { name: sh ? `${m.displayName} · ${shelfName(sh)}` : m.displayName })} onClick={(e) => { e.stopPropagation(); onOpen(m.productId, sh?.filKey); }}>
+                    {sh ? <span className="sk-dots">{shelfHexes(m.hexes, sh.filaments).map((h, i) => <Dot key={i} hex={h} />)}</span> : <Dot hex={m.hexes[0]} />}
+                    <span>{m.isOriginal ? L.original : memberName(m)}{sh ? ` · ${shelfName(sh)}` : ''}</span><span className="sk-free">{sh?.free ?? m.free}</span>
                   </button>
-                ))}
+                )))}
               </div>
             ) : null}
           </article>

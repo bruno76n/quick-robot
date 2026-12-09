@@ -2,6 +2,7 @@
 import { recipeImpact } from './corrections';
 import { z } from 'zod';
 import { cents, filKey, grams, id, LIMITS, name, note, pct } from './common';
+import { stockShelf } from './stock-home';
 
 const tag = z.string().trim().min(1).max(LIMITS.short);
 export const productSpec = z.object({
@@ -34,6 +35,8 @@ export const productListItem = z.object({
   hexes: z.array(z.string()), hours: z.number(), printerId: id.nullable(),
   printerName: z.string().nullable(), parentName: z.string().nullable(), collections: z.array(z.object({ id, name: z.string() })),
   sold: z.number(), physical: z.number(), reserved: z.number(),
+  /** Ronda 10 §2.5 (GET /products/options only): a piece with more than one shelf in sight, each with its filaments and its numbers. */
+  shelves: z.array(stockShelf).optional(),
   /** "<original> · <label>" for a variant, the name otherwise (what pickers, documents and reports show). */
   displayName: z.string(), variantLabel: z.string().nullable(),
 });

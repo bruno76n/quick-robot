@@ -940,7 +940,7 @@ El dato corto bajo el título va sin punto final (es un dato, no una frase): `sc
 - **Atención** `screens.home.att.supply_mismatch`: «{count} {count|insumo no cuadra|insumos no cuadran} con los pedidos ya hechos.» (el número en negrita); botón `screens.home.btn.reconcile`: «Cuadrar». Grupo «Para revisar».
 - **Estado vacío de Gastos** y **ayuda de Insumos** (arriba, §9.14): actualizados para decir que una compra de material se anota en Gastos y que Dividir un insumo se hace desde «Cuadrar».
 
-## 9.16 Textos de la ronda 10 · Imprimir con otro filamento (`mejoras/ronda-10.md §5`, fase C)
+## 9.16 Textos de la ronda 10 · Imprimir con otro filamento (`mejoras/ronda-10.md §5`, fases C y D)
 
 Van en `es.ts › screens.filSwap` y los usa la línea de filamento de Registrar impresión y de Poner en producción (y en la fase D, los artículos de pedido y venta).
 
@@ -954,4 +954,20 @@ Van en `es.ts › screens.filSwap` y los usa la línea de filamento de Registrar
 | `heavier` · `lighter` | El {to} pesa un poco más / menos que el {from}: {pieceGrams} de la pieza son {grams}. Si tu laminador dice otra cosa, corrígelo. | Aviso al cambiar de material con densidad |
 | `sameMaterial` | Mismo material: los mismos {grams}. Solo cambia el costo por gramo. | Aviso al cambiar solo de color |
 | `noDensity` | Sin densidad del {material}: los mismos {grams}. Si tu laminador dice otra cosa, corrígelo. | Aviso cuando uno de los dos materiales no tiene densidad *(no está en la maqueta)* |
-| `backToOwn` · `perPiece` | Volver al de la pieza · {name} · en lugar de {own} · {grams} por pieza | Reservados para el artículo de pedido (fase D) |
+| `backToOwn` | Volver al de la pieza | Reservado *(no se usa: la lista ya ofrece «El de la pieza» primero)* |
+| `perPiece` | {name} · en lugar de {own} · {grams} por pieza | Bajo un artículo de pedido en otro filamento (Pedido › Piezas) |
+| `which` · `whichOption` · `whichHint` | ¿Cuál? · {name} · {count} · Hay de {count} filamentos | Switch de la venta cuando la pieza tiene existencias de más de un filamento (fase D) |
+| `changeAria` | Cambiar filamento de {name} | Nombre accesible del enlace en el artículo del pedido *(no está en la maqueta)* |
+| `itemTitle` · `itemPrice` · `itemList` | Filamento de {name} · Precio c/u · Precio de lista: {amount}. | Diálogo «Filamento de un artículo» (maqueta `pedido-filamento`) |
+| `itemNote` | Se recalcula el costo con el filamento elegido. Lo apartado sale de las existencias de ese filamento; lo que falte, se imprime. | Nota del mismo diálogo *(no está en la maqueta)* |
+| `density` · `noDensity2` · `densityChange` | Densidad del {material}: {density} g/cm³ · Sin densidad del {material}: al cambiar a otro material se usan los mismos gramos. · Cambiar | Línea del cajón del filamento (fase D) *(no están en la maqueta)* |
+| `densityTitle` · `densityField` · `densityHint` | Densidad del {material} · Densidad · Con ella se pasan los gramos de una pieza a otro material. Vacía: los mismos gramos. | Diálogo de la densidad |
+| `densitySaved` · `densityInvalid` | Densidad del {material} guardada. · Escribir una densidad entre 0.5 y 3, o dejarla vacía. | Aviso al guardar · al escribir una fuera de rango |
+
+En `es.ts › screens.stock` (Existencias, fase D):
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `filamentsSub` | {count} filamentos | Bajo el nombre de una pieza con existencias de más de un filamento |
+| `showFilaments` · `hideFilaments` | Ver filamentos · Ocultar filamentos | Nombre accesible de la flecha de esa pieza |
+| `shelfAdjustTitle` | Ajustar existencias · {name} · {shelf} | Título de Ajustar desde el cajón de un filamento |

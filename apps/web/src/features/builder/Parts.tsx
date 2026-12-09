@@ -1,5 +1,6 @@
 // Pieces of the builder screen: the pick list, a line with where each piece comes from, and the live summary.
 import type { CollectionListItem, FilamentListItem, ProductListItem } from '@app/contract';
+import { stockKey } from '@app/core';
 import { Fragment, type ReactNode } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
@@ -13,6 +14,8 @@ import { rich } from '../sales/rich';
 import { BatchBox } from './BatchBox';
 import { timeText } from './batch';
 import { share, type Calc, type Defs, type Line, type Row } from './calc';
+import { SlotLine, swapNote, useDensityOf } from '../filament/swap';
+import { swapOfKey } from './shelves';
 
 const L = es.screens.builder;
 const fmtNum = (x: number) => String(Math.round((x || 0) * 100) / 100);
@@ -48,10 +51,18 @@ export function Pick({ q, order, products, collections, free, onAdd }: { q: stri
   );
 }
 
+/** The swatch of a slot of a line: the filament it changed to (ronda 10), or the piece's own. */
+const lineHex = (r: Row, slot: number, own: string, filaments: FilamentListItem[]) => {
+  const o = r.overrides.find((x) => x.slot === slot);
+  return o ? filaments.find((f) => f.id === o.filamentId)?.hex ?? own : own;
+};
+
 const Tag = ({ k, n, text }: { k: string; n: number; text: string }) => <span className={`tg ${k}`}><b className="num">{n}</b>{text}</span>;
 
-export function LineView({ r, defs, order, gPct, byProduct, filaments, purgePct, failurePct, onChange, onRemove, onSplit }: {
-  r: Row; defs: Defs; order: boolean; gPct: number; byProduct: Map<string, ProductListItem>; filaments: FilamentListItem[]; purgePct: number; failurePct: number; onChange: (p: Partial<Line>) => void; onRemove: () => void; onSplit: () => void;
+export function LineView({ r, defs, order, gPct, byProduct, filaments, purgePct, failurePct, ownFilaments, onChange, onRemove, onSplit }: {
+  r: Row; defs: Defs; order: boolean; gPct: number; byProduct: Map<string, ProductListItem>; filaments: FilamentListItem[]; purgePct: number; failurePct: number;
+  /** Ronda 10: the piece's own filaments, by slot (once its details are read). */ ownFilaments?: readonly { filamentId: string; grams: number }[] | undefined;
+  onChange: (p: Partial<Line>) => void; onRemove: () => void; onSplit: () => void;
 }) {
   const p = r.set ? null : byProduct.get(r.line.id);
   const nParts = Object.values(r.set ? Object.fromEntries((defs.sets.get(r.line.id)?.parts ?? []).map((x) => [x.productId, x.qty])) : {}).reduce((a, b) => a + Math.max(1, b), 0);
@@ -63,10 +74,11 @@ export function LineView({ r, defs, order, gPct, byProduct, filaments, purgePct,
   const sh = share(r, defs);
   return (
     <div className={`ln${bad ? ' bad' : ''}`} data-testid="builder-line">
-      <div className="ln-n"><b>{r.name}</b><small className="blk ln-s">{r.set ? <><Pill tone="info">{L.collection}</Pill> {t('screens.builder.setSub', { count: nParts })}</> : <><span className="swstack">{(p?.hexes ?? []).map((h, i) => <Swatch key={i} hex={h} />)}</span>{t('screens.builder.eachHours', { hours: hours(p?.hours ?? 0) })}</>}</small></div>
+      <div className="ln-n"><b>{r.name}</b><small className="blk ln-s">{r.set ? <><Pill tone="info">{L.collection}</Pill> {t('screens.builder.setSub', { count: nParts })}</> : <><span className="swstack">{(p?.hexes ?? []).map((h, i) => <Swatch key={i} hex={lineHex(r, i, h, filaments)} />)}</span>{t('screens.builder.eachHours', { hours: hours(p?.hours ?? 0) })}</>}</small></div>
       <label className="fld ln-q"><span>{L.qty}</span><input data-b="cant" inputMode="numeric" value={r.line.qty} aria-label={t('screens.builder.qtyAria', { name: r.name })} onChange={(e) => onChange({ qty: e.target.value })} /></label>
       <label className="fld ln-u"><span>{r.set ? L.priceSet : L.priceEach}</span><UnitInput unit="$" data-b="unit" inputMode="decimal" value={r.line.unit} aria-label={t('screens.builder.priceAria', { name: r.name })} onChange={(e) => onChange({ unit: e.target.value })} /></label>
       <div className="ln-tt"><span className="k">{L.total}</span><output className="ln-t num">{money2d(r.total)}</output></div>
+      {!r.set && ownFilaments ? <LineFilament r={r} order={order} own={ownFilaments} shelves={p?.shelves} filaments={filaments} onChange={onChange} /> : null}
       {ids.length ? (
         <div className="ln-sx">
           <div className="sx-hd" aria-hidden="true"><span>{L.sxPiece}</span><span>{L.sxQty}</span><span>{L.sxPrice}</span><span>{L.sxFree}</span><span>{order ? L.sxFromStock : ''}</span><span>{L.sxWhere}</span></div>
@@ -81,7 +93,7 @@ export function LineView({ r, defs, order, gPct, byProduct, filaments, purgePct,
             return (
               <div key={pid} className={`sx-r${solo ? ' solo' : ''}${!order && missing > 0 ? ' bad' : ''}`}>
                 <span className="sx-n">{solo ? L.sxPiece : pr.name}</span><span className="sx-q num">{nd}</span><span className="sx-p num">{money(s.qty ? s.income / s.qty : 0)}</span>
-                <span className="sx-l num">{pr.tracks ? defs.free(pid) : '—'}</span>
+                <span className="sx-l num">{pr.tracks ? defs.free(r.set ? pid : stockKey(pid, r.filKey)) : '—'}</span>
                 <span className="sx-u">{order && pr.tracks ? (
                   <label className="sx-c"><span className="sr">{L.sxFromStock}</span><input data-b="uso" inputMode="numeric" value={String(u)} aria-label={t('screens.builder.sxFromStockAria', { name: pr.name })}
                     onChange={(e) => onChange({ man: { ...(r.line.man ?? {}), [pid]: Math.max(0, Math.round(parseNumber(e.target.value))) } })} /><span className="sx-de">{t('screens.builder.sxOf', { count: nd })}</span></label>
@@ -92,24 +104,72 @@ export function LineView({ r, defs, order, gPct, byProduct, filaments, purgePct,
           })}
         </div>
       ) : null}
-      {order ? Object.entries(r.print).filter(([pid]) => defs.pieces.get(pid)?.view).map(([pid, n]) => (
+      {order && !r.overrides.length ? Object.entries(r.print).filter(([pid]) => defs.pieces.get(pid)?.view).map(([pid, n]) => (
         <BatchBox key={pid} piece={defs.pieces.get(pid)!} printN={n} draft={r.line.batches?.[pid]} filaments={filaments} purgePct={purgePct} failurePct={failurePct}
           onChange={(d) => { const rest = { ...(r.line.batches ?? {}) }; if (d) rest[pid] = d; else delete rest[pid]; onChange({ batches: rest }); }} />
       )) : null}
-      <div className="ln-foot">
-        <small className="ln-h">
-          {t('screens.builder.lineList', { list: money(r.list) })}{Math.abs(dsc) >= 1 ? t(dsc > 0 ? 'screens.builder.lineDiscount' : 'screens.builder.lineSurcharge', { pct: Math.round(Math.abs(dsc)) }) : ''}
-          {rich(g1 >= 0 ? L.lineGain : L.lineLoss, { unit: r.set ? L.unitSet : L.unitPiece }, { amount: <b className={g1 >= 0 ? 'pos' : 'neg'}>{money(Math.abs(g1))}</b> })}
-        </small>
-        <div className="ln-a">
-          {r.set ? <Button size="sm" variant="ghost" title={L.splitTitle} onClick={onSplit}>{L.split}</Button> : null}
-          <Button size="sm" variant="ghost" title={L.useListTitle} onClick={() => onChange({ unit: fmtNum(r.list) })}>{L.useList}</Button>
-          <button type="button" className="btn ghost icon" aria-label={t('screens.builder.removeAria', { name: r.name })} onClick={onRemove}><Icon name="x" size={16} /></button>
-        </div>
+      <LineFoot r={r} dsc={dsc} g1={g1} onChange={onChange} onRemove={onRemove} onSplit={onSplit} />
+    </div>
+  );
+}
+
+function LineFoot({ r, dsc, g1, onChange, onRemove, onSplit }: { r: Row; dsc: number; g1: number; onChange: (p: Partial<Line>) => void; onRemove: () => void; onSplit: () => void }) {
+  return (
+    <div className="ln-foot">
+      <small className="ln-h">
+        {t('screens.builder.lineList', { list: money(r.list) })}{Math.abs(dsc) >= 1 ? t(dsc > 0 ? 'screens.builder.lineDiscount' : 'screens.builder.lineSurcharge', { pct: Math.round(Math.abs(dsc)) }) : ''}
+        {rich(g1 >= 0 ? L.lineGain : L.lineLoss, { unit: r.set ? L.unitSet : L.unitPiece }, { amount: <b className={g1 >= 0 ? 'pos' : 'neg'}>{money(Math.abs(g1))}</b> })}
+      </small>
+      <div className="ln-a">
+        {r.set ? <Button size="sm" variant="ghost" title={L.splitTitle} onClick={onSplit}>{L.split}</Button> : null}
+        <Button size="sm" variant="ghost" title={L.useListTitle} onClick={() => onChange({ unit: fmtNum(r.list) })}>{L.useList}</Button>
+        <button type="button" className="btn ghost icon" aria-label={t('screens.builder.removeAria', { name: r.name })} onClick={onRemove}><Icon name="x" size={16} /></button>
       </div>
     </div>
   );
 }
+
+/**
+ * Ronda 10: the filament of a piece line. In an order, each slot with «Cambiar filamento» (§2.2). In a sale, when the piece has pieces of
+ * more than one filament, «¿Cuál?» with the usual switch (§2.5): the sale takes from that shelf and costs that filament.
+ */
+function LineFilament({ r, order, own, shelves, filaments, onChange }: { r: Row; order: boolean; own: readonly { filamentId: string; grams: number }[]; shelves: ProductListItem['shelves']; filaments: FilamentListItem[]; onChange: (p: Partial<Line>) => void }) {
+  const fil = (id: string) => filaments.find((f) => f.id === id);
+  const densityOf = useDensityOf();
+  if (order) {
+    const pick = (slot: number, id: string) => {
+      const next = { ...(r.line.swap ?? {}) };
+      if (id === own[slot]?.filamentId) delete next[slot]; else next[slot] = id;
+      onChange({ swap: next, batches: {} });
+    };
+    return <div className="ln-fil">{own.map((f, slot) => {
+      const o = fil(f.filamentId);
+      const cur = fil(r.line.swap?.[slot] ?? f.filamentId);
+      if (!o || !cur) return null;
+      return <SlotLine key={slot} own={o} current={cur} filaments={filaments} note={cur.id !== o.id ? swapNote(o, cur, f.grams, densityOf) : null} onChange={(id) => pick(slot, id)} />;
+    })}</div>;
+  }
+  if (!shelves || shelves.length < 2) return null;
+  const nameOf = (filKey: string) => {
+    const changed = new Map(swapEntries(filKey));
+    return own.map((f, slot) => { const x = fil(changed.get(slot) ?? f.filamentId); return x ? filamentName(x) : ''; }).join(' + ');
+  };
+  const hexOf = (filKey: string) => { const changed = new Map(swapEntries(filKey)); return own.map((f, slot) => fil(changed.get(slot) ?? f.filamentId)?.hex ?? ''); };
+  return (
+    <div className="fld ln-fil" data-testid="which-shelf">
+      <span>{es.screens.filSwap.which}</span>
+      <div className="seg" role="group" aria-label={es.screens.filSwap.which}>
+        {shelves.map((sh) => (
+          <button key={sh.filKey} type="button" className={r.filKey === sh.filKey ? 'on' : ''} aria-pressed={r.filKey === sh.filKey} data-testid="which-option" onClick={() => onChange({ swap: swapOfKey(sh.filKey) })}>
+            {hexOf(sh.filKey).map((h, i) => <Swatch key={i} hex={h} />)} {t('screens.filSwap.whichOption', { name: nameOf(sh.filKey), count: sh.free })}
+          </button>
+        ))}
+      </div>
+      <small>{t('screens.filSwap.whichHint', { count: shelves.length })}</small>
+    </div>
+  );
+}
+const swapEntries = (filKey: string) => Object.entries(swapOfKey(filKey)).map(([k, v]) => [Number(k), v] as const);
 
 export function Summary({ C, order, accepted, channelName, deposit, names, filaments, purgePct, onToOrder }: {
   C: Calc; order: boolean; accepted: boolean; channelName: string; deposit: number; names: (id: string) => string; filaments: FilamentListItem[]; purgePct: number; onToOrder: () => void;
