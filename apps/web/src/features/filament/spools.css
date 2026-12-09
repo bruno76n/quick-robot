@@ -116,6 +116,10 @@ dialog.r4w { width: min(640px, calc(100vw - 32px)); }
 .stsp .grid2 { margin: 0; }
 .fsec-h .unit { width: 104px; }
 .fsec-h.sub { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 2px; }
+/* Ronda 10: «en lugar de …» and «Cambiar filamento» under the name, and the note of the grams in the new material. */
+.fswap { display: grid; gap: 6px; margin: 0; }
+.fswap > p { margin: 0; }
+p.fswap { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .fsec .lbl { font-size: 12.5px; color: var(--ink-2); }
 .fsec > .btn { justify-self: start; }
 .fsec .hint { margin: 0; font-size: 12.5px; }

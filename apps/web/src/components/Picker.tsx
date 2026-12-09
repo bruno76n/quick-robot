@@ -20,12 +20,16 @@ export interface PickerProps {
   autoOpen?: boolean;
   /** Element that receives the focus after choosing. */
   next?: (picker: HTMLElement) => HTMLElement | null | undefined;
+  /** The button is a link with this text instead of the chosen value («Cambiar filamento», ronda 10). */
+  trigger?: string;
+  /** Placeholder of the search field (by default «Escribir para buscar…»). */
+  searchPlaceholder?: string;
 }
 
 const P = es.common.picker;
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
-export function Picker({ label, value, options, placeholder, onChange, autoOpen = false, next }: PickerProps) {
+export function Picker({ label, value, options, placeholder, onChange, autoOpen = false, next, trigger, searchPlaceholder }: PickerProps) {
   const id = useId();
   const [open, setOpen] = useState(autoOpen);
   const [query, setQuery] = useState('');
@@ -96,16 +100,18 @@ export function Picker({ label, value, options, placeholder, onChange, autoOpen 
   );
 
   return (
-    <div className="pkr" ref={root} onBlur={(e) => { if (open && !root.current?.contains(e.relatedTarget as Node | null)) close(null); }}>
-      <button ref={button} type="button" className={`pkr-b${current ? '' : ' empty'}`} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-l` : undefined}
+    <div className={trigger ? 'pkr inl' : 'pkr'} ref={root} onBlur={(e) => { if (open && !root.current?.contains(e.relatedTarget as Node | null)) close(null); }}>
+      <button ref={button} type="button" className={trigger ? 'link pkr-t' : `pkr-b${current ? '' : ' empty'}`} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-l` : undefined}
         onClick={() => (open ? close('button') : show())} onKeyDown={onButtonKey}>
-        <span className="sr-only">{label}: </span>
-        {current?.hex !== undefined ? <span className="sw" style={{ ['--c' as string]: current.hex || 'var(--no-color)' }} /> : null}
-        <span className="pkr-v">{current ? current.label : placeholder}</span>
+        {trigger ? <>{trigger}<span className="sr-only"> · {label}</span></> : <>
+          <span className="sr-only">{label}: </span>
+          {current?.hex !== undefined ? <span className="sw" style={{ ['--c' as string]: current.hex || 'var(--no-color)' }} /> : null}
+          <span className="pkr-v">{current ? current.label : placeholder}</span>
+        </>}
       </button>
       {open ? (
         <div className="pkr-pop" onMouseDown={(e) => { if (e.target !== search.current) e.preventDefault(); }}>
-          <input ref={search} className="pkr-q" type="text" role="combobox" aria-label={`${P.search} · ${label}`} placeholder={P.placeholder} autoComplete="off"
+          <input ref={search} className="pkr-q" type="text" role="combobox" aria-label={`${P.search} · ${label}`} placeholder={searchPlaceholder ?? P.placeholder} autoComplete="off"
             aria-expanded="true" aria-controls={`${id}-l`} aria-autocomplete="list" aria-activedescendant={shown.length ? `${id}-o${active}` : undefined}
             value={query} onChange={(e) => { setQuery(e.target.value); setActive(0); }} onKeyDown={onSearchKey} />
           <div ref={list} id={`${id}-l`} role="listbox" aria-label={label} className="pkr-box">

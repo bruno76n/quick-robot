@@ -1,6 +1,6 @@
 // Print queues (docs/04 §7): one entry per printer and order, durations from the pieces that are printed.
-import { itemHours, itemToPrint, jobMinutes, jobProgress, type LineItemData } from '@app/core';
-import { deleteQueueEntries, insertQueueEntries, listOrders, listQueue, updateQueueEntry, type Ctx, type Executor, type LineItemRow, type OrderRow, type ProductFull } from '@app/db';
+import { itemFilaments, itemHours, itemToPrint, jobMinutes, jobProgress, type LineItemData } from '@app/core';
+import { deleteQueueEntries, insertQueueEntries, listAllFilaments, listLineItems, listOrders, listProducts, listQueue, updateQueueEntry, type Ctx, type Executor, type LineItemRow, type OrderRow, type ProductFull } from '@app/db';
 import { displayNames } from '../../views/costing';
 import { groupBy, lineItemData } from './common';
 
@@ -39,18 +39,39 @@ export async function dequeue(tx: Executor, ctx: Ctx, f: { orderId?: string; id?
   return removed;
 }
 
-/** Queues with progress, for Impresoras and the order page. Entries of deleted orders do not count. */
-export async function queueViews(ex: Executor, ctx: Ctx, f: { printerIds?: readonly string[]; orderId?: string }, now: Date) {
+/**
+ * The colors of each job (ronda 10 §2.6): the filaments its items print with, the changed ones included, per order and printer.
+ * Only Producción draws them; the order page does not ask.
+ */
+async function jobHexes(ex: Executor, ctx: Ctx, orderIds: readonly string[]) {
+  const items = await listLineItems(ex, ctx, 'order', orderIds);
+  const data = items.map((it) => ({ it, d: lineItemData(it), pids: Object.keys(itemToPrint(lineItemData(it))) }));
+  const products = new Map((await listProducts(ex, ctx, { ids: [...new Set(data.flatMap((x) => x.pids))], withDeleted: true })).map((p) => [p.id, p]));
+  const hex = new Map((await listAllFilaments(ex, ctx)).map((x) => [x.id, x.hex]));
+  const out = new Map<string, string[]>();
+  for (const { it, d, pids } of data) {
+    if (!it.printerId) continue;
+    const k = `${it.parentId}|${it.printerId}`;
+    const list = out.get(k) ?? [];
+    for (const pid of pids) for (const x of itemFilaments(d, pid, products.get(pid)?.filaments ?? [])) { const h = hex.get(x.filamentId); if (h && !list.includes(h)) list.push(h); }
+    out.set(k, list);
+  }
+  return (orderId: string, printerId: string) => out.get(`${orderId}|${printerId}`) ?? [];
+}
+
+/** Queues with progress, for Impresoras and the order page. Entries of deleted orders do not count. `hexes`: each job's colors (Producción). */
+export async function queueViews(ex: Executor, ctx: Ctx, f: { printerIds?: readonly string[]; orderId?: string }, now: Date, opts: { hexes?: boolean } = {}) {
   const rows = await listQueue(ex, ctx, f.orderId ? { orderId: f.orderId } : f.printerIds ? { printerIds: f.printerIds } : {});
   const orders = new Map((await listOrders(ex, ctx, { ids: [...new Set(rows.map((r) => r.orderId))] })).map((o) => [o.id, o]));
   const all = f.orderId ? await listQueue(ex, ctx, { printerIds: [...new Set(rows.map((r) => r.printerId))] }) : rows;
   const byPrinter = groupBy(all.filter((r) => orders.has(r.orderId) || !f.orderId), (r) => r.printerId);
-  const out = new Map<string, { id: string; orderId: string; orderNumber: number; text: string; minutes: number; startedAt: string | null; remainingMinutes: number; progress: number; waitMinutes: number; position: number }[]>();
+  const hexesOf = opts.hexes ? await jobHexes(ex, ctx, [...orders.keys()]) : null;
+  const out = new Map<string, { id: string; orderId: string; orderNumber: number; text: string; minutes: number; startedAt: string | null; remainingMinutes: number; progress: number; waitMinutes: number; position: number; hexes?: string[] }[]>();
   for (const [printerId, q] of byPrinter) {
     let wait = 0;
     const list = q.map((e, pos) => {
       const p = jobProgress({ minutes: e.minutes, startedAt: e.startedAt }, now);
-      const v = { id: e.id, orderId: e.orderId, orderNumber: orders.get(e.orderId)?.number ?? 0, text: e.text, minutes: e.minutes, startedAt: e.startedAt?.toISOString() ?? null, remainingMinutes: p.left, progress: p.pct, waitMinutes: pos === 0 ? 0 : wait, position: pos };
+      const v = { id: e.id, orderId: e.orderId, orderNumber: orders.get(e.orderId)?.number ?? 0, text: e.text, minutes: e.minutes, startedAt: e.startedAt?.toISOString() ?? null, remainingMinutes: p.left, progress: p.pct, waitMinutes: pos === 0 ? 0 : wait, position: pos, ...(hexesOf ? { hexes: hexesOf(e.orderId, printerId) } : {}) };
       wait += pos === 0 ? p.left : e.minutes;
       return v;
     });

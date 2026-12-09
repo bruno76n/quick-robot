@@ -939,3 +939,19 @@ El dato corto bajo el título va sin punto final (es un dato, no una frase): `sc
 
 - **Atención** `screens.home.att.supply_mismatch`: «{count} {count|insumo no cuadra|insumos no cuadran} con los pedidos ya hechos.» (el número en negrita); botón `screens.home.btn.reconcile`: «Cuadrar». Grupo «Para revisar».
 - **Estado vacío de Gastos** y **ayuda de Insumos** (arriba, §9.14): actualizados para decir que una compra de material se anota en Gastos y que Dividir un insumo se hace desde «Cuadrar».
+
+## 9.16 Textos de la ronda 10 · Imprimir con otro filamento (`mejoras/ronda-10.md §5`, fase C)
+
+Van en `es.ts › screens.filSwap` y los usa la línea de filamento de Registrar impresión y de Poner en producción (y en la fase D, los artículos de pedido y venta).
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `change` | Cambiar filamento | Enlace bajo el nombre de cada filamento de la pieza; abre la lista |
+| `insteadOf` | en lugar de {name} | Junto al enlace, cuando la ranura tiene otro filamento («en lugar de PLA Verde») |
+| `own` | El de la pieza | Marca del filamento de la pieza en la lista (va primero) |
+| `search` | Buscar material o color | Campo de búsqueda de la lista |
+| `pickerLabel` | Filamento que reemplaza a {name} | Nombre accesible de la lista *(no está en la maqueta)* |
+| `heavier` · `lighter` | El {to} pesa un poco más / menos que el {from}: {pieceGrams} de la pieza son {grams}. Si tu laminador dice otra cosa, corrígelo. | Aviso al cambiar de material con densidad |
+| `sameMaterial` | Mismo material: los mismos {grams}. Solo cambia el costo por gramo. | Aviso al cambiar solo de color |
+| `noDensity` | Sin densidad del {material}: los mismos {grams}. Si tu laminador dice otra cosa, corrígelo. | Aviso cuando uno de los dos materiales no tiene densidad *(no está en la maqueta)* |
+| `backToOwn` · `perPiece` | Volver al de la pieza · {name} · en lugar de {own} · {grams} por pieza | Reservados para el artículo de pedido (fase D) |

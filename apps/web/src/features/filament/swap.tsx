@@ -1,0 +1,67 @@
+// «Cambiar filamento» (ronda 10 §2.2–§2.3): the filament of one slot of a piece in a line, the list to choose another (the piece's own
+// first, then the same material, then the rest by name: core › orderFilamentChoices) and the note of what its grams are in the new
+// material (core › gramsInMaterial). The piece never changes; the server recalculates grams and cost when saving.
+import type { FilamentListItem } from '@app/contract';
+import { defaultDensity, densityChange, gramsInMaterial, normalizeName, orderFilamentChoices } from '@app/core';
+import { Picker, type PickerOption } from '../../components/Picker';
+import { Swatch } from '../../components/Pill';
+import { es } from '../../i18n/es';
+import { t } from '../../i18n/t';
+import { useSettings } from '../../lib/queries';
+import { filamentName } from './spools';
+
+const L = es.screens.filSwap;
+export type DensityOf = (material: string) => number | null;
+type Fil = Pick<FilamentListItem, 'id' | 'material' | 'color' | 'hex'>;
+
+/** Density of a material: the one in Ajustes; a material that is not in the list takes its density by default (like the server). */
+export function useDensityOf(): DensityOf {
+  const materials = useSettings().data?.catalogs?.materials ?? [];
+  const map = new Map(materials.map((m) => [normalizeName(m.name), m.density]));
+  return (material) => { const d = map.get(normalizeName(material)); return d === undefined ? defaultDensity(material) : d; };
+}
+
+const side = (f: Fil, densityOf: DensityOf) => ({ material: f.material, density: densityOf(f.material) });
+
+/** Grams of one piece of a slot printed in `to` (case R10.1): the same in the same material or without density. */
+export function swapGrams(own: Fil | undefined, to: Fil | undefined, grams: number, densityOf: DensityOf): number {
+  return own && to && own.id !== to.id ? gramsInMaterial(grams, side(own, densityOf), side(to, densityOf)) : grams;
+}
+
+/** «El PETG pesa un poco más que el PLA: 50 g de la pieza son 51.2 g…»; null while the slot keeps the piece's filament. */
+export function swapNote(own: Fil | undefined, to: Fil | undefined, pieceGrams: number, densityOf: DensityOf): string | null {
+  if (!own || !to || own.id === to.id) return null;
+  const grams = swapGrams(own, to, pieceGrams, densityOf);
+  if (normalizeName(own.material) === normalizeName(to.material)) return t('screens.filSwap.sameMaterial', { grams });
+  const from = densityOf(own.material);
+  const into = densityOf(to.material);
+  if (from === null || into === null) return t('screens.filSwap.noDensity', { material: from === null ? own.material : to.material, grams });
+  const change = densityChange(from, into);
+  return change === 'same' ? null : t(change === 'more' ? 'screens.filSwap.heavier' : 'screens.filSwap.lighter', { to: to.material, from: own.material, pieceGrams, grams });
+}
+
+/** The list to choose from, the piece's own first and marked «El de la pieza». */
+export function swapOptions(filaments: readonly Fil[], ownId: string): PickerOption[] {
+  return orderFilamentChoices(filaments, ownId).map((f) => ({ value: f.id, label: filamentName(f), hex: f.hex, ...(f.id === ownId ? { hint: L.own } : {}) }));
+}
+
+/** «en lugar de PLA Verde» (when it changed) and «Cambiar filamento», which opens the list. */
+export function SwapControl({ own, current, filaments, onChange }: { own: Fil; current: string; filaments: readonly Fil[]; onChange: (filamentId: string) => void }) {
+  return (
+    <>
+      {current !== own.id ? <span className="meta">{t('screens.filSwap.insteadOf', { name: filamentName(own) })}</span> : null}{' '}
+      <Picker trigger={L.change} label={t('screens.filSwap.pickerLabel', { name: filamentName(own) })} value={current} options={swapOptions(filaments, own.id)}
+        placeholder={filamentName(own)} searchPlaceholder={L.search} onChange={onChange} />
+    </>
+  );
+}
+
+/** One slot in a line (Poner en producción): its swatch and name, «en lugar de …», «Cambiar filamento» and the note of its grams. */
+export function SlotLine({ own, current, filaments, note, onChange }: { own: Fil; current: Fil; filaments: readonly Fil[]; note?: string | null; onChange: (filamentId: string) => void }) {
+  return (
+    <div className="fswap" data-testid="fil-slot">
+      <p className="fswap"><Swatch hex={current.hex} /><b>{filamentName(current)}</b> <SwapControl own={own} current={current.id} filaments={filaments} onChange={onChange} /></p>
+      {note ? <p className="note" data-testid="fil-note">{note}</p> : null}
+    </div>
+  );
+}

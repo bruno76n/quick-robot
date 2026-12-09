@@ -148,6 +148,11 @@ describe('an order in another filament (case R10.5)', () => {
     expect(started.data.items[0]).toMatchObject({ filamentOverrides: [{ slot: 0, filamentId: fil.petgBlanco, grams: 51.2 }], costCents: (await call('GET', `/products/${crocPetg}`)).data.costCents });
     expect(started.data.items[0].costCents).not.toBe(plain);
     expect(await spoolLeft(fil.petgBlanco)).toBeCloseTo(petg0 - 51.2, 6);
+    // Producción shows the job with the color it prints in (ronda 10 §2.6, phase C); the order page does not carry it.
+    const petgHex = (await call('GET', `/filaments/${fil.petgBlanco}`)).data.hex as string;
+    const job = ((await call('GET', '/printers')).data.items as J[]).flatMap((p) => p.queue as J[]).find((q) => q.orderId === o2.data.id)!;
+    expect(job.hexes).toEqual([petgHex]);
+    expect(((await call('GET', `/orders/${o2.data.id}`)).data.queue as J[]).every((q) => !('hexes' in q))).toBe(true);
   });
 
   it('«Cambiar filamento» on an open order is editing its item; the reservation moves to the new shelf', async () => {

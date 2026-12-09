@@ -125,6 +125,7 @@ Pedido: `docs/mejoras/ronda-10.md` (imprimir, vender y apartar una pieza en otro
 - **0 · Línea base** (`mejoras/informe-ronda10-0.md`): `pnpm measure:r10`; 1244 pruebas, 300 e2e.
 - **A · Reglas** (`informe-ronda10-a.md`): `core/src/fil-swap.ts` y repisas por filamento; casos R10.1–R10.5.
 - **B · Datos y operaciones** (`informe-ronda10-b.md`): migración `0014`, operaciones con `filamentOverrides`, repisas, densidades, respaldo. Números, cuerpos y píxeles iguales a la línea base.
+- **C · Imprimir** (`informe-ronda10-c.md`): «Cambiar filamento» en Registrar impresión y Poner en producción; color del trabajo en la cola. `pnpm test` 1288, `pnpm e2e` 302.
 
 ### Estado al cerrar la fase B
 - `pnpm test` 1282 (7 omitidas), `pnpm test:tz` 286, `pnpm e2e` 300 (5 omitidas), lint 0 errores, typecheck bien, `pnpm size` 263 KB de 350.

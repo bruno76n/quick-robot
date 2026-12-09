@@ -12,6 +12,7 @@ import { parseGrams, parseNumber, todayLocal } from '../../lib/input';
 import { keys, useSettings, type usePrinters, type useProducts } from '../../lib/queries';
 import type { useFilaments } from '../filament/api';
 import { spoolPicks, type SpoolChoice } from '../filament/SpoolUse';
+import { swapGrams, swapNote, useDensityOf } from '../filament/swap';
 import { useOrderList } from '../orders/api';
 import { productionApi, type PrintRunInput, type PrintRunKind } from './api';
 import { OPEN_FOR_FAILURES } from './FailureParts';
@@ -27,6 +28,8 @@ export type Printers = NonNullable<ReturnType<typeof usePrinters>['data']>['item
 export type Products = NonNullable<ReturnType<typeof useProducts>['data']>['items'];
 export interface FormInput { productId?: string | undefined; onClose: () => void; onDone?: (() => void) | undefined; filaments: Filaments; products: Products; printers: Printers }
 export interface FilamentRow { filamentId: string; grams: string }
+/** One filament slot of the piece as this print uses it (ronda 10): its own filament, the one chosen, and the grams of one piece in it. */
+export interface PrintSlot { slot: number; own: string; filamentId: string; changed: boolean; pieceGrams: number; perPiece: number; note: string | null }
 export type PrintRunForm = ReturnType<typeof usePrintRunForm>;
 
 const errorMessage = (e: RunError) => (e === 'name' ? es.fields['printRun.text.required'] : e === 'grams' ? es.fields['spoolMovement.grams.required'] : L.printerNeeded);
@@ -57,6 +60,9 @@ export function usePrintRunForm({ productId, onClose, onDone, filaments, product
   // mockup applies: grams = piece × qty, time = hours × qty, the piece's printer.
   const fil = (id: string) => filaments.find((x) => x.id === id);
   const [typed, setTyped] = useState<{ key: string; grams: Record<string, string>; hours?: string }>({ key: '', grams: {} });
+  // Ronda 10: the filament chosen for each slot of the piece («Cambiar filamento»); another piece starts again with its own.
+  const [swaps, setSwaps] = useState<{ pieceId: string; slots: Record<number, string> }>({ pieceId: '', slots: {} });
+  const densityOf = useDensityOf();
   const [printerTyped, setPrinterTyped] = useState<{ pieceId: string; value: string } | null>(null);
   const [testHours, setTestHours] = useState('0');
   // Ronda 4: the spool of each filament (nothing chosen = the automatic order, the suggested spool first).
@@ -70,8 +76,21 @@ export function usePrintRunForm({ productId, onClose, onDone, filaments, product
   const n = Math.max(1, Math.round(parseNumber(qty, 1)));
   const key = `${pieceId}|${n}`;
   const own = typed.key === key ? typed : { key, grams: {} as Record<string, string> };
-  const gramsOf = (fid: string) => own.grams[fid] ?? (ready ? fmt((ready.filaments.find((f) => f.filamentId === fid)?.grams ?? 0) * n) : '');
-  const setGramsOf = (fid: string, v: string) => setTyped({ ...own, grams: { ...own.grams, [fid]: v } });
+  const slotSwaps = swaps.pieceId === pieceId ? swaps.slots : {};
+  const slots: PrintSlot[] = (ready?.filaments ?? []).map((f, slot) => {
+    const filamentId = slotSwaps[slot] ?? f.filamentId;
+    const changed = filamentId !== f.filamentId;
+    return { slot, own: f.filamentId, filamentId, changed, pieceGrams: f.grams, perPiece: changed ? swapGrams(fil(f.filamentId), fil(filamentId), f.grams, densityOf) : f.grams, note: swapNote(fil(f.filamentId), fil(filamentId), f.grams, densityOf) };
+  });
+  const setSwap = (slot: number, filamentId: string) => {
+    const next = { ...slotSwaps };
+    if (filamentId === slots[slot]?.own) delete next[slot]; else next[slot] = filamentId;
+    setSwaps({ pieceId, slots: next });
+  };
+  // What is typed is kept per slot and filament: choosing another filament proposes its grams again.
+  const typedKey = (s: PrintSlot) => `${s.slot}:${s.filamentId}`;
+  const gramsOf = (s: PrintSlot) => own.grams[typedKey(s)] ?? fmt(s.perPiece * n);
+  const setGramsOf = (s: PrintSlot, v: string) => setTyped({ ...own, grams: { ...own.grams, [typedKey(s)]: v } });
   const hours = test ? testHours : own.hours ?? (ready ? fmt(ready.hours * n) : '0');
   const setHours = (v: string) => (test ? setTestHours(v) : setTyped({ ...own, hours: v }));
   const piecePrinter = ready?.printerId && printers.some((p) => p.id === ready.printerId) ? ready.printerId : '';
@@ -98,7 +117,7 @@ export function usePrintRunForm({ productId, onClose, onDone, filaments, product
   const npPrinterId = npPrinter ?? printers[0]?.id ?? '';
   const loss = !isLoss ? null : other
     ? costOf(parseNumber(npHours), npPrinterId, npRows.map((r) => ({ filamentId: r.filamentId, grams: parseGrams(r.grams) })))
-    : costOf(parseNumber(hours), printerId, test ? [{ filamentId: testFil, grams: parseGrams(testGrams) }] : (ready?.filaments ?? []).map((f) => ({ filamentId: f.filamentId, grams: parseGrams(gramsOf(f.filamentId)) })));
+    : costOf(parseNumber(hours), printerId, test ? [{ filamentId: testFil, grams: parseGrams(testGrams) }] : slots.map((s) => ({ filamentId: s.filamentId, grams: parseGrams(gramsOf(s)) })));
 
   const save = useWriteWithWarnings((input: PrintRunInput) => productionApi.create(input), {
     touches: ['printRuns', 'filaments', 'stock', 'supplies', 'printers', 'purchases', 'home', 'products'],
@@ -120,7 +139,9 @@ export function usePrintRunForm({ productId, onClose, onDone, filaments, product
       : !test && !ready ? undefined
         : buildRun({
           on: todayLocal(), why, result, printerId, hours: parseNumber(hours), photoFileId: photo?.id ?? null, orderId, productId: ready?.id ?? '', qty: n, text,
-          filaments: test ? [{ filamentId: testFil, grams: parseGrams(testGrams), ...picks(testFil) }] : (ready?.filaments ?? []).map((f) => ({ filamentId: f.filamentId, grams: parseGrams(gramsOf(f.filamentId)), ...picks(f.filamentId) })),
+          filaments: test ? [{ filamentId: testFil, grams: parseGrams(testGrams), ...picks(testFil) }] : slots.map((s) => ({ filamentId: s.filamentId, grams: parseGrams(gramsOf(s)), ...picks(s.filamentId) })),
+          // Ronda 10: grams of one piece in each changed slot (what the person typed, divided by the pieces).
+          filamentOverrides: test ? [] : slots.filter((s) => s.changed).map((s) => { const g = Math.round((parseGrams(gramsOf(s)) / n) * 10) / 10; return { slot: s.slot, filamentId: s.filamentId, ...(g > 0 ? { grams: g } : {}) }; }),
         });
     if (!built) return;
     if ('error' in built) { toast(errorMessage(built.error)); return; }
@@ -136,7 +157,9 @@ export function usePrintRunForm({ productId, onClose, onDone, filaments, product
   return {
     save, submit, upload, uploading, photo, setPhoto, products, printers, withSpools, noPieces, fil, purge, choices, choose,
     other, setOther, why, switchWhy, result, setResult, test, forOrder, pieceId, setPieceId, ready, qty, setQty, n, text, setText, testFil, setTestFil, testGrams, setTestGrams,
-    hours, setHours, printerId, setPrinter: (value: string) => setPrinterTyped({ pieceId, value }), gramsOf, setGramsOf, productId,
+    hours, setHours, printerId, setPrinter: (value: string) => setPrinterTyped({ pieceId, value }), gramsOf, setGramsOf, productId, slots, setSwap,
+    // What can be chosen: the filaments with spools (a print takes grams from a spool) and the piece's own ones, whatever they have.
+    swapChoices: filaments.filter((x) => x.spoolCount > 0 || slots.some((s) => s.own === x.id)),
     npName, setNpName, npKind, setNpKind, npHours, setNpHours, npPrinterId, setNpPrinter, npRows, setNpRows,
     openOrders, orderId, setPickedOrder, loss,
   };

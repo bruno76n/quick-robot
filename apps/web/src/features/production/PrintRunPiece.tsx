@@ -7,6 +7,7 @@ import { t } from '../../i18n/t';
 import { grams as fmtGrams } from '../../lib/format';
 import { parseGrams } from '../../lib/input';
 import { SpoolUse } from '../filament/SpoolUse';
+import { SwapControl } from '../filament/swap';
 import { LossBlock } from './LossBlock';
 import type { PrintRunForm } from './usePrintRunForm';
 
@@ -54,10 +55,13 @@ export function PrintRunPiece({ f }: { f: PrintRunForm }) {
         <div className="fld">
           <span>{L.gramsUsed}</span>
           <div id="imp-fil" className="fsecs">
-            {ready ? (ready.filaments.length ? ready.filaments.map((rf) => {
-              const x = fil(rf.filamentId);
-              const input = <UnitInput unit="g" className="g" inputMode="decimal" value={f.gramsOf(rf.filamentId)} onChange={(e) => f.setGramsOf(rf.filamentId, e.target.value)} aria-label={t('screens.production.gramsOf', { name: x ? `${x.material} ${x.color}` : '' })} />;
-              return x ? <SpoolUse key={rf.filamentId} fold f={x} grams={parseGrams(f.gramsOf(rf.filamentId))} purgePct={f.purge} choice={f.choices[rf.filamentId]} onChange={f.choose(rf.filamentId)} gramsInput={input} /> : null;
+            {ready ? (f.slots.length ? f.slots.map((sl) => {
+              const x = fil(sl.filamentId);
+              const own = fil(sl.own);
+              const input = <UnitInput unit="g" className="g" inputMode="decimal" value={f.gramsOf(sl)} onChange={(e) => f.setGramsOf(sl, e.target.value)} aria-label={t('screens.production.gramsOf', { name: x ? `${x.material} ${x.color}` : '' })} />;
+              // Ronda 10: «Cambiar filamento» under the name, and what the grams of the piece become in the new material.
+              const swap = own ? <div className="fswap" data-testid="fil-slot"><p className="meta"><SwapControl own={own} current={sl.filamentId} filaments={f.swapChoices} onChange={(id) => f.setSwap(sl.slot, id)} /></p>{sl.note ? <p className="note" data-testid="fil-note">{sl.note}</p> : null}</div> : null;
+              return x ? <SpoolUse key={`${sl.slot}:${sl.filamentId}`} fold f={x} grams={parseGrams(f.gramsOf(sl))} purgePct={f.purge} choice={f.choices[sl.filamentId]} onChange={f.choose(sl.filamentId)} gramsInput={input} swap={swap} /> : null;
             }) : <p className="muted">{L.noPieceFilaments}</p>) : null}
           </div>
           <small>{L.gramsHint}</small>
