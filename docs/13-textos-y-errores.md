@@ -1050,3 +1050,11 @@ En `es.ts › screens.saleOptions` (armar venta o pedido, `reference/ronda-10/ve
 | `chosen` | {group}: {name} | Bajo el artículo en la venta y el pedido («Correa: Negra») |
 
 Errores (ya publicados en la fase B): `OPTION_REQUIRED` «Falta elegir {group}.» (el armado lo dice antes de guardar, con el artículo: «Falta elegir la correa.») y `OPTION_OUT_OF_STOCK` «Solo hay {available} de «{option}».».
+
+## 9.19 Textos de la ronda 10 · Filamento y variantes en la placa (fases E y F)
+
+La placa usa los textos de `screens.filSwap` que ya tenía el diálogo de una pieza («Cambiar filamento», «en lugar de {name}», la nota de gramos, «Guardar también como variante «{label}»», «Ya tienes la variante «{label}».», «Usarla», «Se guardó la variante «{label}».»). Nuevo en `screens.plate`:
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `asVariantName` | {name} · {label} (variante nueva) | «Lo que va a pasar» de un renglón que también se guarda como variante |

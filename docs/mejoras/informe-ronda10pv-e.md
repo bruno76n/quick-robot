@@ -23,7 +23,7 @@ Pruebas nuevas: `apps/web/src/features/production/plate.test.ts` (+4: un rengló
 | Capturas | 90, 18 identidades en 0 | 90, 18 en 0 | Ninguna línea base cambió |
 | Clics y accesibilidad | 48, 0 fallas | 48, 0 fallas | — |
 | JS inicial | 282.1 KB | 282.5 KB (límite 350) | — |
-| Lint · tipos | 0 errores, 75 avisos | 0 errores, 75 avisos | — |
+| Lint · tipos | 0 errores, 75 avisos | lint: 0 errores, 75 avisos; **tipos: 1 error** en `packages/server/test/usecases/ronda10-b.test.ts` (la comprobación nueva se agregó después de correr el typecheck; las pruebas pasaban). Se corrigió en la fase F | — |
 | `pnpm security` | rojo solo en `pnpm audit` (herramientas, ya conocido) | igual | — |
 
 ## Decisiones

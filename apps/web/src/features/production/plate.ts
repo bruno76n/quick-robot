@@ -1,7 +1,7 @@
 // «Registrar placa» (ronda 10 §2.3–2.5, reference/ronda-10/placa.html): what each row prints, the split of the plate with core (the same
 // function the server uses), the body of POST /print-plates and the lines of «Lo que va a pasar». Pure, so each case is tested.
 import type { PlateInput } from '@app/contract';
-import { partMinutes, perPieceFromColours, splitPlate, type FilamentOverride, type PlateRowInput, type PlateSplit } from '@app/core';
+import { filKeyOf, partMinutes, perPieceFromColours, splitPlate, type FilamentOverride, type PlateRowInput, type PlateSplit } from '@app/core';
 
 /** What a row needs of its piece (from GET /products/:id). */
 export interface PieceInfo {
@@ -15,7 +15,12 @@ export interface RowDraft {
   /** Ronda 10 §4: the slots this row prints in another filament, with the grams of one piece. Absent = as it comes (the piece's, or its
    *  order item's); `[]` = the piece's own, said on purpose (an order row whose item is in another filament). */
   over?: FilamentOverride[] | undefined;
+  /** Ronda 10 §4.6: «Guardar también como variante», checked for these filaments (`filKey`) with this label. */
+  asVariant?: { filKey: string; label: string } | undefined;
 }
+
+/** The row may save its filaments as a variant: complete piece, for Existencias, in another filament (docs/12 › logPlate). */
+export const canSaveAsVariant = (r: Pick<RowDraft, 'part' | 'dest' | 'over'>) => r.part === null && r.dest === 'stock' && Boolean(r.over?.length);
 export interface PlateDraft { on: string; printerId: string; rows: readonly RowDraft[]; realH: string; realM: string; realG: Readonly<Record<string, string>>; failed: boolean; spools: Readonly<Record<string, string>>; photoFileId: string | null }
 export type PlateError = 'printer' | 'rows' | 'qty';
 
@@ -78,6 +83,7 @@ export function buildPlate(d: PlateDraft): { error: PlateError } | { input: Plat
           ...(order ? { orderItemId: order } : {}), ...(failed > 0 ? { failedQty: failed } : {}),
           // Only a row whose filament was touched says it; the server takes the order item's otherwise.
           ...(r.over !== undefined ? { filamentOverrides: r.over.map((o) => ({ slot: o.slot, filamentId: o.filamentId, grams: o.grams })) } : {}),
+          ...(r.asVariant && canSaveAsVariant(r) && filKeyOf(r.over!) === r.asVariant.filKey ? { saveAsVariant: { label: r.asVariant.label } } : {}),
         };
       }),
       ...(real.minutes !== null || real.grams ? { real: { ...(real.minutes !== null ? { minutes: real.minutes } : {}), ...(real.grams ? { grams: Object.entries(real.grams).map(([filamentId, grams]) => ({ filamentId, grams })) } : {}) } } : {}),

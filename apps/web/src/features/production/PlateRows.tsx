@@ -8,7 +8,8 @@ import { t } from '../../i18n/t';
 import { grams as fmtGrams, minutesText } from '../../lib/format';
 import { filamentName } from '../filament/spools';
 import { SwapControl, swapNote } from '../filament/swap';
-import { partColour, qtyOf, unitOf, type RowDraft } from './plate';
+import { HasVariant, useSameVariant, variantLabelOf } from '../filament/sameVariant';
+import { canSaveAsVariant, partColour, qtyOf, unitOf, type RowDraft } from './plate';
 import type { PlateForm } from './usePlateForm';
 
 const L = es.screens.plate;
@@ -68,8 +69,22 @@ function PlateRow({ f, r, options }: { f: PlateForm; r: RowDraft; options: { val
         </select>
         {u && qty > 0 ? <span className="meta pl-c">{t('screens.plate.calc', { qty, time: minutesText(u.minutes), grams: fmtGrams(g) })}</span> : <span />}
         {notes.map((n) => <p key={n} className="note pl-note" data-testid="fil-note">{n}</p>)}
+        {canSaveAsVariant(r) ? <RowVariant f={f} r={r} /> : null}
         {f.failed ? <UnitInput unit={L.failedUnit} inputMode="numeric" value={r.failed} onChange={(e) => f.setRow(r.key, { failed: e.target.value })} placeholder="0" aria-label={t('screens.plate.failedOf', { name })} /> : null}
       </div>
     </li>
+  );
+}
+
+/** Ronda 10 §4.6: a complete row for Existencias in another filament: «Ya tienes la variante» with «Usarla», or «Guardar también como variante». */
+function RowVariant({ f, r }: { f: PlateForm; r: RowDraft }) {
+  const same = useSameVariant(r.productId, r.over ?? []);
+  if (same.variant) return <div className="pl-note"><HasVariant label={same.variant.label} onUse={() => f.setRow(r.key, { productId: same.variant!.id, over: undefined, asVariant: undefined })} /></div>;
+  const label = variantLabelOf(r.over ?? [], f.fil);
+  if (same.checking || !label) return null;
+  const on = r.asVariant?.filKey === same.filKey;
+  return (
+    <label className="chk pl-note"><input type="checkbox" data-testid="save-as-variant" checked={on} onChange={(e) => f.setRow(r.key, { asVariant: e.target.checked ? { filKey: same.filKey, label } : undefined })} />
+      <span>{t('screens.filSwap.saveAsVariant', { label })}</span><small>{es.screens.filSwap.saveAsVariantHint}</small></label>
   );
 }

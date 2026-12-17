@@ -737,3 +737,10 @@ Además:
 - **Renglón de pedido:** toma el filamento del artículo sin mandar nada (el servidor ya lo hace así); para que la placa lo muestre y calcule con él, la lista de pedidos trae `filamentOverrides` de los artículos que lo tienen. Si en ese renglón se vuelve al de la pieza, se manda `[]`.
 - **Cambiar de pieza** en un renglón borra lo que se había cambiado de filamento; cambiar de parte o de ¿Para qué? lo conserva (es por ranura).
 - **Una impresión correcta para un pedido** no queda ligada al pedido en la lista de impresiones (como hasta hoy: solo las fallidas tienen `orderId`); la prueba lo busca por su motivo.
+
+## 2026-12-17 · Ronda 10 (producir y vender) · Fase F · Variantes en la placa
+- **Lo que ya estaba:** «+ Variante» con «¿Qué cambia?» › Solo el filamento (3 toques y nada escrito; antes 4 y el nombre, medido en `e2e/clicks/budget.ts › newVariantFilament`), la casilla y «Ya tienes la variante» en el diálogo de una pieza y «Usarla» en el pedido se construyeron con `ronda-10-filamento.md`. Esta fase los lleva a **cada renglón de la placa**.
+- **Cuándo aparece la casilla:** solo en un renglón de pieza completa, para Existencias y con el filamento cambiado (lo que acepta `logPlate`). No en pedidos, pruebas ni partes.
+- **La casilla queda ligada a los filamentos con que se marcó:** si después se cambia el filamento, ya no se manda (hay que volver a marcarla con el nombre nuevo).
+- **«Usarla»** pone la variante en el renglón y quita el cambio de filamento (la variante ya es de ese filamento).
+- **«Lo que va a pasar»** nombra la variante nueva («Hulk · puño · PETG Negro (variante nueva)»); el aviso al guardar suma «Se guardó la variante …» por cada renglón que la creó.

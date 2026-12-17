@@ -1,7 +1,8 @@
 // State of «Registrar placa» (ronda 10 §2.3): printer and date, the rows, the slicer's numbers, the spools and «¿Cómo salió?».
 // The split is core's splitPlate (plate.ts); the server recalculates it when saving.
 import { useQueries } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { PlateInput } from '@app/contract';
 import { toast } from '../../components/Toast';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
@@ -39,6 +40,7 @@ export function usePlateForm({ seed, onClose, onDone }: { seed?: PlateSeed | und
   const [real, setReal] = useState({ h: '', m: '', g: {} as Record<string, string> });
   const [failed, setFailed] = useState(false);
   const [choices, setChoices] = useState<Record<string, SpoolChoice>>({});
+  const sent = useRef<PlateInput['rows']>([]);
 
   const ids = [...new Set(rows.map((r) => r.productId).filter(Boolean))];
   const details = useQueries({ queries: ids.map((id) => ({ queryKey: [...keys.products, 'detail', id], queryFn: async () => (await api.products.get(id)).data })) });
@@ -68,7 +70,9 @@ export function usePlateForm({ seed, onClose, onDone }: { seed?: PlateSeed | und
     touches: ['printRuns', 'filaments', 'stock', 'supplies', 'printers', 'purchases', 'home', 'products', 'orders'],
     ok: (out, ws) => {
       const pieces = out.joined.reduce((a, j) => a + j.pieces, 0);
-      return [L.saved, pieces ? t('screens.plate.joined', { count: pieces }) : '', ...warningTexts(ws)].filter(Boolean).join(' ');
+      // The rows also saved as a variant (§4.6): what was sent says it.
+      const variants = sent.current.flatMap((r) => (r.saveAsVariant ? [t('screens.filSwap.variantCreated', { label: r.saveAsVariant.label })] : []));
+      return [L.saved, pieces ? t('screens.plate.joined', { count: pieces }) : '', ...variants, ...warningTexts(ws)].filter(Boolean).join(' ');
     },
     onDone: () => { onDone?.(); onClose(); },
     form: 'plate',
@@ -77,6 +81,7 @@ export function usePlateForm({ seed, onClose, onDone }: { seed?: PlateSeed | und
     const spools = Object.fromEntries(plateFilaments.flatMap((id) => { const sp = spoolPicks(fil(id), choices[id])?.[0]; return sp ? [[id, sp.spoolId]] : []; }));
     const out = buildPlate({ on, printerId, rows, realH: real.h, realM: real.m, realG: real.g, failed, spools, photoFileId: null });
     if ('error' in out) { toast(errorText[out.error]); return; }
+    sent.current = out.input.rows;
     save.mutate(out.input);
   };
 
