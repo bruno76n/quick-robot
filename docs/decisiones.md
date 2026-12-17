@@ -672,3 +672,8 @@ Al entregar `reference/ronda-3/` la persona pidió adoptar el diseño nuevo **co
 - **`README` de `reference/`:** no se toca (regla de `CLAUDE.md`: nunca tocar `reference/`) y `reference/ronda-10/` no llegó; las maquetas que faltan quedan dichas en `CLAUDE.md`, `docs/README.md` y `prompts.md §12`.
 - **`CLAUDE.md`:** la ronda 10 entra en la excepción de fusión (sus fases se fusionan en verde sin pedir permiso, con `antes-ronda10-<letra>`), porque `ronda-10.md §6` trabaja «igual que la ronda 9».
 - La medida «antes» de esta fase es `e-despues` (mismo commit de la rama principal); la tabla final compara con `0-antes`.
+
+## 2026-12-16 · Ronda 10 (producir y vender) · Fase 0 · Línea base
+- **El `ronda-10.md` nuevo amplía la ronda 10 ya construida.** Su §4 (otro filamento, existencias por filamento, variante en un paso) es la ronda 10 de filamento, terminada el 2026-12-08 (casos F1–F5 = R10.1–R10.5). No es una contradicción que cambie el comportamiento: lo nuevo (§2 placas, preparación y partes; §3 opciones al vender) se construye y lo de §4 se reusa, completando solo lo que pide para placas de varios renglones.
+- **El plan anterior se guarda como `docs/mejoras/ronda-10-filamento.md`** y `docs/04` y `13` lo citan; los informes de la ronda 10 de filamento citan secciones de ese plan.
+- **Este ciclo se llama `ronda10pv`** (informes `informe-ronda10pv-<fase>.md`, medidas `medidas-ronda10pv/`, etiquetas `antes-ronda10pv-<fase>`) para no pisar los de la ronda 10 de filamento, que usan las mismas letras.
