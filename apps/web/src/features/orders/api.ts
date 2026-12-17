@@ -13,7 +13,8 @@ export interface OrderListItem {
   id: string; number: number; customerId: string; customer: string; status: OrderStatus; createdOn: string; dueOn: string; readyOn: string | null; deliveredOn: string | null;
   channel: string; itemsText: string; totalCents: number; paidCents: number; owedCents: number; profitCents: number;
   origins: { fromStock: number; toPrint: number }; queueProgress: number | null; queueRemainingMinutes: number | null; nextStep: OrderStep | null;
-  items: { id: string; kind: 'piece' | 'set'; productId: string | null; name: string; qty: number; totalCents: number; parts: PartRef[]; fromStock: Record<string, number>; printerId: string | null }[];
+  items: { id: string; kind: 'piece' | 'set'; productId: string | null; name: string; qty: number; totalCents: number; parts: PartRef[]; fromStock: Record<string, number>; printerId: string | null;
+    /** Ronda 10: the item in another filament (only when it changed); a plate row for it prints in that one. */ filamentOverrides?: FilamentOverride[] }[];
   jobs: ListJob[];
 }
 

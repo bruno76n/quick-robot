@@ -6,6 +6,8 @@ import { UnitInput } from '../../components/UnitInput';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { grams as fmtGrams, minutesText } from '../../lib/format';
+import { filamentName } from '../filament/spools';
+import { SwapControl, swapNote } from '../filament/swap';
 import { partColour, qtyOf, unitOf, type RowDraft } from './plate';
 import type { PlateForm } from './usePlateForm';
 
@@ -32,22 +34,29 @@ function PlateRow({ f, r, options }: { f: PlateForm; r: RowDraft; options: { val
   const p = f.pieces.get(r.productId);
   const name = f.products.find((x) => x.id === r.productId)?.displayName ?? '';
   const names = p ? partNames(f, p.filaments) : [];
-  const u = p ? unitOf(p, r.part) : null;
+  const over = f.overOf(r);
+  const u = p ? unitOf(p, r.part, over) : null;
   const qty = qtyOf(r);
   const g = u ? Object.values(u.grams).reduce((a, b) => a + b, 0) : 0;
-  const filNames = u ? Object.keys(u.grams).map((id) => { const x = f.fil(id); return x ? `${x.material} ${x.color}` : ''; }).filter(Boolean).join(' + ') : '';
+  // The slots the row prints (all, or its part), each with its filament and «Cambiar» (ronda 10 §4).
+  const slots = p ? p.filaments.map((x, slot) => ({ slot, own: x })).filter((x) => r.part === null || x.slot === r.part) : [];
+  const notes = slots.flatMap(({ slot, own }) => { const o = over.find((x) => x.slot === slot); const n = o ? swapNote(f.fil(own.filamentId), f.fil(o.filamentId), own.grams, f.densityOf) : null; return n ? [n] : []; });
   const items = f.openOrders.flatMap((o) => o.items.filter((it) => it.productId === r.productId || it.parts.some((x) => x.productId === r.productId)).map((it) => ({ id: it.id, folio: o.number })));
   return (
     <li className="pl-r" data-testid="plate-row">
       <div className="pl-a">
-        <div className="fld"><Picker label={L.piece} value={r.productId} options={options} placeholder={L.choosePiece} onChange={(v) => f.setRow(r.key, { productId: v, part: null, dest: 'stock' })} /></div>
+        <div className="fld"><Picker label={L.piece} value={r.productId} options={options} placeholder={L.choosePiece} onChange={(v) => f.setRow(r.key, { productId: v, part: null, dest: 'stock', over: undefined })} /></div>
         {names.length >= 2 ? (
           <select aria-label={t('screens.plate.part', { name })} value={r.part === null ? '' : String(r.part)} onChange={(e) => f.setRow(r.key, { part: e.target.value === '' ? null : Number(e.target.value) })}>
             <option value="">{L.complete}</option>
             {names.map((c, i) => <option key={i} value={i}>{t('screens.plate.partOf', { color: c })}</option>)}
           </select>
         ) : null}
-        <span className="meta pl-f">{filNames}</span>
+        {slots.map(({ slot, own }) => {
+          const ownF = f.fil(own.filamentId);
+          const cur = f.fil(over.find((x) => x.slot === slot)?.filamentId ?? own.filamentId);
+          return ownF && cur ? <span key={slot} className="meta pl-f" data-testid="plate-fil">{filamentName(cur)} <SwapControl own={ownF} current={cur.id} filaments={f.swapChoices} onChange={(id) => f.setSwap(r, slot, id)} /></span> : null;
+        })}
         <button type="button" className="btn ghost icon" aria-label={name ? t('screens.plate.remove', { name }) : L.removeAny} disabled={f.rows.length < 2} onClick={() => f.removeRow(r.key)}><Icon name="x" size={16} /></button>
       </div>
       <div className="pl-b">
@@ -58,6 +67,7 @@ function PlateRow({ f, r, options }: { f: PlateForm; r: RowDraft; options: { val
           <option value="test">{L.test}</option>
         </select>
         {u && qty > 0 ? <span className="meta pl-c">{t('screens.plate.calc', { qty, time: minutesText(u.minutes), grams: fmtGrams(g) })}</span> : <span />}
+        {notes.map((n) => <p key={n} className="note pl-note" data-testid="fil-note">{n}</p>)}
         {f.failed ? <UnitInput unit={L.failedUnit} inputMode="numeric" value={r.failed} onChange={(e) => f.setRow(r.key, { failed: e.target.value })} placeholder="0" aria-label={t('screens.plate.failedOf', { name })} /> : null}
       </div>
     </li>

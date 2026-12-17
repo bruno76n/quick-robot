@@ -58,3 +58,30 @@ describe('Registrar placa (ronda 10 · C)', () => {
     expect(joinedAfter(2, [0, 0], { 1: 4 })).toBe(0);
   });
 });
+
+describe('another filament in a row (ronda 10 · E, §4)', () => {
+  it('a row in PETG: its grams by density, the same time; the other rows untouched (caso F1 inside a plate)', () => {
+    const petg = [{ slot: 0, filamentId: 'petg', grams: 9.2 }];
+    const s = previewPlate([row({ productId: 'llav', qty: '5', over: petg }), row({ productId: 'serv', qty: '1' })], pieces, { minutes: null, grams: null });
+    expect(s.gramsComputed).toEqual({ petg: 46, b: 45 });
+    expect([s.printing, s.prep]).toEqual([5 * 25 + 150, 6]);
+  });
+
+  it('a part in another filament changes only that part', () => {
+    const s = previewPlate([row({ productId: 'mono', part: 1, qty: '4', over: [{ slot: 1, filamentId: 'r', grams: 4 }] })], pieces, { minutes: null, grams: null });
+    expect(s.gramsComputed).toEqual({ r: 16 });
+  });
+
+  it('an order row takes its item\'s filament unless the row says otherwise', () => {
+    const item = [{ slot: 0, filamentId: 'petg', grams: 9.2 }];
+    const overOf = (r: RowDraft) => r.over ?? (r.dest === 'order:item12' ? item : []);
+    expect(previewPlate([row({ productId: 'llav', qty: '5', dest: 'order:item12' })], pieces, { minutes: null, grams: null }, overOf).gramsComputed).toEqual({ petg: 46 });
+    expect(previewPlate([row({ productId: 'llav', qty: '5', dest: 'order:item12', over: [] })], pieces, { minutes: null, grams: null }, overOf).gramsComputed).toEqual({ b: 45 });
+  });
+
+  it('the body: filamentOverrides only on a row whose filament was touched ([] = the piece\'s own on purpose)', () => {
+    const out = buildPlate(draft({ rows: [row({ productId: 'llav', qty: '5', over: [{ slot: 0, filamentId: 'petg', grams: 9.2 }] }), row({ productId: 'serv', qty: '1' }), row({ productId: 'mono', qty: '1', dest: 'order:i1', over: [] })] }));
+    if ('error' in out) throw new Error(out.error);
+    expect(out.input.rows.map((r) => r.filamentOverrides)).toEqual([[{ slot: 0, filamentId: 'petg', grams: 9.2 }], undefined, []]);
+  });
+});

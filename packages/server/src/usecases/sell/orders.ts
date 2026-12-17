@@ -74,7 +74,7 @@ export async function orderList(deps: Deps, ex: Executor, ctx: Ctx, f: { statuse
       origins: { fromStock: pieces - toPrint, toPrint }, queueProgress: jobs.length ? Math.round(jobs.reduce((a, j) => a + j.progress, 0) / jobs.length) : null,
       queueRemainingMinutes: jobs.length ? Math.max(...jobs.map((j) => j.waitMinutes + j.remainingMinutes)) : null, nextStep: nextStep(d),
       // Board cards show each item and where its pieces are (docs/06 §5).
-      items: ch.items(o.id).map((r) => ({ id: r.id, kind: r.kind, productId: r.productId, name: r.name, qty: r.qty, totalCents: r.qty * r.priceCents, parts: (r.parts ?? []).map((p) => ({ productId: p.productId, name: p.name, qty: p.qty })), fromStock: r.fromStock ?? {}, printerId: r.printerId })),
+      items: ch.items(o.id).map((r) => ({ id: r.id, kind: r.kind, productId: r.productId, name: r.name, qty: r.qty, totalCents: r.qty * r.priceCents, parts: (r.parts ?? []).map((p) => ({ productId: p.productId, name: p.name, qty: p.qty })), fromStock: r.fromStock ?? {}, printerId: r.printerId, ...(r.filamentOverrides?.length ? { filamentOverrides: r.filamentOverrides } : {}) })),
       jobs: jobs.map((j) => ({ printerId: j.printerId, printerName: j.printerName, progress: j.progress, remainingMinutes: j.remainingMinutes, waitMinutes: j.waitMinutes, position: j.position })),
     };
   });
