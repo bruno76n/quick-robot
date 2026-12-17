@@ -88,6 +88,8 @@ Los enlaces de Inicio, de «Registrar compra» (Por comprar), del pedido («Agre
 ### 3.1 Calculadora (pieza)
 **Muestra:** formulario de la pieza (nombre, etiquetas, impresora, horas, filamentos con gramos, insumos con cantidad, extras, "piezas por placa", ficha técnica, nota, "llevar existencias"), y a la derecha el **desglose en vivo**: M, L, Q, E, reserva de fallos, **Costo**, **Precio** (sugerido, piso, de lista) y **Ganancia** por canal.
 
+**Ronda 10 · fase C** (`reference/ronda-10/pieza-partes.html`, `mejoras/ronda-10.md §2.1–2.2`): en Impresión, **Tiempo por pieza** (horas y minutos, como antes) · **Preparación** (minutos, una vez por placa) · Piezas por placa, en una fila; con preparación, la línea «La preparación (calentar, calibrar, primera capa) se cuenta una vez por placa; el tiempo por pieza, una vez por cada pieza.». Con **dos o más filamentos** cada fila lleva su **tiempo** (min) antes de los gramos; si todos lo tienen, el tiempo por pieza es su suma, se llena solo y no se edita («Tiempo por pieza = la suma de sus colores (35 min + 12 min). Una pieza sola tarda 8 min + 47 min = 55 min.»), y abajo «**Se puede imprimir en 2 partes, una por color.** Al registrar una placa se elige «Completa» o una de sus partes. Sin el tiempo de cada color, se reparte por gramos.». El costo de lista es el de una pieza sola (preparación + tiempo por pieza); el encabezado del resultado dice «8 min + 47 min»; «Por cantidad» suma la preparación una vez. Se manda `prepMinutes` solo si hay preparación o la pieza la tenía (0 la quita) y `filaments[].minutes` solo en los colores con tiempo escrito: una pieza que no usa nada de esto manda el cuerpo de siempre.
+
 | Botón | Caso de uso | Lleva a |
 |---|---|---|
 | Modo (valor / fórmula) | Cambia cómo se fija el precio | — |
@@ -263,7 +265,8 @@ Si hay un insumo abierto en el cajón, las preguntas por insumo (la 1.ª y la 3.
 | Botón | Caso de uso |
 |---|---|
 | Terminó este trabajo (por impresora, en «En impresión») | `finishQueueEntry`: saca el trabajo de la cola, empieza el siguiente; **si ya no queda nada del pedido en ninguna impresora, ejecuta `markOrderReady`** (`04 §7`); mismos avisos de siempre |
-| Registrar impresión | `logPrintRun` (pieza, cantidad, impresora, resultado, horas, filamento y **rollo elegido** por filamento, motivo, foto) |
+| Registrar placa (antes «Registrar impresión»; ronda 10 · C) | `logPrintRun` con una pieza (el diálogo de siempre); con varias, `logPlate` (abajo) |
+| En partes › Registrar placa · Descartar (ronda 10 · C) | Abre la placa con la parte que falta ya puesta · `discardParts` (parte y cantidad; pérdida con su costo) |
 | Abrir registro | Diálogo con detalle (en una fallida: la pérdida, su pedido y «Ligar a un pedido» / «Cambiar de pedido») |
 | Ligar a un pedido (ronda 6) | `linkPrintRun`: diálogo con los pedidos abiertos, la reserva por fallos del pedido, los fallos con este y cuánto baja la ganancia; «Desligar» lo deja sin pedido |
 | Eliminar registro | `deletePrintRun` (con las condiciones de `04 §8`) |
@@ -280,6 +283,17 @@ Si hay un insumo abierto en el cajón, las preguntas por insumo (la 1.ª y la 3.
 - **Lo que hace la impresión** (aviso verde): «Suma 1 pieza a Existencias.» con Existencias y Bien; «Es una prueba: no suma a Existencias ni baja la ganancia.» con Prueba y Bien.
 - **Pérdida** y **Se carga a** aparecen **solo cuando la impresión es una pérdida**: una pieza que «Falló» u «Otra cosa» (ronda 6, `reference/ronda-6/impresion-fallo.html`; ronda 7, `reference/ronda-7/impresion-sin-pieza.html`). *Pérdida* es el costo del fallo (filamento con purga, luz y máquina, recalculado con `core › failureCost` al escribir horas o gramos) y el aviso de lo que pasa: «Va al pedido #10: su reserva por fallos ($0.90) cubre los primeros fallos; el resto baja su ganancia ($16.17).» o «Sin pedido: la pérdida de $17.07 resta a la ganancia neta en Reportes hasta que se ligue a un pedido.». *Se carga a* lista **Todavía sin pedido** y los pedidos abiertos (cotizados, aceptados, en producción y listos); con *Pedido* viene elegido el que lleva la pieza. **Elegir un pedido ahí, con Existencias o Prueba, es «Ligar a un pedido»:** se manda lo mismo que «Pedido · Falló» con ese pedido (`reason: order` y `orderId`; una prueba de material que falla y se carga a un pedido se manda como fallo sin pieza de tipo Prueba, la forma que la API admite para eso). Con «Todavía sin pedido» se manda lo de siempre. El servidor recalcula y guarda `loss_cents`.
 
+**Registrar placa (ronda 10 · fase C**, `reference/ronda-10/placa.html`, `impresion.html`, `produccion-partes.html`; `mejoras/ronda-10.md §2.3–2.5`). El botón se llama **Registrar placa** en Producción y Existencias. Con una pieza es el diálogo de arriba (mismo cuerpo, `logPrintRun`) con el botón **Agregar otra pieza a la placa**, que lo convierte en la placa con esa pieza, su cantidad y la impresora ya puestas y un renglón vacío. La placa (`logPlate`, `POST /print-plates`):
+
+- **Impresora · Fecha.**
+- **Qué iba en la placa** (Pieza, parte, cantidad y para qué): por renglón la pieza (el selector de siempre), la **parte** («Completa» o «Parte blanca», solo si la pieza tiene dos o más filamentos; el color en femenino cuando es una palabra terminada en -o, con el material si dos partes comparten color), el filamento en gris, la cantidad (pza), **¿Para qué?** (Existencias · Pedido #N de los pedidos abiertos que llevan la pieza · Prueba) y lo calculado («4 × 12 min · 4 g»); con «Algo falló», cuántas **fallaron**. **Agregar pieza** agrega un renglón; × lo quita (queda al menos uno).
+- **Tiempo y material de la placa:** Preparación (una vez, la mayor de la placa) · Impresión (suma de los renglones) · **Calculado** («5 h 31 min · 106 g»), con `core › splitPlate`, la misma del servidor. **Del laminador** (opcional): horas, minutos y un campo de gramos por filamento; escrito, «Cada renglón tardó 6% menos y usó 6% menos filamento.». Debajo, el rollo de cada filamento en una línea con **Cambiar rollo** (se manda el rollo con el que empieza).
+- **¿Cómo salió?** · Todo bien · Algo falló («En cada renglón se escribe cuántas fallaron; cuentan como pérdida con las reglas de siempre.»).
+- **Lo que va a pasar** (aviso verde, una línea por renglón): «+5 × Llavero con switch a Existencias.», «5 × Llavero para el pedido #12.», «4 × Mono de nieve, parte negra: falta parte blanca.», «+4 × Mono de nieve completos a Existencias.» (con lo que ya espera en «En partes»), «1 de Mono de nieve falló: pérdida.».
+- Al guardar: «Placa registrada.» y, si se juntaron, «Se juntaron 4 piezas completas.». En la lista, un renglón de una parte dice «· Parte de PLA Negro».
+
+**En partes** (arriba de «En impresión», solo si algo espera): «4 × Mono de nieve» (con «· Pedido #12» si es de un pedido) y «Lista: parte blanca (15 dic) · Falta: parte negra» (si una parte tiene menos: «2 de parte negra (15 dic)»), con **Descartar** (diálogo: parte, cantidad, «Las partes descartadas son pérdida con su costo y dejan de esperar.») y **Registrar placa** (la placa con la parte que falta y la cantidad que falta).
+
 *Nota:* las impresiones de pedidos **aparecen solas** al marcar listo un pedido cuyo filamento se descontó al iniciar.
 
 ---
@@ -291,7 +305,7 @@ Si hay un insumo abierto en el cajón, las preguntas por insumo (la 1.ª y la 3.
 |---|---|
 | Llevar existencias (en una pieza) | `enableStockTracking` (con conteo inicial) |
 | Ajustar | `adjustStock` (conteo real o corrección con nota). Los cuatro motivos (Regalo o muestra · Dañada o defectuosa · Piezas sin registrar · Conteo: total real) se ven como botones segmentados de dos en dos, como “Motivo” de Registrar impresión (un toque; las flechas los recorren); el foco empieza en la cantidad (ronda 2 · D8) |
-| Registrar impresión | Abre Producción con el diálogo (suma a existencias) |
+| Registrar placa (antes «Registrar impresión») | Abre el diálogo de una pieza (suma a existencias); con «Agregar otra pieza a la placa», la placa |
 | Fichas / Lista | Preferencia de vista de Existencias (`view.stock`) | — |
 | Seleccionar pieza (o un miembro de una familia) | Abre el cajón | — |
 | Flecha de una familia | Despliega o cierra sus variantes | — |

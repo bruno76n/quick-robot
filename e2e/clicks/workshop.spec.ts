@@ -16,12 +16,12 @@ const drawer = (page: Page) => page.getByRole('complementary', { name: 'Detalle'
 test('registrar impresión from Existencias (choose the piece, quantity 3)', async ({ page }) => {
   const c = await countedPage(page);
   await c.start(`${server.url}/existencias`);
-  await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+  await page.getByRole('button', { name: 'Registrar placa' }).first().click();
   const dlg = page.getByRole('dialog');
   await dlg.locator('select[name=prod]').selectOption({ label: 'Hulk · puño' });
   await c.fill(dlg.locator('input[name=cant]'), '3');
   await expect(dlg.getByTestId('spool-use').first()).toBeVisible();
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText('Se sumaron 3 piezas a Existencias.');
   await c.expectBudget(BUDGET.printRun);
 });
@@ -30,12 +30,12 @@ test('registrar impresión from the drawer of a piece (the piece comes chosen)',
   const c = await countedPage(page);
   await c.start(`${server.url}/existencias`);
   await stockRow(page, 'Soporte de celular PETG').click();
-  await drawer(page).getByRole('button', { name: 'Registrar impresión' }).click();
+  await drawer(page).getByRole('button', { name: 'Registrar placa' }).click();
   const dlg = page.getByRole('dialog');
   await expect(dlg.getByTestId('spool-use').first()).toBeVisible();
   await expect(dlg.locator('input[name=cant]')).toBeFocused(); // T1: the dialog focuses the marked field
   await c.fill(dlg.locator('input[name=cant]'), '2');
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText('Se sumaron 2 piezas a Existencias.');
   await c.expectBudget(BUDGET.printRunFromPiece);
 });
@@ -169,11 +169,11 @@ test('usar o ajustar un insumo (use 5)', async ({ page }) => {
 test('registrar un fallo de una pieza (Producción)', async ({ page }) => {
   const c = await countedPage(page);
   await c.start(`${server.url}/produccion`);
-  await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+  await page.getByRole('button', { name: 'Registrar placa' }).first().click();
   const dlg = page.getByRole('dialog');
   await dlg.locator('input[name=res][value=fallo]').check();
   await expect(dlg.getByTestId('spool-use').first()).toBeVisible();
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText('No suma piezas porque falló.');
   await c.expectBudget(BUDGET.printFail);
 });
@@ -182,12 +182,12 @@ test('registrar un fallo de una pieza (Producción)', async ({ page }) => {
 test('registrar otra cosa, sin pieza (Producción)', async ({ page }) => {
   const c = await countedPage(page);
   await c.start(`${server.url}/produccion`);
-  await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+  await page.getByRole('button', { name: 'Registrar placa' }).first().click();
   const dlg = page.getByRole('dialog');
   await dlg.locator('input[name=que][value=sin-pieza]').check();
   await c.fill(dlg.locator('input[name=np-nombre]'), 'Llavero robot, prueba en blanco');
   await c.fill(dlg.locator('input[name=np-gramos-0]'), '12');
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText('registrad');
   await c.expectBudget(BUDGET.printOther);
 });
@@ -196,11 +196,11 @@ test('registrar otra cosa, sin pieza (Producción)', async ({ page }) => {
 test('registrar un fallo para un pedido (Producción, el pedido sugerido)', async ({ page }) => {
   const c = await countedPage(page);
   await c.start(`${server.url}/produccion`);
-  await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+  await page.getByRole('button', { name: 'Registrar placa' }).first().click();
   const dlg = page.getByRole('dialog');
   await dlg.locator('input[name=motivo][value=pedido]').check();
   await expect(dlg.getByTestId('spool-use').first()).toBeVisible();
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText('No suma piezas porque falló.');
   await c.expectBudget(BUDGET.printFailOrder);
 });

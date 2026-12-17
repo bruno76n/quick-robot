@@ -1,0 +1,32 @@
+/* Ronda 10 §2.3–2.5 (reference/ronda-10/placa.html, produccion-partes.html): the rows of a plate, its totals and «En partes». Colors only from tokens.css. */
+.pl-l { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 8px; }
+.pl-r { border: 1px solid var(--line); border-radius: var(--r-panel); padding: 10px 12px; display: grid; gap: 8px; min-width: 0; }
+.pl-a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.pl-a:has(select) { grid-template-columns: minmax(0, 1fr) 150px auto auto; }
+.pl-a .fld { margin: 0; }
+.pl-a .pl-f { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+.pl-b { display: grid; grid-template-columns: 110px minmax(0, 180px) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.pl-b .pl-c { font-size: 12.5px; color: var(--ink-2); }
+.pl-b .unit { min-width: 0; }
+.pl-sum { margin: 4px 0 12px; display: grid; gap: 4px; }
+.pl-sum > div { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+.pl-sum dt { color: var(--ink-2); }
+.pl-sum dd { margin: 0; }
+.pl-sum .tot { border-top: 1px solid var(--line-soft); padding-top: 6px; font-weight: 600; }
+.pl-sum .tot dt { color: var(--ink); }
+.pl-real { display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-real .unit { width: 110px; }
+.pl-out { margin: 0; padding: 9px 12px 9px 28px; display: grid; gap: 3px; }
+.pt-l { list-style: none; margin: 0; padding: 0; }
+.pt-l li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.pt-l li:first-child { border-top: 0; padding-top: 0; }
+.pt-l .meta.blk { display: block; font-size: 12.5px; color: var(--ink-2); }
+.en-partes { margin-bottom: 14px; }
+@media (max-width: 560px) {
+  .pl-a, .pl-a:has(select) { grid-template-columns: minmax(0, 1fr) auto; }
+  .pl-a .pl-f { display: none; }
+  .pl-a select { grid-column: 1 / -1; grid-row: 2; }
+  .pl-b { grid-template-columns: 96px minmax(0, 1fr); }
+  .pl-b .pl-c { grid-column: 1 / -1; }
+  .pt-l li { flex-direction: column; align-items: flex-start; }
+}

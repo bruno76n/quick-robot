@@ -49,7 +49,7 @@ async function printRun(page: Page, form: string, kind: PrintKind, fill: (dlg: L
   const dlg = await openRegisterPrint(page, server.url, kind);
   await fill(dlg);
   await expect(dlg.getByTestId('spool-use').first()).toBeVisible(); // the piece's recipe has loaded
-  await sent(page, form, dlg.getByRole('button', { name: 'Registrar impresión' }), /registrad[ao]/);
+  await sent(page, form, dlg.getByRole('button', { name: 'Registrar placa' }), /registrad[ao]/);
 }
 const piece = (name: string, qty: string) => async (dlg: Locator) => { await dlg.locator('select[name=prod]').selectOption({ label: name }); await dlg.locator('input[name=cant]').fill(qty); };
 

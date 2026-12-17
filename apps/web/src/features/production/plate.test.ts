@@ -1,0 +1,60 @@
+// Ronda 10 · C: «Registrar placa» shows the numbers of cases P2 and P3 and sends the body of docs/12 › logPlate.
+import { describe, expect, it } from 'vitest';
+import { buildPlate, joinedAfter, partColour, previewPlate, realOf, type PieceInfo, type PlateDraft, type RowDraft } from './plate';
+
+const mono: PieceInfo = { id: 'mono', name: 'Mono de nieve', hours: 47 / 60, prepMinutes: 8, tracksStock: true, filaments: [{ filamentId: 'w', grams: 22, minutes: 35 }, { filamentId: 'b', grams: 4, minutes: 12 }] };
+const llavero: PieceInfo = { id: 'llav', name: 'Llavero con switch', hours: 25 / 60, prepMinutes: 6, tracksStock: true, filaments: [{ filamentId: 'b', grams: 9 }] };
+const servi: PieceInfo = { id: 'serv', name: 'Servilletero con logo', hours: 2.5, tracksStock: true, filaments: [{ filamentId: 'b', grams: 45 }] };
+const pieces = new Map([mono, llavero, servi].map((p) => [p.id, p]));
+const row = (over: Partial<RowDraft>): RowDraft => ({ key: over.productId ?? 'k', productId: '', part: null, qty: '1', dest: 'stock', failed: '', ...over });
+const rows = [row({ productId: 'mono', part: 1, qty: '4' }), row({ productId: 'llav', qty: '5', dest: 'order:item12' }), row({ productId: 'serv', qty: '1' })];
+const draft = (over: Partial<PlateDraft> = {}): PlateDraft => ({ on: '2026-12-16', printerId: 'p1s', rows, realH: '', realM: '', realG: {}, failed: false, spools: {}, photoFileId: null, ...over });
+const per = (minutes: number, qty: number) => Math.round((minutes / qty) * 100) / 100;
+
+describe('Registrar placa (ronda 10 · C)', () => {
+  it('caso P2: printing 323 min, preparation 8, computed 331 min and 106 g; each piece 12.30, 25.62 and 153.72 min', () => {
+    const s = previewPlate(rows, pieces, { minutes: null, grams: null });
+    expect([s.printing, s.prep, s.computed]).toEqual([323, 8, 331]);
+    expect(s.gramsComputed).toEqual({ b: 106 });
+    expect(s.exact.map((r, i) => per(r.minutes, [4, 5, 1][i]!))).toEqual([12.3, 25.62, 153.72]);
+  });
+
+  it('caso P3: with the slicer at 5 h 10 min and 100 g each mono part takes 11.52 min and 3.77 g', () => {
+    const real = realOf({ realH: '5', realM: '10', realG: { b: '100' } });
+    expect(real).toEqual({ minutes: 310, grams: { b: 100 } });
+    const s = previewPlate(rows, pieces, real);
+    expect(per(s.exact[0]!.minutes, 4)).toBe(11.52);
+    expect(per(s.exact[0]!.grams.b!, 4)).toBe(3.77);
+  });
+
+  it('sends one row per line with its part, its order item and, only when something failed, the failed pieces', () => {
+    const out = buildPlate(draft({ failed: true, rows: [{ ...rows[0]!, failed: '1' }, rows[1]!, rows[2]!], realH: '5', realM: '10', realG: { b: '100' }, spools: { b: 's4' } }));
+    expect(out).toEqual({ input: {
+      on: '2026-12-16', printerId: 'p1s',
+      rows: [
+        { productId: 'mono', partSlot: 1, qty: 4, reason: 'stock', failedQty: 1 },
+        { productId: 'llav', qty: 5, reason: 'order', orderItemId: 'item12' },
+        { productId: 'serv', qty: 1, reason: 'stock' },
+      ],
+      real: { minutes: 310, grams: [{ filamentId: 'b', grams: 100 }] },
+      spools: [{ filamentId: 'b', spoolId: 's4' }],
+    } });
+    // «Todo bien» never sends failed pieces, whatever was typed before.
+    expect(buildPlate(draft({ rows: [{ ...rows[0]!, failed: '2' }] }))).toEqual({ input: { on: '2026-12-16', printerId: 'p1s', rows: [{ productId: 'mono', partSlot: 1, qty: 4, reason: 'stock' }] } });
+  });
+
+  it('refuses a plate without printer, without pieces or with a row of 0', () => {
+    expect(buildPlate(draft({ printerId: '' }))).toEqual({ error: 'printer' });
+    expect(buildPlate(draft({ rows: [row({})] }))).toEqual({ error: 'rows' });
+    expect(buildPlate(draft({ rows: [row({ productId: 'serv', qty: '0' })] }))).toEqual({ error: 'qty' });
+  });
+
+  it('parts are named by their colour, and pieces join at the minimum of every part (caso P4)', () => {
+    expect(partColour({ material: 'PLA', color: 'Blanco' }, [{ color: 'Blanco' }, { color: 'Negro' }])).toBe('blanca');
+    expect(partColour({ material: 'PLA', color: 'Verde' }, [{ color: 'Verde' }])).toBe('verde');
+    expect(partColour({ material: 'PETG', color: 'Blanco' }, [{ color: 'Blanco' }, { color: 'Blanco' }])).toBe('PETG blanca');
+    expect(joinedAfter(2, [4, 0], { 1: 4 })).toBe(4);
+    expect(joinedAfter(2, [6, 0], { 1: 4 })).toBe(4);
+    expect(joinedAfter(2, [0, 0], { 1: 4 })).toBe(0);
+  });
+});

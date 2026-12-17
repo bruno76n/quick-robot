@@ -42,12 +42,12 @@ test('a test without a piece charged to an order shows with its name and type', 
   const order = await createOrder(request, server.url, s, { accepted: false, items: [{ name: 'Servilletero con logo', qty: 1 }] });
 
   await page.goto(`${server.url}/produccion`);
-  await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+  await page.getByRole('button', { name: 'Registrar placa' }).first().click();
   const dlg = page.getByRole('dialog');
   await dlg.getByRole('radio', { name: 'Otra cosa' }).check();
   await expect(dlg.getByText('Descuenta el filamento del rollo y suma las horas a la impresora. No toca Existencias ni insumos porque no hay pieza.')).toBeVisible();
   // nothing to save without a name
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(page.getByRole('status')).toContainText('Falta describir');
   await dlg.locator('input[name=np-nombre]').fill('Llavero robot, prueba en blanco');
   await dlg.locator('input[name=np-gramos-0]').fill('18');
@@ -56,7 +56,7 @@ test('a test without a piece charged to an order shows with its name and type', 
   await expect(dlg.getByTestId('failure-effect')).toContainText('resta a la ganancia neta');
   await dlg.getByTestId('order-pick').getByText(`#${order.number}`).click();
   await expect(dlg.getByTestId('failure-effect')).toContainText(`Va al pedido #${order.number}`);
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(page.getByRole('status')).toContainText('Impresión registrada');
 
   const row = page.getByTestId('print-run-row').filter({ hasText: 'Llavero robot, prueba en blanco' });

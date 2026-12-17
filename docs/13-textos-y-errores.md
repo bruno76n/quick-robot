@@ -420,7 +420,7 @@ Texto del botón de cada acción del mockup, para que `es.ts` use los mismos. (E
 | `imp-new` | Agregar impresora | `imp-edit` | Editar costos |
 | `imp-fin` | Terminó este trabajo | `imp-del` | Eliminar impresora |
 | `mant-new` | Agregar tarea | `mant-hecho` | Hecho |
-| `mant-del` | Quitar tarea | `print-new` | Registrar impresión |
+| `mant-del` | Quitar tarea | `print-new` | Registrar placa (antes «Registrar impresión», ronda 10 · C) |
 | `prod-del` | Eliminar registro | `ex-on` | Llevar existencias de esta pieza / de otra pieza |
 | `ex-ajuste` | Ajustar | `cli-new` | Nuevo cliente |
 | `cli-edit` | Editar cliente | `cli-ped` | Nuevo pedido |
@@ -980,3 +980,43 @@ En `es.ts › screens.stock` (Existencias, fase D):
 | `filamentsSub` | {count} filamentos | Bajo el nombre de una pieza con existencias de más de un filamento |
 | `showFilaments` · `hideFilaments` | Ver filamentos · Ocultar filamentos | Nombre accesible de la flecha de esa pieza |
 | `shelfAdjustTitle` | Ajustar existencias · {name} · {shelf} | Título de Ajustar desde el cajón de un filamento |
+
+## 9.17 Textos de la ronda 10 · Placas, preparación y partes (`mejoras/ronda-10.md §2.1–2.5 y §7`, fase C)
+
+«Registrar impresión» pasa a **«Registrar placa»** (`screens.production.register`, `screens.stock.register`).
+
+En `es.ts › screens.calculator` (la pieza):
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `time` | Tiempo por pieza | Antes «Tiempo de impresión» |
+| `prep` · `prepHint` | Preparación · La preparación (calentar, calibrar, primera capa) se cuenta una vez por placa; el tiempo por pieza, una vez por cada pieza. | Campo de Impresión y su línea (solo con preparación) |
+| `colourSum` · `colourSumNoPrep` | Tiempo por pieza = la suma de sus colores ({parts}). Una pieza sola tarda {prep} + {time} = {total}. · (sin la segunda frase) | Cuando todos los colores tienen tiempo |
+| `colourTime` · `colourTimeAny` | Tiempo de {name} · Tiempo de este color | Nombre accesible del tiempo de cada filamento *(no está en la maqueta)* |
+| `parts` · `partsMore` | Se puede imprimir en {n} partes, una por color. · Al registrar una placa se elige «Completa» o una de sus partes. Sin el tiempo de cada color, se reparte por gramos. | Nota bajo los filamentos de una pieza de dos o más colores |
+| `metaPrep` | {prep} + {time} | Encabezado del resultado («8 min + 47 min») |
+
+En `es.ts › screens.plate` (Registrar placa y En partes):
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `title` · `printer` · `date` | Registrar placa · Impresora · Fecha | Título, botón y campos de arriba |
+| `what` · `whatSub` | Qué iba en la placa · Pieza, parte, cantidad y para qué | Bloque de renglones |
+| `piece` · `choosePiece` · `part` · `complete` · `partOf` | Pieza · Elegir pieza… · Parte de {name} · Completa · Parte {color} | Pieza y parte de un renglón |
+| `qty` · `qtyAny` · `pieces` | Cantidad de {name} · Cantidad · pza | Cantidad del renglón |
+| `why` · `stock` · `test` · `order` | ¿Para qué? ({name}) · Existencias · Prueba · Pedido #{folio} | ¿Para qué? del renglón |
+| `calc` | {qty} × {time} · {grams} | Lo calculado del renglón («4 × 12 min · 4 g») |
+| `remove` · `removeAny` · `addPiece` · `addAnother` | Quitar {name} · Quitar renglón · Agregar pieza · Agregar otra pieza a la placa | Botones (el último, en el diálogo de una pieza) |
+| `failedOf` · `failedUnit` | Fallaron de {name} · fallaron | Con «Algo falló» |
+| `totals` · `prep` · `prepSub` · `printing` · `printingSub` · `computed` · `computedValue` | Tiempo y material de la placa · Preparación · una vez, la mayor de la placa · Impresión · suma de los renglones · Calculado · {time} · {grams} | Bloque de totales |
+| `real` · `realSub` · `realH` · `realM` · `realG` · `realGOf` | Del laminador · opcional: si se escribe, todo se ajusta en proporción · Horas / Minutos / Gramos del laminador · Gramos de {name} del laminador | Lo que dijo el laminador |
+| `scale` · `timeLess` · `timeMore` · `timeSame` · `gramsLess` · `gramsMore` · `gramsSame` | Cada renglón {time} y {grams}. · tardó {pct} menos / más · tardó lo calculado · usó {pct} menos / más filamento · usó el filamento calculado | La línea del ajuste |
+| `how` · `allOk` · `someFailed` · `failHint` | ¿Cómo salió? · Todo bien · Algo falló · En cada renglón se escribe cuántas fallaron; cuentan como pérdida con las reglas de siempre. | Resultado |
+| `outcome` · `outStock` · `outOrder` · `outTest` | Lo que va a pasar · +{qty} × {name} a Existencias. · {qty} × {name} para el pedido #{folio}. · {qty} × {name}: prueba, no suma a Existencias. | Aviso verde |
+| `outPartWait` · `outJoin` · `outJoinOrder` · `outFailed` | {qty} × {name}, parte {color}: falta(n) {missing}. · +{qty} × {name} completos a Existencias. · {qty} × {name} completos para el pedido #{folio}. · {qty} de {name} falló / fallaron: pérdida. | Mismo aviso, partes y fallos |
+| `needPrinter` · `needRows` · `needQty` | Elegir la impresora de la placa. · Agregar al menos una pieza. · Cada renglón lleva al menos una pieza. | Al registrar sin eso |
+| `saved` · `joined` | Placa registrada. · Se juntó / juntaron {count} pieza(s) completa(s). | Aviso al guardar |
+| `partsTitle` · `partsSub` · `partsList` | En partes · Piezas con una parte impresa que esperan las demás · Partes que esperan | Bloque de Producción |
+| `readyLine` · `missingLine` · `partReady` · `partReadyN` · `partName` | Lista: {ready} · Falta(n): {missing} · parte {color} ({date}) · {qty} de parte {color} ({date}) · parte {color} | Línea de cada pieza en partes |
+| `register` · `discard` · `discardTitle` · `discardPart` · `discardQty` · `discardNote` · `discarded` | Registrar placa · Descartar · Descartar partes de {name} · Parte · Cantidad · Las partes descartadas son pérdida con su costo y dejan de esperar. · Se descartó / descartaron {count} parte(s). | Botones y diálogo de descartar *(descartar no está en la maqueta)* |
+| `partRun` | Parte de {filament} | En la lista de Producción, bajo un renglón de una parte |

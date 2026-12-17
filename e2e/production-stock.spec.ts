@@ -17,7 +17,7 @@ const gramsIn = (s: string) => Number((/: ([\d,.]+) g →/.exec(s)?.[1] ?? '0').
 async function openRegister(page: Page, piece: string) {
   await card(page, piece).click();
   const drawer = page.getByRole('complementary', { name: 'Detalle' });
-  await drawer.getByRole('button', { name: 'Registrar impresión' }).click();
+  await drawer.getByRole('button', { name: 'Registrar placa' }).click();
   const dlg = page.getByRole('dialog');
   await expect(dlg.locator('select[name=prod]')).toHaveValue(/.+/);
   await expect(dlg.getByTestId('spool-use').first()).toBeVisible();
@@ -34,7 +34,7 @@ test('print run for stock: +n in Existencias, filament goes down; undo puts both
   await dlg.locator('input[name=cant]').fill('2');
   const used = Number(await dlg.locator('[data-testid=spool-use] .fsec-h input').first().inputValue());
   expect(used).toBeGreaterThan(0);
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText('Impresión registrada. Se descontaron');
   await expect(status(page)).toContainText('Se sumaron 2 piezas a Existencias.');
   await expect(totalOf(page, piece)).toHaveText('4');

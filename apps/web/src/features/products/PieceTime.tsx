@@ -21,7 +21,7 @@ export function PieceTime({ d, set }: { d: Draft; set: (patch: Partial<Draft>) =
     : prep > 0 ? L.prepHint : '';
   return (
     <>
-      <div className="grid3 pz-time">
+      <div className="grid3 pz-time prep">
         <div className="fld pz-hm"><span>{L.time}</span><div className="hm">
           <UnitInput unit="h" inputMode="numeric" value={shown.hours} readOnly={summed !== null} onChange={(e) => set({ hours: e.target.value })} placeholder="0" aria-label={L.hoursLabel} />
           <UnitInput unit="min" inputMode="numeric" value={shown.minutes} readOnly={summed !== null} onChange={(e) => set({ minutes: e.target.value })} placeholder="0" aria-label={L.minutesLabel} />

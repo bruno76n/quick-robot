@@ -52,7 +52,7 @@ const open = async () => { const posts = mount(); await screen.findByTestId('spo
 const options = () => screen.getAllByRole('radio').filter((r) => (r as HTMLInputElement).name !== 'fallo-pedido').map((r) => (r as HTMLInputElement).labels?.[0]?.textContent);
 const radio = (name: string) => screen.getByRole('radio', { name }) as HTMLInputElement;
 const pick = (name: string) => fireEvent.click(radio(name));
-const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Registrar impresión' }));
+const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Registrar placa' }));
 const field = (name: string) => document.querySelector(`[name="${name}"]`) as HTMLInputElement;
 const type = (name: string, value: string) => fireEvent.change(field(name), { target: { value } });
 const loss = () => screen.queryByTestId('failure-cost');

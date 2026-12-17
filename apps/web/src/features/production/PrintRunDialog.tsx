@@ -1,6 +1,6 @@
 // "Registrar impresión" (mockup printDlg, ronda 9 · D): two questions («¿Qué imprimiste?» and, for a piece, «¿Para qué?» and «¿Cómo salió?»);
 // the rest appears when it is needed. Also opened from Existencias with the piece already chosen. The state is in usePrintRunForm.
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Dialog } from '../../components/Dialog';
 import { toast } from '../../components/Toast';
 import { es } from '../../i18n/es';
@@ -8,7 +8,9 @@ import { usePrinters, useProducts } from '../../lib/queries';
 import { useFilaments } from '../filament/api';
 import { PrintRunOther } from './PrintRunOther';
 import { PrintRunPiece } from './PrintRunPiece';
+import { PlateDialog } from './PlateDialog';
 import { RunPhoto } from './RunPhoto';
+import type { PlateSeed } from './usePlateForm';
 import { usePrintRunForm, type Filaments, type Printers, type Products } from './usePrintRunForm';
 
 const L = es.screens.production;
@@ -21,13 +23,17 @@ export function PrintRunDialog(props: Props) {
   const printers = usePrinters().data?.items;
   const noSpools = filaments !== undefined && !filaments.some((f) => f.spoolCount > 0);
   const { onClose } = props;
+  // Ronda 10 §2.3: «Agregar otra pieza a la placa» turns this dialog into «Registrar placa» with what was chosen.
+  const [plate, setPlate] = useState<PlateSeed | null>(null);
   useEffect(() => { if (noSpools) { toast(es.errors.NO_SPOOLS); onClose(); } }, [noSpools, onClose]);
   if (!filaments || !products || !printers || noSpools) return null;
-  return <PrintRunForm {...props} filaments={filaments} products={products} printers={printers} />;
+  if (plate) return <PlateDialog seed={plate} onClose={onClose} onDone={props.onDone} />;
+  return <PrintRunForm {...props} filaments={filaments} products={products} printers={printers} onPlate={setPlate} />;
 }
 
-function PrintRunForm({ filaments, products, printers, ...props }: Props & { filaments: Filaments; products: Products; printers: Printers }) {
+function PrintRunForm({ filaments, products, printers, onPlate, ...props }: Props & { filaments: Filaments; products: Products; printers: Printers; onPlate: (seed: PlateSeed) => void }) {
   const f = usePrintRunForm({ ...props, filaments, products, printers });
+  const toPlate = () => onPlate({ printerId: f.printerId, rows: [{ productId: f.pieceId, qty: String(f.n) }, {}] });
   return (
     <Dialog open wide className="sheet r4w" title={L.register} submitLabel={L.register} onClose={props.onClose} onSubmit={f.submit} busy={f.save.isPending}>
       <div className="fld">
@@ -37,7 +43,7 @@ function PrintRunForm({ filaments, products, printers, ...props }: Props & { fil
           <label className="rad"><input type="radio" name="que" value="sin-pieza" checked={f.other} onChange={() => f.setOther(true)} /><span>{L.noPiece}</span></label>
         </div>
       </div>
-      {f.other ? <PrintRunOther f={f} /> : <PrintRunPiece f={f} />}
+      {f.other ? <PrintRunOther f={f} /> : <PrintRunPiece f={f} onPlate={f.test || f.noPieces ? undefined : toPlate} />}
       <RunPhoto f={f} />
     </Dialog>
   );

@@ -17,7 +17,7 @@ test('I: failure without an order → order → link → profit goes down → Re
 
   // 1. Register a failed print «para un pedido» that has no order yet.
   await page.goto(`${server.url}/produccion`);
-  await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+  await page.getByRole('button', { name: 'Registrar placa' }).first().click();
   let dlg = page.getByRole('dialog');
   await expect(dlg.getByTestId('spool-use').first()).toBeVisible();
   await expect(dlg.getByTestId('failure-cost')).toHaveCount(0);
@@ -32,7 +32,7 @@ test('I: failure without an order → order → link → profit goes down → Re
   await dlg.locator('input[name=horas]').fill('10');
   expect(num(await dlg.getByTestId('failure-total').textContent())).toBeGreaterThan(total);
   await dlg.locator('input[name=horas]').fill('2.5');
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(page.getByRole('status')).toContainText('Impresión registrada');
 
   // 2. Producción: the loss, the «Fallidas» filter and «Ligar a un pedido».

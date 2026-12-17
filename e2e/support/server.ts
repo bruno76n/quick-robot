@@ -12,6 +12,10 @@ async function freePort(): Promise<number> {
   });
 }
 
+// tsx is started with this node, not through `pnpm exec`: a pnpm that hands over to the version of packageManager runs as two
+// processes and does not pass SIGTERM on, so stop() waited forever.
+const TSX = 'node_modules/tsx/dist/cli.mjs';
+
 export interface LocalServer { url: string; dataDir: string; stop(o?: { keepData?: boolean }): Promise<void> }
 
 // `cleanup` (default: only when this helper created the folder) removes the data folder on stop.
@@ -19,7 +23,7 @@ export async function startServer(opts: { dataDir?: string; seed?: boolean; clea
   const cleanup = opts.cleanup ?? !opts.dataDir;
   const dataDir = opts.dataDir ?? mkdtempSync(join(tmpdir(), 'e2e-data-'));
   const port = await freePort();
-  const child: ChildProcess = spawn('pnpm', ['exec', 'tsx', 'scripts/local-server.ts', '--data', dataDir, '--port', String(port), '--web', process.env.E2E_WEB_DIST ?? 'apps/web/dist', ...(opts.seed === false ? [] : ['--seed'])], { stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, E2E_FIXED_CLOCK: '1' } });
+  const child: ChildProcess = spawn(process.execPath, [TSX, 'scripts/local-server.ts', '--data', dataDir, '--port', String(port), '--web', process.env.E2E_WEB_DIST ?? 'apps/web/dist', ...(opts.seed === false ? [] : ['--seed'])], { stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, E2E_FIXED_CLOCK: '1' } });
   const url = `http://127.0.0.1:${port}`;
   await new Promise<void>((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('server did not start')), 60_000);

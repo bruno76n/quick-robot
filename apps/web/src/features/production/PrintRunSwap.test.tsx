@@ -49,7 +49,7 @@ function mount() {
 }
 const open = async () => { const posts = mount(); await screen.findByTestId('spool-use'); return posts; };
 const change = () => screen.getByRole('button', { name: /Cambiar filamento/ });
-const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Registrar impresión' }));
+const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Registrar placa' }));
 const sent = (posts: unknown[]) => waitFor(() => expect(posts).toHaveLength(1)).then(() => posts[0] as Record<string, unknown>);
 const gramsBox = () => screen.getByRole('textbox', { name: /Gramos usados de/ }) as HTMLInputElement;
 const list = () => within(screen.getByRole('listbox'));
