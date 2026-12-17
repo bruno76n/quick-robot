@@ -63,6 +63,7 @@ test('caso P2 on screen: the plate shows 8 min, 5 h 23 min and 5 h 31 min · 106
   await dlg.getByRole('textbox', { name: /Gramos .*laminador/ }).last().fill('100');
   await expect(dlg).toContainText('Cada renglón tardó 6% menos y usó 6% menos filamento.');
   await shot(page, 'placa-1440');
+  for (const width of [820, 390]) { await page.setViewportSize({ width, height: 900 }); await shot(page, `placa-${width}`); }
   await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(page.getByText('Placa registrada.')).toBeVisible();
 
