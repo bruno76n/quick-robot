@@ -101,3 +101,11 @@ describe('«Guardar también como variante» in a row (ronda 10 · F, §4.6)', (
     expect(body({ over: [{ slot: 0, filamentId: 'r', grams: 9 }], asVariant: asV })).not.toHaveProperty('saveAsVariant');
   });
 });
+
+describe('a part row sends only the filament of the slot it prints (review, ronda 10 · G)', () => {
+  it('an order item in PETG on the white slot and the black part changed to red: only slot 1 is sent', () => {
+    const out = buildPlate(draft({ rows: [row({ productId: 'mono', part: 1, qty: '4', over: [{ slot: 0, filamentId: 'petg', grams: 22.6 }, { slot: 1, filamentId: 'r', grams: 4 }] })] }));
+    if ('error' in out) throw new Error(out.error);
+    expect(out.input.rows[0]!.filamentOverrides).toEqual([{ slot: 1, filamentId: 'r', grams: 4 }]);
+  });
+});

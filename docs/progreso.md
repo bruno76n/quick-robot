@@ -167,7 +167,7 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Opciones | D | terminada | [`mejoras/informe-ronda10pv-d.md`](mejoras/informe-ronda10pv-d.md): la pieza con «Opciones al vender» y su rango, vender y pedir con opciones por línea («Otra correa»), O1 y O2 en pantalla, «Correa: Negra» en la venta y el pedido; números y cuerpos iguales; 1368 unidades, 322 e2e |
 | Filamento en placas | E | terminada | [`mejoras/informe-ronda10pv-e.md`](mejoras/informe-ronda10pv-e.md): «Cambiar filamento» en cada renglón de la placa (gramos por densidad, su rollo, su repisa), el renglón de pedido en el filamento de su artículo; F3–F5 en pantalla siguen en verde; números y cuerpos iguales; 1372 unidades, 324 e2e |
 | Variantes en placas | F | terminada | [`mejoras/informe-ronda10pv-f.md`](mejoras/informe-ronda10pv-f.md): «Guardar también como variante» y «Ya tienes la variante» con «Usarla» en cada renglón de la placa; la variante rápida (3 toques) ya estaba; números y cuerpos iguales; 1374 unidades, 326 e2e |
-| Cierre | G | pendiente | |
+| Cierre | G | terminada | [`mejoras/informe-ronda10pv-g.md`](mejoras/informe-ronda10pv-g.md): documentos de §10, revisión del código (un arreglo: el renglón de parte manda solo su filamento), tabla línea base → final (números, cuerpos y capturas iguales; 1375 unidades, 326 e2e, 48 de clics, 282.9 KB); `pnpm audit` en rojo esperando decisión |
 
 ## Correcciones tras el uso real
 

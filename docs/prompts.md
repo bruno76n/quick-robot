@@ -353,3 +353,17 @@ aprobación entre una y otra. Regla de oro: sin cambiar el filamento, ningún n�
 pieza cambia. La maqueta es referencia; el estilo del sistema (el switch gris, Dialog, Drawer, Picker) se queda. Datos reales
 intocables; copia de seguridad antes de la migración.
 ```
+
+## 13. Ronda 10 · Producir y vender (ciclo `ronda10pv`)
+
+Lo nuevo de la ronda 10 (placas, partes, opciones al vender, filamento y variantes en la placa) se trabaja en ocho fases, 0 y A–G, con el mismo ciclo medir → construir → medir (`mejoras/ronda-10.md §8`, herramientas en `mejoras/medidas-ronda10pv/`). Las maquetas están en `reference/ronda-10/`. El prompt:
+
+```
+Sigue la ronda 10, producir y vender (docs/mejoras/ronda-10.md). Lee completos CLAUDE.md, docs/mejoras/ronda-10.md, docs/04, docs/05,
+docs/06, docs/12, docs/13 y el informe de la última fase. Haz las fases 0, A, B, C, D, E, F y G de corrido, midiendo antes y después de
+cada una (pnpm measure:r10pv <fase> <antes|despues>), sin pedir aprobación entre una y otra. Regla de oro: ningún número de los casos de
+04 ni de golden cambia; las piezas que ya existen quedan con preparación 0, sin tiempos por color, sin opciones y con su filamento; las
+pantallas de siempre mandan el mismo cuerpo. Sin rediseño: Productos queda idéntico. Cada operación nueva en una transacción; la
+migración solo agrega, con valores por omisión (copia antes y prueba con reference/mockup-backup-v7.json). Datos reales intocables.
+Lo de §11 se decide con lo más simple y se anota en decisiones.md.
+```

@@ -744,3 +744,8 @@ Además:
 - **La casilla queda ligada a los filamentos con que se marcó:** si después se cambia el filamento, ya no se manda (hay que volver a marcarla con el nombre nuevo).
 - **«Usarla»** pone la variante en el renglón y quita el cambio de filamento (la variante ya es de ese filamento).
 - **«Lo que va a pasar»** nombra la variante nueva («Hulk · puño · PETG Negro (variante nueva)»); el aviso al guardar suma «Se guardó la variante …» por cada renglón que la creó.
+
+## 2026-12-17 · Ronda 10 (producir y vender) · Fase G · Cierre y revisión
+- **Informe:** se llama `informe-ronda10pv-g.md` (el plan dice `informe-ronda10-g.md`; los de esta ronda llevan `ronda10pv` porque `informe-ronda10-*.md` son los de la parte de otro filamento).
+- **Revisión del código (fases C–F), lo corregido:** un renglón de **parte** para un artículo que está en otro filamento mandaba también el filamento de las otras ranuras del artículo (la pantalla calculaba solo con la suya). Ahora un renglón de parte manda solo el filamento de la ranura que imprime (`production/plate.ts`, prueba en `plate.test.ts`).
+- **Revisión, lo que se deja como está (para revisar):** (1) en Vender/Pedido, si los grupos de opciones de una pieza no han cargado, «Guardar» no hace nada hasta que cargan (igual que con los filamentos de una línea en otro filamento); si la carga falla, no hay aviso. (2) Elegir una opción mueve el precio que está escrito en la línea por la diferencia de precio extra; si el campo de precio está vacío, queda solo la diferencia.
