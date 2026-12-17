@@ -165,7 +165,7 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Datos y operaciones | B | terminada | [`mejoras/informe-ronda10pv-b.md`](mejoras/informe-ronda10pv-b.md): migración `0015`, `logPlate`, `listPartStock`, `discardParts`, opciones en ventas y pedidos, preparación compartida en pedidos, exportar e importar; números y cuerpos iguales; 1351 unidades, 315 e2e |
 | Placas | C | terminada | [`mejoras/informe-ronda10pv-c.md`](mejoras/informe-ronda10pv-c.md): la pieza con preparación y tiempo por color, «Registrar placa» (P2 y P3 en pantalla), «Agregar otra pieza a la placa», «En partes» con P4; números y cuerpos iguales; 1362 unidades, 318 e2e |
 | Opciones | D | terminada | [`mejoras/informe-ronda10pv-d.md`](mejoras/informe-ronda10pv-d.md): la pieza con «Opciones al vender» y su rango, vender y pedir con opciones por línea («Otra correa»), O1 y O2 en pantalla, «Correa: Negra» en la venta y el pedido; números y cuerpos iguales; 1368 unidades, 322 e2e |
-| Filamento en placas | E | pendiente | |
+| Filamento en placas | E | terminada | [`mejoras/informe-ronda10pv-e.md`](mejoras/informe-ronda10pv-e.md): «Cambiar filamento» en cada renglón de la placa (gramos por densidad, su rollo, su repisa), el renglón de pedido en el filamento de su artículo; F3–F5 en pantalla siguen en verde; números y cuerpos iguales; 1372 unidades, 324 e2e |
 | Variantes en placas | F | pendiente | |
 | Cierre | G | pendiente | |
 
