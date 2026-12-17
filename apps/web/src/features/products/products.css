@@ -20,12 +20,15 @@
 .pcols { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
 .pcols .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .frow.cparte { grid-template-columns: minmax(0, 1fr) 118px 76px auto; }
+/* Ronda 10: a piece of several colours carries the time of each colour before its grams. */
+.frow.tm { grid-template-columns: auto minmax(0, 1fr) 96px 112px 76px auto; }
 .ex-td small { font-weight: 400; }
 @media (max-width: 899px) {
   .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
   .frow.cparte { grid-template-columns: minmax(0, 1fr) 96px auto; }
+  .frow.tm { grid-template-columns: auto minmax(0, 1fr) 84px 92px auto; }
   .frow .fcost { display: none; }
 }
 @media (max-width: 1500px) {

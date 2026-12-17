@@ -1,0 +1,50 @@
+// Ronda 10 · C: the piece form keeps the body of before when nothing new is used, and sends preparation and colour times when they are.
+import type { ProductDetail } from '@app/contract';
+import { describe, expect, it } from 'vitest';
+import { coloursMinutes, draftHours, previewCost, type Catalog, type Draft } from './costing';
+import { blank, fromDetail, toInput } from './draft';
+
+const c = {
+  settings: { kwhPriceCents: 300, purgePct: 5, failurePct: 5, minMarginPct: 30 },
+  printers: [{ id: 'p1', name: 'Bambu Lab P1S', costCents: 1500000, lifeHours: 5000, maintenanceCentsPerHour: 0, kw: 0.12 }],
+  filaments: [{ id: 'w', costPerGram: 0.33 }, { id: 'b', costPerGram: 0.36 }],
+  supplies: [],
+} as unknown as Catalog;
+
+const piece = (over: Partial<Draft>): Draft => ({ ...blank('p1'), name: 'Mono de nieve', price: '85', ...over });
+
+describe('piece draft (ronda 10 · C)', () => {
+  it('a saved piece without the new fields is sent exactly as before: no prepMinutes, no colour minutes', () => {
+    const detail = { name: 'Llavero', tags: [], mode: 'value', priceCents: 6500, marginPct: null, printerId: 'p1', hours: 0.75, batchSize: 6, extrasCents: 0, filaments: [{ filamentId: 'b', grams: 9, minutes: null }], supplies: [], spec: null, note: '', tracksStock: true, photoFileId: null, photoUrl: null, parentId: null, variantLabel: null, prepMinutes: 0 } as unknown as ProductDetail;
+    const body = toInput(fromDetail(detail), c);
+    expect(body).not.toHaveProperty('prepMinutes');
+    expect(body.filaments).toEqual([{ filamentId: 'b', grams: 9 }]);
+    expect(body.hours).toBe(0.75);
+  });
+
+  it('caso P5: with the time of every colour the time per piece is their sum (47 min) and preparation is sent', () => {
+    const d = piece({ prep: '8', filaments: [{ filamentId: 'w', grams: '22', minutes: '35' }, { filamentId: 'b', grams: '4', minutes: '12' }] });
+    expect(coloursMinutes(d)).toBe(47);
+    const body = toInput(d, c);
+    expect(body.hours).toBe(0.78);
+    expect(body.prepMinutes).toBe(8);
+    expect(body.filaments).toEqual([{ filamentId: 'w', grams: 22, minutes: 35 }, { filamentId: 'b', grams: 4, minutes: 12 }]);
+  });
+
+  it('a colour without time leaves the typed time per piece', () => {
+    const d = piece({ hours: '', minutes: '47', filaments: [{ filamentId: 'w', grams: '22', minutes: '35' }, { filamentId: 'b', grams: '4' }] });
+    expect(coloursMinutes(d)).toBeNull();
+    expect(draftHours(d) * 60).toBeCloseTo(47, 6);
+    expect(toInput(d, c).filaments[1]).toEqual({ filamentId: 'b', grams: 4 });
+  });
+
+  it('clearing the preparation of a piece that had it sends 0', () => {
+    expect(toInput(piece({ prep: '', hadPrep: true, minutes: '47', filaments: [{ filamentId: 'w', grams: '22' }] }), c).prepMinutes).toBe(0);
+  });
+
+  it('one piece alone costs preparation + time per piece (caso P1: 8 + 43 = 51 min)', () => {
+    const withPrep = previewCost(piece({ prep: '8', minutes: '43', filaments: [{ filamentId: 'b', grams: '9' }] }), c).total;
+    const asBefore = previewCost(piece({ minutes: '51', filaments: [{ filamentId: 'b', grams: '9' }] }), c).total;
+    expect(withPrep).toBeCloseTo(asBefore, 9);
+  });
+});

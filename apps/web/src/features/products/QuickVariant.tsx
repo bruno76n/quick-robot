@@ -46,7 +46,12 @@ function QuickVariantDialog({ pieceId, onMore, onClose }: { pieceId: string; onM
   // The piece as it is, with the filaments chosen: their grams of one piece pass to the new material by density (case R10.1).
   const d: Draft | null = detail ? {
     ...fromDetail(detail), variantLabel: label,
-    filaments: own.map((f, slot) => { const to = swap[slot]; return to && to !== f.filamentId ? { filamentId: to, grams: String(swapGrams(fil(f.filamentId), fil(to), f.grams, densityOf)) } : { filamentId: f.filamentId, grams: String(f.grams) }; }),
+    filaments: own.map((f, slot) => {
+      const to = swap[slot];
+      // The colour's time goes with its slot (ronda 10 §2.2).
+      const time = f.minutes !== null && f.minutes !== undefined ? { minutes: String(f.minutes) } : {};
+      return to && to !== f.filamentId ? { filamentId: to, grams: String(swapGrams(fil(f.filamentId), fil(to), f.grams, densityOf)), ...time } : { filamentId: f.filamentId, grams: String(f.grams), ...time };
+    }),
   } : null;
   const cost = d && c ? previewCost(d, c).total : 0;
   const price = d && c ? priceOf(d, c, cost) : 0;

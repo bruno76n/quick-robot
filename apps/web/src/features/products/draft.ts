@@ -1,16 +1,17 @@
 // The piece form's draft (Calculadora): from a saved piece, blank, and what is sent to save it (moved here from ProductEditor so the
 // quick variant of ronda 10 saves a piece exactly like the calculator does).
 import type { ProductDetail, SaveProductInput } from '@app/contract';
-import { num, previewCost, priceOf, type Catalog, type Draft } from './costing';
+import { draftHours, draftPrep, num, previewCost, priceOf, type Catalog, type Draft } from './costing';
 
 export function fromDetail(p: ProductDetail): Draft {
   const h = Math.floor(p.hours + 1e-9);
   return {
     name: p.name, tags: p.tags, mode: p.mode, price: p.priceCents ? String(p.priceCents / 100) : '', margin: p.marginPct === null ? '' : String(p.marginPct),
     printerId: p.printerId ?? '', hours: h ? String(h) : '', minutes: Math.round((p.hours - h) * 60) ? String(Math.round((p.hours - h) * 60)) : '',
-    batch: String(p.batchSize), extras: p.extrasCents ? String(p.extrasCents / 100) : '', filaments: p.filaments.length ? p.filaments.map((f) => ({ filamentId: f.filamentId, grams: String(f.grams) })) : [{ filamentId: '', grams: '' }],
+    batch: String(p.batchSize), extras: p.extrasCents ? String(p.extrasCents / 100) : '', filaments: p.filaments.length ? p.filaments.map((f) => ({ filamentId: f.filamentId, grams: String(f.grams), ...(f.minutes !== null && f.minutes !== undefined ? { minutes: String(f.minutes) } : {}) })) : [{ filamentId: '', grams: '' }],
     supplies: p.supplies.map((s) => ({ supplyId: s.supplyId, qty: String(s.qty) })), spec: Object.fromEntries(Object.entries(p.spec ?? {}).map(([k, v]) => [k, String(v ?? '')])),
     note: p.note, tracksStock: p.tracksStock, photoFileId: p.photoFileId, photoUrl: p.photoUrl, parentId: p.parentId, variantLabel: p.variantLabel ?? '',
+    ...(p.prepMinutes ? { prep: String(p.prepMinutes), hadPrep: true } : {}),
   };
 }
 export const blank = (printerId: string): Draft => ({ name: '', tags: [], mode: 'value', price: '', margin: '', printerId, hours: '', minutes: '', batch: '1', extras: '', filaments: [{ filamentId: '', grams: '' }], supplies: [], spec: {}, note: '', tracksStock: false, photoFileId: null, photoUrl: null, parentId: null, variantLabel: '' });
@@ -20,11 +21,13 @@ export function toInput(d: Draft, c: Catalog): SaveProductInput {
   const total = previewCost(d, c).total;
   return {
     name: d.name, tags: d.tags, mode: d.mode, priceCents: Math.round((d.mode === 'value' ? num(d.price) : priceOf(d, c, total)) * 100), marginPct: d.margin === '' ? null : num(d.margin),
-    printerId: d.printerId || null, hours: Math.round((num(d.hours) + num(d.minutes) / 60) * 100) / 100, batchSize: Math.max(1, Math.round(num(d.batch, 1)) || 1),
+    printerId: d.printerId || null, hours: Math.round(draftHours(d) * 100) / 100, batchSize: Math.max(1, Math.round(num(d.batch, 1)) || 1),
     extrasCents: Math.round(num(d.extras) * 100), tracksStock: d.tracksStock,
-    filaments: d.filaments.filter((f) => f.filamentId && num(f.grams) > 0).map((f) => ({ filamentId: f.filamentId, grams: Math.round(num(f.grams) * 10) / 10 })),
+    // Ronda 10: a colour's time only when it was typed; preparation when there is some or the piece had it (so 0 clears it).
+    filaments: d.filaments.filter((f) => f.filamentId && num(f.grams) > 0).map((f) => ({ filamentId: f.filamentId, grams: Math.round(num(f.grams) * 10) / 10, ...(f.minutes?.trim() ? { minutes: Math.max(0, Math.round(num(f.minutes))) } : {}) })),
     supplies: d.supplies.filter((s) => s.supplyId && num(s.qty) > 0).map((s) => ({ supplyId: s.supplyId, qty: num(s.qty) })),
     spec: Object.keys(spec).length ? spec : null, note: d.note, photoFileId: d.photoFileId,
     ...(d.variantLabel.trim() ? { variantLabel: d.variantLabel.trim() } : {}),
+    ...(draftPrep(d) > 0 || d.hadPrep ? { prepMinutes: draftPrep(d) } : {}),
   };
 }

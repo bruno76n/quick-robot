@@ -23,12 +23,13 @@ import { keys, usePrinters, useSettings, useSupplies } from '../../lib/queries';
 import { useFilaments } from '../filament/api';
 import { SpoolDialog } from '../filament/SpoolDialog';
 import { CostInfo } from '../filament/spools';
-import { draftHours, num, previewCost, priceOf, type Catalog, type Draft } from './costing';
+import { draftHours, draftPrep, num, previewCost, priceOf, type Catalog, type Draft } from './costing';
 import { blank, fromDetail, toInput } from './draft';
 import { QuickVariantHost } from './QuickVariant';
 import { useQuickVariant } from './variantStore';
 import { RecipeNotice } from '../corrections/RecipeNotice';
 import { PieceResult } from './PieceResult';
+import { PartsNote, PieceTime } from './PieceTime';
 import { PhotoField } from './PhotoField';
 import { QuoteDialog } from './QuoteDialog';
 import './products.css';
@@ -45,7 +46,10 @@ function resultMeta(d: Draft, c: Catalog): string {
   const g = d.filaments.reduce((a, f) => a + num(f.grams), 0);
   const h = draftHours(d);
   const printer = c.printers.find((p) => p.id === d.printerId)?.name;
-  return [fils.map((x) => `${x.material} ${x.color}`).join(' + '), g > 0 ? fmtGrams(g) : '', h > 0 ? (h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : fmtHours(h)) : '', printer ?? ''].filter(Boolean).join(' · ');
+  const time = h > 0 ? (h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : fmtHours(h)) : '';
+  // Ronda 10: «8 min + 47 min» when the piece has preparation.
+  const prep = draftPrep(d);
+  return [fils.map((x) => `${x.material} ${x.color}`).join(' + '), g > 0 ? fmtGrams(g) : '', prep > 0 && time ? t('screens.calculator.metaPrep', { prep: `${prep} min`, time }) : time, printer ?? ''].filter(Boolean).join(' · ');
 }
 
 export function ProductEditor() {
@@ -148,20 +152,18 @@ function PieceForm({ initial, parent, root, c, channels, editId, fromId }: { ini
           </fieldset>
           <fieldset className="blk"><legend>{L.printing}</legend>
             <Field label={L.printer}><select value={d.printerId} onChange={(e) => set({ printerId: e.target.value })}>{c.printers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}{c.printers.length > 1 || !c.printers.length ? <option value="">{L.anyPrinter}</option> : null}</select></Field>
-            <div className="grid3 pz-time">
-              <div className="fld pz-hm"><span>{L.time}</span><div className="hm"><UnitInput unit="h" inputMode="numeric" value={d.hours} onChange={(e) => set({ hours: e.target.value })} placeholder="0" aria-label={L.hoursLabel} /><UnitInput unit="min" inputMode="numeric" value={d.minutes} onChange={(e) => set({ minutes: e.target.value })} placeholder="0" aria-label={L.minutesLabel} /></div></div>
-              <Field label={L.perPlate}><input inputMode="numeric" value={d.batch} onChange={(e) => set({ batch: e.target.value })} /></Field>
-            </div>
-            <p className="hint">{L.printerHint} {L.perPlateHint}.</p>
+            <PieceTime d={d} set={set} />
           </fieldset>
           <fieldset className="blk"><legend>{L.filaments}</legend>
             <div>{d.filaments.map((f, i) => {
+              const multi = d.filaments.length >= 2;
               const x = c.filaments.find((y) => y.id === f.filamentId);
               const g = num(f.grams);
               return (
-                <div className="frow" key={i}>
+                <div className={`frow${multi ? ' tm' : ''}`} key={i}>
                   <span className="sw lg" style={{ ['--c' as string]: x?.hex ?? 'var(--no-color)' }} />
                   <div className="fld"><Picker label={L.filament} value={f.filamentId} options={filOptions} placeholder={L.chooseFilament} onChange={(v) => fil(i, { filamentId: v })} autoOpen={fresh?.kind === 'filament' && fresh.i === i} next={rowInput('.frow')} /></div>
+                  {multi ? <label className="fld"><span className="sr">{x ? t('screens.calculator.colourTime', { name: `${x.material} ${x.color}` }) : L.colourTimeAny}</span><UnitInput unit="min" inputMode="numeric" value={f.minutes ?? ''} onChange={(e) => fil(i, { minutes: e.target.value })} placeholder="0" /></label> : null}
                   <label className="fld"><span className="sr">{L.grams}</span><UnitInput unit="g" inputMode="decimal" value={f.grams} onChange={(e) => fil(i, { grams: e.target.value })} placeholder="0" /></label>
                   <span className="fcost num">{money(g * (x?.costPerGram ?? 0))}</span>
                   <button type="button" className="btn ghost icon" onClick={() => set({ filaments: d.filaments.filter((_, k) => k !== i) })} aria-label={L.removeFilament} disabled={d.filaments.length < 2}><Icon name="x" size={16} /></button>
@@ -171,6 +173,7 @@ function PieceForm({ initial, parent, root, c, channels, editId, fromId }: { ini
             })}</div>
             <div className="btnrow"><Button size="sm" icon="plus" onClick={() => { setFresh({ kind: 'filament', i: d.filaments.length }); set({ filaments: [...d.filaments, { filamentId: '', grams: '' }] }); }}>{L.addFilament}</Button><Button size="sm" variant="ghost" onClick={() => setSpoolFor(d.filaments.findIndex((f) => !f.filamentId))}>{L.addSpoolOther}</Button></div>
             <p className="hint">{L.filamentsHint}</p>
+            <PartsNote n={d.filaments.filter((f) => f.filamentId).length} />
           </fieldset>
           <fieldset className="blk"><legend>{L.supplies}</legend>
             {c.supplies.length ? (
