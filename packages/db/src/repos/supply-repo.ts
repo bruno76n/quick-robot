@@ -93,6 +93,15 @@ export async function listSupplyMovements(ex: Executor, ctx: Ctx, supplyId: stri
 }
 
 /** Live pieces that use a supply (SUPPLY_IN_USE and the drawer list). */
+/** What there is of some supplies (their ledger sums), with their names (ronda 10 §3: options of a piece). */
+export async function supplyStocks(ex: Executor, ctx: Ctx, ids: readonly string[]): Promise<Map<string, { name: string; stock: number; costCents: number }>> {
+  if (!ids.length) return new Map();
+  const rows = await ex.select({ id: supply.id, name: supply.name, costCents: supply.costCents, stock: supplyLevels.stock }).from(supply)
+    .innerJoin(supplyLevels, and(eq(supplyLevels.workspaceId, supply.workspaceId), eq(supplyLevels.supplyId, supply.id)))
+    .where(and(inWorkspace(supply.workspaceId, ctx), inArray(supply.id, [...ids])));
+  return new Map(rows.map((r) => [r.id, { name: r.name, stock: Number(r.stock), costCents: r.costCents }]));
+}
+
 export async function productsUsingSupply(ex: Executor, ctx: Ctx, supplyId: string) {
   return ex.select({ id: product.id, name: product.name, qty: productSupply.qty }).from(productSupply)
     .innerJoin(product, and(eq(product.workspaceId, productSupply.workspaceId), eq(product.id, productSupply.productId)))

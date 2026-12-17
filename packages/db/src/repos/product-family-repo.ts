@@ -4,7 +4,7 @@ import { and, asc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import type { Ctx } from '../ctx';
 import type { Executor } from '../db';
 import { filament, product, productFilament, productSupply } from '../schema';
-import type { ProductFull, ProductRow } from './product-repo';
+import { optionGroupsOf, type ProductFull, type ProductRow } from './product-repo';
 import { inWorkspace, likePattern } from './scope';
 
 export type FamilyFilter = 'all' | 'technical' | 'with_variants';
@@ -49,7 +49,8 @@ async function withParts(ex: Executor, ctx: Ctx, rows: ProductRow[]): Promise<Pr
   const ids = rows.map((r) => r.id);
   const fil = await ex.select().from(productFilament).where(and(inWorkspace(productFilament.workspaceId, ctx), inArray(productFilament.productId, ids))).orderBy(asc(productFilament.position));
   const sup = await ex.select().from(productSupply).where(and(inWorkspace(productSupply.workspaceId, ctx), inArray(productSupply.productId, ids))).orderBy(asc(productSupply.position));
-  return rows.map((r) => ({ ...r, filaments: fil.filter((f) => f.productId === r.id), supplies: sup.filter((s) => s.productId === r.id) }));
+  const groups = await optionGroupsOf(ex, ctx, ids);
+  return rows.map((r) => ({ ...r, filaments: fil.filter((f) => f.productId === r.id), supplies: sup.filter((s) => s.productId === r.id), optionGroups: groups.filter((g) => g.productId === r.id) }));
 }
 
 /** One page of families: originals that match (any member counts for search, tag and technical), then their variants. */

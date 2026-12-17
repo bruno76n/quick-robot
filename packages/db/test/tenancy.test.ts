@@ -17,7 +17,7 @@ import { openTestDb } from '../src/testing';
 import { twoWorkspaces, uid, type WsData } from './fixtures';
 
 /** Tables covered by this file. A new table with workspace_id must be added here (and tested). */
-const COVERED = new Set(['membership', 'filament', 'spool', 'spool_movement', 'workspace_settings', 'sales_channel', 'catalog_item', 'file', 'supplier', 'supply', 'supply_movement', 'printer', 'maintenance_task', 'expense', 'product', 'product_filament', 'product_supply', 'collection', 'collection_part', 'stock_movement', 'customer', 'order', 'sale', 'line_item', 'payment', 'print_run', 'print_run_filament', 'print_queue_entry', 'order_supply', 'correction', 'cost_revision', 'quote', 'quote_item']);
+const COVERED = new Set(['membership', 'filament', 'spool', 'spool_movement', 'workspace_settings', 'sales_channel', 'catalog_item', 'file', 'supplier', 'supply', 'supply_movement', 'printer', 'maintenance_task', 'expense', 'product', 'product_filament', 'product_supply', 'collection', 'collection_part', 'stock_movement', 'customer', 'order', 'sale', 'line_item', 'payment', 'print_run', 'print_run_filament', 'print_queue_entry', 'order_supply', 'correction', 'cost_revision', 'quote', 'quote_item', 'product_option_group', 'product_option', 'print_plate', 'part_movement']);
 const WITHOUT_WORKSPACE = new Set(['workspace', 'user']);
 
 let conn: Connection;
@@ -226,8 +226,8 @@ describe('product families (docs/12 §5): ctx A never sees B, two queries of pie
       expect(r.roots).toHaveLength(pageSize);
       runs.push([...tables]);
     }
-    // counts, originals, variants (parent_id IN …), then their filaments and supplies.
-    expect(runs[0]).toEqual(['product', 'product', 'product', 'product_filament', 'product_supply']);
+    // counts, originals, variants (parent_id IN …), then their filaments, supplies and option groups (ronda 10 §3; options only if there are groups).
+    expect(runs[0]).toEqual(['product', 'product', 'product', 'product_filament', 'product_supply', 'product_option_group']);
     expect(runs[1]).toEqual(runs[0]);
   });
 });

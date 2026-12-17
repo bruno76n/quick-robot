@@ -72,7 +72,10 @@ export const errors = {
   "CORRECTION_NOT_LAST": "Primero hay que deshacer la corrección más reciente que toca lo mismo.",
   "CORRECTION_ALREADY_UNDONE": "Esa corrección ya se deshizo.",
   "IMPORT_INVALID_FILE": "No se pudo leer la copia. No se cambió ningún dato.",
-  "IMPORT_UNSUPPORTED_VERSION": "Esta copia es de una versión que esta aplicación no entiende ({found}). Actualizar la aplicación e intentar de nuevo."
+  "IMPORT_UNSUPPORTED_VERSION": "Esta copia es de una versión que esta aplicación no entiende ({found}). Actualizar la aplicación e intentar de nuevo.",
+  "OPTION_REQUIRED": "Falta elegir {group}.",
+  "OPTION_OUT_OF_STOCK": "Solo hay {available} de «{option}».",
+  "PARTS_NOT_WAITING": "Solo hay {waiting} esperando."
 } as const;
 
 /** Texts that depend on where the app runs (docs/13 §3). */

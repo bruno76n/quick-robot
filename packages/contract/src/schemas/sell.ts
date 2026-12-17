@@ -34,8 +34,11 @@ const printBatches = z.array(printBatchInput).max(LIMITS.itemsPerDocument);
 export const lineItemInput = z.object({
   kind: z.enum(['piece', 'set']), productId: id.optional(), collectionId: id.optional(), qty,
   priceCents: cents(LIMITS.unitPriceCents), fromStock: fromStock.optional(), printBatches: printBatches.optional(), filamentOverrides: filamentOverrides.optional(),
+  /** The options chosen for a piece item (ronda 10 §3.2), one per group: their ids. Absent = none. */
+  options: z.array(id).max(10).optional(),
 }).refine((x) => (x.kind === 'piece' ? !!x.productId : !!x.collectionId), { path: ['productId'], message: 'required' })
-  .refine((x) => x.kind === 'piece' || !x.filamentOverrides?.length, { path: ['filamentOverrides'], message: 'invalid' });
+  .refine((x) => x.kind === 'piece' || !x.filamentOverrides?.length, { path: ['filamentOverrides'], message: 'invalid' })
+  .refine((x) => x.kind === 'piece' || !x.options?.length, { path: ['options'], message: 'invalid' });
 const items = z.array(lineItemInput).max(LIMITS.itemsPerDocument);
 
 // ---------- Sales ----------
@@ -117,6 +120,44 @@ export const printRunInput = z.object({
   if (x.filamentOverrides?.length && !x.productId) bad('filamentOverrides', 'invalid');
   if (x.saveAsVariant && !x.filamentOverrides?.length) bad('saveAsVariant', 'invalid');
 });
+/**
+ * Registrar placa (ronda 10 §2.3, §6): everything printed together in one printer. Each row is a piece or one of its parts, with its quantity,
+ * what it was for and the pieces that failed; `real` is the slicer's total when it was written. The server splits time and grams with core.
+ */
+export const plateRowInput = z.object({
+  productId: id,
+  /** A part of the piece (its filament slot); absent = the complete piece. */
+  partSlot: z.number().int().min(0).max(LIMITS.filamentsPerProduct).optional(),
+  qty, reason: z.enum(['stock', 'order', 'test']),
+  /** The order item it is printed for (reason «order»). */
+  orderItemId: id.optional(),
+  failedQty: z.number().int().min(0).max(LIMITS.qtyPerItem).optional(),
+  filamentOverrides: filamentOverrides.optional(),
+  saveAsVariant: z.object({ label: variantLabel }).strict().optional(),
+}).strict();
+export const plateInput = z.object({
+  on: calendarDate, printerId: id,
+  rows: z.array(plateRowInput).min(1).max(LIMITS.itemsPerDocument),
+  real: z.object({
+    minutes: z.number().int().min(1).max(100_000).optional(),
+    grams: z.array(z.object({ filamentId: id, grams: grams(LIMITS.movementGrams) })).max(LIMITS.filamentsPerProduct * 4).optional(),
+  }).strict().optional(),
+  /** The spool each filament starts with (ronda 4 «Cambiar rollo»). */
+  spools: z.array(z.object({ filamentId: id, spoolId: id })).max(LIMITS.filamentsPerProduct * 4).optional(),
+  photoFileId: id.nullable().optional(),
+}).strict().superRefine((x, ctx) => {
+  x.rows.forEach((r, i) => {
+    const bad = (path: string) => ctx.addIssue({ code: 'custom', path: ['rows', i, path], message: 'invalid' });
+    if (r.failedQty !== undefined && r.failedQty > r.qty) bad('failedQty');
+    if (r.orderItemId && r.reason !== 'order') bad('orderItemId');
+    if (r.saveAsVariant && (!r.filamentOverrides?.length || r.reason !== 'stock' || r.partSlot !== undefined)) bad('saveAsVariant');
+  });
+});
+/** Discards parts that wait (a loss): of a piece, for Existencias or an order item, one slot. */
+export const discardPartsInput = z.object({
+  productId: id, slot: z.number().int().min(0).max(LIMITS.filamentsPerProduct), orderItemId: id.nullable().optional(), qty, on: calendarDate,
+}).strict();
+
 /** Links a failed print to an order, or lets it go (`null`) (ronda-6 §4). */
 export const linkPrintRunInput = z.object({ orderId: id.nullable() }).strict();
 
@@ -147,5 +188,8 @@ export type DeliverInput = z.infer<typeof deliverInput>;
 export type CancelInput = z.infer<typeof cancelInput>;
 export type PrintRunInput = z.infer<typeof printRunInput>;
 export type LinkPrintRunInput = z.infer<typeof linkPrintRunInput>;
+export type PlateInput = z.infer<typeof plateInput>;
+export type PlateRowInput = z.infer<typeof plateRowInput>;
+export type DiscardPartsInput = z.infer<typeof discardPartsInput>;
 export type ExpenseInput = z.infer<typeof expenseInput>;
 export type OrderStatusValue = (typeof ORDER_STATUSES)[number];

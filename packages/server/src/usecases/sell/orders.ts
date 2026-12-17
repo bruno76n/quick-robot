@@ -17,7 +17,7 @@ import { asPrinted, displayNames, loadCostingContext, supplyIdsOf } from '../../
 import { notFound } from '../../http';
 import { originalCosts, spentByItem } from '../corrections/views';
 import { spentWithoutRuns, suggestedCancelLoss } from './cancellation';
-import { buildItems, cents, childrenOf, commissionOf, costItem, itemsText, lineItemData, loadStock, orderData, overridesOf, partsOfRow, pruneRow } from './common';
+import { buildItems, cents, optionsCostCents, childrenOf, commissionOf, costItem, itemsText, lineItemData, loadStock, orderData, overridesOf, partsOfRow, pruneRow } from './common';
 import { filamentLabels, slotsView } from './fil-view';
 import { applyOrderSupplies, applyStartBatches, useOrderSupplies } from './order-extras';
 import { assertSpoolPicks, deductFilament, shortfall, useSupplies } from './material';
@@ -137,6 +137,7 @@ export async function orderDetail(deps: Deps, ex: Executor, ctx: Ctx, id: string
         // Free pieces of the shelf the item takes from: its own filament's (case R10.5).
         freeNow: Object.fromEntries(Object.keys({ ...(r.productId ? { [r.productId]: 1 } : {}), ...Object.fromEntries((r.parts ?? []).map((p) => [p.productId, 1])) }).map((pid) => [pid, st.free(stockKey(pid, itemFilKey(it)), id)])),
         ...(r.filamentOverrides?.length ? { filamentOverrides: r.filamentOverrides, filaments: slotsView(pieceById.get(r.productId ?? '')?.filaments ?? [], r.filamentOverrides, labels) } : {}),
+        ...(r.options?.length ? { options: r.options } : {}),
       };
     }),
     payments: ch.payments(id).map((p) => ({ id: p.id, on: p.on, amountCents: p.amountCents, note: p.note })),
@@ -327,8 +328,8 @@ async function applyStartFilaments(tx: Executor, ctx: Ctx, orderId: string, item
     }
     const next = overridesOf(p, a.filamentOverrides, c, `assignments[${assignments.indexOf(a)}].filamentOverrides`);
     if (JSON.stringify(next) === JSON.stringify(row.filamentOverrides ?? null)) continue;
-    const { cost } = costItem(byId, c, { kind: 'piece', productId: p.id, qty: row.qty, extrasCents: row.extrasCents, fromStock: row.fromStock, printBatches: null, filamentOverrides: next }, []);
-    out[k] = (await updateLineItem(tx, ctx, row.id, { filamentOverrides: next, printBatches: null, costCents: cost * 100 }))!;
+    const { cost } = costItem(byId, c, { kind: 'piece', productId: p.id, qty: row.qty, extrasCents: row.extrasCents, fromStock: row.fromStock, printBatches: null, filamentOverrides: next, plate: true }, []);
+    out[k] = (await updateLineItem(tx, ctx, row.id, { filamentOverrides: next, printBatches: null, costCents: cost * 100 + optionsCostCents(row) }))!;
     moved = true;
   }
   if (!moved) return { items: out, warnings: [] as Warning[] };
@@ -357,7 +358,7 @@ async function logOrderRuns(deps: Deps, tx: Executor, ctx: Ctx, o: OrderRow, ite
       if (!p) continue;
       const batch = activeBatch(data, pid);
       // With the slicer's batch the plate counts as given; without it, the piece's time and grams times the pieces (ronda-5 §2.4).
-      const hours = Math.round((batch ? batch.minutes / 60 : p.hours * n) * 100) / 100;
+      const hours = Math.round((batch ? batch.minutes / 60 : p.hours * n + p.prepMinutes / 60) * 100) / 100;
       // A piece item in another filament is printed in it (ronda 10 §2.6); a set's pieces in their own.
       const overrides = it.kind === 'piece' && it.productId === pid && it.filamentOverrides?.length ? it.filamentOverrides : null;
       const run = await insertPrintRun(tx, ctx, { id: deps.ids.next(), on: deps.clock.today(), productId: pid, qty: n, printerId: it.printerId, result: 'ok', hours, reason: 'order', orderId: o.id, text: '', ...(overrides ? { filamentOverrides: overrides } : {}) });
@@ -379,7 +380,7 @@ export async function markReadyIn(deps: Deps, tx: Executor, ctx: Ctx, id: string
   const tracks = new Map((await listProducts(tx, ctx)).map((p) => [p.id, p.tracksStock]));
   const plan = planReady(items.map(lineItemData), (pid) => tracks.get(pid) ?? false);
   await insertStockMovements(tx, ctx, plan.movements.map((m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey ?? '', on: deps.clock.today(), kind: 'order_print', qty: m.qty, note: `Pedido #${o.number}`, refId: o.id })));
-  await useOrderSupplies(tx, ctx, o, () => deps.ids.next(), deps.clock.today());
+  await useOrderSupplies(tx, ctx, o, () => deps.ids.next(), deps.clock.today(), items);
   await updateOrder(tx, ctx, id, { status: 'ready', readyOn: deps.clock.today(), stockReserved: plan.reserved, runsLogged: o.runsLogged || o.filamentDeducted });
 }
 
@@ -405,7 +406,7 @@ export async function deliverOrder(deps: Deps, ctx: Ctx, id: string, input: Deli
     await insertLineItems(tx, ctx, items.map((it) => ({
       id: deps.ids.next(), parentKind: 'sale', parentId: saleId, position: it.position, kind: it.kind, productId: it.productId, collectionId: it.collectionId, name: it.name,
       qty: it.qty, priceCents: it.priceCents, listCents: it.listCents, costCents: it.costCents, extrasCents: it.extrasCents, parts: it.parts, printerId: null, fromStock: null, printBatches: null,
-      filamentOverrides: it.filamentOverrides ?? null,
+      filamentOverrides: it.filamentOverrides ?? null, options: it.options ?? null,
     })));
     await insertStockMovements(tx, ctx, planDelivery(o.stockReserved ?? {}).map((m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey ?? '', on: input.on, kind: 'delivery', qty: m.qty, note: `Pedido #${o.number}`, refId: o.id })));
     return saleId;

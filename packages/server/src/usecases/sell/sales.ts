@@ -11,7 +11,7 @@ import { notFound } from '../../http';
 import { displayNames } from '../../views/costing';
 import { filamentLabels, slotsView } from './fil-view';
 import { totalsOf } from './fast';
-import { assertStock, buildItems, cents, childrenOf, commissionOf, factSale, lineItemData, loadStock, needOf, saleData } from './common';
+import { assertStock, buildItems, cents, childrenOf, commissionOf, factSale, lineItemData, loadStock, moveOptionSupplies, needOf, saleData } from './common';
 
 async function context(ex: Executor, ctx: Ctx) {
   const channels = await listChannels(ex, ctx);
@@ -64,6 +64,7 @@ export async function saleDetail(_deps: Deps, ex: Executor, ctx: Ctx, id: string
       id: r.id, kind: r.kind, productId: r.productId, collectionId: r.collectionId, name: r.name, qty: r.qty, priceCents: r.priceCents, listCents: r.listCents,
       costCents: Math.round(r.costCents), costRevised: original.has(r.id), costBeforeCents: original.has(r.id) ? Math.round(original.get(r.id)!) : null, extrasCents: r.extrasCents, totalCents: cents(itemTotal(lineItemData(r))), parts: (r.parts ?? []).map((p) => ({ ...p, costCents: Math.round(p.costCents) })),
       ...(r.filamentOverrides?.length ? { filamentOverrides: r.filamentOverrides, filaments: slotsView(pieces.get(r.productId ?? '')?.filaments ?? [], r.filamentOverrides, labels) } : {}),
+      ...(r.options?.length ? { options: r.options } : {}),
     })),
     payments: ch.payments(id).map((p) => ({ id: p.id, on: p.on, amountCents: p.amountCents, note: p.note })),
     totals: { grossCents: cents(saleGross(d)), incomeCents: cents(saleIncome(d)), commissionCents: cents(saleCommission(d)), costCents: cents(saleCost(d)), profitCents: cents(saleProfit(d)), paidCents: cents(salePaid(d)), owedCents: cents(saleOwed(d)) },
@@ -100,6 +101,8 @@ export async function createSale(deps: Deps, ctx: Ctx, input: SaleInput) {
     await insertLineItems(tx, ctx, items.map((it) => ({ ...it, parentKind: 'sale', parentId: id })));
     if (partial && input.paidNowCents! > 0) await insertPayments(tx, ctx, [{ id: deps.ids.next(), parentKind: 'sale', parentId: id, on: input.on, amountCents: input.paidNowCents!, note: 'Pago al vender' }]);
     await takeFromShelf(deps, tx, ctx, id, items.map((it) => lineItemData({ ...it, parentKind: 'sale', parentId: id, workspaceId: ctx.workspaceId, createdAt: new Date(), updatedAt: new Date() })), input.on, input.note?.trim() ?? '');
+    // The supplies of the options chosen leave now (ronda 10 §3.2).
+    await moveOptionSupplies(tx, ctx, items, 'use', { on: input.on, note: 'Venta', refId: id, nextId: () => deps.ids.next() });
     return id;
   });
   return saleDetail(deps, deps.db, ctx, id);
@@ -130,6 +133,9 @@ export async function deleteSale(deps: Deps, ctx: Ctx, id: string) {
     if (!s) throw notFound('sale');
     const out = await outBySale(tx, ctx, s);
     await insertStockMovements(tx, ctx, [...out].filter(([, n]) => n < 0).map(([key, n]) => ({ id: deps.ids.next(), ...splitStockKey(key), on: deps.clock.today(), kind: 'return', qty: -n, note: 'Venta eliminada', refId: id })));
+    // The options' supplies come back unless a return with restock already gave them back.
+    // A sale of an order: the order spent them when it was ready, and they stay with it.
+    if (!s.return?.restock && !s.orderId) await moveOptionSupplies(tx, ctx, (await childrenOf(tx, ctx, 'sale', [id])).items(id), 'back', { on: deps.clock.today(), note: 'Venta eliminada', refId: id, nextId: () => deps.ids.next() });
     await setSaleDeleted(tx, ctx, id, deps.clock.now());
   });
 }
@@ -142,6 +148,7 @@ export async function restoreSale(deps: Deps, ctx: Ctx, id: string) {
     await setSaleDeleted(tx, ctx, id, null);
     const hadShelf = (await stockMovementsByRef(tx, ctx, id)).some((m) => m.kind === 'sale');
     if (hadShelf && !s.return?.restock) await takeFromShelf(deps, tx, ctx, id, ch.items(id).map(lineItemData), deps.clock.today(), 'Venta restaurada');
+    if (!s.return?.restock && !s.orderId) await moveOptionSupplies(tx, ctx, ch.items(id), 'use', { on: deps.clock.today(), note: 'Venta restaurada', refId: id, nextId: () => deps.ids.next() });
   });
   return saleDetail(deps, deps.db, ctx, id);
 }
@@ -188,6 +195,8 @@ export async function returnSale(deps: Deps, ctx: Ctx, id: string, input: Return
       const ch = await childrenOf(tx, ctx, 'sale', [id]);
       await insertStockMovements(tx, ctx, shelfMovements(needOf(ch.items(id).map(lineItemData)), tracks,
         (m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey, on: input.on, kind: 'return', qty: m.n, note: input.note?.trim() || 'Devolución', refId: id })));
+      // What comes back with the piece also brings its options' supplies (ronda 10 §3.2).
+      if (!s.orderId) await moveOptionSupplies(tx, ctx, ch.items(id), 'back', { on: input.on, note: input.note?.trim() || 'Devolución', refId: id, nextId: () => deps.ids.next() });
     }
   });
   return saleDetail(deps, deps.db, ctx, id);

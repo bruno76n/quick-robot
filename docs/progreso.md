@@ -162,7 +162,7 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 |---|---|---|---|
 | Línea base y herramientas de medida | 0 | terminada | [`mejoras/informe-ronda10pv-0.md`](mejoras/informe-ronda10pv-0.md): números de piezas, impresoras, filamentos, insumos, impresiones y Reportes (seed y v7), cuerpo de guardar pieza; `pnpm measure:r10pv`; 1300 unidades, 315 e2e |
 | Reglas | A | terminada | [`mejoras/informe-ronda10pv-a.md`](mejoras/informe-ronda10pv-a.md): `core/src/plates.ts` (preparación, partes, reparto de la placa, partes que se juntan) y `core/src/options.ts`; casos P1–P5 y O1–O2; F1–F5 = R10.1–R10.5 |
-| Datos y operaciones | B | pendiente | |
+| Datos y operaciones | B | terminada | [`mejoras/informe-ronda10pv-b.md`](mejoras/informe-ronda10pv-b.md): migración `0015`, `logPlate`, `listPartStock`, `discardParts`, opciones en ventas y pedidos, preparación compartida en pedidos, exportar e importar; números y cuerpos iguales; 1351 unidades, 315 e2e |
 | Placas | C | pendiente | |
 | Opciones | D | pendiente | |
 | Filamento en placas | E | pendiente | |

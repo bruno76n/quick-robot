@@ -1,0 +1,41 @@
+{
+  "product-save": [
+    {
+      "method": "PUT",
+      "path": "/products/<id1>",
+      "body": {
+        "batchSize": 1,
+        "extrasCents": 0,
+        "filaments": [
+          {
+            "filamentId": "<id2>",
+            "grams": 40
+          }
+        ],
+        "hours": 4.2,
+        "marginPct": null,
+        "mode": "value",
+        "name": "Hulk · puño de medida",
+        "note": "",
+        "photoFileId": null,
+        "priceCents": 25000,
+        "printerId": "<id3>",
+        "spec": null,
+        "supplies": [
+          {
+            "qty": 1,
+            "supplyId": "<id4>"
+          },
+          {
+            "qty": 1,
+            "supplyId": "<id5>"
+          }
+        ],
+        "tags": [
+          "Coleccionable"
+        ],
+        "tracksStock": true
+      }
+    }
+  ]
+}

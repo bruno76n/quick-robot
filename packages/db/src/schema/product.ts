@@ -23,6 +23,8 @@ export const product = pgTable('product', {
   printerId: uuid('printer_id'),
   hours: hoursCol('hours').notNull(),
   batchSize: integer('batch_size').notNull().default(1),
+  /** Preparation in minutes, counted once per plate (ronda 10 §2.1); `hours` is the time per piece. 0 = the costs of before. */
+  prepMinutes: integer('prep_minutes').notNull().default(0),
   extrasCents: integer('extras_cents').notNull().default(0),
   tracksStock: boolean('tracks_stock').notNull().default(false),
   tags: text('tags').array().notNull().default(sql`'{}'::text[]`),
@@ -39,6 +41,7 @@ export const product = pgTable('product', {
   foreignKey({ name: 'product_printer_fk', columns: [t.workspaceId, t.printerId], foreignColumns: [printer.workspaceId, printer.id] }),
   foreignKey({ name: 'product_photo_fk', columns: [t.workspaceId, t.photoFileId], foreignColumns: [file.workspaceId, file.id] }),
   check('product_mode', sql`${t.mode} in ('value', 'formula')`),
+  check('product_prep_minutes', sql`${t.prepMinutes} >= 0 and ${t.prepMinutes} <= 100000`),
   check('product_variant_label', sql`(${t.variantLabel} is null or char_length(${t.variantLabel}) between 1 and 60) and (${t.parentId} is null or ${t.variantLabel} is not null)`),
 ]);
 
@@ -49,7 +52,10 @@ export const productFilament = pgTable('product_filament', {
   filamentId: uuid('filament_id').notNull(),
   grams: gramsCol('grams').notNull(),
   position: integer('position').notNull().default(0),
+  /** The slicer's time of this colour, minutes (ronda 10 §2.2); null = not given. */
+  minutes: integer('minutes'),
 }, (t) => [
+  check('product_filament_minutes', sql`${t.minutes} is null or (${t.minutes} >= 0 and ${t.minutes} <= 100000)`),
   foreignKey({ name: 'product_filament_product_fk', columns: [t.workspaceId, t.productId], foreignColumns: [product.workspaceId, product.id] }),
   foreignKey({ name: 'product_filament_filament_fk', columns: [t.workspaceId, t.filamentId], foreignColumns: [filament.workspaceId, filament.id] }),
   index('product_filament_ws_product').on(t.workspaceId, t.productId),
@@ -91,4 +97,38 @@ export const collectionPart = pgTable('collection_part', {
   foreignKey({ name: 'collection_part_collection_fk', columns: [t.workspaceId, t.collectionId], foreignColumns: [collection.workspaceId, collection.id] }),
   foreignKey({ name: 'collection_part_product_fk', columns: [t.workspaceId, t.productId], foreignColumns: [product.workspaceId, product.id] }),
   index('collection_part_ws_collection').on(t.workspaceId, t.collectionId),
+]);
+
+/** A group of options chosen when selling a piece (Correa, Grabado…), ronda 10 §3.1. Part of the piece, replaced when it is saved. */
+export const productOptionGroup = pgTable('product_option_group', {
+  id: idCol(),
+  workspaceId: uuid('workspace_id').notNull().references(() => workspace.id),
+  productId: uuid('product_id').notNull(),
+  name: text('name').notNull(),
+  required: boolean('required').notNull().default(true),
+  position: integer('position').notNull().default(0),
+}, (t) => [
+  unique('product_option_group_ws_id').on(t.workspaceId, t.id),
+  foreignKey({ name: 'product_option_group_product_fk', columns: [t.workspaceId, t.productId], foreignColumns: [product.workspaceId, product.id] }),
+  index('product_option_group_ws_product').on(t.workspaceId, t.productId),
+]);
+
+/** One option of a group: the supply it uses (one per piece) or a typed cost, and the price it adds. */
+export const productOption = pgTable('product_option', {
+  id: idCol(),
+  workspaceId: uuid('workspace_id').notNull().references(() => workspace.id),
+  groupId: uuid('group_id').notNull(),
+  name: text('name').notNull(),
+  hex: text('hex'),
+  supplyId: uuid('supply_id'),
+  /** Typed cost, only when it uses no supply. */
+  costCents: integer('cost_cents'),
+  priceDeltaCents: integer('price_delta_cents').notNull().default(0),
+  position: integer('position').notNull().default(0),
+}, (t) => [
+  foreignKey({ name: 'product_option_group_fk', columns: [t.workspaceId, t.groupId], foreignColumns: [productOptionGroup.workspaceId, productOptionGroup.id] }),
+  foreignKey({ name: 'product_option_supply_fk', columns: [t.workspaceId, t.supplyId], foreignColumns: [supply.workspaceId, supply.id] }),
+  index('product_option_ws_group').on(t.workspaceId, t.groupId),
+  index('product_option_ws_supply').on(t.workspaceId, t.supplyId),
+  check('product_option_amounts', sql`${t.priceDeltaCents} >= 0 and (${t.costCents} is null or ${t.costCents} >= 0)`),
 ]);

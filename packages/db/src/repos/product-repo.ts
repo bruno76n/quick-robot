@@ -2,7 +2,7 @@
 import { and, asc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 import type { Ctx } from '../ctx';
 import type { Executor } from '../db';
-import { collection, collectionPart, product, productFilament, productSupply } from '../schema';
+import { collection, collectionPart, product, productFilament, productOption, productOptionGroup, productSupply } from '../schema';
 import { inWorkspace } from './scope';
 
 export type ProductRow = typeof product.$inferSelect;
@@ -10,7 +10,19 @@ export type ProductFilamentRow = typeof productFilament.$inferSelect;
 export type ProductSupplyRow = typeof productSupply.$inferSelect;
 export type CollectionRow = typeof collection.$inferSelect;
 export type CollectionPartRow = typeof collectionPart.$inferSelect;
-export interface ProductFull extends ProductRow { filaments: ProductFilamentRow[]; supplies: ProductSupplyRow[] }
+export type OptionGroupRow = typeof productOptionGroup.$inferSelect;
+export type OptionRow = typeof productOption.$inferSelect;
+export interface OptionGroupFull extends OptionGroupRow { options: OptionRow[] }
+export interface ProductFull extends ProductRow { filaments: ProductFilamentRow[]; supplies: ProductSupplyRow[]; optionGroups: OptionGroupFull[] }
+
+/** Option groups (with their options, in order) of some pieces (ronda 10 §3.1). */
+export async function optionGroupsOf(ex: Executor, ctx: Ctx, productIds: readonly string[]): Promise<OptionGroupFull[]> {
+  if (!productIds.length) return [];
+  const groups = await ex.select().from(productOptionGroup).where(and(inWorkspace(productOptionGroup.workspaceId, ctx), inArray(productOptionGroup.productId, [...productIds]))).orderBy(asc(productOptionGroup.position));
+  if (!groups.length) return [];
+  const opts = await ex.select().from(productOption).where(and(inWorkspace(productOption.workspaceId, ctx), inArray(productOption.groupId, groups.map((g) => g.id)))).orderBy(asc(productOption.position));
+  return groups.map((g) => ({ ...g, options: opts.filter((o) => o.groupId === g.id) }));
+}
 export interface CollectionFull extends CollectionRow { parts: CollectionPartRow[] }
 type NewRow<T extends { $inferInsert: object }> = Omit<T['$inferInsert'], 'workspaceId' | 'createdAt' | 'updatedAt' | 'deletedAt'>;
 
@@ -23,7 +35,8 @@ export async function listProducts(ex: Executor, ctx: Ctx, opts: { ids?: readonl
   const ids = rows.map((r) => r.id);
   const fil = await ex.select().from(productFilament).where(and(inWorkspace(productFilament.workspaceId, ctx), inArray(productFilament.productId, ids))).orderBy(asc(productFilament.position));
   const sup = await ex.select().from(productSupply).where(and(inWorkspace(productSupply.workspaceId, ctx), inArray(productSupply.productId, ids))).orderBy(asc(productSupply.position));
-  return rows.map((r) => ({ ...r, filaments: fil.filter((f) => f.productId === r.id), supplies: sup.filter((s) => s.productId === r.id) }));
+  const groups = await optionGroupsOf(ex, ctx, ids);
+  return rows.map((r) => ({ ...r, filaments: fil.filter((f) => f.productId === r.id), supplies: sup.filter((s) => s.productId === r.id), optionGroups: groups.filter((g) => g.productId === r.id) }));
 }
 
 export async function getProduct(ex: Executor, ctx: Ctx, id: string, opts: { deleted?: boolean; forUpdate?: boolean } = {}): Promise<ProductFull | undefined> {
@@ -33,7 +46,7 @@ export async function getProduct(ex: Executor, ctx: Ctx, id: string, opts: { del
   if (!r) return undefined;
   const fil = await ex.select().from(productFilament).where(and(inWorkspace(productFilament.workspaceId, ctx), eq(productFilament.productId, id))).orderBy(asc(productFilament.position));
   const sup = await ex.select().from(productSupply).where(and(inWorkspace(productSupply.workspaceId, ctx), eq(productSupply.productId, id))).orderBy(asc(productSupply.position));
-  return { ...r, filaments: fil, supplies: sup };
+  return { ...r, filaments: fil, supplies: sup, optionGroups: await optionGroupsOf(ex, ctx, [id]) };
 }
 
 export async function insertProduct(ex: Executor, ctx: Ctx, row: NewRow<typeof product>) {
@@ -48,11 +61,24 @@ export async function updateProduct(ex: Executor, ctx: Ctx, id: string, patch: P
 }
 
 /** Replace the filaments and supplies of a piece (they are part of the piece, not a ledger). */
-export async function replaceProductParts(ex: Executor, ctx: Ctx, productId: string, filaments: readonly { id: string; filamentId: string; grams: number }[], supplies: readonly { id: string; supplyId: string; qty: number }[]) {
+export async function replaceProductParts(ex: Executor, ctx: Ctx, productId: string, filaments: readonly { id: string; filamentId: string; grams: number; minutes?: number | null }[], supplies: readonly { id: string; supplyId: string; qty: number }[]) {
   await ex.delete(productFilament).where(and(inWorkspace(productFilament.workspaceId, ctx), eq(productFilament.productId, productId)));
   await ex.delete(productSupply).where(and(inWorkspace(productSupply.workspaceId, ctx), eq(productSupply.productId, productId)));
   if (filaments.length) await ex.insert(productFilament).values(filaments.map((f, i) => ({ ...f, productId, position: i, workspaceId: ctx.workspaceId })));
   if (supplies.length) await ex.insert(productSupply).values(supplies.map((s, i) => ({ ...s, productId, position: i, workspaceId: ctx.workspaceId })));
+}
+
+export interface NewOptionGroup { id: string; name: string; required: boolean; options: readonly { id: string; name: string; hex: string | null; supplyId: string | null; costCents: number | null; priceDeltaCents: number }[] }
+
+/** Replace the option groups of a piece (part of the piece, not a ledger; items keep a frozen copy of what was chosen). */
+export async function replaceOptionGroups(ex: Executor, ctx: Ctx, productId: string, groups: readonly NewOptionGroup[]) {
+  const old = await ex.select({ id: productOptionGroup.id }).from(productOptionGroup).where(and(inWorkspace(productOptionGroup.workspaceId, ctx), eq(productOptionGroup.productId, productId)));
+  if (old.length) await ex.delete(productOption).where(and(inWorkspace(productOption.workspaceId, ctx), inArray(productOption.groupId, old.map((g) => g.id))));
+  await ex.delete(productOptionGroup).where(and(inWorkspace(productOptionGroup.workspaceId, ctx), eq(productOptionGroup.productId, productId)));
+  if (!groups.length) return;
+  await ex.insert(productOptionGroup).values(groups.map((g, i) => ({ id: g.id, name: g.name, required: g.required, productId, position: i, workspaceId: ctx.workspaceId })));
+  const opts = groups.flatMap((g) => g.options.map((o, i) => ({ ...o, groupId: g.id, position: i, workspaceId: ctx.workspaceId })));
+  if (opts.length) await ex.insert(productOption).values(opts);
 }
 
 export async function setProductDeleted(ex: Executor, ctx: Ctx, id: string, deletedAt: Date | null) {

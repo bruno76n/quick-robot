@@ -8,7 +8,7 @@ import {
 } from '@app/db';
 import { displayNames, loadCostingContext, supplyIdsOf } from '../../views/costing';
 import { notFound } from '../../http';
-import { assertOwnFilaments, batchRows, costItem, lineItemData, partsOfRow, pruneRow } from './common';
+import { assertOwnFilaments, batchRows, costItem, lineItemData, moveOptionSupplies, optionsCostCents, partsOfRow, pruneRow } from './common';
 
 export const MAX_ORDER_SUPPLY_QTY = 100_000;
 
@@ -52,9 +52,11 @@ export async function applyOrderSupplies(tx: Executor, ctx: Ctx, o: Pick<OrderRo
 }
 
 /** Marking ready spends the supplies of the order: one `use` per supply, ref = the order (case 7.3a: 3 → 2 frascos). */
-export async function useOrderSupplies(tx: Executor, ctx: Ctx, o: Pick<OrderRow, 'id' | 'number'>, nextId: () => string, today: string) {
+export async function useOrderSupplies(tx: Executor, ctx: Ctx, o: Pick<OrderRow, 'id' | 'number'>, nextId: () => string, today: string, items: readonly LineItemRow[] = []) {
   const rows = await listOrderSupplies(tx, ctx, [o.id]);
   await insertSupplyMovements(tx, ctx, rows.map((r) => ({ id: nextId(), supplyId: r.supplyId, on: today, kind: 'use', qty: -r.quantity, note: `Pedido #${o.number}`, refId: o.id })));
+  // The options chosen for its pieces (ronda 10 §3.2): one supply per piece, spent when the order is ready.
+  await moveOptionSupplies(tx, ctx, items, 'use', { on: today, note: `Pedido #${o.number}`, refId: o.id, nextId });
 }
 
 /**
@@ -82,9 +84,9 @@ export async function applyStartBatches(tx: Executor, ctx: Ctx, items: readonly 
     if (sent) {
       const batches = batchRows(sent, itemToPrint(lineItemData(current)), byId, current.filamentOverrides);
       const parts = current.kind === 'set' ? partsOfRow(current, byId, c) : [];
-      const { cost, partCosts } = costItem(byId, c, { kind: current.kind as 'piece' | 'set', productId: current.productId, qty: current.qty, extrasCents: current.extrasCents, fromStock: current.fromStock, printBatches: batches, filamentOverrides: current.filamentOverrides }, current.kind === 'piece' ? [] : parts);
+      const { cost, partCosts } = costItem(byId, c, { kind: current.kind as 'piece' | 'set', productId: current.productId, qty: current.qty, extrasCents: current.extrasCents, fromStock: current.fromStock, printBatches: batches, filamentOverrides: current.filamentOverrides, plate: true }, current.kind === 'piece' ? [] : parts);
       current = (await updateLineItem(tx, ctx, row.id, {
-        printBatches: batches.length ? batches : null, costCents: cost * 100,
+        printBatches: batches.length ? batches : null, costCents: cost * 100 + optionsCostCents(current),
         ...(current.parts ? { parts: current.parts.map((p, i) => ({ ...p, costCents: partCosts[i]! * 100 })) } : {}),
       }))!;
     }

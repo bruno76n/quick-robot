@@ -1,9 +1,9 @@
 // Producción: print runs (docs/04 §8, docs/06 §9, docs/12 §8 › Producción y existencias).
 import { BusinessError, type LinkPrintRunInput, type PrintRunInput, type Warning } from '@app/contract';
-import { failureCost, filKeyOf, printRunEffects, printRunLock, stockKey } from '@app/core';
+import { failureCost, filKeyOf, printRunEffects, printRunLock, remainingLots, stockKey } from '@app/core';
 import {
   addPrinterHours, deleteLedgerRowsOfPrintRun, getOrder, listQueue, deletePrintRun as deleteRun, getFile, getPrinter, getProduct, getPrintRun, insertPrintRun, insertPrintRunFilaments,
-  insertStockMovements, listAllFilaments, updatePrintRun, listOrders, listPrinters, listSpoolMovements, listPrintRunFilaments, listPrintRuns, printRunTotals, listProducts, listSpools, stockMovementsByRef, transaction, updateProduct,
+  insertStockMovements, listAllFilaments, updatePrintRun, listOrders, listPrinters, listSpoolMovements, listPartMovements, listPrintRunFilaments, listPrintRuns, printRunTotals, listProducts, listSpools, stockMovementsByRef, transaction, updateProduct,
   type Ctx, type Executor,
 } from '@app/db';
 import type { Deps } from '../../deps';
@@ -39,6 +39,8 @@ export async function printRunList(_deps: Deps, ex: Executor, ctx: Ctx, f: { rea
       photoUrl: r.photoFileId ? `/api/v1/files/${r.photoFileId}` : null, grams: Math.round(fs.reduce((a, x) => a + x.grams, 0) * 10) / 10,
       filaments: fs.map((x) => ({ filamentId: x.filamentId, name: fils.get(x.filamentId) ? `${fils.get(x.filamentId)!.material} ${fils.get(x.filamentId)!.color}` : '', hex: fils.get(x.filamentId)?.hex ?? '#c9c9d1', grams: x.grams })),
       ...(r.filamentOverrides?.length ? { filamentOverrides: r.filamentOverrides, slots: slotsView(pieces.get(r.productId ?? '')?.filaments ?? [], r.filamentOverrides, labels) } : {}),
+      // Ronda 10 §2.3: a row of a plate, maybe one part of its piece (present only then).
+      ...(r.plateId ? { plateId: r.plateId } : {}), ...(r.partSlot !== null && r.partSlot !== undefined ? { partSlot: r.partSlot } : {}),
     };
   });
   const t = await printRunTotals(ex, ctx, { reason: f.reason, ids: f.ids });
@@ -50,7 +52,18 @@ export async function printRunList(_deps: Deps, ex: Executor, ctx: Ctx, f: { rea
  * Why a run cannot be undone (docs/04 §8): a good run for an order is history; a failed one only when the order it is charged to
  * was delivered (its excess is already in the sale), otherwise it can be undone like any failure.
  */
-async function lockOf(ex: Executor, ctx: Ctx, r: { result: string; reason: string; orderId: string | null }, piecesAdded: number, free: number) {
+async function lockOf(ex: Executor, ctx: Ctx, r: { id: string; result: string; reason: string; orderId: string | null; productId: string | null; partSlot: number | null; qty: number }, piecesAdded: number, free: number) {
+  // A part (ronda 10 §2.5) can be undone while all it printed still waits: once joined or thrown away, it is history.
+  if (r.result === 'ok' && r.partSlot !== null && r.productId) {
+    const moves = (await listPartMovements(ex, ctx, { productId: r.productId })).filter((m) => m.slot === r.partSlot);
+    const mine = moves.find((m) => m.refId === r.id && m.kind === 'print');
+    if (mine) {
+      const left = remainingLots(moves.map((m, seq) => ({ slot: m.slot, filamentId: m.filamentId, qty: m.qty, unitCost: 0, on: m.on, ref: `${m.orderItemId ?? ''}|${m.refId ?? ''}`, seq })))
+        .filter((l) => l.ref === `${mine.orderItemId ?? ''}|${r.id}`).reduce((a, l) => a + l.qty, 0);
+      if (left < mine.qty) return { reason: 'pieces_unavailable' as const, pieces: mine.qty };
+    }
+    return null;
+  }
   if (r.result === 'fail') {
     const o = r.orderId ? await getOrder(ex, ctx, r.orderId) : undefined;
     return o?.status === 'delivered' ? { reason: 'order_delivered' as const, pieces: 0 } : null;

@@ -3,7 +3,7 @@ import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lte,
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import type { Ctx } from '../ctx';
 import type { Executor } from '../db';
-import { customer, expense, lineItem, order, orderSupply, payment, printQueueEntry, printRun, printRunFilament, sale, salesChannel, spool, spoolMovement, stockLevels, stockMovement, supplyMovement, workspace } from '../schema';
+import { customer, expense, lineItem, order, orderSupply, partMovement, payment, printPlate, printQueueEntry, printRun, printRunFilament, sale, salesChannel, spool, spoolMovement, stockLevels, stockMovement, supplyMovement, workspace } from '../schema';
 import { inWorkspace, likePattern } from './scope';
 
 type NewRow<T extends { $inferInsert: object }> = Omit<T['$inferInsert'], 'workspaceId' | 'createdAt' | 'updatedAt' | 'deletedAt'>;
@@ -16,6 +16,8 @@ export type PaymentRow = typeof payment.$inferSelect;
 export type OrderSupplyRow = typeof orderSupply.$inferSelect;
 export type PrintRunRow = typeof printRun.$inferSelect;
 export type PrintRunFilamentRow = typeof printRunFilament.$inferSelect;
+export type PrintPlateRow = typeof printPlate.$inferSelect;
+export type PartMovementRow = typeof partMovement.$inferSelect;
 export type QueueEntryRow = typeof printQueueEntry.$inferSelect;
 export type ExpenseListRow = typeof expense.$inferSelect;
 export type ParentKind = 'order' | 'sale';
@@ -62,6 +64,7 @@ export async function stockMovementsByRef(ex: Executor, ctx: Ctx, refId: string)
 export async function deleteLedgerRowsOfPrintRun(ex: Executor, ctx: Ctx, runId: string) {
   await ex.delete(stockMovement).where(and(inWorkspace(stockMovement.workspaceId, ctx), eq(stockMovement.refId, runId), eq(stockMovement.kind, 'print')));
   await ex.delete(supplyMovement).where(and(inWorkspace(supplyMovement.workspaceId, ctx), eq(supplyMovement.refId, runId)));
+  await ex.delete(partMovement).where(and(inWorkspace(partMovement.workspaceId, ctx), eq(partMovement.refId, runId), inArray(partMovement.kind, ['print', 'discard'])));
   return ex.delete(spoolMovement).where(and(inWorkspace(spoolMovement.workspaceId, ctx), eq(spoolMovement.refId, runId))).returning();
 }
 
@@ -215,6 +218,11 @@ export async function usageOf(ex: Executor, ctx: Ctx, by: { channelId?: string; 
 // ---------- Line items and payments ----------
 export const insertLineItems = (ex: Executor, ctx: Ctx, rows: readonly NewRow<typeof lineItem>[]) => insertMany(ex, ctx, lineItem, rows);
 
+export async function getLineItem(ex: Executor, ctx: Ctx, id: string): Promise<LineItemRow | undefined> {
+  const [r] = await ex.select().from(lineItem).where(and(inWorkspace(lineItem.workspaceId, ctx), eq(lineItem.id, id)));
+  return r;
+}
+
 export async function listLineItems(ex: Executor, ctx: Ctx, parentKind: ParentKind, parentIds: readonly string[]): Promise<LineItemRow[]> {
   if (!parentIds.length) return [];
   return ex.select().from(lineItem).where(and(inWorkspace(lineItem.workspaceId, ctx), eq(lineItem.parentKind, parentKind), inArray(lineItem.parentId, [...parentIds])))
@@ -247,6 +255,27 @@ export async function deletePayment(ex: Executor, ctx: Ctx, parentKind: ParentKi
 // ---------- Print runs ----------
 export const insertPrintRun = async (ex: Executor, ctx: Ctx, row: NewRow<typeof printRun>) => (await insertMany(ex, ctx, printRun, [row]))[0]!;
 export const insertPrintRunFilaments = (ex: Executor, ctx: Ctx, rows: readonly Omit<typeof printRunFilament.$inferInsert, 'workspaceId'>[]) => insertMany(ex, ctx, printRunFilament, rows);
+
+// ---------- Plates and parts (ronda 10 §2) ----------
+export const insertPrintPlate = async (ex: Executor, ctx: Ctx, row: NewRow<typeof printPlate>) => (await insertMany(ex, ctx, printPlate, [row]))[0]!;
+export async function getPrintPlate(ex: Executor, ctx: Ctx, id: string) {
+  const [r] = await ex.select().from(printPlate).where(and(inWorkspace(printPlate.workspaceId, ctx), eq(printPlate.id, id)));
+  return r;
+}
+export const insertPartMovements = (ex: Executor, ctx: Ctx, rows: readonly Omit<typeof partMovement.$inferInsert, 'workspaceId' | 'createdAt'>[]) => insertMany(ex, ctx, partMovement, rows);
+/** The ledger of parts, oldest first: of a piece, of an order, or all (to list what waits). */
+export async function listPartMovements(ex: Executor, ctx: Ctx, f: { productId?: string | undefined; orderId?: string | undefined; refId?: string | undefined } = {}): Promise<PartMovementRow[]> {
+  return ex.select().from(partMovement).where(and(
+    inWorkspace(partMovement.workspaceId, ctx), f.productId ? eq(partMovement.productId, f.productId) : undefined,
+    f.orderId ? eq(partMovement.orderId, f.orderId) : undefined, f.refId ? eq(partMovement.refId, f.refId) : undefined,
+  )).orderBy(asc(partMovement.on), asc(partMovement.createdAt), asc(partMovement.id));
+}
+/** Undoing a join removes its rows: the parts out and the pieces it put in Existencias (same transaction). */
+export async function deleteAssembly(ex: Executor, ctx: Ctx, refId: string) {
+  await ex.delete(partMovement).where(and(inWorkspace(partMovement.workspaceId, ctx), eq(partMovement.refId, refId), eq(partMovement.kind, 'assemble')));
+  await ex.delete(stockMovement).where(and(inWorkspace(stockMovement.workspaceId, ctx), eq(stockMovement.refId, refId), eq(stockMovement.kind, 'print')));
+  await ex.delete(supplyMovement).where(and(inWorkspace(supplyMovement.workspaceId, ctx), eq(supplyMovement.refId, refId)));
+}
 
 export interface PrintRunFilter { reason?: string | undefined; productId?: string | undefined; orderId?: string | undefined; ids?: readonly string[] | undefined; from?: string | undefined; to?: string | undefined }
 const runWhere = (ctx: Ctx, f: PrintRunFilter) => and(

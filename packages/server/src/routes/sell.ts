@@ -2,7 +2,7 @@
 import {
   adjustStockInput, assignmentsInput, cancelInput, customerInput, customerPatch, deliverInput, enableStockInput, expenseInput, expenseQuery, orderInput,
   linkPrintRunInput, orderQuery, orderUpdateInput, pageQuery, paymentInput, printRunInput, printRunQuery, reportQuery, returnSaleInput, saleInput, salePatch, saleQuery, stockQuery,
-  searchQuery, startProductionInput, stockDetailQuery,
+  searchQuery, startProductionInput, stockDetailQuery, plateInput, discardPartsInput,
 } from '@app/contract';
 import { body, idParam, noContent, ok, query } from '../http';
 import { createCustomer, customerDetail, customerList, deleteCustomer, removeCustomerLogo, restoreCustomer, updateCustomerUc } from '../usecases/sell/customers';
@@ -11,6 +11,7 @@ import {
   reassignPrinters, recordOrderPayment, restoreOrder, startProduction, updateOrderUc,
 } from '../usecases/sell/orders';
 import { deletePrintRun, finishQueueEntry, linkPrintRun, logPrintRun, printRunDetail, printRunList } from '../usecases/sell/production';
+import { discardParts, listPartStock, logPlate } from '../usecases/sell/plates';
 import { createExpense, deleteExpense, expenseList, home, purchases, report, restoreExpense, search, updateExpenseUc } from '../usecases/sell/reports';
 import { createSale, deleteSale, deleteSalePayment, recordSalePayment, restoreSale, returnSale, saleDetail, saleList, updateSaleUc } from '../usecases/sell/sales';
 import { adjustStock, enableStockTracking, stockDetail } from '../usecases/sell/stock';
@@ -68,6 +69,9 @@ export function sellRoutes(r: Router) {
   r.get('/print-runs', 'printRun.read', async (c) => ok(c, await printRunList(c.get('deps'), c.get('deps').db, c.get('ctx'), query(c, printRunQuery))));
   r.get('/print-runs/:id', 'printRun.read', async (c) => ok(c, await printRunDetail(c.get('deps'), c.get('deps').db, c.get('ctx'), idParam(c, 'id', 'print_run'))));
   r.post('/print-runs', 'printRun.create', async (c) => { const x = await logPrintRun(c.get('deps'), c.get('ctx'), await body(c, printRunInput)); return ok(c, x.data, 201, x.warnings); });
+  r.post('/print-plates', 'printRun.create', async (c) => { const x = await logPlate(c.get('deps'), c.get('ctx'), await body(c, plateInput)); return ok(c, x.data, 201, x.warnings); });
+  r.get('/parts', 'printRun.read', async (c) => ok(c, await listPartStock(c.get('deps'), c.get('deps').db, c.get('ctx'))));
+  r.post('/parts/discard', 'printRun.create', async (c) => ok(c, await discardParts(c.get('deps'), c.get('ctx'), await body(c, discardPartsInput)), 201));
   r.post('/print-runs/:id/order', 'printRun.link', async (c) => ok(c, await linkPrintRun(c.get('deps'), c.get('ctx'), idParam(c, 'id', 'print_run'), await body(c, linkPrintRunInput))));
   r.delete('/print-runs/:id', 'printRun.delete', async (c) => {
     const w = await deletePrintRun(c.get('deps'), c.get('ctx'), idParam(c, 'id', 'print_run'));
