@@ -2,6 +2,8 @@
 // The blocks of the dialog only draw this (PrintRunPiece, PrintRunOther, LossBlock, RunPhoto).
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { runMinutes } from '@app/core';
+import { hoursOf } from '../../components/HoursMinutes';
 import { toast } from '../../components/Toast';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
@@ -99,7 +101,8 @@ export function usePrintRunForm({ productId, onClose, onDone, filaments, product
   const typedKey = (s: PrintSlot) => `${s.slot}:${s.filamentId}`;
   const gramsOf = (s: PrintSlot) => own.grams[typedKey(s)] ?? fmt(s.perPiece * n);
   const setGramsOf = (s: PrintSlot, v: string) => setTyped({ ...own, grams: { ...own.grams, [typedKey(s)]: v } });
-  const hours = test ? testHours : own.hours ?? (ready ? fmt(ready.hours * n) : '0');
+  // Ronda 10 §1: N pieces take the preparation once + N × the time of one piece (core › runMinutes, as the plate and the queue).
+  const hours = test ? testHours : own.hours ?? (ready ? hoursOf('0', String(runMinutes(ready.prepMinutes ?? 0, ready.hours * 60, n))) : '0');
   const setHours = (v: string) => (test ? setTestHours(v) : setTyped({ ...own, hours: v }));
   const piecePrinter = ready?.printerId && printers.some((p) => p.id === ready.printerId) ? ready.printerId : '';
   const printerId = (printerTyped && (test || printerTyped.pieceId === pieceId) ? printerTyped.value : '') || piecePrinter || printers[0]?.id || '';

@@ -30,8 +30,10 @@ test('I: failure without an order → order → link → profit goes down → Re
   await expect(dlg.getByTestId('failure-effect')).toContainText('Sin pedido: la pérdida de');
   // the cost recalculates as the hours are typed
   await dlg.locator('input[name=horas]').fill('10');
+  await dlg.locator('input[name=horas-min]').fill('0');
   expect(num(await dlg.getByTestId('failure-total').textContent())).toBeGreaterThan(total);
-  await dlg.locator('input[name=horas]').fill('2.5');
+  await dlg.locator('input[name=horas]').fill('2');
+  await dlg.locator('input[name=horas-min]').fill('30');
   await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(page.getByRole('status')).toContainText('Impresión registrada');
 

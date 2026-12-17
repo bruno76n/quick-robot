@@ -2,6 +2,7 @@
 // «¿Cómo salió?» (Bien · Falló), the grams of each filament with its suggested spool, what the print does and, when it failed, «Pérdida».
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
+import { HoursMinutes } from '../../components/HoursMinutes';
 import { UnitInput } from '../../components/UnitInput';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
@@ -44,7 +45,7 @@ export function PrintRunPiece({ f, onPlate }: { f: PrintRunForm; onPlate?: (() =
       <div className="grid3">
         {test ? null : <Field label={L.qty}><input name="cant" inputMode="numeric" value={f.qty} onChange={(e) => f.setQty(e.target.value)} data-autofocus={f.productId ? '' : undefined} /></Field>}
         {f.printers.length ? <Field label={L.printer} hint={L.printerHint}><select name="imp" value={f.printerId} onChange={(e) => f.setPrinter(e.target.value)}>{f.printers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field> : null}
-        <Field label={L.realTime}><UnitInput unit="h" name="horas" inputMode="decimal" value={f.hours} onChange={(e) => f.setHours(e.target.value)} /></Field>
+        <Field label={L.realTime}><HoursMinutes name="horas" value={f.hours} onChange={f.setHours} /></Field>
       </div>
       {onPlate ? <div className="btnrow"><Button size="sm" icon="plus" onClick={onPlate}>{es.screens.plate.addAnother}</Button></div> : null}
       <div className="fld">

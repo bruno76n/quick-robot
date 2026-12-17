@@ -177,6 +177,7 @@ test('grams with the two decimals of the slicer are saved with one, and a notice
   await dlg.getByRole('textbox', { name: /^Gramos usados de/ }).first().fill('12.37');
   // A rejected field: the notice names it and nothing covers it (the dialog and its backdrop are in the browser's top layer).
   await dlg.locator('input[name=horas]').fill('1250');
+  await dlg.locator('input[name=horas-min]').fill('0');
   await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toHaveText('El tiempo debe ser de 1000 horas como máximo.');
   const popover = await page.evaluate(() => {
@@ -186,7 +187,8 @@ test('grams with the two decimals of the slicer are saved with one, and a notice
     return { inTopLayer: el.matches(':popover-open'), coversButtons: box.bottom > buttons.top, fullWidth: box.width > 700 };
   });
   expect(popover).toEqual({ inTopLayer: true, coversButtons: false, fullWidth: false });
-  await dlg.locator('input[name=horas]').fill('2.15');
+  await dlg.locator('input[name=horas]').fill('2');
+  await dlg.locator('input[name=horas-min]').fill('9');
   await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText('Impresión registrada');
   const run = (await api<{ items: { orderId: string | null; result: string; filaments: { grams: number }[] }[] }>(request, server.url, 'GET', '/print-runs?pageSize=200')).items.find((r) => r.orderId === order.id)!;
