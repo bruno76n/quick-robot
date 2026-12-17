@@ -20,6 +20,7 @@ test.beforeAll(async ({ request }) => {
   ids.mono = await post(piece('Mono de nieve', { prepMinutes: 8, filaments: [{ filamentId: a!.id, grams: 22, minutes: 35 }, { filamentId: b!.id, grams: 4, minutes: 12 }] }));
   ids.llavero = await post(piece('Llavero con switch', { prepMinutes: 6, filaments: [{ filamentId: b!.id, grams: 9, minutes: 25 }] }));
   ids.servi = await post(piece('Servilletero de placa', { hours: 2.5, filaments: [{ filamentId: b!.id, grams: 45 }] }));
+  ids.solo = await post(piece('Llavero de 45 g', { hours: 0.5, filaments: [{ filamentId: b!.id, grams: 45 }] }));
 });
 test.afterAll(async () => { await server.stop(); });
 test.describe.configure({ mode: 'serial' });
@@ -100,4 +101,38 @@ test('the piece editor shows Preparación, the time of each colour and that it c
     await expect(page.getByText(/Tiempo por pieza = la suma de sus colores \(35 min \+ 12 min\)\. Una pieza sola tarda 8 min \+ 47 min = 55 min\./)).toBeVisible();
     await shot(page, `pieza-partes-${width}`);
   }
+});
+
+test('the grams of the plate are written in each filament card, with two models and after taking one out', async ({ page, request }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${server.url}/produccion`);
+  await page.getByRole('button', { name: 'Registrar placa' }).first().click();
+  const one = page.getByRole('dialog');
+  await one.locator('select[name=prod]').selectOption({ label: 'Llavero de 45 g' });
+  await one.locator('input[name=cant]').fill('10');
+  await one.getByRole('button', { name: 'Agregar otra pieza a la placa' }).click();
+  const dlg = page.getByRole('dialog');
+  await pieceOf(page, 1, 'Llavero con switch');
+  // Two models: the grams are in the filament's card, written with what was computed (10 × 45 + 9 = 459 g), and editable.
+  const grams = dlg.getByTestId('spool-use').getByRole('textbox', { name: /Gramos .*laminador/ });
+  await expect(grams).toHaveCount(1);
+  await expect(grams).toHaveValue('459');
+  // Taking a model out keeps them; what the slicer says for the plate (100 g for 10 llaveros) splits in proportion.
+  await dlg.getByTestId('plate-row').nth(1).getByRole('button', { name: /Quitar/ }).click();
+  await expect(dlg.getByTestId('plate-row')).toHaveCount(1);
+  await expect(grams).toHaveValue('450');
+  await grams.fill('100');
+  await expect(dlg).toContainText('usó 78% menos filamento');
+  await expect(dlg.getByTestId('plate-row').first()).toContainText('10 × 30 min · 10 g');
+  await grams.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: process.env.PLATE_SHOTS ? join(process.env.PLATE_SHOTS, 'placa-gramos-1440.png') : undefined });
+  await page.setViewportSize({ width: 390, height: 900 });
+  await grams.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: process.env.PLATE_SHOTS ? join(process.env.PLATE_SHOTS, 'placa-gramos-390.png') : undefined });
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
+  await expect(page.getByText(/Placa registrada|Impresión registrada/)).toBeVisible();
+  const runs = (await api<{ items: { productId: string; qty: number; filaments: { grams: number }[] }[] }>(request, server.url, 'GET', '/print-runs?pageSize=200')).items.filter((r) => r.productId === ids.solo);
+  expect(runs.length).toBe(1);
+  expect(runs[0]!.qty).toBe(10);
+  expect(runs[0]!.filaments.reduce((a, f) => a + f.grams, 0)).toBeCloseTo(100, 1);
 });

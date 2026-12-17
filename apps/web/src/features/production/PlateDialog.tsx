@@ -15,6 +15,7 @@ import { usePlateForm, type PlateForm, type PlateSeed } from './usePlateForm';
 import './plate.css';
 
 const L = es.screens.plate;
+const P = es.screens.production;
 
 export function PlateDialog({ seed, onClose, onDone }: { seed?: PlateSeed | undefined; onClose: () => void; onDone?: (() => void) | undefined }) {
   const f = usePlateForm({ seed, onClose, onDone });
@@ -60,16 +61,26 @@ function PlateTotals({ f }: { f: PlateForm }) {
         <div className="pl-real">
           <UnitInput unit="h" inputMode="numeric" value={f.real.h} onChange={(e) => f.setReal({ ...f.real, h: e.target.value })} placeholder={String(Math.floor(s.computed / 60))} aria-label={L.realH} />
           <UnitInput unit="min" inputMode="numeric" value={f.real.m} onChange={(e) => f.setReal({ ...f.real, m: e.target.value })} placeholder={String(Math.round(s.computed % 60))} aria-label={L.realM} />
-          {f.plateFilaments.map((id) => (
-            <UnitInput key={id} unit="g" inputMode="decimal" value={f.real.g[id] ?? ''} onChange={(e) => f.setReal({ ...f.real, g: { ...f.real.g, [id]: e.target.value } })} placeholder={String(s.gramsComputed[id] ?? 0)}
-              aria-label={f.plateFilaments.length > 1 ? t('screens.plate.realGOf', { name: name(id) }) : L.realG} />
-          ))}
         </div>
-        {wrote ? <small>{t('screens.plate.scale', { time: phrase(adj.timePct, 'screens.plate.timeLess', 'screens.plate.timeMore', 'screens.plate.timeSame'), grams: phrase(adj.gramsPct, 'screens.plate.gramsLess', 'screens.plate.gramsMore', 'screens.plate.gramsSame') })}</small> : null}
       </div>
-      <div className="fsecs">
-        {f.plateFilaments.map((id) => { const x = f.fil(id); return x ? <SpoolUse key={id} fold f={x} grams={s.gramsTotal[id] ?? 0} purgePct={f.purge} choice={f.choices[id]} onChange={f.choose(id)} /> : null; })}
-      </div>
+      {/* The grams of the plate go in each filament's card, written with what was computed and editable, as in «Registrar impresión»
+          of one piece: untouched, the computed grams; written, the plate's grams of that filament, split in proportion (§2.4). */}
+      {f.plateFilaments.length ? (
+        <div className="fld">
+          <span>{P.gramsUsed}</span>
+          <div className="fsecs">
+            {f.plateFilaments.map((id) => {
+              const x = f.fil(id);
+              if (!x) return null;
+              const input = <UnitInput unit="g" className="g" inputMode="decimal" value={f.real.g[id] ?? String(s.gramsComputed[id] ?? 0)} onChange={(e) => f.setReal({ ...f.real, g: { ...f.real.g, [id]: e.target.value } })}
+                placeholder={String(s.gramsComputed[id] ?? 0)} aria-label={f.plateFilaments.length > 1 ? t('screens.plate.realGOf', { name: name(id) }) : L.realG} />;
+              return <SpoolUse key={id} fold f={x} grams={s.gramsTotal[id] ?? 0} purgePct={f.purge} choice={f.choices[id]} onChange={f.choose(id)} gramsInput={input} />;
+            })}
+          </div>
+          <small>{P.gramsHint}</small>
+        </div>
+      ) : null}
+      {wrote ? <small>{t('screens.plate.scale', { time: phrase(adj.timePct, 'screens.plate.timeLess', 'screens.plate.timeMore', 'screens.plate.timeSame'), grams: phrase(adj.gramsPct, 'screens.plate.gramsLess', 'screens.plate.gramsMore', 'screens.plate.gramsSame') })}</small> : null}
     </div>
   );
 }
