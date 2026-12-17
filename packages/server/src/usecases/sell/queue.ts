@@ -22,7 +22,7 @@ export async function enqueue(tx: Executor, ctx: Ctx, o: OrderRow, items: readon
     const q = current.get(printerId) ?? [];
     return {
       id: nextId(), printerId, orderId: o.id, text: printText(data, names),
-      minutes: jobMinutes(data.reduce((a, it) => a + itemHours(it, (id) => byId.get(id)?.hours ?? 0), 0)),
+      minutes: jobMinutes(data.reduce((a, it) => a + itemHours(it, (id) => byId.get(id)?.hours ?? 0, (id) => byId.get(id)?.prepMinutes ?? 0), 0)),
       position: q.length ? Math.max(...q.map((x) => x.position)) + 1 : 0, startedAt: q.length ? null : now,
     };
   });

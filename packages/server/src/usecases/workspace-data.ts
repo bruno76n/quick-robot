@@ -9,6 +9,7 @@ import {
 import type { MockupBackup } from '@app/db/seed';
 import { z } from 'zod';
 import type { Deps } from '../deps';
+import { normalizeRonda10pv } from './workspace-data-r10pv';
 import { applyMockupBackup } from '../dev-seed';
 import { uploadFile } from './files';
 import { ensureWorkspaceDefaults } from './settings';
@@ -280,6 +281,7 @@ export async function importWorkspace(deps: Deps, ctx: Ctx, bytes: Uint8Array, o
     normalizeRonda7(valid);
     normalizeRonda9(valid, () => deps.ids.next(), deps.clock.now());
     normalizeRonda10(valid);
+    normalizeRonda10pv(valid);
     // New ids for every row, with every reference remapped (columns and ids inside JSON: parts, fromStock, stockReserved, filament
     // overrides, and inside the keys of shelves: fil_key and the keys of stockReserved): the file can be restored in place or loaded into
     // another business of the same database.

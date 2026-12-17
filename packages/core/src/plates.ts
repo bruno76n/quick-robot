@@ -17,7 +17,7 @@ export const costHours = (hours: number, prepMinutes: number | null | undefined)
 /** Hours per piece when `n` are printed in one go: (prep + n × per piece) ÷ n; with prep 0 it is the piece's hours. */
 export const hoursPerPieceOf = (hours: number, prepMinutes: number | null | undefined, n: number) => (n > 0 ? (hours || 0) + Math.max(0, prepMinutes || 0) / 60 / n : costHours(hours, prepMinutes));
 
-export interface ColourSlot { grams: number; minutes?: number | null }
+export interface ColourSlot { grams: number; minutes?: number | null | undefined }
 
 /** Every colour has its time (and there is at least one): then the time per piece is their sum and is not typed. */
 export const allColoursTimed = (slots: readonly ColourSlot[]) => slots.length > 0 && slots.every((s) => s.minutes !== null && s.minutes !== undefined && s.minutes >= 0);

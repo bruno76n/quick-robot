@@ -2,7 +2,7 @@
 // The server always recalculates; it never trusts a cost sent by the client (CLAUDE.md rule 4).
 import type { Breakdown, CollectionDetail, CollectionListItem, ProductDetail, ProductListItem } from '@app/contract';
 import {
-  costProduct, costWithBatch, defaultDensity, effectiveMargin, floorPrice, gramsInMaterial, isTechnicalMaterial, listPrice, looseSum, normalizeName, partQty, profitAt,
+  cheapestOptionsCost, costHours, costProduct, hoursPerPieceOf, costWithBatch, defaultDensity, optionRange, type OptionGroup, effectiveMargin, floorPrice, gramsInMaterial, isTechnicalMaterial, listPrice, looseSum, normalizeName, partQty, profitAt,
   setCost, setPrice, slotsOfKey, suggestedPrice, toCents, variantDisplayName, type CostSettings, type FilamentOverride, type PrinterCost, type SetPart,
 } from '@app/core';
 import {
@@ -79,16 +79,33 @@ export function asPrinted(p: ProductFull, overrides: readonly FilamentOverride[]
   return { ...p, filaments: p.filaments.map((f, slot) => { const o = overrides.find((x) => x.slot === slot); return o ? { ...f, filamentId: o.filamentId, grams: o.grams } : f; }) };
 }
 
-/** Supplies used by a set of pieces (to load their costs). */
-export const supplyIdsOf = (products: readonly ProductFull[]) => [...new Set(products.flatMap((p) => p.supplies.map((s) => s.supplyId)))];
+/** Supplies used by a set of pieces, and by their options (to load their costs). */
+export const supplyIdsOf = (products: readonly ProductFull[]) => [...new Set(products.flatMap((p) => [
+  ...p.supplies.map((s) => s.supplyId), ...(p.optionGroups ?? []).flatMap((g) => g.options.flatMap((o) => (o.supplyId ? [o.supplyId] : []))),
+]))];
+
+/** The option groups of a piece as core reads them (ronda 10 §3.1): an option with a supply costs the supply's unit cost now. */
+export function saleOptionsOf(p: Pick<ProductFull, 'optionGroups'>, c: Pick<CostingContext, 'supplyCost'>): OptionGroup[] {
+  return (p.optionGroups ?? []).map((g) => ({
+    id: g.id, name: g.name, required: g.required,
+    options: g.options.map((o) => ({ id: o.id, name: o.name, supplyId: o.supplyId, cost: o.supplyId ? c.supplyCost.get(o.supplyId) ?? 0 : (o.costCents ?? 0) / 100, priceDelta: o.priceDeltaCents / 100 })),
+  }));
+}
 
 export function costOf(p: ProductFull, c: CostingContext) {
   // A printer that was deleted is not in the map: the piece is costed with the average (decision 2.3).
+  // One piece alone takes its preparation + its time per piece (ronda 10 §2.1); preparation 0 is the cost of before.
   return costProduct({
-    hours: p.hours, extras: p.extrasCents / 100, printer: p.printerId ? c.printers.get(p.printerId) ?? null : null,
+    hours: costHours(p.hours, p.prepMinutes), extras: p.extrasCents / 100, printer: p.printerId ? c.printers.get(p.printerId) ?? null : null,
     filaments: p.filaments.map((f) => ({ grams: f.grams, costPerGram: c.filamentCost.get(f.filamentId) ?? 0 })),
     supplies: p.supplies.map((s) => ({ qty: s.qty, unitCost: c.supplyCost.get(s.supplyId) ?? 0 })),
   }, c.allPrinters, c.settings);
+}
+
+/** Cost of ONE piece of `n` printed together: the preparation is shared (ronda 10 §2.1, case P1). */
+export function costOfN(p: ProductFull, c: CostingContext, n: number) {
+  if (!p.prepMinutes || n <= 1) return costOf(p, c);
+  return costOf({ ...p, hours: hoursPerPieceOf(p.hours, p.prepMinutes, n), prepMinutes: 0 }, c);
 }
 
 /** Cost of ONE piece printed in a plate of the slicer's `batch` (ronda-5 §2.2); filaments the batch does not mention count as 0 g. */
@@ -112,9 +129,11 @@ const hexesOf = (p: ProductFull, c: CostingContext) => p.filaments.map((f) => c.
 
 export function productListView(p: ProductFull, c: CostingContext, opts: ProductExtras): ProductListItem {
   const cost = costOf(p, c);
+  // Productos shows the cost with the cheapest option of each required group (ronda 10 §3.1); without options, the piece's.
+  const withOption = cost.total + cheapestOptionsCost(saleOptionsOf(p, c));
   return {
-    id: p.id, name: p.name, tags: p.tags, parentId: p.parentId, photoUrl: opts.photoUrl, costCents: toCents(cost.total), listCents: toCents(priceOf(p, c, cost.total)),
-    floorCents: toCents(floorPrice(cost.total, c.settings.minMarginPct)), tracksStock: p.tracksStock, free: opts.free,
+    id: p.id, name: p.name, tags: p.tags, parentId: p.parentId, photoUrl: opts.photoUrl, costCents: toCents(withOption), listCents: toCents(priceOf(p, c, cost.total)),
+    floorCents: toCents(floorPrice(withOption, c.settings.minMarginPct)), tracksStock: p.tracksStock, free: opts.free,
     technical: p.filaments.some((f) => isTechnicalMaterial(c.filaments.get(f.filamentId)?.material ?? '')), mode: p.mode as 'value' | 'formula',
     hexes: hexesOf(p, c), hours: p.hours, printerId: p.printerId,
     printerName: opts.printerName, parentName: opts.parentName, collections: opts.collections, sold: opts.sold, physical: opts.physical, reserved: opts.reserved,
@@ -128,14 +147,37 @@ export function materialOf(p: ProductFull, c: CostingContext): string | null {
   return names.length ? names.join(' + ') : null;
 }
 
-export function productDetailView(p: ProductFull, c: CostingContext, opts: ProductExtras): ProductDetail {
+/** Names and what there is of the supplies the options use (for «agotada» and the supply column). */
+export type OptionSupplies = ReadonlyMap<string, { name: string; stock: number }>;
+
+export function productDetailView(p: ProductFull, c: CostingContext, opts: ProductExtras, optionSupplies: OptionSupplies = new Map()): ProductDetail {
   const cost = costOf(p, c);
   const list = priceOf(p, c, cost.total);
   const margin = effectiveMargin(p.marginPct, c.settings.formulaMarginPct);
+  const groups = saleOptionsOf(p, c);
+  const range = groups.length ? optionRange(groups) : null;
   return {
     ...productListView(p, c, opts),
+    // The piece page shows the cost without options and, below, what the options add (ronda 10 §3.1).
+    costCents: toCents(cost.total), floorCents: toCents(floorPrice(cost.total, c.settings.minMarginPct)),
     marginPct: p.marginPct, priceCents: p.priceCents, batchSize: p.batchSize, extrasCents: p.extrasCents, note: p.note, spec: p.spec ?? null, photoFileId: p.photoFileId,
-    filaments: p.filaments.map((f) => ({ filamentId: f.filamentId, grams: f.grams })), supplies: p.supplies.map((s) => ({ supplyId: s.supplyId, qty: s.qty })),
+    filaments: p.filaments.map((f) => ({ filamentId: f.filamentId, grams: f.grams, ...(f.minutes !== null && f.minutes !== undefined ? { minutes: f.minutes } : {}) })),
+    supplies: p.supplies.map((s) => ({ supplyId: s.supplyId, qty: s.qty })),
+    ...(p.prepMinutes ? { prepMinutes: p.prepMinutes } : {}),
+    ...(groups.length ? {
+      optionGroups: (p.optionGroups ?? []).map((g, gi) => ({
+        id: g.id, name: g.name, required: g.required,
+        options: g.options.map((o, oi) => ({
+          id: o.id, name: o.name, hex: o.hex, supplyId: o.supplyId, supplyName: o.supplyId ? optionSupplies.get(o.supplyId)?.name ?? null : null,
+          costCents: toCents(groups[gi]!.options[oi]!.cost), typedCostCents: o.supplyId ? null : o.costCents ?? 0, priceDeltaCents: o.priceDeltaCents,
+          available: o.supplyId ? optionSupplies.get(o.supplyId)?.stock ?? 0 : null,
+        })),
+      })),
+      optionRange: {
+        minCostCents: toCents(range!.minCost), maxCostCents: toCents(range!.maxCost),
+        minProfitCents: toCents(list - cost.total + range!.minGain), maxProfitCents: toCents(list - cost.total + range!.maxGain),
+      },
+    } : {}),
     breakdown: breakdownOf(cost), suggestedCents: toCents(suggestedPrice(cost.total, Math.min(95, margin))),
     profitByChannel: c.channels.map((ch) => ({
       channelId: ch.id, name: ch.name, commissionPct: ch.commissionPct,

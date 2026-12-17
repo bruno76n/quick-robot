@@ -115,6 +115,9 @@ export interface FrozenPart { productId: string; name: string; qty: number; list
 /** A slot of the piece printed in another filament, with its grams per piece (ronda 10 §2.2). */
 export interface FilamentOverrideRow { slot: number; filamentId: string; grams: number }
 
+/** An option chosen for a piece item, as it was that day (ronda 10 §3.2): its cost and extra price are frozen. */
+export interface FrozenOption { groupId: string; group: string; optionId: string; name: string; hex: string | null; supplyId: string | null; costCents: number; priceDeltaCents: number }
+
 export const lineItem = pgTable('line_item', {
   id: idCol(),
   workspaceId: uuid('workspace_id').notNull().references(() => workspace.id),
@@ -138,6 +141,8 @@ export const lineItem = pgTable('line_item', {
   printBatches: jsonb('print_batches').$type<PrintBatchRow[] | null>(),
   /** A piece item in another filament (ronda 10 §2.2); null = the piece's own. */
   filamentOverrides: jsonb('filament_overrides').$type<FilamentOverrideRow[] | null>(),
+  /** Options chosen when selling (ronda 10 §3.2); null = none. Their cost is inside cost_cents and their extra inside list/price. */
+  options: jsonb('options').$type<FrozenOption[] | null>(),
   ...timestamps,
 }, (t) => [
   unique('line_item_ws_id').on(t.workspaceId, t.id),
@@ -164,6 +169,25 @@ export const payment = pgTable('payment', {
   check('payment_parent_kind', sql`${t.parentKind} in ('order', 'sale')`),
 ]);
 
+/** Everything printed together in one printer (ronda 10 §2.3); each row is a print_run with its share. */
+export const printPlate = pgTable('print_plate', {
+  id: idCol(),
+  workspaceId: uuid('workspace_id').notNull().references(() => workspace.id),
+  printerId: uuid('printer_id'),
+  on: date('on', { mode: 'string' }).notNull(),
+  /** The slicer's real total, when it was written. */
+  realMinutes: numericNumber('real_minutes', { precision: 10, scale: 2 }),
+  realGrams: jsonb('real_grams').$type<Record<string, number> | null>(),
+  result: text('result').notNull(),
+  ...timestamps,
+}, (t) => [
+  unique('print_plate_ws_id').on(t.workspaceId, t.id),
+  index('print_plate_ws_on').on(t.workspaceId, t.on),
+  index('print_plate_ws_printer').on(t.workspaceId, t.printerId),
+  foreignKey({ name: 'print_plate_printer_fk', columns: [t.workspaceId, t.printerId], foreignColumns: [printer.workspaceId, printer.id] }),
+  check('print_plate_result', sql`${t.result} in ('ok', 'fail')`),
+]);
+
 export const printRun = pgTable('print_run', {
   id: idCol(),
   workspaceId: uuid('workspace_id').notNull().references(() => workspace.id),
@@ -183,9 +207,18 @@ export const printRun = pgTable('print_run', {
   kind: text('kind'),
   /** The piece printed in another filament (ronda 10 §2.2); null = the piece's own. */
   filamentOverrides: jsonb('filament_overrides').$type<FilamentOverrideRow[] | null>(),
+  /** The plate it was printed in (ronda 10 §2.3); null = a print of one row (all before ronda 10). */
+  plateId: uuid('plate_id'),
+  /** A part of the piece (its filament slot); null = the complete piece. */
+  partSlot: integer('part_slot'),
+  /** Unit cost of a piece (or part) from the plate's split, cents; null on prints of one row. */
+  unitCostCents: numericNumber('unit_cost_cents', { precision: 14, scale: 4 }),
   ...timestamps,
 }, (t) => [
   unique('print_run_ws_id').on(t.workspaceId, t.id),
+  index('print_run_ws_plate').on(t.workspaceId, t.plateId),
+  foreignKey({ name: 'print_run_plate_fk', columns: [t.workspaceId, t.plateId], foreignColumns: [printPlate.workspaceId, printPlate.id] }),
+  check('print_run_part_slot', sql`${t.partSlot} is null or ${t.partSlot} >= 0`),
   index('print_run_ws_on').on(t.workspaceId, t.on),
   foreignKey({ name: 'print_run_product_fk', columns: [t.workspaceId, t.productId], foreignColumns: [product.workspaceId, product.id] }),
   foreignKey({ name: 'print_run_printer_fk', columns: [t.workspaceId, t.printerId], foreignColumns: [printer.workspaceId, printer.id] }),
@@ -207,6 +240,39 @@ export const printRunFilament = pgTable('print_run_filament', {
   foreignKey({ name: 'print_run_filament_run_fk', columns: [t.workspaceId, t.printRunId], foreignColumns: [printRun.workspaceId, printRun.id] }),
   foreignKey({ name: 'print_run_filament_filament_fk', columns: [t.workspaceId, t.filamentId], foreignColumns: [filament.workspaceId, filament.id] }),
   index('print_run_filament_ws_run').on(t.workspaceId, t.printRunId),
+]);
+
+/**
+ * Parts of a piece printed and waiting for the others (ronda 10 §2.5): a ledger (rows are only inserted). + when a part is printed, − when the
+ * parts join into complete pieces or are discarded. The destination is Existencias (order_item_id null) or an order item.
+ */
+export const partMovement = pgTable('part_movement', {
+  id: idCol(),
+  workspaceId: uuid('workspace_id').notNull().references(() => workspace.id),
+  productId: uuid('product_id').notNull(),
+  slot: integer('slot').notNull(),
+  filamentId: uuid('filament_id').notNull(),
+  orderId: uuid('order_id'),
+  orderItemId: uuid('order_item_id'),
+  on: date('on', { mode: 'string' }).notNull(),
+  kind: text('kind').notNull(),
+  qty: integer('qty').notNull(),
+  unitCostCents: numericNumber('unit_cost_cents', { precision: 14, scale: 4 }).notNull(),
+  /** The print run that printed it (+), or what consumed it (−). */
+  refId: uuid('ref_id'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  foreignKey({ name: 'part_movement_product_fk', columns: [t.workspaceId, t.productId], foreignColumns: [product.workspaceId, product.id] }),
+  foreignKey({ name: 'part_movement_filament_fk', columns: [t.workspaceId, t.filamentId], foreignColumns: [filament.workspaceId, filament.id] }),
+  foreignKey({ name: 'part_movement_order_fk', columns: [t.workspaceId, t.orderId], foreignColumns: [order.workspaceId, order.id] }),
+  foreignKey({ name: 'part_movement_item_fk', columns: [t.workspaceId, t.orderItemId], foreignColumns: [lineItem.workspaceId, lineItem.id] }),
+  index('part_movement_ws_product').on(t.workspaceId, t.productId),
+  index('part_movement_ws_filament').on(t.workspaceId, t.filamentId),
+  index('part_movement_ws_order').on(t.workspaceId, t.orderId),
+  index('part_movement_ws_item').on(t.workspaceId, t.orderItemId),
+  index('part_movement_ws_ref').on(t.workspaceId, t.refId),
+  check('part_movement_kind', sql`${t.kind} in ('print', 'assemble', 'discard')`),
+  check('part_movement_slot', sql`${t.slot} >= 0`),
 ]);
 
 /** One entry per printer and order while it is in production (docs/04 §7). */

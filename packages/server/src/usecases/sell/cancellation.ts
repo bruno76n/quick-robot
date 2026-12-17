@@ -19,7 +19,7 @@ export async function suggestedCancelLoss(ex: Executor, ctx: Ctx, o: Pick<OrderR
   return items.reduce((sum, row) => {
     const it = lineItemData(row);
     const grams = Object.entries(itemMaterial(it, (id) => products.get(id)?.filaments ?? [])).map(([filamentId, g]) => ({ grams: g, costPerGram: c.filamentCost.get(filamentId) ?? 0 }));
-    const hours = itemHours(it, (id) => products.get(id)?.hours ?? 0);
+    const hours = itemHours(it, (id) => products.get(id)?.hours ?? 0, (id) => products.get(id)?.prepMinutes ?? 0);
     return sum + failureCost({ hours, printer: row.printerId ? c.printers.get(row.printerId) ?? null : null, filaments: grams }, c.allPrinters, c.settings).total;
   }, 0);
 }

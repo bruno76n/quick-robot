@@ -3,10 +3,10 @@ import {
   BusinessError, type CollectionDetail, type CollectionListItem, type ProductDetail, type ProductFamilyFilter, type ProductFamilyPage, type ProductListItem,
   type ProductVariantItem, type SaveCollectionInput, type SaveProductAsVariantInput, type SaveProductInput, type StockShelf,
 } from '@app/contract';
-import { effectiveFilaments, sameFilaments, slotsOfKey, TECHNICAL_MATERIALS, tidyName, variantDisplayName } from '@app/core';
+import { allColoursTimed, effectiveFilaments, perPieceFromColours, sameFilaments, slotsOfKey, TECHNICAL_MATERIALS, tidyName, variantDisplayName } from '@app/core';
 import {
   countLiveVariants, getCollection, getFile, getFilament, getPrinter, getProduct, getSupply, insertCollection, insertProduct, listCollections, listPrinters, listProductFamilies, listProducts,
-  replaceCollectionParts, replaceProductParts, setCollectionDeleted, setProductDeleted, transaction, updateCollection, updateProduct,
+  replaceCollectionParts, replaceOptionGroups, replaceProductParts, supplyStocks, setCollectionDeleted, setProductDeleted, transaction, updateCollection, updateProduct,
   type Ctx, type Executor, type ProductFull,
 } from '@app/db';
 import type { Deps } from '../deps';
@@ -102,7 +102,8 @@ export async function productDetail(deps: Deps, ex: Executor, ctx: Ctx, id: stri
   const p = await getProduct(ex, ctx, id);
   if (!p) throw notFound('product');
   const c = await loadCostingContext(ex, ctx, supplyIdsOf([p]));
-  return productDetailView(p, c, await (await extrasFor(deps, ex, ctx, [p]))(p));
+  const optionSupplies = p.optionGroups.length ? await supplyStocks(ex, ctx, p.optionGroups.flatMap((g) => g.options.flatMap((o) => (o.supplyId ? [o.supplyId] : [])))) : new Map();
+  return productDetailView(p, c, await (await extrasFor(deps, ex, ctx, [p]))(p), optionSupplies);
 }
 
 async function checkRefs(tx: Executor, ctx: Ctx, input: SaveProductInput) {
@@ -114,6 +115,14 @@ async function checkRefs(tx: Executor, ctx: Ctx, input: SaveProductInput) {
     if (sup.archivedAt) throw new BusinessError('SUPPLY_ARCHIVED', { supplyId: s.supplyId });
     if (sup.usedIn !== 'piece') throw new BusinessError('SUPPLY_NOT_FOR_PIECES', { supplyId: s.supplyId });
   }
+  // Options when selling (ronda 10 §3.1): a supply of an option must be one for pieces, like the piece's own.
+  for (const o of (input.optionGroups ?? []).flatMap((g) => g.options)) {
+    if (!o.supplyId) continue;
+    const sup = await getSupply(tx, ctx, o.supplyId);
+    if (!sup) throw notFound('supply');
+    if (sup.archivedAt) throw new BusinessError('SUPPLY_ARCHIVED', { supplyId: o.supplyId });
+    if (sup.usedIn !== 'piece') throw new BusinessError('SUPPLY_NOT_FOR_PIECES', { supplyId: o.supplyId });
+  }
   if (input.photoFileId) {
     const file = await getFile(tx, ctx, input.photoFileId);
     if (!file || file.kind !== 'product_photo') throw notFound('file');
@@ -121,16 +130,32 @@ async function checkRefs(tx: Executor, ctx: Ctx, input: SaveProductInput) {
   if (input.mode === 'value' && !(input.priceCents && input.priceCents > 0)) throw new BusinessError('VALIDATION_ERROR', { fields: [{ path: 'price', rule: 'required' }] });
 }
 
-const productRow = (input: SaveProductInput) => ({
+/** The time per piece: the sum of the colours' times when every colour has one (ronda 10 §2.2), otherwise what was typed. */
+const hoursOf = (input: SaveProductInput) => {
+  const fils = input.filaments.filter((f) => f.grams > 0);
+  return allColoursTimed(fils) ? perPieceFromColours(fils, 0) / 60 : input.hours;
+};
+
+const productRow = (input: SaveProductInput, before?: Pick<ProductFull, 'prepMinutes'>) => ({
   name: tidyName(input.name), tags: [...new Set(input.tags.map(tidyName))], mode: input.mode, priceCents: input.priceCents ?? 0, marginPct: input.marginPct ?? null,
-  printerId: input.printerId ?? null, hours: Math.round(input.hours * 100) / 100, batchSize: input.batchSize, extrasCents: input.extrasCents, tracksStock: input.tracksStock,
+  printerId: input.printerId ?? null, hours: Math.round(hoursOf(input) * 100) / 100, prepMinutes: input.prepMinutes ?? before?.prepMinutes ?? 0, batchSize: input.batchSize, extrasCents: input.extrasCents, tracksStock: input.tracksStock,
   note: input.note.trim(), spec: input.spec ?? null, photoFileId: input.photoFileId ?? null,
 });
 
-async function writeParts(deps: Deps, tx: Executor, ctx: Ctx, id: string, input: SaveProductInput) {
-  const fil = input.filaments.filter((f) => f.grams > 0).map((f) => ({ id: deps.ids.next(), filamentId: f.filamentId, grams: f.grams }));
+async function writeParts(deps: Deps, tx: Executor, ctx: Ctx, id: string, input: SaveProductInput, before?: ProductFull) {
+  const fil = input.filaments.filter((f) => f.grams > 0).map((f) => ({ id: deps.ids.next(), filamentId: f.filamentId, grams: f.grams, minutes: f.minutes ?? null }));
   const sup = input.supplies.filter((s) => s.qty > 0).map((s) => ({ id: deps.ids.next(), supplyId: s.supplyId, qty: s.qty }));
   await replaceProductParts(tx, ctx, id, fil, sup);
+  // Groups and options keep the ids they had in this piece (so a sale being built still finds them); anything else gets a new one.
+  const known = new Set((before?.optionGroups ?? []).flatMap((g) => [g.id, ...g.options.map((o) => o.id)]));
+  const keep = (x: string | undefined) => (x && known.has(x) ? x : deps.ids.next());
+  // Absent = as they are (a client that does not know options keeps them); [] removes them.
+  if (input.optionGroups !== undefined) {
+    await replaceOptionGroups(tx, ctx, id, (input.optionGroups ?? []).map((g) => ({
+      id: keep(g.id), name: tidyName(g.name), required: g.required,
+      options: g.options.map((o) => ({ id: keep(o.id), name: tidyName(o.name), hex: o.hex ?? null, supplyId: o.supplyId ?? null, costCents: o.supplyId ? null : o.costCents ?? 0, priceDeltaCents: o.priceDeltaCents })),
+    })));
+  }
 }
 
 /** A new original piece, inside the caller's transaction (also used when a quote with an estimated piece is accepted). */
@@ -155,11 +180,11 @@ export async function saveProduct(deps: Deps, ctx: Ctx, input: SaveProductInput,
         const onHand = (await productHooks.stock(tx, ctx, [id])).get(id)?.physical ?? 0;
         if (onHand > 0) throw new BusinessError('STOCK_TRACKING_HAS_STOCK', { onHand });
       }
-      await updateProduct(tx, ctx, id, { ...productRow(input), ...(before.parentId && input.variantLabel ? { variantLabel: tidyName(input.variantLabel) } : {}) });
+      await updateProduct(tx, ctx, id, { ...productRow(input, before), ...(before.parentId && input.variantLabel ? { variantLabel: tidyName(input.variantLabel) } : {}) });
+      await writeParts(deps, tx, ctx, id, input, before);
     } else {
       productId = (await createProductIn(deps, tx, ctx, input)).id;
     }
-    if (id) await writeParts(deps, tx, ctx, productId!, input);
     const detail = await productDetail(deps, tx, ctx, productId!);
     const after = recipeBefore && (await getProduct(tx, ctx, productId!))!;
     if (!recipeBefore || !after || sameRecipe(recipeBefore, after.supplies)) return detail;
@@ -187,8 +212,17 @@ export async function saveVariantIn(deps: Deps, tx: Executor, ctx: Ctx, sourceId
 export function variantInputOf(p: ProductFull, filaments: readonly { filamentId: string; grams: number }[], label: string): SaveProductAsVariantInput {
   return {
     name: p.name, tags: [...p.tags], mode: p.mode as 'value' | 'formula', priceCents: p.priceCents, marginPct: p.marginPct, printerId: p.printerId, hours: p.hours,
-    batchSize: p.batchSize, extrasCents: p.extrasCents, tracksStock: p.tracksStock, filaments: filaments.map((f) => ({ filamentId: f.filamentId, grams: f.grams })),
+    batchSize: p.batchSize, extrasCents: p.extrasCents, tracksStock: p.tracksStock,
+    // The colour times are of the piece's filaments: they go with the same slot (ronda 10 §2.2).
+    filaments: filaments.map((f, i) => ({ filamentId: f.filamentId, grams: f.grams, ...(p.filaments[i]?.minutes !== null && p.filaments[i]?.minutes !== undefined ? { minutes: p.filaments[i]!.minutes } : {}) })),
     supplies: p.supplies.map((x) => ({ supplyId: x.supplyId, qty: x.qty })), spec: p.spec ?? null, note: p.note, photoFileId: p.photoFileId, variantLabel: label,
+    ...(p.prepMinutes ? { prepMinutes: p.prepMinutes } : {}),
+    ...(p.optionGroups.length ? {
+      optionGroups: p.optionGroups.map((g) => ({
+        name: g.name, required: g.required,
+        options: g.options.map((o) => ({ name: o.name, hex: o.hex, supplyId: o.supplyId, costCents: o.costCents, priceDeltaCents: o.priceDeltaCents })),
+      })),
+    } : {}),
   };
 }
 

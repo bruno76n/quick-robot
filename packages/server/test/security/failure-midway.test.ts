@@ -26,6 +26,7 @@ import {
   startProduction, updateOrderUc,
 } from '../../src/usecases/sell/orders';
 import { deletePrintRun, finishQueueEntry, linkPrintRun, logPrintRun } from '../../src/usecases/sell/production';
+import { discardParts, logPlate } from '../../src/usecases/sell/plates';
 import { createExpense, deleteExpense, restoreExpense, updateExpenseUc } from '../../src/usecases/sell/reports';
 import { createSale, deleteSale, deleteSalePayment, recordSalePayment, restoreSale, returnSale, updateSaleUc } from '../../src/usecases/sell/sales';
 import { adjustStock, enableStockTracking } from '../../src/usecases/sell/stock';
@@ -79,6 +80,13 @@ const payOf = async (c: Ctx, kind: 'sale' | 'order') => {
 };
 const queueEntry = async (c: Ctx) => { const id = await orderOf(c, 'in_production'); const { orderDetail } = await import('../../src/usecases/sell/orders'); const q = (await orderDetail(d0(), d0().db, c, id)).queue[0]!; return `${q.printerId}|${q.id}`; };
 const newRun = async (c: Ctx) => (await logPrintRun(d0(), c, { on: '2026-11-01', productId: await stockPiece(c), qty: 1, printerId: pr(), result: 'ok', hours: 1, reason: 'stock', filaments: [{ filamentId: first(s.a.filament), grams: 5 }] })).data.id;
+// Ronda 10 §2.5: a piece of two colours whose first part already waits in Existencias.
+const twoColours = async (c: Ctx) => (await saveProduct(d0(), c, { ...product(uniq('Bicolor')), prepMinutes: 8, filaments: [{ filamentId: Object.values(s.a.filament)[0]!, grams: 10 }, { filamentId: Object.values(s.a.filament)[1]!, grams: 4 }] })).id;
+const waitingPart = async (c: Ctx) => {
+  const id = await twoColours(c);
+  await logPlate(d0(), c, { on: '2026-11-01', printerId: pr(), rows: [{ productId: id, partSlot: 0, qty: 3, reason: 'stock' }] });
+  return id;
+};
 const expense = { on: '2026-11-01', concept: 'Gasto', category: 'Otros', amountCents: 1000, recurring: false };
 const newExpense = async (c: Ctx) => (await createExpense(d0(), c, expense)).id;
 
@@ -152,6 +160,11 @@ const WRITE_ROUTES: Record<string, Case> = {
   'POST /api/v1/printers/:id/queue/:entryId/finish': { setup: queueEntry, run: (d, c, t) => finishQueueEntry(d, c, ...split(t)) },
   'POST /api/v1/print-runs': { setup: stockPiece, run: (d, c, t) => logPrintRun(d, c, { on: '2026-11-01', productId: t, qty: 2, printerId: pr(), result: 'ok', hours: 2, reason: 'stock', filaments: [{ filamentId: first(s.a.filament), grams: 20 }] }) },
   'DELETE /api/v1/print-runs/:id': { setup: newRun, run: (d, c, t) => deletePrintRun(d, c, t) },
+  'POST /api/v1/print-plates': {
+    setup: waitingPart, maxN: 60,
+    run: (d, c, t) => logPlate(d, c, { on: '2026-11-02', printerId: pr(), real: { minutes: 90 }, rows: [{ productId: t, partSlot: 1, qty: 2, reason: 'stock' }, { productId: t, qty: 2, reason: 'stock', failedQty: 1 }] }),
+  },
+  'POST /api/v1/parts/discard': { setup: waitingPart, run: (d, c, t) => discardParts(d, c, { productId: t, slot: 0, qty: 2, on: '2026-11-02' }) },
   'POST /api/v1/expenses': { run: (d, c) => createExpense(d, c, expense) },
   'PATCH /api/v1/expenses/:id': { setup: newExpense, run: (d, c, t) => updateExpenseUc(d, c, t, { ...expense, amountCents: 2000 }) },
   'DELETE /api/v1/expenses/:id': { setup: newExpense, run: (d, c, t) => deleteExpense(d, c, t) },

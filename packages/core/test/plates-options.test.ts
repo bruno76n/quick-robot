@@ -220,3 +220,13 @@ describe('case O2: there are 3 red straps', () => {
     expect(optionsProblem([], [{ qty: 1, optionIds: [] }], free)).toBeNull(); // a piece without options sells as before
   });
 });
+
+describe('itemHours with preparation (case P1)', () => {
+  it('25 tacitas for an order take 8 + 25 × 43 = 1,083 min; without preparation, as before', async () => {
+    const { itemHours } = await import('../src/line-items');
+    const it = { kind: 'piece' as const, productId: 't', name: 'Tacita', qty: 25, price: 0, list: 0, cost: 0, parts: [] };
+    expect(itemHours(it, () => 43 / 60, () => 8) * 60).toBeCloseTo(1083, 9);
+    expect(itemHours(it, () => 43 / 60) * 60).toBeCloseTo(1075, 9);
+    expect(itemHours({ ...it, fromStock: { t: 25 } }, () => 43 / 60, () => 8)).toBe(0);
+  });
+});

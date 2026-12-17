@@ -1,7 +1,7 @@
 // Pieces and collections (docs/12 §5).
 import { recipeImpact } from './corrections';
 import { z } from 'zod';
-import { cents, filKey, grams, id, LIMITS, name, note, pct } from './common';
+import { cents, filKey, grams, hex, id, LIMITS, name, note, pct } from './common';
 import { stockShelf } from './stock-home';
 
 const tag = z.string().trim().min(1).max(LIMITS.short);
@@ -10,14 +10,35 @@ export const productSpec = z.object({
   nozzle: z.string().max(LIMITS.short), bed: z.string().max(LIMITS.short), file: z.string().max(LIMITS.name * 2), note: z.string().max(LIMITS.note),
 }).partial();
 
+const minutes = z.number().int().min(0).max(100_000);
+/**
+ * Options chosen when selling (ronda 10 §3.1). An option uses a supply (one per piece; its cost is the supply's) or has a typed cost.
+ * `id`: the id it had, to keep it; a new one otherwise.
+ */
+export const saleOptionInput = z.object({
+  id: id.optional(), name: z.string().trim().min(1).max(LIMITS.short), hex: hex.nullable().optional(), supplyId: id.nullable().optional(),
+  costCents: cents(LIMITS.unitPriceCents).nullable().optional(), priceDeltaCents: cents(LIMITS.unitPriceCents).default(0),
+}).strict();
+export const optionGroupInput = z.object({
+  id: id.optional(), name: z.string().trim().min(1).max(LIMITS.short), required: z.boolean().default(true), options: z.array(saleOptionInput).min(1).max(20),
+}).strict();
+
 export const saveProductInput = z.object({
   name, tags: z.array(tag).max(LIMITS.tagsPerProduct).default([]), mode: z.enum(['value', 'formula']),
   priceCents: cents(LIMITS.unitPriceCents).optional(), marginPct: pct.nullable().optional(), printerId: id.nullable().optional(),
   hours: z.number().min(0).max(LIMITS.hours), batchSize: z.number().int().min(1).max(10_000).default(1), extrasCents: cents(LIMITS.unitPriceCents).default(0),
   tracksStock: z.boolean().default(false),
-  filaments: z.array(z.object({ filamentId: id, grams: grams(LIMITS.movementGrams) })).max(LIMITS.filamentsPerProduct).default([]),
+  filaments: z.array(z.object({
+    filamentId: id, grams: grams(LIMITS.movementGrams),
+    /** The slicer's time of this colour (ronda 10 §2.2); absent = not given. */
+    minutes: minutes.nullable().optional(),
+  })).max(LIMITS.filamentsPerProduct).default([]),
   supplies: z.array(z.object({ supplyId: id, qty: z.number().min(0).max(LIMITS.qtyPerItem) })).max(LIMITS.suppliesPerProduct).default([]),
   spec: productSpec.nullable().optional(), note: note.default(''), photoFileId: id.nullable().optional(),
+  /** Preparation counted once per plate (ronda 10 §2.1); absent = 0. */
+  prepMinutes: minutes.optional(),
+  /** Options when selling (ronda 10 §3.1); absent = none. */
+  optionGroups: z.array(optionGroupInput).max(10).optional(),
   /** Only for a variant (PUT): its label. Ignored for an original. */
   variantLabel: z.string().trim().min(1).max(60).nullable().optional(),
 });
@@ -40,10 +61,23 @@ export const productListItem = z.object({
   /** "<original> · <label>" for a variant, the name otherwise (what pickers, documents and reports show). */
   displayName: z.string(), variantLabel: z.string().nullable(),
 });
+export const saleOptionView = z.object({
+  id, name: z.string(), hex: z.string().nullable(), supplyId: id.nullable(), supplyName: z.string().nullable(),
+  /** The option's cost now: its supply's, or the typed one. */
+  costCents: z.number().int(), typedCostCents: z.number().int().nullable(), priceDeltaCents: z.number().int(),
+  /** How many of its supply there are (null = no supply): an option whose supply is at 0 shows «agotada». */
+  available: z.number().nullable(),
+});
+export const optionGroupView = z.object({ id, name: z.string(), required: z.boolean(), options: z.array(saleOptionView) });
 export const productDetail = productListItem.extend({
   marginPct: z.number().nullable(), priceCents: z.number().int(), batchSize: z.number().int(), extrasCents: z.number().int(), note: z.string(),
   spec: productSpec.nullable(), photoFileId: id.nullable(),
-  filaments: z.array(z.object({ filamentId: id, grams: z.number() })), supplies: z.array(z.object({ supplyId: id, qty: z.number() })),
+  filaments: z.array(z.object({ filamentId: id, grams: z.number(), minutes: z.number().nullable().optional() })), supplies: z.array(z.object({ supplyId: id, qty: z.number() })),
+  /** Ronda 10 §2.1 (present when it is not 0). */
+  prepMinutes: z.number().int().optional(),
+  /** Ronda 10 §3.1 (present when the piece has options): the groups and what they add to the cost and the profit at the list price. */
+  optionGroups: z.array(optionGroupView).optional(),
+  optionRange: z.object({ minCostCents: z.number().int(), maxCostCents: z.number().int(), minProfitCents: z.number().int(), maxProfitCents: z.number().int() }).optional(),
   breakdown, suggestedCents: z.number().int(), profitByChannel: z.array(z.object({ channelId: id, name: z.string(), commissionPct: z.number(), suggestedCents: z.number().int(), profitCents: z.number().int() })),
   stock: z.object({ physical: z.number(), reserved: z.number(), free: z.number() }),
   /** Only in the answer of saving a piece whose supplies changed (ronda 7 §2.5). */
@@ -84,6 +118,9 @@ export const fileKind = z.enum(['product_photo', 'customer_logo', 'print_photo']
 export const uploadOutput = z.object({ fileId: id, url: z.string() });
 
 export type SaveProductInput = z.infer<typeof saveProductInput>;
+export type OptionGroupInput = z.infer<typeof optionGroupInput>;
+export type OptionGroupView = z.infer<typeof optionGroupView>;
+export type SaleOptionView = z.infer<typeof saleOptionView>;
 export type ProductListItem = z.infer<typeof productListItem>;
 export type SaveProductAsVariantInput = z.infer<typeof saveProductAsVariantInput>;
 export type VariantByFilamentsQuery = z.infer<typeof variantByFilamentsQuery>;

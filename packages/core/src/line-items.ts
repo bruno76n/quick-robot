@@ -81,11 +81,15 @@ export function activeBatch(it: LineItemData, productId: string): PrintBatch | u
   return n > 0 ? it.printBatches?.find((b) => b.productId === productId && b.n === n) : undefined;
 }
 
-/** Hours of printing of the part that is printed; a valid batch gives its own time for the whole plate. */
-export function itemHours(it: LineItemData, hoursOf: (productId: string) => number): number {
+/**
+ * Hours of printing of the part that is printed; a valid batch gives its own time for the whole plate. N pieces of the same take its
+ * preparation once (ronda 10 §2.1, case P1): `prepOf` gives it in minutes (absent or 0 = as before).
+ */
+export function itemHours(it: LineItemData, hoursOf: (productId: string) => number, prepOf?: (productId: string) => number): number {
   return Object.entries(itemToPrint(it)).reduce((a, [id, n]) => {
     const b = activeBatch(it, id);
-    return a + (b ? b.minutes / 60 : hoursOf(id) * n);
+    if (b) return a + b.minutes / 60;
+    return a + hoursOf(id) * n + (n > 0 ? (prepOf?.(id) ?? 0) / 60 : 0);
   }, 0);
 }
 

@@ -172,6 +172,9 @@ Un renglón por código de `12 §2`. Entre llaves, los parámetros de `details`.
 | `LAST_CHANNEL` | Debe quedar al menos un canal de venta. |
 | `IMPORT_INVALID_FILE` | No se pudo leer la copia. *(si hay `reason`, debajo en gris:)* {reason}. No se cambió ningún dato. |
 | `IMPORT_UNSUPPORTED_VERSION` | Esta copia es de una versión que esta aplicación no entiende ({found}). Actualizar la aplicación e intentar de nuevo. |
+| `OPTION_REQUIRED` | Falta elegir {group}. |
+| `OPTION_OUT_OF_STOCK` | Solo hay {available} de «{option}». |
+| `PARTS_NOT_WAITING` | Solo hay {waiting} esperando. |
 
 ### Pantallas de falla (`screens.fatal`)
 

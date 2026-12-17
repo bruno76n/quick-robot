@@ -88,6 +88,23 @@ El folio del pedido (`order.number`) se asigna con un contador por negocio dentr
 
 Migración `0014_filament_overrides`: agrega las columnas con su valor por omisión (`''` y nulo), da la densidad por omisión a los materiales que existen con esos nombres (PLA, PETG, ABS, ASA, TPU, PC, Nylon y los que empiezan con ellos seguidos de espacio o signo) y rehace `stock_levels`. Ningún movimiento ni número cambia (prueba: `packages/db/test/migration-filament-overrides.test.ts` con `reference/mockup-backup-v7.json`). Un respaldo anterior entra con todo en el filamento de la pieza y sus materiales con la densidad por omisión; al importar, los ids dentro de `fil_key` y de las llaves de `stock_reserved` se cambian como los demás.
 
+## Placas, preparación, partes y opciones (ronda 10 · producir y vender)
+
+| Dónde | Columna o tabla |
+|---|---|
+| `product` | + `prep_minutes` (entero 0–100,000, por omisión 0). `hours` sigue siendo el **tiempo por pieza** |
+| `product_filament` | + `minutes` (entero, nulo = sin tiempo de ese color) |
+| `product_option_group` | `workspace_id`, `product_id`, `name`, `required` (por omisión sí), `position` |
+| `product_option` | `workspace_id`, `group_id`, `name`, `hex?`, `supply_id?` (insumo de Piezas: una unidad por pieza), `cost_cents?` (escrito, solo sin insumo), `price_delta_cents` (≥ 0), `position` |
+| `line_item` | + `options` (jsonb, nulo): la foto de las opciones elegidas `[{ groupId, group, optionId, name, hex, supplyId, costCents, priceDeltaCents }]`; su costo ya va sumado en `cost_cents` |
+| `print_plate` | `workspace_id`, `printer_id`, `on`, `real_minutes?`, `real_grams?` (jsonb por filamento), `result` (`ok` \| `fail`) |
+| `print_run` | + `plate_id?`, `part_slot?` (la parte = la ranura; nulo = la pieza completa), `unit_cost_cents?` (costo de una pieza o parte con su reparto) |
+| `part_movement` | libro de partes: `workspace_id`, `product_id`, `slot`, `filament_id`, `order_id?`, `order_item_id?` (nulo = Existencias), `on`, `kind` (`print` + · `assemble` − · `discard` −), `qty`, `unit_cost_cents`, `ref_id` (el registro que la imprimió, la unión o el descarte) |
+
+Lo que espera en partes **se suma** (regla 9): por pieza, destino y ranura, las entradas menos las salidas, las más viejas primero. Al juntarse, las piezas completas entran a `stock_movement` (`print`, `ref_id` = la unión) y los insumos de la pieza salen una vez. Descartar escribe `discard` y un `print_run` sin pieza (`kind = 'waste'`) con su costo como pérdida; deshacerlo devuelve las partes.
+
+Migración `0015_plates_parts_options`: solo agrega (preparación 0, tiempos y opciones nulos, tablas vacías); ningún número cambia (prueba: `packages/db/test/migration-plates.test.ts` con `reference/mockup-backup-v7.json`). Un respaldo anterior entra igual: piezas sin preparación ni opciones y sin placas.
+
 ## Correcciones y cotizaciones (ronda 7)
 
 | Tabla | Columnas principales | Notas |
