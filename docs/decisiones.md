@@ -677,3 +677,17 @@ Al entregar `reference/ronda-3/` la persona pidió adoptar el diseño nuevo **co
 - **El `ronda-10.md` nuevo amplía la ronda 10 ya construida.** Su §4 (otro filamento, existencias por filamento, variante en un paso) es la ronda 10 de filamento, terminada el 2026-12-08 (casos F1–F5 = R10.1–R10.5). No es una contradicción que cambie el comportamiento: lo nuevo (§2 placas, preparación y partes; §3 opciones al vender) se construye y lo de §4 se reusa, completando solo lo que pide para placas de varios renglones.
 - **El plan anterior se guarda como `docs/mejoras/ronda-10-filamento.md`** y `docs/04` y `13` lo citan; los informes de la ronda 10 de filamento citan secciones de ese plan.
 - **Este ciclo se llama `ronda10pv`** (informes `informe-ronda10pv-<fase>.md`, medidas `medidas-ronda10pv/`, etiquetas `antes-ronda10pv-<fase>`) para no pisar los de la ronda 10 de filamento, que usan las mismas letras.
+
+## 2026-12-16 · Ronda 10 (producir y vender) · Fase A · Reglas
+Lo marcado para revisión (`ronda-10.md §11`), decidido con lo más simple:
+1. **Los registros de impresión que ya existen quedan con `plate_id` nulo** (no se crea una placa por cada uno): un registro sin placa es una placa de un renglón y se lee igual que hoy.
+2. **Redondeo del reparto:** se guarda a 0.01 min y 0.1 g; lo que deja el redondeo va al renglón con más tiempo (o más gramos de ese filamento), para que la suma sea exactamente el total. Lo que se muestra «por pieza» es el valor sin redondear (por eso el caso P2 dice 153.72 y se guardan 153.71 en el servilletero).
+3. **Una placa es de una impresora.** No se mezclan.
+4. y 5. y 6. Ya decididos en la ronda 10 de filamento (30 días; «PLA+» como PLA; el de la pieza, el mismo material y el resto por nombre).
+7. **Si el insumo de una opción se acaba entre aceptar un pedido y marcarlo listo**, el pedido se marca listo igual y el insumo queda en negativo con el aviso de falta de siempre (como los insumos de la pieza); no se bloquea.
+
+Además:
+- **Piezas que fallan en un renglón:** el renglón se guarda como **dos registros** (las buenas y las fallidas), cada uno con su parte del reparto por piezas. Así reportes, pérdidas y «deshacer» siguen leyendo `result` por registro, sin una columna `failed_qty`.
+- **Costo de una parte = `M + L + Q` de su parte** (sin extras, insumos ni reserva, como un fallo); los extras y los insumos de la pieza se cuentan una vez, cuando las partes se juntan en una pieza completa.
+- **El costo de una opción con insumo es una unidad del insumo por pieza**, al costo del insumo de ese momento.
+- **Los casos F1–F5 son los R10.1–R10.5** ya probados en `core/test/fil-swap.test.ts`; no se duplican.

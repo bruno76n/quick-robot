@@ -4,6 +4,8 @@ export * from './fil-swap';
 export * from './catalog';
 export * from './costs';
 export * from './batches';
+export * from './plates';
+export * from './options';
 export * from './failures';
 export * from './pricing';
 export * from './printers';
