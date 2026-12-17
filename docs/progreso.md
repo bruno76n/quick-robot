@@ -156,6 +156,19 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Variantes rápidas | E | terminada | [`mejoras/informe-ronda10-e.md`](mejoras/informe-ronda10-e.md): «+ Variante» con «¿Qué cambia?» (Solo el filamento · Más cosas), la casilla «Guardar también como variante» en Registrar impresión, «Ya tienes la variante» con Usarla; variante de solo filamento en 3 toques sin escribir; cuerpos, números y píxeles de las 6 pantallas iguales |
 | Cierre | F | terminada | [`mejoras/informe-ronda10-f.md`](mejoras/informe-ronda10-f.md): documentos de §8, tabla línea base → final (números, cuerpos y píxeles de las 6 pantallas iguales; 1299 unidades, 314 e2e, 48 de clics, 270 KB), «Ya tienes la variante» solo para Existencias al registrar; `pnpm audit` en rojo esperando decisión |
 
+## Ronda 10 · Producir y vender con más flexibilidad (`mejoras/ronda-10.md`, ciclo `ronda10pv`)
+
+| Parte | Fase | Estado | Notas |
+|---|---|---|---|
+| Línea base y herramientas de medida | 0 | terminada | [`mejoras/informe-ronda10pv-0.md`](mejoras/informe-ronda10pv-0.md): números de piezas, impresoras, filamentos, insumos, impresiones y Reportes (seed y v7), cuerpo de guardar pieza; `pnpm measure:r10pv`; 1300 unidades, 315 e2e |
+| Reglas | A | pendiente | |
+| Datos y operaciones | B | pendiente | |
+| Placas | C | pendiente | |
+| Opciones | D | pendiente | |
+| Filamento en placas | E | pendiente | |
+| Variantes en placas | F | pendiente | |
+| Cierre | G | pendiente | |
+
 ## Correcciones tras el uso real
 
 | Parte | Estado | Notas |

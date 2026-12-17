@@ -18,7 +18,8 @@ if (!phase || !['antes', 'despues'].includes(when ?? '')) {
 }
 
 const ROOT = process.cwd();
-const REL = 'docs/mejoras/medidas-ronda10';
+// MEASURE_SET keeps a later cycle in its own folder (ronda 10 «producir y vender»: docs/mejoras/medidas-ronda10pv, `pnpm measure:r10pv`).
+const REL = process.env.MEASURE_SET ?? 'docs/mejoras/medidas-ronda10';
 const tag = `${phase}-${when}`;
 const dir = join(ROOT, REL, tag);
 const capturesDir = join(ROOT, REL, 'capturas', tag);
@@ -71,18 +72,19 @@ const steps = {};
 {
   const r9 = run('numbers r9', 'pnpm', ['exec', 'vitest', 'run', '--project', 'server', 'packages/server/test/ronda9-numbers.test.ts'], { R9_OUT: `${REL}/${tag}/numeros-r9.json` });
   const r10 = run('numbers r10', 'pnpm', ['exec', 'vitest', 'run', '--project', 'server', 'packages/server/test/ronda10-numbers.test.ts'], { R10_OUT: `${REL}/${tag}/numeros.json` });
+  const pv = run('numbers r10pv', 'pnpm', ['exec', 'vitest', 'run', '--project', 'server', 'packages/server/test/ronda10pv-numbers.test.ts'], { R10PV_OUT: `${REL}/${tag}/numeros-pv.json` });
   const diff = (r) => (r.ok ? [] : r.out.split('\n').filter((l) => /^(changed|missing|added)\s/.test(l.trim())).slice(0, 40));
   const numbers = readJson(join(dir, 'numeros.json'));
   steps.numbers = {
-    ok: r9.ok && r10.ok, ms: r9.ms + r10.ms, files: [`${REL}/${tag}/numeros-r9.json`, `${REL}/${tag}/numeros.json`], differences: [...diff(r9), ...diff(r10)],
+    ok: r9.ok && r10.ok && pv.ok, ms: r9.ms + r10.ms + pv.ms, files: [`${REL}/${tag}/numeros-r9.json`, `${REL}/${tag}/numeros.json`, `${REL}/${tag}/numeros-pv.json`], differences: [...diff(r9), ...diff(r10), ...diff(pv)],
     ...(numbers ? { orders: Object.keys(numbers.seed.orders).length, sales: numbers.seed.sales.length, trackedPieces: Object.keys(numbers.seed.stock).length } : {}),
   };
 }
 
 // 2. Bodies of the forms without changing the filament, 3. captures (the menu with pixel identity, and ronda 10's dialogs).
 {
-  const b = playwright('bodies', ['e2e/ronda10-bodies.spec.ts'], phaseEnv);
-  const bodies = readJson(join(dir, 'cuerpos.json'));
+  const b = playwright('bodies', ['e2e/ronda10-bodies.spec.ts', 'e2e/ronda10pv-bodies.spec.ts'], phaseEnv);
+  const bodies = { ...readJson(join(dir, 'cuerpos.json')), ...readJson(join(dir, 'cuerpos-pv.json')) };
   steps.bodies = { ...b, file: `${REL}/${tag}/cuerpos.json`, forms: bodies ? Object.keys(bodies).length : 0, requests: bodies ? Object.values(bodies).flat().length : 0 };
   const s = playwright('shots', ['e2e/ronda9-shots.spec.ts', 'e2e/ronda10-shots.spec.ts'], phaseEnv);
   steps.shots = { ...s, captures: `${REL}/capturas/${tag}`, captureCount: existsSync(capturesDir) ? readdirSync(capturesDir).length : 0 };

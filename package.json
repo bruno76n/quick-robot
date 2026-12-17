@@ -23,7 +23,8 @@
     "desktop:dist": "pnpm --filter @app/desktop dist",
     "desktop:dist:linux": "pnpm --filter @app/desktop dist:linux",
     "e2e:desktop": "xvfb-run -a playwright test e2e/desktop.spec.ts",
-    "measure:r10": "node scripts/measure-ronda10.mjs"
+    "measure:r10": "node scripts/measure-ronda10.mjs",
+    "measure:r10pv": "MEASURE_SET=docs/mejoras/medidas-ronda10pv node scripts/measure-ronda10.mjs"
   },
   "devDependencies": {
     "@app/db": "workspace:*",

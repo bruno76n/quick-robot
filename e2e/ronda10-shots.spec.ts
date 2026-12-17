@@ -10,7 +10,7 @@ import { createOrder, seed } from './support/order-helpers';
 import { settle } from './support/ronda9';
 import { openAdjustStock, openNewOrder, openSellFromStock, openStartProduction } from './support/ronda10-doors';
 
-const DIR = join(process.cwd(), 'docs/mejoras/medidas-ronda10');
+const DIR = join(process.cwd(), process.env.MEASURE_DIR ?? 'docs/mejoras/medidas-ronda10');
 const RUN = process.env.R10_PHASE && process.env.R10_WHEN ? `${process.env.R10_PHASE}-${process.env.R10_WHEN}` : null;
 const SIZES = [{ width: 1440, height: 900 }, { width: 820, height: 1180 }, { width: 390, height: 844 }];
 

@@ -28,7 +28,7 @@ const FORMS = [
 test.beforeAll(async ({ request }) => { server = await startServer(); s = await seed(request, server.url); });
 test.afterAll(async () => {
   await server.stop();
-  if (FORMS.every((f) => forms[f])) saveBodies(Object.fromEntries(FORMS.map((f) => [f, forms[f]!])), { file: BASE, dir: DIR, writing: WRITING, run: RUN });
+  if (FORMS.every((f) => forms[f])) saveBodies(Object.fromEntries(FORMS.map((f) => [f, forms[f]!])), { file: BASE, dir: process.env.MEASURE_DIR ? join(process.cwd(), process.env.MEASURE_DIR) : DIR, writing: WRITING, run: RUN });
 });
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(60_000);
