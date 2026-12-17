@@ -20,12 +20,15 @@
 .pcols { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
 .pcols .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .frow.cparte { grid-template-columns: minmax(0, 1fr) 118px 76px auto; }
+/* Ronda 10: a piece of several colours carries the time of each colour before its grams. */
+.frow.tm { grid-template-columns: auto minmax(0, 1fr) 96px 112px 76px auto; }
 .ex-td small { font-weight: 400; }
 @media (max-width: 899px) {
   .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
   .frow.cparte { grid-template-columns: minmax(0, 1fr) 96px auto; }
+  .frow.tm { grid-template-columns: auto minmax(0, 1fr) 84px 92px auto; }
   .frow .fcost { display: none; }
 }
 @media (max-width: 1500px) {
@@ -204,6 +207,9 @@
 .pz .foto-row { margin: 12px 0 0; gap: 14px; }
 .pz .foto-row + .fld { margin-top: 12px; }
 .pz-time .pz-hm { grid-column: span 2; }
+/* Ronda 10: Tiempo por pieza · Preparación · Piezas por placa in one row. */
+.pz-time.prep { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); }
+.pz-time.prep .pz-hm { grid-column: auto; }
 .pz .hint { font-size: 12.5px; }
 .pz .chk { margin-top: 6px; }
 .pz .chk span { font-weight: 500; }
@@ -249,7 +255,7 @@
   .pz .res-top { grid-template-columns: minmax(0, 1fr); }
   .pz fieldset.blk { padding: 14px; }
   .pz .ed-res { padding: 14px; }
-  .pz-time { grid-template-columns: minmax(0, 1fr); }
+  .pz-time, .pz-time.prep { grid-template-columns: minmax(0, 1fr); }
   .pz-time .pz-hm { grid-column: auto; }
 }
 .pz .refs + .pz-ph { margin-top: -8px; }

@@ -89,7 +89,7 @@ async function register(page: Page, kind: PrintKind, fill: (dlg: Locator) => Pro
   const dlg = await openRegisterPrint(page, server.url, kind);
   await fill(dlg);
   await expect(dlg.getByTestId('spool-use').first()).toBeVisible();
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText(/registrad[ao]/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
@@ -156,7 +156,7 @@ test('«Se carga a»: a failure under Existencias charged to an open order lands
   await expect(dlg.getByTestId('failure-effect')).toContainText('Sin pedido: la pérdida de');
   await dlg.getByTestId('order-pick').getByText(`#${order.number}`).click();
   await expect(dlg.getByTestId('failure-effect')).toContainText(`Va al pedido #${order.number}: su reserva por fallos`);
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText('Impresión registrada');
 
   const run = (await runs(request)).find((r) => r.orderId === order.id)!;
@@ -177,7 +177,7 @@ test('grams with the two decimals of the slicer are saved with one, and a notice
   await dlg.getByRole('textbox', { name: /^Gramos usados de/ }).first().fill('12.37');
   // A rejected field: the notice names it and nothing covers it (the dialog and its backdrop are in the browser's top layer).
   await dlg.locator('input[name=horas]').fill('1250');
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toHaveText('El tiempo debe ser de 1000 horas como máximo.');
   const popover = await page.evaluate(() => {
     const el = document.querySelector('.toast')!;
@@ -187,7 +187,7 @@ test('grams with the two decimals of the slicer are saved with one, and a notice
   });
   expect(popover).toEqual({ inTopLayer: true, coversButtons: false, fullWidth: false });
   await dlg.locator('input[name=horas]').fill('2.15');
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText('Impresión registrada');
   const run = (await api<{ items: { orderId: string | null; result: string; filaments: { grams: number }[] }[] }>(request, server.url, 'GET', '/print-runs?pageSize=200')).items.find((r) => r.orderId === order.id)!;
   expect(run.result).toBe('fail');
@@ -214,7 +214,7 @@ test('«Cambiar rollo»: the suggested spool is one line; the choice opens on re
   const number = Number((await other.locator('xpath=ancestor::label').locator('.rnum').textContent())!.replace('#', ''));
   await other.check();
   await expect(sec).toContainText(new RegExp(`Sale del rollo #${number}`));
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText('Impresión registrada');
   const after = await spools();
   const was = (n: number) => before.find((s) => s.number === n)!.remainingGrams;

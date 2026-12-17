@@ -17,7 +17,7 @@ const row = (page: Page, number: number) => page.getByTestId('spool-row').filter
 /** A material test of PLA Negro with `grams`, leaving the dialog open on its spool section. */
 async function testPrint(page: Page, grams: string) {
   await page.goto(`${server.url}/produccion`);
-  await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+  await page.getByRole('button', { name: 'Registrar placa' }).first().click();
   const dlg = page.getByRole('dialog');
   await dlg.getByRole('radio', { name: 'Prueba', exact: true }).check();
   await dlg.locator('input[name=texto]').fill('Torre de temperatura');
@@ -66,7 +66,7 @@ test('a print from the chosen spool (not the suggested one): only that spool goe
   await sec.locator('li', { hasText: '#9' }).locator('input').check();
   await expect(sec.locator('.after-h')).toContainText('1,000 g → 947.5 g');
   await expect(sec).toContainText('PLA Negro: 2,410 g → 2,357.5 g. El costo de la pieza no cambia con el rollo: $0.363/g.');
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText('Prueba registrada. Se descontaron 52.5 g.');
   await page.goto(`${server.url}/filamentos`);
   await expect(row(page, 9)).toContainText('947.5 g de 1,000 g');
@@ -86,7 +86,7 @@ test('split between two spools: #2 gives all it has and ends, #10 continues', as
   await expect(alloc.nth(0)).toContainText('410 g → 0 g');
   await expect(alloc.nth(1)).toContainText('1,000 g → 885 g');
   await expect(alloc.nth(1)).toContainText('−115 g');
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText('Prueba registrada. Se descontaron 525 g.');
   await page.goto(`${server.url}/filamentos`);
   const g = group(page, 'PLA Negro');

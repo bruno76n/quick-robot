@@ -94,7 +94,7 @@ export type PrintKind =
 /** Producción › Registrar impresión, with the questions answered (phase D: «¿Qué imprimiste?», then «¿Para qué?» and «¿Cómo salió?»). */
 export async function openRegisterPrint(page: Page, base: string, kind: PrintKind): Promise<Locator> {
   await page.goto(`${base}/produccion`);
-  await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+  await page.getByRole('button', { name: 'Registrar placa' }).first().click();
   const dlg = dialog(page);
   if (kind.what === 'other') {
     await dlg.getByRole('radio', { name: 'Otra cosa' }).check();

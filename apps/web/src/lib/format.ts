@@ -27,6 +27,12 @@ export function hours(h: number): string {
   return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
 }
 
+/** A piece's time in minutes: «47 min», «2 h 5 min» (ronda 10). */
+export function minutesText(m: number): string {
+  const r = Math.round(m * 10) / 10;
+  return r < 60 ? `${String(r)} min` : hours(r / 60);
+}
+
 /** Queue durations: ya, N min, H h M min, D d H h (from 48 h). */
 export function queueDuration(minutes: number): string {
   const h = Math.max(0, minutes) / 60;

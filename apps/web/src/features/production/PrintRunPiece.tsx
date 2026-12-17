@@ -1,5 +1,6 @@
 // «Una pieza» of «Registrar impresión» (ronda 9 · D): «¿Para qué?» (Existencias · Pedido · Prueba), the piece or the material test, amount, printer and time,
 // «¿Cómo salió?» (Bien · Falló), the grams of each filament with its suggested spool, what the print does and, when it failed, «Pérdida».
+import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import { UnitInput } from '../../components/UnitInput';
 import { es } from '../../i18n/es';
@@ -14,7 +15,7 @@ import type { PrintRunForm } from './usePrintRunForm';
 
 const L = es.screens.production;
 
-export function PrintRunPiece({ f }: { f: PrintRunForm }) {
+export function PrintRunPiece({ f, onPlate }: { f: PrintRunForm; onPlate?: (() => void) | undefined }) {
   const { why, test, forOrder, ready, fil } = f;
   const notice = effectLine(f);
   return (
@@ -45,6 +46,7 @@ export function PrintRunPiece({ f }: { f: PrintRunForm }) {
         {f.printers.length ? <Field label={L.printer} hint={L.printerHint}><select name="imp" value={f.printerId} onChange={(e) => f.setPrinter(e.target.value)}>{f.printers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field> : null}
         <Field label={L.realTime}><UnitInput unit="h" name="horas" inputMode="decimal" value={f.hours} onChange={(e) => f.setHours(e.target.value)} /></Field>
       </div>
+      {onPlate ? <div className="btnrow"><Button size="sm" icon="plus" onClick={onPlate}>{es.screens.plate.addAnother}</Button></div> : null}
       <div className="fld">
         <span>{L.result}</span>
         <div className="seg wide">

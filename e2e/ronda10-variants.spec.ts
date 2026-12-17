@@ -85,7 +85,7 @@ test('Registrar impresión in PETG Negro, «Guardar también como variante»: th
   await expect(box).not.toBeChecked();
   await expect(dlg.getByText('Guardar también como variante «PETG Negro»')).toBeVisible();
   await box.check();
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(toast(page)).toContainText('Se guardó la variante «PETG Negro».');
   const v = (await sameVariant(request, hulk))!;
   expect(v.label).toBe('PETG Negro');

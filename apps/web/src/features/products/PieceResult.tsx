@@ -10,7 +10,7 @@ import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { grams, hours as fmtHours, money, moneyTotal, number1, pct } from '../../lib/format';
 import { costSourceLong } from '../filament/spools';
-import { draftHours, isTechnical, marginOf, num, previewCost, priceOf, type Catalog, type Draft } from './costing';
+import { draftHours, draftPrep, isTechnical, marginOf, num, previewCost, priceOf, type Catalog, type Draft } from './costing';
 
 const L = es.screens.calculator;
 
@@ -81,7 +81,7 @@ export function PieceResult({ d, c, parent, channels, method, price, onPrice, on
       <section className="pz-sec" aria-label={L.byQty}>
         <span className="k">{L.byQty}</span>
         <div className="tw"><table className="tbl sm fit"><thead><tr><th>{L.colPieces}</th><th className="r">{L.colPlates}</th><th className="r">{L.colPrint}</th><th className="r">{L.colFilament}</th><th className="r">{L.colCost}</th></tr></thead><tbody>
-          {[1, 2, 5, 10, 25, 50].map((n) => <tr key={n}><td>{n}</td><td className="r num">{Math.ceil(n / perPlate)}</td><td className="r num nw">{fmtHours(draftHours(d) * n)}</td><td className="r num">{grams(grTot * n)}</td><td className="r num">{money(tot * n)}</td></tr>)}
+          {[1, 2, 5, 10, 25, 50].map((n) => <tr key={n}><td>{n}</td><td className="r num">{Math.ceil(n / perPlate)}</td><td className="r num nw">{fmtHours(draftPrep(d) / 60 + draftHours(d) * n)}</td><td className="r num">{grams(grTot * n)}</td><td className="r num">{money(tot * n)}</td></tr>)}
         </tbody></table></div>
         <p className="hint">{t('screens.calculator.byQtyHint', { cost: money(tot) })}</p>
       </section>

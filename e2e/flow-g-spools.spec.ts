@@ -31,7 +31,7 @@ async function expectFilaments(page: Page, o: { available: string; value: string
 /** A material test of PLA Negro with `grams`; returns the dialog and its spool section. */
 async function testPrint(page: Page, grams: string): Promise<{ dlg: Locator; sec: Locator }> {
   await page.goto(`${server.url}/produccion`);
-  await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+  await page.getByRole('button', { name: 'Registrar placa' }).first().click();
   const dlg = page.getByRole('dialog');
   await dlg.getByRole('radio', { name: 'Prueba', exact: true }).check();
   await dlg.locator('input[name=texto]').fill('Calibración');
@@ -72,7 +72,7 @@ test('G: add 2 spools, print choosing a spool, split between two, weigh and fini
     await expect(p.sec).toContainText('El costo de la pieza no cambia con el rollo: $0.363/g.');
   }
   await expect(p.sec).toContainText('PLA Negro: 2,410 g → 2,357.5 g.');
-  await p.dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await p.dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText('Prueba registrada. Se descontaron 52.5 g.');
   // $2,773.55 − 52.5 g × $0.365.
   await expectFilaments(page, { available: '6.8 kg', value: '$2,754', total: '2,357.5 g', spools: [[2, '410 g de 1,000 g'], [9, '947.5 g de 1,000 g'], [10, '1,000 g de 1,000 g']] });
@@ -85,7 +85,7 @@ test('G: add 2 spools, print choosing a spool, split between two, weigh and fini
   await expect(p.sec.locator('.spk.alloc li').nth(0)).toContainText('410 g → 0 g');
   await expect(p.sec.locator('.spk.alloc li').nth(1)).toContainText('1,000 g → 885 g');
   await expect(p.sec).toContainText('El costo de la pieza no cambia con el rollo: $0.363/g.');
-  await p.dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await p.dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(status(page)).toContainText('Prueba registrada. Se descontaron 525 g.');
   // − 410 g × $0.36 − 115 g × $0.365; #2 is empty and hidden, but still counts for the cost (it is a purchase).
   await expectFilaments(page, { available: '6.3 kg', value: '$2,565', total: '1,832.5 g', spools: [[9, '947.5 g de 1,000 g'], [10, '885 g de 1,000 g']] });

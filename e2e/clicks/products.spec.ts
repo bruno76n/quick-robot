@@ -22,11 +22,11 @@ test('nueva pieza completa: two filaments, a supply, time and price', async ({ p
   await c.fill(page.getByPlaceholder('Nombre de la pieza, por ejemplo: Llavero con nombre'), 'Maceta clics');
   await c.fill(page.getByLabel('Horas'), '3');
   await pick(page, page.locator('.frow .pkr-b').first(), 'PLA Negro');
-  await expect(page.locator('.frow .unit input').first()).toBeFocused();
-  await c.fill(page.locator('.frow .unit input').first(), '80');
+  await expect(page.locator('.frow .unit:not(.tm) input').first()).toBeFocused();
+  await c.fill(page.locator('.frow .unit:not(.tm) input').first(), '80');
   await page.getByRole('button', { name: 'Agregar otro filamento' }).click();
   await pickOpen(page, 'PLA Blanco');
-  await c.fill(page.locator('.frow .unit input').nth(1), '20');
+  await c.fill(page.locator('.frow .unit:not(.tm) input').nth(1), '20');
   await page.getByRole('button', { name: 'Agregar insumo' }).click();
   await pickOpen(page, 'Bolsa de empaque');
   await expect(page.locator('.irow .unit input').first()).toBeFocused();
@@ -46,8 +46,8 @@ test('agregar filamento a una pieza (P1: the new row is born with its list open)
   // The filaments already in the piece come first.
   await expect(page.getByRole('listbox').getByRole('group').first()).toHaveAccessibleName('En esta pieza');
   await pickOpen(page, 'PLA Rojo');
-  await expect(page.locator('.frow .unit input').nth(rows)).toBeFocused();
-  await c.fill(page.locator('.frow .unit input').nth(rows), '5');
+  await expect(page.locator('.frow .unit:not(.tm) input').nth(rows)).toBeFocused();
+  await c.fill(page.locator('.frow .unit:not(.tm) input').nth(rows), '5');
   await page.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(status(page)).toHaveText('Guardado en el catálogo');
   await c.expectBudget(BUDGET.addFilamentToPiece);

@@ -38,7 +38,7 @@ test('Registrar impresión in PETG Negro: grams by density, the PETG spool, and 
   // 40 g of PLA are 41 g of PETG (40 × 1.27 ÷ 1.24 = 40.97, case R10.1).
   await expect(dlg.getByTestId('fil-note')).toHaveText(`El PETG pesa un poco más que el ${ownFil.material}: ${own.grams} g de la pieza son 41 g. Si tu laminador dice otra cosa, corrígelo.`);
   await expect(dlg.getByRole('textbox', { name: 'Gramos usados de PETG Negro' })).toHaveValue('82');
-  await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+  await dlg.getByRole('button', { name: 'Registrar placa' }).click();
   await expect(page.locator('.toast[role=status]')).toContainText(/registrad/);
 
   const after = await filaments(request);

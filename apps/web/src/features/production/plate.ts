@@ -1,0 +1,86 @@
+// «Registrar placa» (ronda 10 §2.3–2.5, reference/ronda-10/placa.html): what each row prints, the split of the plate with core (the same
+// function the server uses), the body of POST /print-plates and the lines of «Lo que va a pasar». Pure, so each case is tested.
+import type { PlateInput } from '@app/contract';
+import { partMinutes, perPieceFromColours, splitPlate, type PlateRowInput, type PlateSplit } from '@app/core';
+
+/** What a row needs of its piece (from GET /products/:id). */
+export interface PieceInfo {
+  id: string; name: string; hours: number; prepMinutes?: number | undefined; tracksStock: boolean;
+  filaments: readonly { filamentId: string; grams: number; minutes?: number | null | undefined }[];
+}
+/** «¿Para qué?» of a row as the select keeps it: 'stock', 'test' or 'order:<order item id>'. */
+export type DestValue = string;
+export interface RowDraft { key: string; productId: string; part: number | null; qty: string; dest: DestValue; failed: string }
+export interface PlateDraft { on: string; printerId: string; rows: readonly RowDraft[]; realH: string; realM: string; realG: Readonly<Record<string, string>>; failed: boolean; spools: Readonly<Record<string, string>>; photoFileId: string | null }
+export type PlateError = 'printer' | 'rows' | 'qty';
+
+const n = (v: string) => { const x = Number.parseFloat(String(v).replace(/[,\s]/g, '')); return Number.isFinite(x) ? x : 0; };
+export const qtyOf = (r: Pick<RowDraft, 'qty'>) => Math.max(0, Math.round(n(r.qty)));
+
+/** Time (min) and grams of one unit of the row: the piece, or one of its parts (§2.2: the colour's own time, or the time spread by grams). */
+export function unitOf(p: PieceInfo, part: number | null): { minutes: number; grams: Record<string, number>; prep: number } {
+  const perPiece = perPieceFromColours(p.filaments, p.hours * 60);
+  const fils = part === null ? p.filaments : p.filaments[part] ? [p.filaments[part]] : [];
+  const grams: Record<string, number> = {};
+  for (const f of fils) grams[f.filamentId] = (grams[f.filamentId] ?? 0) + f.grams;
+  return { minutes: part === null ? perPiece : partMinutes(p.filaments, perPiece)[part] ?? 0, grams, prep: Math.max(0, p.prepMinutes ?? 0) };
+}
+
+/** The split of the plate (cases P2 and P3); rows without a piece yet count as empty. */
+export function previewPlate(rows: readonly RowDraft[], pieces: ReadonlyMap<string, PieceInfo>, real: { minutes: number | null; grams: Record<string, number> | null }): PlateSplit {
+  const input: PlateRowInput[] = rows.map((r) => {
+    const p = pieces.get(r.productId);
+    if (!p) return { qty: 0, minutes: 0, prepMinutes: 0, grams: {} };
+    const u = unitOf(p, r.part);
+    return { qty: qtyOf(r), minutes: u.minutes, prepMinutes: u.prep, grams: u.grams };
+  });
+  return splitPlate(input, real);
+}
+
+/** What the slicer said: minutes (h + min) and grams per filament, or null when nothing was written. */
+export function realOf(d: Pick<PlateDraft, 'realH' | 'realM' | 'realG'>) {
+  const minutes = Math.round(n(d.realH) * 60 + n(d.realM));
+  const grams = Object.fromEntries(Object.entries(d.realG).filter(([, v]) => v.trim() && n(v) >= 0).map(([k, v]) => [k, n(v)]));
+  return { minutes: minutes > 0 ? minutes : null, grams: Object.keys(grams).length ? grams : null };
+}
+
+/** «Parte blanca»: the colour of the slot, in feminine when it is one word ending in -o (Blanco → blanca, Verde stays). */
+export function partColour(f: { material: string; color: string }, others: readonly { color: string }[]): string {
+  const c = f.color.trim().toLowerCase();
+  const word = !c.includes(' ') && c.endsWith('o') ? `${c.slice(0, -1)}a` : c;
+  // Two slots of the same colour (PLA Blanco and PETG Blanco) are told apart by their material.
+  return others.filter((o) => o.color.trim().toLowerCase() === c).length > 1 ? `${f.material} ${word}` : word;
+}
+
+/** The body of POST /print-plates (docs/12 › logPlate). */
+export function buildPlate(d: PlateDraft): { error: PlateError } | { input: PlateInput } {
+  if (!d.printerId) return { error: 'printer' };
+  const rows = d.rows.filter((r) => r.productId);
+  if (!rows.length) return { error: 'rows' };
+  if (rows.some((r) => qtyOf(r) < 1)) return { error: 'qty' };
+  const real = realOf(d);
+  const used = new Set(Object.keys(d.spools));
+  return {
+    input: {
+      on: d.on, printerId: d.printerId,
+      rows: rows.map((r) => {
+        const order = r.dest.startsWith('order:') ? r.dest.slice(6) : null;
+        const failed = d.failed ? Math.min(qtyOf(r), Math.round(n(r.failed))) : 0;
+        return {
+          productId: r.productId, ...(r.part !== null ? { partSlot: r.part } : {}), qty: qtyOf(r), reason: order ? 'order' as const : r.dest === 'test' ? 'test' as const : 'stock' as const,
+          ...(order ? { orderItemId: order } : {}), ...(failed > 0 ? { failedQty: failed } : {}),
+        };
+      }),
+      ...(real.minutes !== null || real.grams ? { real: { ...(real.minutes !== null ? { minutes: real.minutes } : {}), ...(real.grams ? { grams: Object.entries(real.grams).map(([filamentId, grams]) => ({ filamentId, grams })) } : {}) } } : {}),
+      ...(used.size ? { spools: [...used].map((filamentId) => ({ filamentId, spoolId: d.spools[filamentId]! })) } : {}),
+      ...(d.photoFileId ? { photoFileId: d.photoFileId } : {}),
+    },
+  };
+}
+
+/** Pieces that join when this plate adds `adding` of some parts to what waits (§2.5: the minimum of every part). */
+export function joinedAfter(slots: number, waiting: readonly number[], adding: Readonly<Record<number, number>>): number {
+  let min = Infinity;
+  for (let s = 0; s < slots; s++) min = Math.min(min, (waiting[s] ?? 0) + (adding[s] ?? 0));
+  return Number.isFinite(min) ? min : 0;
+}

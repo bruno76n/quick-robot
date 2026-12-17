@@ -80,7 +80,7 @@ for (const width of [1440, 390]) {
     await expect(page.locator('dialog[open]')).toBeVisible();
     found.push(...await violations(page, 'Historial de correcciones'));
     await open(page, '/produccion');
-    await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+    await page.getByRole('button', { name: 'Registrar placa' }).first().click();
     await expect(page.locator('dialog[open]')).toBeVisible();
     found.push(...await violations(page, 'Registrar impresión'));
     await page.getByRole('dialog').locator('select[name=prod]').selectOption({ label: 'Hulk · puño' }); // PLA Blanco: two spools
@@ -124,7 +124,7 @@ for (const width of [1440, 390]) {
 // Ronda 9 · D: «¿Qué imprimiste?», «¿Para qué?» and «¿Cómo salió?» are radio groups of the app's `seg wide`: the arrow keys move inside each one.
 test('the questions of Registrar impresión are radio groups that the arrow keys move', async ({ page }) => {
   await open(page, '/produccion');
-  await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+  await page.getByRole('button', { name: 'Registrar placa' }).first().click();
   const dlg = page.getByRole('dialog');
   const radio = (name: string) => dlg.getByRole('radio', { name, exact: true });
   await expect(radio('Existencias')).toBeChecked();

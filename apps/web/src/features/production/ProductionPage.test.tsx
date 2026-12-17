@@ -31,7 +31,7 @@ describe('Producción with the queue', () => {
     expect(panel.textContent).toContain('Libre');
     const kpis = (await screen.findByText('Impresiones')).closest('dl')!;
     expect(panel.compareDocumentPosition(kpis) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Registrar impresión' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Registrar placa' })).toBeTruthy();
     expect(document.querySelector('.ph .sub')?.textContent).toBe('La cola de cada impresora y lo que se imprimió');
   });
 

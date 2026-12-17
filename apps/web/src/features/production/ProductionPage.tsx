@@ -17,7 +17,10 @@ import { usePrintRuns, type PrintRunReason } from './api';
 import { PrintRunDetailDialog } from './PrintRunDetailDialog';
 import { LinkRunDialog } from './LinkRunDialog';
 import { PrintingNow } from './PrintingNow';
+import { PartsPanel } from './PartsPanel';
+import { PlateDialog } from './PlateDialog';
 import { PrintRunDialog } from './PrintRunDialog';
+import type { PlateSeed } from './usePlateForm';
 import { canLink, reasonLabel, ResultPill, runName } from './runs';
 import './failures.css';
 import './production.css';
@@ -34,6 +37,7 @@ export function ProductionPage() {
   const printers = usePrinters().data?.items ?? [];
   const reserve = useSettings().data?.settings.failurePct ?? 0;
   const [registering, setRegistering] = useState(false);
+  const [plating, setPlating] = useState<PlateSeed | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [linking, setLinking] = useState<string | null>(null);
   const all = data?.items ?? [];
@@ -45,6 +49,7 @@ export function ProductionPage() {
   return (
     <>
       <PageHead title={L.title} sub={L.sub} actions={<Button variant="primary" icon="plus" onClick={() => setRegistering(true)}>{L.register}</Button>} />
+      <PartsPanel onPlate={setPlating} />
       <div className={`pr2${printers.length ? '' : ' one'}`}>
         {printers.length ? <PrintingNow printers={printers} /> : null}
         {data ? <Kpis label={L.kpisAria} items={[
@@ -68,7 +73,7 @@ export function ProductionPage() {
           {list.map((r) => (
             <tr key={r.id} className="click" tabIndex={0} onClick={() => setOpen(r.id)} onKeyDown={(e) => { if (e.key === 'Enter') setOpen(r.id); }} data-testid="print-run-row">
               <Td className="num nw">{date(r.on)}</Td>
-              <Td><b>{runName(r)}</b><span className="meta blk">{canLink(r) ? <>{L.noOrder} · <button type="button" className="run-link" onClick={(e) => { e.stopPropagation(); setLinking(r.id); }} onKeyDown={(e) => e.stopPropagation()}>{L.linkOrder}</button></> : reasonLabel(r)}</span></Td>
+              <Td><b>{runName(r)}</b><span className="meta blk">{canLink(r) ? <>{L.noOrder} · <button type="button" className="run-link" onClick={(e) => { e.stopPropagation(); setLinking(r.id); }} onKeyDown={(e) => e.stopPropagation()}>{L.linkOrder}</button></> : reasonLabel(r)}{r.partSlot !== undefined && r.filaments[0] ? ` · ${t('screens.plate.partRun', { filament: r.filaments[0].name })}` : ''}</span></Td>
               <Td hideSm>{r.printerId ? r.printerName ?? <span className="mut">{L.printerDeleted}</span> : ''}</Td>
               <Td r className="num nw"><span className="swstack">{r.filaments.map((f) => <Swatch key={f.filamentId} hex={f.hex} />)}</span>{grams(r.grams)}</Td>
               <Td r hideSm className="num">{t('screens.production.hoursShort', { h: number1(r.hours) })}</Td>
@@ -79,6 +84,7 @@ export function ProductionPage() {
         </Table>
       </Panel>
       {registering ? <PrintRunDialog onClose={() => setRegistering(false)} /> : null}
+      {plating ? <PlateDialog seed={plating} onClose={() => setPlating(null)} /> : null}
       {linking ? <LinkRunDialog runId={linking} onClose={() => setLinking(null)} /> : null}
       {open ? <PrintRunDetailDialog id={open} onClose={() => setOpen(null)} /> : null}
     </>

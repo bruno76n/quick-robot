@@ -51,12 +51,12 @@ for (const { width, original, label } of CASES) {
 
     // 3. Existencias › "Registrar impresión" of 2 for the variant: the family row sums the original and the variant.
     await page.goto(`${server.url}/existencias`);
-    await page.getByRole('button', { name: 'Registrar impresión' }).first().click();
+    await page.getByRole('button', { name: 'Registrar placa' }).first().click();
     const dlg = page.getByRole('dialog');
     await dlg.locator('select[name=prod]').selectOption({ label: full });
     await dlg.locator('input[name=cant]').fill('2');
     await expect(dlg.getByTestId('spool-use').first()).toBeVisible();
-    await dlg.getByRole('button', { name: 'Registrar impresión' }).click();
+    await dlg.getByRole('button', { name: 'Registrar placa' }).click();
     await expect(page.getByRole('status')).toContainText('Se sumaron 2 piezas a Existencias.');
     const fam = stockRow(page, original);
     await expect(fam.getByTestId('stock-total').first()).toHaveText(String(before.physical + 2));
