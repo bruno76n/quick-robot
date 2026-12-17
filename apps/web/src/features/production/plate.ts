@@ -82,7 +82,8 @@ export function buildPlate(d: PlateDraft): { error: PlateError } | { input: Plat
           productId: r.productId, ...(r.part !== null ? { partSlot: r.part } : {}), qty: qtyOf(r), reason: order ? 'order' as const : r.dest === 'test' ? 'test' as const : 'stock' as const,
           ...(order ? { orderItemId: order } : {}), ...(failed > 0 ? { failedQty: failed } : {}),
           // Only a row whose filament was touched says it; the server takes the order item's otherwise.
-          ...(r.over !== undefined ? { filamentOverrides: r.over.map((o) => ({ slot: o.slot, filamentId: o.filamentId, grams: o.grams })) } : {}),
+          // A part prints one slot: only its filament is sent (an order item's other slots do not apply to it).
+          ...(r.over !== undefined ? { filamentOverrides: r.over.filter((o) => r.part === null || o.slot === r.part).map((o) => ({ slot: o.slot, filamentId: o.filamentId, grams: o.grams })) } : {}),
           ...(r.asVariant && canSaveAsVariant(r) && filKeyOf(r.over!) === r.asVariant.filKey ? { saveAsVariant: { label: r.asVariant.label } } : {}),
         };
       }),
