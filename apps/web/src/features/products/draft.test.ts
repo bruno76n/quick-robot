@@ -1,7 +1,8 @@
 // Ronda 10 · C: the piece form keeps the body of before when nothing new is used, and sends preparation and colour times when they are.
 import type { ProductDetail } from '@app/contract';
+import { optionRange } from '@app/core';
 import { describe, expect, it } from 'vitest';
-import { coloursMinutes, draftHours, previewCost, type Catalog, type Draft } from './costing';
+import { coloursMinutes, draftGroups, draftHours, groupWithArticle, optionEnds, previewCost, type Catalog, type Draft, type DraftGroup } from './costing';
 import { blank, fromDetail, toInput } from './draft';
 
 const c = {
@@ -46,5 +47,40 @@ describe('piece draft (ronda 10 · C)', () => {
     const withPrep = previewCost(piece({ prep: '8', minutes: '43', filaments: [{ filamentId: 'b', grams: '9' }] }), c).total;
     const asBefore = previewCost(piece({ minutes: '51', filaments: [{ filamentId: 'b', grams: '9' }] }), c).total;
     expect(withPrep).toBeCloseTo(asBefore, 9);
+  });
+});
+
+describe('opciones al vender (ronda 10 §3.1)', () => {
+  const sup = [{ id: 's1', costCents: 400 }, { id: 's2', costCents: 400 }, { id: 's3', costCents: 1200 }] as unknown as Catalog['supplies'];
+  const correa: DraftGroup = { name: 'Correa', required: true, options: [
+    { name: 'Negra', supplyId: 's1', cost: '', delta: '' }, { name: 'Roja', supplyId: 's2', cost: '', delta: '' }, { name: 'De piel', supplyId: 's3', cost: '', delta: '20' },
+  ] };
+  it('the piece page: from $102.17 to $114.17 of profit at $120 (reference pieza-opciones)', () => {
+    const groups = draftGroups({ groups: [correa] }, { supplies: sup });
+    expect(optionRange(groups)).toEqual({ minCost: 4, maxCost: 12, minGain: -4, maxGain: 8 });
+    const [lo, hi] = optionEnds(groups, 120, 13.83)!;
+    expect(lo.gain).toBeCloseTo(102.17, 2);
+    expect(hi.gain).toBeCloseTo(114.17, 2);
+    expect(hi.price).toBe(140);
+    expect(Math.round((lo.gain / lo.price) * 100)).toBe(85);
+    expect(Math.round((hi.gain / hi.price) * 100)).toBe(82);
+    expect(groupWithArticle('Correa')).toBe('la correa');
+    expect(groupWithArticle('Grabado')).toBe('el grabado');
+  });
+  it('an optional group may be left out: its low end adds nothing', () => {
+    const empaque: DraftGroup = { name: 'Empaque', required: false, options: [{ name: 'Regalo', supplyId: '', cost: '5', delta: '15' }] };
+    const [lo, hi] = optionEnds(draftGroups({ groups: [empaque] }, { supplies: sup }), 100, 10)!;
+    expect(lo).toEqual({ price: 100, cost: 10, gain: 90 });
+    expect(hi).toEqual({ price: 115, cost: 15, gain: 100 });
+  });
+  it('sends the groups only when the piece has or had them (untouched = no optionGroups)', () => {
+    const base = piece({ filaments: [{ filamentId: 'b', grams: '9' }] });
+    expect('optionGroups' in toInput(base, c)).toBe(false);
+    const withG = toInput({ ...base, groups: [correa, { name: ' ', required: true, options: [] }] }, c);
+    expect(withG.optionGroups).toEqual([{ name: 'Correa', required: true, options: [
+      { name: 'Negra', supplyId: 's1', costCents: null, priceDeltaCents: 0 }, { name: 'Roja', supplyId: 's2', costCents: null, priceDeltaCents: 0 },
+      { name: 'De piel', supplyId: 's3', costCents: null, priceDeltaCents: 2000 },
+    ] }]);
+    expect(toInput({ ...base, groups: [], hadGroups: true }, c).optionGroups).toEqual([]);
   });
 });

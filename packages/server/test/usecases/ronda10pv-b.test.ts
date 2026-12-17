@@ -87,6 +87,10 @@ describe('the piece (§2.1, §2.2, §3.1)', () => {
     }))).data;
     expect(again.optionGroups.map((g: J) => g.options.map((o: J) => o.id))).toEqual(d.optionGroups.map((g: J) => g.options.map((o: J) => o.id)));
     ids.strap = again.optionGroups[0].id;
+    // The list says which pieces have options (phase D: selling asks for them); a piece without them does not carry the field.
+    const catalog = (await call('GET', '/products/options')).data.items as J[];
+    expect(catalog.find((p) => p.id === ids.llavero)!.hasOptions).toBe(true);
+    expect(catalog.filter((p) => p.id !== ids.llavero).every((p) => !('hasOptions' in p))).toBe(true);
   });
 
   it('an option supply of another business is 404; one for orders is refused', async () => {

@@ -1,5 +1,5 @@
 // The builder's live preview (mockup bAlloc, bCalc, bShare). Money in pesos; the server recalculates on save.
-import { blendedPieceCost, effectiveFilaments, filKeyOf, floorPrice, stockKey, type CostBreakdown, type FilamentOverride } from '@app/core';
+import { blendedPieceCost, chosenOptions, effectiveFilaments, filKeyOf, floorPrice, optionsProblem, stockKey, type CostBreakdown, type FilamentOverride, type OptionGroup, type OptionProblem } from '@app/core';
 import { parseNumber } from '../../lib/input';
 import { activeBatch, type ActiveBatch, type BatchDraft } from './batch';
 
@@ -7,11 +7,14 @@ export interface Line {
   kind: 'piece' | 'set'; id: string; qty: string; unit: string; man?: Record<string, number>; /** Slicer batches by piece (ronda-5). */ batches?: Record<string, BatchDraft>;
   /** Ronda 10: a piece line in another filament, slot → filament (only the slots that changed). */
   swap?: Record<number, string>;
+  /** Ronda 10 §3.2: the options chosen for this line of a piece (one per group; absent = none yet). */
+  opts?: string[];
 }
 export interface PieceDef { id: string; name: string; list: number; cost: number; hours: number; tracks: boolean; filaments?: readonly { filamentId: string; grams: number }[];
   /** Cost of ONE piece with the batch (core `costWithBatch`); only once the piece's details are known. */ batchCost?: (b: ActiveBatch) => number;
   /** Breakdown of one piece with its own data and with a batch, for the «Impresión» box. */ view?: { piece: CostBreakdown; batch: (b: ActiveBatch) => CostBreakdown };
-  /** Ronda 10: cost of ONE piece printed with these filaments (core `costProduct`); only once the piece's details are known. */ costWith?: (filaments: readonly { filamentId: string; grams: number }[]) => number }
+  /** Ronda 10: cost of ONE piece printed with these filaments (core `costProduct`); only once the piece's details are known. */ costWith?: (filaments: readonly { filamentId: string; grams: number }[]) => number;
+  /** Ronda 10 §3.2: its «Opciones al vender» (once its details are known); then `cost` is the piece's WITHOUT options, and each line adds what it chose. */ groups?: OptionGroup[] }
 export interface SetDef { id: string; name: string; list: number; cost: number; parts: readonly { productId: string; qty: number }[] }
 /** `free` takes a shelf (core `stockKey`: the piece's id is its own filament). `overridesOf`: the slots a piece line changed, with grams of one piece. */
 export interface Defs { pieces: Map<string, PieceDef>; sets: Map<string, SetDef>; free: (key: string) => number; overridesOf?: (l: Line) => FilamentOverride[] }
@@ -59,6 +62,8 @@ export interface Row {
   material: Record<string, number>;
   /** Ronda 10: the slots this line prints in another filament (empty = the piece's own) and its shelf. */
   overrides: FilamentOverride[]; filKey: string;
+  /** Ronda 10 §3.2: what the options chosen add to one piece (extra price and cost). */
+  optDelta: number; optCost: number;
 }
 const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
 
@@ -105,7 +110,11 @@ export function calc(lines: readonly Line[], d: Defs, o: { order: boolean; gPct:
         c1 = parts.reduce((a, p) => a + Math.max(1, p.qty) * avg(p.productId), 0) + extras;
       }
     }
-    rows.push({ i, line, name: def.name, set: line.kind === 'set', n, unit, c1, list: def.list, total: n * unit, cost: n * c1, need, use, print, hours, pieces: sum(need), printN: sum(print), useN: sum(need) - sum(print), batch, stale, material, overrides, filKey });
+    // Options: one piece costs its own plus what was chosen; the list price adds their extras (case O1).
+    const chosen = line.kind === 'piece' ? chosenOptions((def as PieceDef).groups ?? [], line.opts ?? []) : [];
+    const optDelta = chosen.reduce((a, o) => a + o.priceDelta, 0), optCost = chosen.reduce((a, o) => a + o.cost, 0);
+    c1 += optCost;
+    rows.push({ i, line, name: def.name, set: line.kind === 'set', n, unit, c1, list: def.list + optDelta, total: n * unit, cost: n * c1, need, use, print, hours, pieces: sum(need), printN: sum(print), useN: sum(need) - sum(print), batch, stale, material, overrides, filKey, optDelta, optCost });
   });
   const f = 1 - o.gPct / 100;
   const sup = Math.max(0, o.suppliesCost ?? 0);
@@ -147,4 +156,30 @@ export function splitSet(l: Line, d: Defs): Line[] {
   const L = parts.reduce((a, p) => a + d.pieces.get(p.productId)!.list * Math.max(1, p.qty), 0);
   const f = L > 0 ? parseNumber(l.unit) / L : 1;
   return parts.map((p) => ({ kind: 'piece', id: p.productId, qty: String(Math.max(1, p.qty) * n), unit: String(Math.round(d.pieces.get(p.productId)!.list * f * 100) / 100) }));
+}
+
+/** What is wrong with the options of the lines (ronda 10 §3.2, case O2): a required group without a choice, or (in a sale) a supply that does not reach. */
+export function linesOptionsProblem(lines: readonly Line[], d: Defs, supplyFree: ((supplyId: string) => number) | null): (OptionProblem & { productId: string }) | null {
+  const byPiece = new Map<string, { qty: number; optionIds: string[] }[]>();
+  for (const l of lines) if (l.kind === 'piece' && d.pieces.get(l.id)?.groups?.length) byPiece.set(l.id, [...(byPiece.get(l.id) ?? []), { qty: lineQty(l), optionIds: l.opts ?? [] }]);
+  const used: Record<string, number> = {};
+  for (const [productId, ls] of byPiece) {
+    const groups = d.pieces.get(productId)!.groups!;
+    const p = optionsProblem(groups, ls, supplyFree ?? (() => Number.POSITIVE_INFINITY), used);
+    if (p) return { ...p, productId };
+    for (const l of ls) for (const o of chosenOptions(groups, l.optionIds)) if (o.supplyId) used[o.supplyId] = (used[o.supplyId] ?? 0) + l.qty;
+  }
+  return null;
+}
+
+/** Chooses `optionId` in its group for a line: the other option of that group leaves, and the line price moves by the change of extra price. */
+export function chooseOption(l: Line, groups: readonly OptionGroup[], optionId: string | null, groupId: string): Line {
+  const g = groups.find((x) => x.id === groupId);
+  if (!g) return l;
+  const inGroup = new Set(g.options.map((o) => o.id));
+  const before = chosenOptions(groups, l.opts ?? []).reduce((a, o) => a + o.priceDelta, 0);
+  const opts = [...(l.opts ?? []).filter((id) => !inGroup.has(id)), ...(optionId ? [optionId] : [])];
+  const after = chosenOptions(groups, opts).reduce((a, o) => a + o.priceDelta, 0);
+  const unit = Math.round((parseNumber(l.unit) + after - before) * 100) / 100;
+  return { ...l, opts, unit: String(Math.max(0, unit)) };
 }

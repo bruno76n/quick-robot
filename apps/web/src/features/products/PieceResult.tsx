@@ -2,15 +2,15 @@
 // price, profit, margin, times the cost, status against the minimum price), price shortcuts, profit by channel,
 // by quantity and on another printer.
 import type { ChannelView } from '@app/contract';
-import { floorPrice, nicePrice, profitAt, suggestedPrice } from '@app/core';
+import { floorPrice, nicePrice, optionRange, profitAt, suggestedPrice } from '@app/core';
 import type { ReactNode } from 'react';
 import { Icon } from '../../components/Icon';
 import { Meter } from '../../components/Meter';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
-import { grams, hours as fmtHours, money, moneyTotal, number1, pct } from '../../lib/format';
+import { grams, hours as fmtHours, money, money2d, moneyTotal, number1, pct } from '../../lib/format';
 import { costSourceLong } from '../filament/spools';
-import { draftHours, draftPrep, isTechnical, marginOf, num, previewCost, priceOf, type Catalog, type Draft } from './costing';
+import { draftGroups, draftHours, draftPrep, groupWithArticle, isTechnical, optionEnds, marginOf, num, previewCost, priceOf, type Catalog, type Draft } from './costing';
 
 const L = es.screens.calculator;
 
@@ -34,6 +34,16 @@ export function PieceResult({ d, c, parent, channels, method, price, onPrice, on
     : ['good', t('screens.calculator.aboveFloor', { floor: money(floor), minPct: c.settings.minMarginPct })];
   const mg = Math.min(95, marginOf(d, c));
   const refs: [string, number, string][] = [[L.floor, Math.ceil(floor), t('screens.calculator.costPlus', { pct: c.settings.minMarginPct })], [L.formula, Math.ceil(suggestedPrice(tot, mg)), t('screens.calculator.marginOf', { pct: mg })], ['×3', nicePrice(tot * 3), ''], ['×5', nicePrice(tot * 5), ''], ['×10', nicePrice(tot * 10), '']];
+  // Ronda 10 §3.1: the cost stays without options; below it, what they add, and profit, margin and times as a range.
+  const groups = draftGroups(d, c);
+  const ends = pr > 0 ? optionEnds(groups, pr, tot) : null;
+  const ofGroup = groups.length === 1 ? groupWithArticle(groups[0]!.name) : L.theOptions;
+  const range = groups.length ? optionRange(groups) : null;
+  const dear = groups.flatMap((g) => g.options.map((o) => ({ g, o }))).sort((a, b) => b.o.priceDelta - a.o.priceDelta)[0];
+  const span = (f: (e: { price: number; cost: number; gain: number }) => number, fmt: (n: number) => string, unit = '') => {
+    const [a, b] = ends!.map(f).sort((x, y) => x - y) as [number, number];
+    return fmt(a) === fmt(b) ? `${fmt(a)}${unit}` : `${fmt(a)}–${fmt(b)}${unit}`;
+  };
   const grTot = d.filaments.reduce((a, f) => a + num(f.grams), 0);
   const perPlate = Math.max(1, Math.round(num(d.batch, 1)) || 1);
   const pTot = parent ? previewCost(parent, c).total : 0;
@@ -52,13 +62,16 @@ export function PieceResult({ d, c, parent, channels, method, price, onPrice, on
             {rows.map(([label, v]) => <li key={label}><b>{label}</b><Meter value={tot > 0 ? (v / tot) * 100 : 0} /><span className="num mut">{tot > 0 ? pct((v / tot) * 100) : '—'}</span><span className="num">{money(v)}</span></li>)}
           </ul>
           <div className="pz-cost"><span>{L.cost}</span><b className="big num">{money(tot)}</b></div>
+          {range ? <p className="hint op-r" data-testid="option-range">{t('screens.calculator.optionsMore', { group: ofGroup, min: money2d(range.minCost), max: money2d(range.maxCost) })}{dear && dear.o.priceDelta > 0 && pr > 0 ? ` ${t('screens.calculator.optionsCharge', { option: `${dear.g.name} ${dear.o.name}`.toLowerCase(), price: money2d(pr + dear.o.priceDelta) })}` : ''}</p> : null}
         </section>
         <div className="pz-price">
           {price}
           <dl className="pz-k">
-            <div className="g"><dt>{L.gain}</dt><dd className={`num ${gain >= 0 ? 'pos' : 'neg'}`}>{pr > 0 ? money(gain) : '—'}</dd></div>
-            <div><dt>{L.margin}</dt><dd className="num">{pr > 0 ? pct((gain / pr) * 100) : '—'}</dd></div>
-            <div><dt>{L.timesCost}</dt><dd className="num">{pr > 0 && tot > 0 ? `${number1(pr / tot)}×` : '—'}</dd></div>
+            <div className="g"><dt>{L.gain}</dt>{ends
+              ? <dd className={`num ${ends[0].gain >= 0 ? 'pos' : 'neg'}`}>{money(ends[0].gain)}{Math.abs(ends[1].gain - ends[0].gain) >= 0.005 ? <small className="rng">{t('screens.calculator.gainRange', { amount: money(ends[1].gain), group: ofGroup })}</small> : null}</dd>
+              : <dd className={`num ${gain >= 0 ? 'pos' : 'neg'}`}>{pr > 0 ? money(gain) : '—'}</dd>}</div>
+            <div><dt>{L.margin}</dt><dd className="num">{ends ? span((e) => (e.gain / e.price) * 100, (n) => String(Math.round(n)), '%') : pr > 0 ? pct((gain / pr) * 100) : '—'}</dd></div>
+            <div><dt>{L.timesCost}</dt><dd className="num">{ends && tot > 0 ? span((e) => e.price / e.cost, number1, '×') : pr > 0 && tot > 0 ? `${number1(pr / tot)}×` : '—'}</dd></div>
           </dl>
           <p className={`pz-st ${status[0]}`}><Icon name={status[0] === 'good' ? 'check' : 'warn'} size={14} /><span>{status[1]}</span></p>
         </div>

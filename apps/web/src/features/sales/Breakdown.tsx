@@ -15,6 +15,11 @@ export const toLineItem = (it: SaleItem): LineItemData => ({
   parts: it.parts.map((p) => ({ productId: p.productId, name: p.name, qty: p.qty, list: p.listCents / 100, cost: p.costCents / 100 })),
 });
 
+/** Ronda 10 §3.2: under a piece, the options chosen («Correa: Negra»). */
+export function ItemOptions({ it }: { it: { options?: readonly { group: string; name: string }[] | undefined } }) {
+  return it.options?.length ? <small className="blk" data-testid="item-options">{it.options.map((o) => t('screens.saleOptions.chosen', { group: o.group, name: o.name })).join(' · ')}</small> : null;
+}
+
 /** "−4% vs lista" when the price is at least 1% away from the list price. */
 export function VsList({ list, price }: { list: number; price: number }) {
   const d = list > 0 ? (1 - price / list) * 100 : 0;
@@ -45,7 +50,7 @@ export function Breakdown({ items, commissionPct, orderNumber, returned }: { ite
               const r = g.rows[0]!;
               return (
                 <tbody className="dg" key={g.it.id}>
-                  <tr><td className="pz-n"><b>{g.it.name}</b></td><td className="r num">{r.qty}</td><td className="r num c-pre">{money(g.d.price)}<VsList list={g.d.list} price={g.d.price} /></td><td className="r num c-tot">{money(g.total)}</td><td className="r num c-cos">{moneyTotal(g.cost)}</td><td className={gainCls(g.gain)}>{moneyTotal(g.gain)}</td><td className="c-ori">{tag(r.qty)}</td></tr>
+                  <tr><td className="pz-n"><b>{g.it.name}</b><ItemOptions it={g.it} /></td><td className="r num">{r.qty}</td><td className="r num c-pre">{money(g.d.price)}<VsList list={g.d.list} price={g.d.price} /></td><td className="r num c-tot">{money(g.total)}</td><td className="r num c-cos">{moneyTotal(g.cost)}</td><td className={gainCls(g.gain)}>{moneyTotal(g.gain)}</td><td className="c-ori">{tag(r.qty)}</td></tr>
                 </tbody>
               );
             }

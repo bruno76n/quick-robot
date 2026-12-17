@@ -60,9 +60,10 @@ const lineHex = (r: Row, slot: number, own: string, filaments: FilamentListItem[
 
 const Tag = ({ k, n, text }: { k: string; n: number; text: string }) => <span className={`tg ${k}`}><b className="num">{n}</b>{text}</span>;
 
-export function LineView({ r, defs, order, gPct, byProduct, filaments, purgePct, failurePct, ownFilaments, onChange, onRemove, onSplit }: {
+export function LineView({ r, defs, order, gPct, byProduct, filaments, purgePct, failurePct, ownFilaments, options, onChange, onRemove, onSplit }: {
   r: Row; defs: Defs; order: boolean; gPct: number; byProduct: Map<string, ProductListItem>; filaments: FilamentListItem[]; purgePct: number; failurePct: number;
   /** Ronda 10: the piece's own filaments, by slot (once its details are read). */ ownFilaments?: readonly { filamentId: string; grams: number }[] | undefined;
+  /** Ronda 10 §3.2: the line's options (its switch per group), under its filament. */ options?: ReactNode;
   onChange: (p: Partial<Line>) => void; onRemove: () => void; onSplit: () => void;
 }) {
   const p = r.set ? null : byProduct.get(r.line.id);
@@ -80,6 +81,7 @@ export function LineView({ r, defs, order, gPct, byProduct, filaments, purgePct,
       <label className="fld ln-u"><span>{r.set ? L.priceSet : L.priceEach}</span><UnitInput unit="$" data-b="unit" inputMode="decimal" value={r.line.unit} aria-label={t('screens.builder.priceAria', { name: r.name })} onChange={(e) => onChange({ unit: e.target.value })} /></label>
       <div className="ln-tt"><span className="k">{L.total}</span><output className="ln-t num">{money2d(r.total)}</output></div>
       {!r.set && ownFilaments ? <LineFilament r={r} order={order} own={ownFilaments} shelves={p?.shelves} filaments={filaments} onChange={onChange} /> : null}
+      {options}
       {ids.length ? (
         <div className="ln-sx">
           <div className="sx-hd" aria-hidden="true"><span>{L.sxPiece}</span><span>{L.sxQty}</span><span>{L.sxPrice}</span><span>{L.sxFree}</span><span>{order ? L.sxFromStock : ''}</span><span>{L.sxWhere}</span></div>

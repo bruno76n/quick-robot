@@ -17,6 +17,8 @@ export interface OrderListItem {
   jobs: ListJob[];
 }
 
+import type { ItemOption } from '../sales/api';
+
 export interface OrderPart { productId: string; name: string; qty: number; listCents: number; costCents: number }
 export interface OrderItem {
   id: string; kind: 'piece' | 'set'; productId: string | null; collectionId: string | null; name: string; qty: number; priceCents: number; listCents: number; costCents: number;
@@ -27,6 +29,8 @@ export interface OrderItem {
   costRevised: boolean; costBeforeCents: number | null; spentSupplies: { supplyId: string; name: string; unit: string; quantity: number }[];
   /** Ronda 10: the piece in another filament (only when it changed): what changed per slot, and every slot as it is printed. */
   filamentOverrides?: FilamentOverride[]; filaments?: SlotView[];
+  /** Ronda 10 §3.2: the options chosen, as they were when ordered. */
+  options?: ItemOption[];
 }
 export interface FilamentOverride { slot: number; filamentId: string; grams: number }
 export interface SlotView { slot: number; filamentId: string; name: string; hex: string; grams: number; changed: boolean }

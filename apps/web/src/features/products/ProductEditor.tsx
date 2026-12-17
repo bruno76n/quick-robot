@@ -31,6 +31,7 @@ import { RecipeNotice } from '../corrections/RecipeNotice';
 import { PieceResult } from './PieceResult';
 import { PartsNote, PieceTime } from './PieceTime';
 import { PhotoField } from './PhotoField';
+import { PieceOptions } from './PieceOptions';
 import { QuoteDialog } from './QuoteDialog';
 import './products.css';
 
@@ -188,6 +189,7 @@ function PieceForm({ initial, parent, root, c, channels, editId, fromId }: { ini
             ) : <p className="hint">{L.noSuppliesYet}</p>}
             <p className="hint">{L.suppliesHint}</p>
           </fieldset>
+          <PieceOptions d={d} c={c} set={set} />
           <fieldset className="blk"><legend>{L.extrasStock}</legend>
             <div className="grid2">
               <Field label={L.otherExtras} hint={L.otherExtrasHint}><UnitInput unit="$" inputMode="decimal" value={d.extras} onChange={(e) => set({ extras: e.target.value })} placeholder="0" /></Field>

@@ -1020,3 +1020,33 @@ En `es.ts › screens.plate` (Registrar placa y En partes):
 | `readyLine` · `missingLine` · `partReady` · `partReadyN` · `partName` | Lista: {ready} · Falta(n): {missing} · parte {color} ({date}) · {qty} de parte {color} ({date}) · parte {color} | Línea de cada pieza en partes |
 | `register` · `discard` · `discardTitle` · `discardPart` · `discardQty` · `discardNote` · `discarded` | Registrar placa · Descartar · Descartar partes de {name} · Parte · Cantidad · Las partes descartadas son pérdida con su costo y dejan de esperar. · Se descartó / descartaron {count} parte(s). | Botones y diálogo de descartar *(descartar no está en la maqueta)* |
 | `partRun` | Parte de {filament} | En la lista de Producción, bajo un renglón de una parte |
+
+## 9.18 Textos de la ronda 10 · Opciones al vender (`mejoras/ronda-10.md §3`, fase D)
+
+En `es.ts › screens.calculator` (la pieza, `reference/ronda-10/pieza-opciones.html`):
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `options` · `optionsSub` · `optionsHint` | Opciones al vender · Se eligen al vender o en el pedido; no cambian lo que se imprime · Ejemplos: correa, grabado con nombre, empaque de regalo. El costo y la ganancia de cada venta salen con lo que elija el cliente. | Panel de la pieza |
+| `addGroup` · `editGroup` · `editGroupOf` | Agregar grupo de opciones · Editar grupo · Editar grupo {name} (nombre accesible) | Panel |
+| `groupRequired` · `groupOptional` · `pieceWord` | Obligatoria · una por {piece} · Opcional · una por {piece} · pieza | Etiqueta del grupo; `{piece}` es la primera palabra del nombre de la pieza («llavero») |
+| `colOption` · `colOptionSupply` · `colOptionCost` · `colOptionDelta` · `colOptionHas` · `noSupply` · `delta` | Opción · Insumo que se usa · Costo · Precio extra · Hay · Sin insumo · +{amount} | Tabla del grupo |
+| `groupNew` · `groupTitle` · `groupName` · `groupNamePlaceholder` | Nuevo grupo de opciones · Grupo «{name}» · Nombre del grupo · Correa, grabado, empaque | Diálogo del grupo *(no está en la maqueta: se edita como los demás diálogos)* |
+| `requiredLabel` · `required` · `optional` · `requiredHint` | ¿Se tiene que elegir? · Obligatoria · Opcional · Obligatoria: no se puede vender sin elegir una. Opcional: se puede vender sin ninguna. | Diálogo |
+| `optionName` · `optionNamePlaceholder` · `optionSupply` · `optionCost` · `optionDelta` · `optionNth` · `optionSupplyHint` | Nombre de la opción · Negra · Insumo de {name} · Costo de {name} · Precio extra de {name} · opción {n} · Con insumo, su costo es el del insumo y se descuenta uno por pieza al vender; sin insumo, se escribe el costo. | Renglones del diálogo |
+| `addOption` · `removeOption` · `removeGroup` · `saveGroup` · `groupSaveNote` | Agregar opción · Quitar opción · Quitar grupo · Listo · Se guarda con la pieza. | Diálogo |
+| `groupNeedsName` · `groupNeedsOption` | Escribir el nombre del grupo. · Agregar al menos una opción con nombre. | Aviso al dar «Listo» |
+| `optionsMore` · `optionsCharge` · `gainRange` · `theOptions` | Más {group}: de {min} a {max}. · Con {option} se cobra {price}. · a {amount} según {group} · las opciones | Resultado de la pieza: «Más la correa: de $4.00 a $12.00. Con correa de piel se cobra $140.00.» y la ganancia «$102.17 a $114.17 según la correa»; con más de un grupo, «las opciones» |
+
+En `es.ts › screens.saleOptions` (armar venta o pedido, `reference/ronda-10/vender-opciones.html`):
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `option` · `optionDelta` · `optionNoStock` · `optionNoStockDelta` · `soldOut` | {name} · {count} · {name} +{amount} · {count} · {name} · {name} +{amount} · {name} · agotada | Cada opción del switch («Negra · 8», «De piel +$20 · 5», «Roja · agotada») |
+| `none` | Ninguna | Primera opción de un grupo opcional |
+| `anotherF` · `anotherM` | Otra {group} · Otro {group} | «Otra correa», «Otro grabado»: otra línea de la misma pieza |
+| `hint` | Se elige para cada pieza de la línea; para otra elección, otra línea. | Bajo el switch |
+| `suppliesOutSale` · `suppliesOutOrder` · `supplyCount` | Salen de Insumos: {list}. · Salen de Insumos al terminar el pedido: {list}. · {count} {name} | Bajo las líneas |
+| `chosen` | {group}: {name} | Bajo el artículo en la venta y el pedido («Correa: Negra») |
+
+Errores (ya publicados en la fase B): `OPTION_REQUIRED` «Falta elegir {group}.» (el armado lo dice antes de guardar, con el artículo: «Falta elegir la correa.») y `OPTION_OUT_OF_STOCK` «Solo hay {available} de «{option}».».
