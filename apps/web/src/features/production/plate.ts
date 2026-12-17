@@ -1,7 +1,7 @@
 // «Registrar placa» (ronda 10 §2.3–2.5, reference/ronda-10/placa.html): what each row prints, the split of the plate with core (the same
 // function the server uses), the body of POST /print-plates and the lines of «Lo que va a pasar». Pure, so each case is tested.
 import type { PlateInput } from '@app/contract';
-import { partMinutes, perPieceFromColours, splitPlate, type PlateRowInput, type PlateSplit } from '@app/core';
+import { partMinutes, perPieceFromColours, splitPlate, type FilamentOverride, type PlateRowInput, type PlateSplit } from '@app/core';
 
 /** What a row needs of its piece (from GET /products/:id). */
 export interface PieceInfo {
@@ -10,7 +10,12 @@ export interface PieceInfo {
 }
 /** «¿Para qué?» of a row as the select keeps it: 'stock', 'test' or 'order:<order item id>'. */
 export type DestValue = string;
-export interface RowDraft { key: string; productId: string; part: number | null; qty: string; dest: DestValue; failed: string }
+export interface RowDraft {
+  key: string; productId: string; part: number | null; qty: string; dest: DestValue; failed: string;
+  /** Ronda 10 §4: the slots this row prints in another filament, with the grams of one piece. Absent = as it comes (the piece's, or its
+   *  order item's); `[]` = the piece's own, said on purpose (an order row whose item is in another filament). */
+  over?: FilamentOverride[] | undefined;
+}
 export interface PlateDraft { on: string; printerId: string; rows: readonly RowDraft[]; realH: string; realM: string; realG: Readonly<Record<string, string>>; failed: boolean; spools: Readonly<Record<string, string>>; photoFileId: string | null }
 export type PlateError = 'printer' | 'rows' | 'qty';
 
@@ -18,20 +23,22 @@ const n = (v: string) => { const x = Number.parseFloat(String(v).replace(/[,\s]/
 export const qtyOf = (r: Pick<RowDraft, 'qty'>) => Math.max(0, Math.round(n(r.qty)));
 
 /** Time (min) and grams of one unit of the row: the piece, or one of its parts (§2.2: the colour's own time, or the time spread by grams). */
-export function unitOf(p: PieceInfo, part: number | null): { minutes: number; grams: Record<string, number>; prep: number } {
+export function unitOf(p: PieceInfo, part: number | null, over: readonly FilamentOverride[] = []): { minutes: number; grams: Record<string, number>; prep: number } {
   const perPiece = perPieceFromColours(p.filaments, p.hours * 60);
-  const fils = part === null ? p.filaments : p.filaments[part] ? [p.filaments[part]] : [];
+  // Another filament changes what is spent, not the time (§4.1).
+  const printed = p.filaments.map((f, slot) => { const o = over.find((x) => x.slot === slot); return o ? { ...f, filamentId: o.filamentId, grams: o.grams } : f; });
+  const fils = part === null ? printed : printed[part] ? [printed[part]] : [];
   const grams: Record<string, number> = {};
   for (const f of fils) grams[f.filamentId] = (grams[f.filamentId] ?? 0) + f.grams;
   return { minutes: part === null ? perPiece : partMinutes(p.filaments, perPiece)[part] ?? 0, grams, prep: Math.max(0, p.prepMinutes ?? 0) };
 }
 
 /** The split of the plate (cases P2 and P3); rows without a piece yet count as empty. */
-export function previewPlate(rows: readonly RowDraft[], pieces: ReadonlyMap<string, PieceInfo>, real: { minutes: number | null; grams: Record<string, number> | null }): PlateSplit {
+export function previewPlate(rows: readonly RowDraft[], pieces: ReadonlyMap<string, PieceInfo>, real: { minutes: number | null; grams: Record<string, number> | null }, overOf: (r: RowDraft) => readonly FilamentOverride[] = (r) => r.over ?? []): PlateSplit {
   const input: PlateRowInput[] = rows.map((r) => {
     const p = pieces.get(r.productId);
     if (!p) return { qty: 0, minutes: 0, prepMinutes: 0, grams: {} };
-    const u = unitOf(p, r.part);
+    const u = unitOf(p, r.part, overOf(r));
     return { qty: qtyOf(r), minutes: u.minutes, prepMinutes: u.prep, grams: u.grams };
   });
   return splitPlate(input, real);
@@ -69,6 +76,8 @@ export function buildPlate(d: PlateDraft): { error: PlateError } | { input: Plat
         return {
           productId: r.productId, ...(r.part !== null ? { partSlot: r.part } : {}), qty: qtyOf(r), reason: order ? 'order' as const : r.dest === 'test' ? 'test' as const : 'stock' as const,
           ...(order ? { orderItemId: order } : {}), ...(failed > 0 ? { failedQty: failed } : {}),
+          // Only a row whose filament was touched says it; the server takes the order item's otherwise.
+          ...(r.over !== undefined ? { filamentOverrides: r.over.map((o) => ({ slot: o.slot, filamentId: o.filamentId, grams: o.grams })) } : {}),
         };
       }),
       ...(real.minutes !== null || real.grams ? { real: { ...(real.minutes !== null ? { minutes: real.minutes } : {}), ...(real.grams ? { grams: Object.entries(real.grams).map(([filamentId, grams]) => ({ filamentId, grams })) } : {}) } } : {}),

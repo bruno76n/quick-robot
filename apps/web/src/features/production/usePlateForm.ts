@@ -9,6 +9,8 @@ import { api } from '../../lib/api';
 import { todayLocal } from '../../lib/input';
 import { keys, usePrinters, useProducts, useSettings } from '../../lib/queries';
 import { useFilaments } from '../filament/api';
+import { swapGrams, useDensityOf } from '../filament/swap';
+import type { FilamentOverride } from '@app/core';
 import { spoolPicks, type SpoolChoice } from '../filament/SpoolUse';
 import { useOrderList } from '../orders/api';
 import { productionApi, usePartStock } from './api';
@@ -43,11 +45,25 @@ export function usePlateForm({ seed, onClose, onDone }: { seed?: PlateSeed | und
   const pieces = new Map<string, PieceInfo>(details.flatMap((q) => (q.data ? [[q.data.id, q.data] as const] : [])));
   const printerId = printerTyped && printers.some((p) => p.id === printerTyped) ? printerTyped : printers[0]?.id ?? '';
   const realNow = realOf({ realH: real.h, realM: real.m, realG: real.g });
-  const split = previewPlate(rows, pieces, realNow);
   const fil = (id: string) => filaments.find((x) => x.id === id);
+  const densityOf = useDensityOf();
+  // Ronda 10 §4.5: a row for an order item prints in the item's filament unless the row says otherwise.
+  const itemOver = new Map(openOrders.flatMap((o) => o.items.flatMap((it) => (it.filamentOverrides?.length ? [[it.id, it.filamentOverrides] as const] : []))));
+  const overOf = (r: RowDraft): FilamentOverride[] => r.over ?? (r.dest.startsWith('order:') ? itemOver.get(r.dest.slice(6)) ?? [] : []);
+  const split = previewPlate(rows, pieces, realNow, overOf);
   const plateFilaments = Object.keys(split.gramsComputed).filter((id) => (split.gramsComputed[id] ?? 0) > 0);
 
   const setRow = (key: string, patch: Partial<RowDraft>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+  /** «Cambiar» of a slot of a row: the grams of one piece by density (core › gramsInMaterial; the server recalculates). */
+  const setSwap = (r: RowDraft, slot: number, filamentId: string) => {
+    const own = pieces.get(r.productId)?.filaments[slot];
+    if (!own) return;
+    const rest = overOf(r).filter((o) => o.slot !== slot);
+    const next = filamentId === own.filamentId ? rest : [...rest, { slot, filamentId, grams: swapGrams(fil(own.filamentId), fil(filamentId), own.grams, densityOf) }].sort((a, b) => a.slot - b.slot);
+    // Back to the piece's own on a row that is not for an order item in another filament: as it came (nothing is sent).
+    const item = r.dest.startsWith('order:') ? itemOver.get(r.dest.slice(6)) : undefined;
+    setRow(r.key, { over: next.length || item ? next : undefined });
+  };
   const save = useWriteWithWarnings(productionApi.plate, {
     touches: ['printRuns', 'filaments', 'stock', 'supplies', 'printers', 'purchases', 'home', 'products', 'orders'],
     ok: (out, ws) => {
@@ -65,7 +81,8 @@ export function usePlateForm({ seed, onClose, onDone }: { seed?: PlateSeed | und
   };
 
   return {
-    printers, products, filaments, fil, purge, parts, openOrders, on, setOn, printerId, setPrinter, rows, setRow, pieces, split, plateFilaments,
+    printers, products, filaments, fil, purge, overOf, setSwap, densityOf,
+    swapChoices: filaments.filter((x) => x.spoolCount > 0 || rows.some((r) => pieces.get(r.productId)?.filaments.some((f) => f.filamentId === x.id))), parts, openOrders, on, setOn, printerId, setPrinter, rows, setRow, pieces, split, plateFilaments,
     addRow: () => setRows((rs) => [...rs, newRow()]), removeRow: (key: string) => setRows((rs) => (rs.length > 1 ? rs.filter((r) => r.key !== key) : rs)),
     real, setReal, realNow, failed, setFailed, choices, choose: (id: string) => (c: SpoolChoice) => setChoices((x) => ({ ...x, [id]: c })), save, submit,
   };

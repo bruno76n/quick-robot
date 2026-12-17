@@ -123,6 +123,10 @@ describe('an order in another filament (case R10.5)', () => {
     expect(o.data.material.needs).toEqual([{ filamentId: fil.petgBlanco, grams: 51.2 }]);
     expect(await stock(petgKey())).toMatchObject({ physical: 1, reserved: 1, free: 0 });
     expect(await stock()).toMatchObject({ physical: 3, reserved: 0, free: 3 });
+    // The order list carries the item's filament (ronda 10 · E: a plate row for it prints in PETG); items in their own filament do not.
+    const listed = ((await call('GET', '/orders?view=list&pageSize=200')).data.items as J[]).flatMap((x) => x.items as J[]);
+    expect(listed.find((it) => it.id === o.data.items[0].id).filamentOverrides).toEqual([{ slot: 0, filamentId: fil.petgBlanco, grams: 51.2 }]);
+    expect(listed.filter((it) => it.id !== o.data.items[0].id).every((it) => !('filamentOverrides' in it))).toBe(true);
     const petg0 = await spoolLeft(fil.petgBlanco);
     const pla0 = await spoolLeft(fil.plaVerde);
     const started = await call('POST', `/orders/${o.data.id}/start-production`, { assignments: [{ lineItemId: o.data.items[0].id, printerId: printer() }], deductFilament: true });
