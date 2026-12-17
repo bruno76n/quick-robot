@@ -5,7 +5,7 @@ export const es = {
   common: {
     save: 'Guardar', cancel: 'Cancelar', delete: 'Eliminar', undo: 'Deshacer', close: 'Cerrar', edit: 'Editar',
     saving: 'Guardando…', retry: 'Reintentar', choose: 'Elige…', noBrand: 'Sin marca', change: 'Cambiar',
-    genericText: 'Listo.', loading: 'Cargando…', backHome: 'Volver al Inicio', errorCode: 'Código: {errorId}',
+    hours: 'Horas', minutes: 'Minutos', genericText: 'Listo.', loading: 'Cargando…', backHome: 'Volver al Inicio', errorCode: 'Código: {errorId}',
     openMenu: 'Abrir el menú', closeDetail: 'Cerrar el detalle', search: 'Buscar', searchShortcut: '⌘K', searchAll: 'Buscar en todo',
     mainMenu: 'Menú principal', screens: 'Pantallas', detail: 'Detalle', breadcrumb: 'Ruta',
     picker: { search: 'Buscar', placeholder: 'Escribir para buscar…', none: 'Sin resultados.' },

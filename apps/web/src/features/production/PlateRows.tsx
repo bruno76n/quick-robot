@@ -38,7 +38,11 @@ function PlateRow({ f, r, options }: { f: PlateForm; r: RowDraft; options: { val
   const over = f.overOf(r);
   const u = p ? unitOf(p, r.part, over) : null;
   const qty = qtyOf(r);
-  const g = u ? Object.values(u.grams).reduce((a, b) => a + b, 0) : 0;
+  // What one piece took: the piece's numbers, or, with the slicer's written, the same in proportion (100 g for 10 llaveros of 45 g → 10 g).
+  const s = f.split;
+  const ratio = (id: string) => (f.realNow.grams?.[id] !== undefined && (s.gramsComputed[id] ?? 0) > 0 ? (s.gramsTotal[id] ?? 0) / s.gramsComputed[id]! : 1);
+  const g = u ? Object.entries(u.grams).reduce((a, [id, x]) => a + x * ratio(id), 0) : 0;
+  const minutes = u ? u.minutes * (f.realNow.minutes !== null ? s.k : 1) : 0;
   // The slots the row prints (all, or its part), each with its filament and «Cambiar» (ronda 10 §4).
   const slots = p ? p.filaments.map((x, slot) => ({ slot, own: x })).filter((x) => r.part === null || x.slot === r.part) : [];
   const notes = slots.flatMap(({ slot, own }) => { const o = over.find((x) => x.slot === slot); const n = o ? swapNote(f.fil(own.filamentId), f.fil(o.filamentId), own.grams, f.densityOf) : null; return n ? [n] : []; });
@@ -67,7 +71,7 @@ function PlateRow({ f, r, options }: { f: PlateForm; r: RowDraft; options: { val
           {items.map((it) => <option key={it.id} value={`order:${it.id}`}>{t('screens.plate.order', { folio: it.folio })}</option>)}
           <option value="test">{L.test}</option>
         </select>
-        {u && qty > 0 ? <span className="meta pl-c">{t('screens.plate.calc', { qty, time: minutesText(u.minutes), grams: fmtGrams(g) })}</span> : <span />}
+        {u && qty > 0 ? <span className="meta pl-c">{t('screens.plate.calc', { qty, time: minutesText(minutes), grams: fmtGrams(g) })}</span> : <span />}
         {notes.map((n) => <p key={n} className="note pl-note" data-testid="fil-note">{n}</p>)}
         {canSaveAsVariant(r) ? <RowVariant f={f} r={r} /> : null}
         {f.failed ? <UnitInput unit={L.failedUnit} inputMode="numeric" value={r.failed} onChange={(e) => f.setRow(r.key, { failed: e.target.value })} placeholder="0" aria-label={t('screens.plate.failedOf', { name })} /> : null}

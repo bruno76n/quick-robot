@@ -1,6 +1,7 @@
 // «Otra cosa» of «Registrar impresión» (ronda 7 §2.8, ronda 9 · D): a test, waste or a failure with its own name, filaments and printer. Always a loss.
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
+import { HoursMinutes } from '../../components/HoursMinutes';
 import { UnitInput } from '../../components/UnitInput';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
@@ -25,7 +26,7 @@ export function PrintRunOther({ f }: { f: PrintRunForm }) {
       </div>
       <div className="grid2">
         <Field label={L.printer}><select name="np-imp" value={f.npPrinterId} onChange={(e) => f.setNpPrinter(e.target.value)}><option value="">{L.noPrinter}</option>{f.printers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
-        <Field label={L.realTime}><UnitInput unit="h" name="np-horas" inputMode="decimal" value={f.npHours} onChange={(e) => f.setNpHours(e.target.value)} /></Field>
+        <Field label={L.realTime}><HoursMinutes name="np-horas" value={f.npHours} onChange={f.setNpHours} /></Field>
       </div>
       <div className="fsecs">
         {npRows.map((r, i) => {

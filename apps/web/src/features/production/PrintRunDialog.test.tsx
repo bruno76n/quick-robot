@@ -31,7 +31,7 @@ function mount(extra: { onDone?: () => void } = {}, reject?: { path: string; rul
       '/filaments': { items: [FILAMENT], page: 1, pageSize: 200, total: 1, nextSpoolNumber: 6 },
       '/products/options': { items: [{ id: 'p1', displayName: 'Llavero con nombre' }, { id: 'p2', displayName: 'Maceta' }] },
       '/products/p1': { id: 'p1', name: 'Llavero con nombre', filaments: [{ filamentId: 'f1', grams: 6 }], hours: 0.3, printerId: 'pr1', tracksStock: true },
-      '/products/p2': { id: 'p2', name: 'Maceta', filaments: [{ filamentId: 'f1', grams: 30 }], hours: 2, printerId: 'pr1', tracksStock: true },
+      '/products/p2': { id: 'p2', name: 'Maceta', filaments: [{ filamentId: 'f1', grams: 30 }], hours: 2, prepMinutes: 7, printerId: 'pr1', tracksStock: true },
       '/printers': { items: [PRINTER] },
       '/settings': { settings: { purgePct: 5, kwhPriceCents: 300, failurePct: 5 } },
       '/orders': { items: ORDERS, page: 1, pageSize: 200, total: 2 },
@@ -247,5 +247,23 @@ describe('each answer of the table sends the body it always sent', () => {
     submit();
     expect(useToast.getState().text).toBe('Falta la cantidad en gramos.');
     expect(posts).toEqual([]);
+  });
+});
+
+describe('«Tiempo real» in hours and minutes', () => {
+  it('proposes the preparation once + the time of each piece, and sends what is typed as hours', async () => {
+    const posts = await open();
+    // Llavero con nombre: 0.3 h = 18 min.
+    expect([field('horas').value, field('horas-min').value]).toEqual(['0', '18']);
+    fireEvent.change(document.querySelector('select[name=prod]')!, { target: { value: 'p2' } });
+    // Maceta: 7 min of preparation + 2 h.
+    await waitFor(() => expect([field('horas').value, field('horas-min').value]).toEqual(['2', '7']));
+    type('cant', '3');
+    await waitFor(() => expect([field('horas').value, field('horas-min').value]).toEqual(['6', '7']));
+    type('horas', '5');
+    type('horas-min', '45');
+    expect([field('horas').value, field('horas-min').value]).toEqual(['5', '45']);
+    submit();
+    expect(await sent(posts)).toMatchObject({ productId: 'p2', qty: 3, hours: 5.75 });
   });
 });
