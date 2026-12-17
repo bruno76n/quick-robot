@@ -1,0 +1,92 @@
+/* Ronda 10 · Imprimir con otro filamento. Usa ronda-3 (ui, app), ronda-4 (rollos), ronda-7 (correc) y ronda-9 (simplificar).
+   Solo agrega la lista para elegir filamento y el renglón de filamento en un artículo; lo demás es lo de siempre. */
+[data-x] { display: grid; gap: 12px; }
+.fx .fx-cur { display: flex; align-items: center; gap: 0; padding: 4px 0 2px; }
+.fx .fx-cur .ui-input { margin: 0 12px; width: 96px; flex: none; }
+.fx .fx-cur .fil-n b { display: block; font-size: 13.5px; }
+.fx .fx-roll { padding-top: 6px; border-top: 1px solid var(--u-line); margin-top: 6px; }
+.fx .msg { margin-top: 4px; }
+.msg.info { border-left-color: var(--ink-3); }
+
+/* La lista para elegir filamento: las filas de filamento de la pieza, una sola elegida */
+.pk-w { display: grid; gap: 8px; margin-top: 6px; }
+.pk-h .ui-input { width: 100%; }
+.pk-l { display: grid; border: 1px solid var(--u-line); border-radius: 10px; overflow: hidden; max-height: 288px; overflow-y: auto; }
+.pk { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-top: 1px solid var(--u-line); background: #fff; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pk:first-child { border-top: 0; }
+.pk .sw { margin-right: 0; }
+.pk .fil-n b { display: block; font-size: 13.5px; }
+.pk:hover { background: var(--u-app); }
+.pk.on { background: var(--u-app); }
+.pk:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.pk-r { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--ink-3); flex: none; }
+.pk.on .pk-r { border: 5px solid var(--ink); }
+
+/* Pedido: el renglón de filamento de un artículo cuando no es el de la pieza */
+.it-f { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 4px 0 2px; font-size: 13px; }
+.it-f .sw { margin-right: 0; }
+.it-f .lk { margin-left: auto; }
+
+/* Existencias: las filas por filamento usan las mismas filas de familia */
+.fxn { display: flex; align-items: center; gap: 8px; }
+.fxn .sw { margin-right: 0; }
+
+/* Vender: el switch de siempre con la muestra de color */
+.sw-seg button { display: inline-flex; align-items: center; gap: 6px; }
+.sw-seg .sw { width: 12px; height: 12px; margin-right: 0; }
+
+.fx-tot { margin: 0; }
+.dd-in { display: inline-flex; }
+.fcost-l dd .ui-input { width: 120px; margin-left: auto; }
+
+/* ---------------- Opciones al vender */
+.op-g { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--u-line); border-radius: 10px; margin-bottom: 10px; }
+.op-gh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.op-gh .lk { margin-left: auto; }
+.op-t td:first-child { display: flex; align-items: center; gap: 8px; }
+.op-t .sw { margin-right: 0; }
+.op-r { margin: 6px 0 0; }
+.op-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.op-lines li { display: grid; grid-template-columns: minmax(0, 1fr) 96px 96px; grid-template-areas: "h h h" "s q t"; align-items: center; gap: 8px 12px; padding: 12px; border: 1px solid var(--u-line); border-radius: 10px; }
+.op-lines .fsec-h { grid-area: h; }
+.op-lines .ui-seg { grid-area: s; justify-self: start; flex-wrap: wrap; }
+.op-lines .q { grid-area: q; }
+.op-lines .ln-t { grid-area: t; text-align: right; }
+.sw-seg.big button { line-height: 32px; padding: 0 12px; }
+@media (max-width: 640px) { .op-lines li { grid-template-columns: 1fr 1fr; grid-template-areas: "h h" "s s" "q t"; } }
+
+/* ---------------- Pieza: tiempo por color */
+.fil-hd { display: grid; grid-template-columns: minmax(0, 1fr) 96px 96px 72px; gap: 12px; padding: 0 0 4px 22px; font-size: 11.5px; color: var(--ink-3); }
+.fil-hd span:nth-child(n+2) { text-align: right; }
+.fil-row .ui-input.tm { margin-right: 12px; }
+@media (max-width: 640px) { .fil-hd { display: none; } }
+
+/* ---------------- Registrar placa */
+.pl-l { list-style: none; margin: 0 0 4px; padding: 0; display: grid; border: 1px solid var(--u-line); border-radius: 10px; overflow: hidden; }
+.pl-r { display: grid; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--u-line); background: #fff; }
+.pl-r:first-child { border-top: 0; }
+.pl-a { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.pl-f { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12.5px; color: var(--ink-2); }
+.pl-f .sw { margin-right: 0; }
+.pl-b { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.pl-b .q { width: 88px; }
+.pl-b .fl { width: 120px; }
+.pl-b .why { width: 150px; }
+.pl-c { margin-left: auto; }
+.pl-tot .fcost-l { margin: 0; }
+.pl-real { display: grid; gap: 6px; margin-top: 12px; }
+.pl-real-i { display: flex; gap: 8px; flex-wrap: wrap; }
+.pl-real-i .ui-input { width: 96px; }
+.pl-out { list-style: none; margin: 0; padding: 10px 14px; display: grid; gap: 4px; }
+.pl-out li::before { content: "· "; }
+
+/* ---------------- Producción › En partes */
+.en-partes { margin-bottom: 16px; }
+.pt-l { list-style: none; margin: 0; padding: 0; display: grid; }
+.pt-l li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--u-line); }
+.pt-l li:first-child { border-top: 0; padding-top: 0; }
+.pt-l li > div { display: grid; gap: 2px; min-width: 0; }
+.pt-l .ui-btn { margin-left: auto; flex: none; }
+.pt-l .sw { width: 11px; height: 11px; margin: 0 2px; vertical-align: -1px; }
+.pl-x { width: 26px; height: 26px; min-height: 0; padding: 0; }
+.pz-res small.rng { display: block; font-size: 12px; font-weight: 400; color: var(--ink-3); }

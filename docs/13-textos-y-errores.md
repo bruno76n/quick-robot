@@ -940,7 +940,7 @@ El dato corto bajo el título va sin punto final (es un dato, no una frase): `sc
 - **Atención** `screens.home.att.supply_mismatch`: «{count} {count|insumo no cuadra|insumos no cuadran} con los pedidos ya hechos.» (el número en negrita); botón `screens.home.btn.reconcile`: «Cuadrar». Grupo «Para revisar».
 - **Estado vacío de Gastos** y **ayuda de Insumos** (arriba, §9.14): actualizados para decir que una compra de material se anota en Gastos y que Dividir un insumo se hace desde «Cuadrar».
 
-## 9.16 Textos de la ronda 10 · Imprimir con otro filamento (`mejoras/ronda-10.md §5`, fases C, D y E)
+## 9.16 Textos de la ronda 10 · Imprimir con otro filamento (`mejoras/ronda-10-filamento.md §5`, fases C, D y E)
 
 Van en `es.ts › screens.filSwap` y los usa la línea de filamento de Registrar impresión y de Poner en producción (y en la fase D, los artículos de pedido y venta).
 
