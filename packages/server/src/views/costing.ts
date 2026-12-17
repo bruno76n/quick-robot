@@ -130,7 +130,8 @@ const hexesOf = (p: ProductFull, c: CostingContext) => p.filaments.map((f) => c.
 export function productListView(p: ProductFull, c: CostingContext, opts: ProductExtras): ProductListItem {
   const cost = costOf(p, c);
   // Productos shows the cost with the cheapest option of each required group (ronda 10 §3.1); without options, the piece's.
-  const withOption = cost.total + cheapestOptionsCost(saleOptionsOf(p, c));
+  const groups = saleOptionsOf(p, c);
+  const withOption = cost.total + cheapestOptionsCost(groups);
   return {
     id: p.id, name: p.name, tags: p.tags, parentId: p.parentId, photoUrl: opts.photoUrl, costCents: toCents(withOption), listCents: toCents(priceOf(p, c, cost.total)),
     floorCents: toCents(floorPrice(withOption, c.settings.minMarginPct)), tracksStock: p.tracksStock, free: opts.free,
@@ -138,6 +139,7 @@ export function productListView(p: ProductFull, c: CostingContext, opts: Product
     hexes: hexesOf(p, c), hours: p.hours, printerId: p.printerId,
     printerName: opts.printerName, parentName: opts.parentName, collections: opts.collections, sold: opts.sold, physical: opts.physical, reserved: opts.reserved,
     displayName: variantDisplayName(p.name, p.parentId ? opts.parentName : null, p.variantLabel), variantLabel: p.parentId ? p.variantLabel : null,
+    ...(groups.length ? { hasOptions: true } : {}),
   };
 }
 

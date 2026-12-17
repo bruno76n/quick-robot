@@ -12,11 +12,16 @@ export interface SaleTotals { count: number; incomeCents: number; profitCents: n
 export interface SalePage { items: SaleListItem[]; page: number; pageSize: number; total: number; totals: SaleTotals }
 
 export interface SalePart { productId: string; name: string; qty: number; listCents: number; costCents: number }
+/** An option chosen for an item, as it was when sold (ronda 10 §3.2). */
+export interface ItemOption { groupId: string; group: string; optionId: string; name: string; hex: string | null; supplyId: string | null; costCents: number; priceDeltaCents: number }
+
 export interface SaleItem {
   id: string; kind: 'piece' | 'set'; productId: string | null; collectionId: string | null; name: string; qty: number;
   priceCents: number; listCents: number; costCents: number; extrasCents: number; totalCents: number; parts: SalePart[];
   /** Ronda 7: the cost was corrected; costBeforeCents is the original unit cost. */
   costRevised: boolean; costBeforeCents: number | null;
+  /** Ronda 10 §3.2: the options chosen, as they were when sold. */
+  options?: ItemOption[];
 }
 export interface SaleReturn { on: string; restock: boolean; refundCents: number; note: string }
 export interface SaleDetail {

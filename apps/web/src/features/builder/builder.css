@@ -19,6 +19,9 @@
 .ln-a { display: flex; gap: 4px; justify-content: flex-end; align-items: center; flex-wrap: wrap; margin-left: auto; }
 /* ronda 10: el filamento de una línea (Cambiar filamento en pedidos, «¿Cuál?» en ventas) */
 .ln-fil { grid-column: 1 / -1; display: grid; gap: 6px; }
+.ln-op { gap: 10px; }
+.ln-op-f { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ln-op-f small { color: var(--ink-2); font-size: 12px; }
 /* de dónde salen las piezas de una línea: existencias o impresión */
 .ln-sx { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 34px 66px 46px auto auto; column-gap: 12px; align-items: center; border-top: 2px solid var(--ink); margin-top: 4px; }
 .sx-hd, .sx-r { display: contents; }

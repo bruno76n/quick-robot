@@ -22,6 +22,7 @@ import { go } from '../../lib/nav';
 import { useProducts, useSettings } from '../../lib/queries';
 import { isActive, ordersApi, ORDER_TOUCHES, STEPS, useOrder, type OrderDetail, type OrderItem } from './api';
 import { ItemFilamentDialog } from './ItemFilament';
+import { ItemOptions } from '../sales/Breakdown';
 import { usePieceFilaments } from './StartSpools';
 import { useFilaments } from '../filament/api';
 import { FailuresPanel } from './FailuresPanel';
@@ -166,7 +167,7 @@ function Pieces({ o }: { o: OrderDetail }) {
   return (
     <fieldset className="blk dsg-blk"><legend>{L.breakdown}</legend>
       <div className="dsg-sum"><Capas count={count} /><CapasLegend count={count} /></div>
-      <Breakdown o={o} rows={rows} extra={(it) => <ItemFilament o={o} it={it} own={own} name={nameOf} onChange={() => setFil(it)} />} />
+      <Breakdown o={o} rows={rows} extra={(it) => <><ItemOptions it={it} /><ItemFilament o={o} it={it} own={own} name={nameOf} onChange={() => setFil(it)} /></>} />
       {note ? <p className="hint">{note}</p> : null}
       {fil ? <ItemFilamentDialog o={o} it={fil} onClose={() => setFil(null)} /> : null}
     </fieldset>

@@ -193,6 +193,13 @@ export const es = {
       useChosen: 'Sale del rollo {number}', useSplit: 'Sale de los rollos {first} y {second}',
     },
     // Ronda 10: imprimir, vender o apartar una pieza en otro filamento sin tocar la pieza.
+    // Ronda 10 §3.2 (reference/ronda-10/vender-opciones.html): the options of each line when selling or in an order.
+    saleOptions: {
+      option: '{name} · {count}', optionDelta: '{name} +{amount} · {count}', optionNoStock: '{name}', optionNoStockDelta: '{name} +{amount}', soldOut: '{name} · agotada',
+      none: 'Ninguna', anotherF: 'Otra {group}', anotherM: 'Otro {group}', hint: 'Se elige para cada pieza de la línea; para otra elección, otra línea.',
+      suppliesOutSale: 'Salen de Insumos: {list}.', suppliesOutOrder: 'Salen de Insumos al terminar el pedido: {list}.', supplyCount: '{count} {name}',
+      chosen: '{group}: {name}',
+    },
     filSwap: {
       change: 'Cambiar filamento', insteadOf: 'en lugar de {name}', own: 'El de la pieza', search: 'Buscar material o color',
       pickerLabel: 'Filamento que reemplaza a {name}', backToOwn: 'Volver al de la pieza',
@@ -439,6 +446,18 @@ export const es = {
       colourTime: 'Tiempo de {name}', colourTimeAny: 'Tiempo de este color', timeHead: 'Tiempo', gramsHead: 'Gramos',
       parts: 'Se puede imprimir en {n} partes, una por color.', partsMore: 'Al registrar una placa se elige «Completa» o una de sus partes. Sin el tiempo de cada color, se reparte por gramos.',
       metaPrep: '{prep} + {time}',
+      // Ronda 10 §3.1 (reference/ronda-10/pieza-opciones.html): options chosen when selling.
+      options: 'Opciones al vender', optionsSub: 'Se eligen al vender o en el pedido; no cambian lo que se imprime',
+      optionsHint: 'Ejemplos: correa, grabado con nombre, empaque de regalo. El costo y la ganancia de cada venta salen con lo que elija el cliente.',
+      addGroup: 'Agregar grupo de opciones', editGroup: 'Editar grupo', editGroupOf: 'Editar grupo {name}', groupRequired: 'Obligatoria · una por {piece}', groupOptional: 'Opcional · una por {piece}', pieceWord: 'pieza',
+      colOption: 'Opción', colOptionSupply: 'Insumo que se usa', colOptionCost: 'Costo', colOptionDelta: 'Precio extra', colOptionHas: 'Hay', noSupply: 'Sin insumo', delta: '+{amount}',
+      groupNew: 'Nuevo grupo de opciones', groupTitle: 'Grupo «{name}»', groupName: 'Nombre del grupo', groupNamePlaceholder: 'Correa, grabado, empaque',
+      required: 'Obligatoria', optional: 'Opcional', requiredLabel: '¿Se tiene que elegir?', requiredHint: 'Obligatoria: no se puede vender sin elegir una. Opcional: se puede vender sin ninguna.',
+      optionName: 'Nombre de la opción', optionNamePlaceholder: 'Negra', optionSupply: 'Insumo de {name}', optionCost: 'Costo de {name}', optionDelta: 'Precio extra de {name}', optionNth: 'opción {n}',
+      optionSupplyHint: 'Con insumo, su costo es el del insumo y se descuenta uno por pieza al vender; sin insumo, se escribe el costo.',
+      addOption: 'Agregar opción', removeOption: 'Quitar opción', removeGroup: 'Quitar grupo', saveGroup: 'Listo',
+      groupNeedsName: 'Escribir el nombre del grupo.', groupNeedsOption: 'Agregar al menos una opción con nombre.', groupSaveNote: 'Se guarda con la pieza.',
+      optionsMore: 'Más {group}: de {min} a {max}.', optionsCharge: 'Con {option} se cobra {price}.', gainRange: 'a {amount} según {group}', theOptions: 'las opciones',
       filaments: 'Filamentos', filament: 'Filamento', chooseFilament: 'Elige un filamento…', grams: 'Gramos', removeFilament: 'Quitar filamento',
       availableShort: 'Disponible: {grams} (insuficiente)', available: 'Disponible: {grams} en {count} {count|rollo|rollos} · {perGram} por gramo',
       addFilament: 'Agregar otro filamento', addSpoolOther: 'Agregar rollo de otro filamento',

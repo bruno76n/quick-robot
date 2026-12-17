@@ -58,6 +58,8 @@ export const productListItem = z.object({
   sold: z.number(), physical: z.number(), reserved: z.number(),
   /** Ronda 10 §2.5 (GET /products/options only): a piece with more than one shelf in sight, each with its filaments and its numbers. */
   shelves: z.array(stockShelf).optional(),
+  /** Ronda 10 §3.2: present (true) when the piece has «Opciones al vender»; selling it asks for them. */
+  hasOptions: z.boolean().optional(),
   /** "<original> · <label>" for a variant, the name otherwise (what pickers, documents and reports show). */
   displayName: z.string(), variantLabel: z.string().nullable(),
 });

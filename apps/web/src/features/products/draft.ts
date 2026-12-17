@@ -12,6 +12,13 @@ export function fromDetail(p: ProductDetail): Draft {
     supplies: p.supplies.map((s) => ({ supplyId: s.supplyId, qty: String(s.qty) })), spec: Object.fromEntries(Object.entries(p.spec ?? {}).map(([k, v]) => [k, String(v ?? '')])),
     note: p.note, tracksStock: p.tracksStock, photoFileId: p.photoFileId, photoUrl: p.photoUrl, parentId: p.parentId, variantLabel: p.variantLabel ?? '',
     ...(p.prepMinutes ? { prep: String(p.prepMinutes), hadPrep: true } : {}),
+    ...(p.optionGroups?.length ? {
+      hadGroups: true,
+      groups: p.optionGroups.map((g) => ({
+        id: g.id, name: g.name, required: g.required,
+        options: g.options.map((o) => ({ id: o.id, name: o.name, hex: o.hex, supplyId: o.supplyId ?? '', cost: o.typedCostCents !== null ? String(o.typedCostCents / 100) : '', delta: o.priceDeltaCents ? String(o.priceDeltaCents / 100) : '' })),
+      })),
+    } : {}),
   };
 }
 export const blank = (printerId: string): Draft => ({ name: '', tags: [], mode: 'value', price: '', margin: '', printerId, hours: '', minutes: '', batch: '1', extras: '', filaments: [{ filamentId: '', grams: '' }], supplies: [], spec: {}, note: '', tracksStock: false, photoFileId: null, photoUrl: null, parentId: null, variantLabel: '' });
@@ -29,5 +36,17 @@ export function toInput(d: Draft, c: Catalog): SaveProductInput {
     spec: Object.keys(spec).length ? spec : null, note: d.note, photoFileId: d.photoFileId,
     ...(d.variantLabel.trim() ? { variantLabel: d.variantLabel.trim() } : {}),
     ...(draftPrep(d) > 0 || d.hadPrep ? { prepMinutes: draftPrep(d) } : {}),
+    ...(d.groups?.length || d.hadGroups ? { optionGroups: groupsInput(d) } : {}),
   };
+}
+
+/** «Opciones al vender» as saveProduct takes them: groups with a name and at least one named option (ronda 10 §3.1). */
+function groupsInput(d: Draft): NonNullable<SaveProductInput['optionGroups']> {
+  return (d.groups ?? []).map((g) => ({
+    ...(g.id ? { id: g.id } : {}), name: g.name.trim(), required: g.required,
+    options: g.options.filter((o) => o.name.trim()).map((o) => ({
+      ...(o.id ? { id: o.id } : {}), name: o.name.trim(), ...(o.hex ? { hex: o.hex } : {}), supplyId: o.supplyId || null,
+      costCents: o.supplyId ? null : Math.max(0, Math.round(num(o.cost) * 100)), priceDeltaCents: Math.max(0, Math.round(num(o.delta) * 100)),
+    })),
+  })).filter((g) => g.name && g.options.length);
 }
