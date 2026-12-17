@@ -85,3 +85,19 @@ describe('another filament in a row (ronda 10 · E, §4)', () => {
     expect(out.input.rows.map((r) => r.filamentOverrides)).toEqual([[{ slot: 0, filamentId: 'petg', grams: 9.2 }], undefined, []]);
   });
 });
+
+describe('«Guardar también como variante» in a row (ronda 10 · F, §4.6)', () => {
+  const petg = [{ slot: 0, filamentId: 'petg', grams: 9.2 }];
+  const asV = { filKey: '0:petg', label: 'PETG Negro' };
+  const body = (r: Partial<RowDraft>) => { const out = buildPlate(draft({ rows: [row({ productId: 'llav', qty: '5', ...r })] })); if ('error' in out) throw new Error(out.error); return out.input.rows[0]!; };
+  it('checked on a complete row for Existencias in another filament: the row carries saveAsVariant with its label', () => {
+    expect(body({ over: petg, asVariant: asV })).toMatchObject({ filamentOverrides: petg, saveAsVariant: { label: 'PETG Negro' } });
+  });
+  it('not sent for an order, a test, a part, the piece\'s own filament, or when the filament changed after checking it', () => {
+    expect(body({ over: petg, asVariant: asV, dest: 'order:i1' })).not.toHaveProperty('saveAsVariant');
+    expect(body({ over: petg, asVariant: asV, dest: 'test' })).not.toHaveProperty('saveAsVariant');
+    expect(body({ over: petg, asVariant: asV, part: 0 })).not.toHaveProperty('saveAsVariant');
+    expect(body({ asVariant: asV })).not.toHaveProperty('saveAsVariant');
+    expect(body({ over: [{ slot: 0, filamentId: 'r', grams: 9 }], asVariant: asV })).not.toHaveProperty('saveAsVariant');
+  });
+});

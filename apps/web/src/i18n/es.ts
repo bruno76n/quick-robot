@@ -864,7 +864,7 @@ export const es = {
       readyLine: 'Lista: {ready}', missingLine: '{count|Falta|Faltan}: {missing}', partReady: 'parte {color} ({date})', partReadyN: '{qty} de parte {color} ({date})',
       register: 'Registrar placa', discard: 'Descartar', discardTitle: 'Descartar partes de {name}', discardPart: 'Parte', discardQty: 'Cantidad',
       discardNote: 'Las partes descartadas son pérdida con su costo y dejan de esperar.', discarded: 'Se {count|descartó|descartaron} {count} {count|parte|partes}.',
-      partName: 'parte {color}', partRun: 'Parte de {filament}',
+      partName: 'parte {color}', partRun: 'Parte de {filament}', asVariantName: '{name} · {label} (variante nueva)',
     },
     production: {
       title: 'Producción', sub: 'La cola de cada impresora y lo que se imprimió', register: 'Registrar placa',

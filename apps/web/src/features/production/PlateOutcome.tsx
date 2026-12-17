@@ -3,7 +3,8 @@
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import type { PartStockItem } from './api';
-import { joinedAfter, qtyOf, type RowDraft } from './plate';
+import { filKeyOf } from '@app/core';
+import { canSaveAsVariant, joinedAfter, qtyOf, type RowDraft } from './plate';
 import { partNames } from './PlateRows';
 import type { PlateForm } from './usePlateForm';
 
@@ -20,7 +21,9 @@ export function outcomeLines(f: Pick<PlateForm, 'rows' | 'pieces' | 'products' |
     const p = f.pieces.get(r.productId);
     const qty = qtyOf(r);
     if (!p || qty < 1) continue;
-    const name = f.products.find((x) => x.id === r.productId)?.displayName ?? p.name;
+    const own = f.products.find((x) => x.id === r.productId)?.displayName ?? p.name;
+    // Saved also as a variant: what is printed goes to the variant (§4.6).
+    const name = r.asVariant && canSaveAsVariant(r) && filKeyOf(r.over!) === r.asVariant.filKey ? t('screens.plate.asVariantName', { name: own, label: r.asVariant.label }) : own;
     const bad = f.failed ? Math.min(qty, Math.max(0, Math.round(Number(r.failed) || 0))) : 0;
     const good = qty - bad;
     const item = itemOf(r.dest);
