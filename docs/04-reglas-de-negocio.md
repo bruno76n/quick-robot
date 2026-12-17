@@ -125,6 +125,16 @@ El tiempo de trabajo de la persona **no entra**: el precio es libre.
 
 (Los casos de esta ronda llevan «R10» porque `§10` ya tiene sus casos 10.1–10.5.)
 
+En `mejoras/ronda-10.md §4` (la ronda ampliada) estos mismos casos se llaman **F1–F5**: F1 = R10.1, F2 = R10.2, F3 = R10.3, F4 = R10.4, F5 = R10.5.
+
+**Preparación y tiempo por pieza (ronda 10 ampliada, `docs/mejoras/ronda-10.md §2.1–2.2`, `core/src/plates.ts`).** Una pieza guarda su **preparación** (minutos enteros ≥ 0, por omisión 0: calentar, calibrar, primera capa) y su **tiempo por pieza** (las horas de siempre). Una pieza sola tarda `preparación + tiempo por pieza`, y ese es el tiempo de su costo de lista (`horas = horas_de_la_pieza + preparación/60`). **N piezas de lo mismo** en una sola vez tardan `preparación + N × tiempo por pieza`, cada una `(preparación + N × t) ÷ N`. Con preparación 0 todo da lo de antes. Un lote del laminador (arriba), si existe, manda.
+
+- **Tiempo de cada color.** Cada filamento de la pieza puede llevar su tiempo (minutos, opcional). Si **todos** lo llevan, el tiempo por pieza es su suma; si no, se escribe y el de cada color se reparte **por gramos** (`t × gramos_i ÷ Σ gramos`; sin gramos, en partes iguales).
+- **Partes.** Una pieza con dos o más filamentos se puede imprimir **en partes**, una por filamento (ranura): «Parte blanca», «Parte negra». La parte usa el tiempo de su color y los gramos de su ranura; la preparación es la de la pieza. Las partes no son productos: en Productos, Existencias, Ventas y Pedidos la pieza es una sola.
+
+> Caso P1 — Tacita llavero: preparación 8 min, 43 min por pieza. Una sola: **51 min**. 25 en un pedido: 8 + 25 × 43 = **1,083 min (18 h 3 min)**, **43.32 min** por pieza (antes 25 × 51 = 1,275 min). Con preparación 0, lo de antes.
+> Caso P5 — Mono de nieve: blanco 22 g y 35 min, negro 4 g y 12 min, preparación 8 → tiempo por pieza **47 min**; una pieza sola **55 min**. Sin los tiempos por color y con 47 escrito: blanca 47 × 22 ÷ 26 = **39.8 min**, negra **7.2 min**.
+
 **Promedio de impresoras** (cuando la pieza no fija una): `costo/vida + mant` y `kW` son el promedio simple de todas; vida = 1, mant = 0. Si no hay impresoras: todo en 0.
 
 ---
@@ -256,6 +266,22 @@ ganancia = ingreso − comisión − costo
 
 > Caso 6.2 — Venta de $300 con un abono de $100 → debe **$200**. Venta de $300 sin lista de pagos → debe **$0**.
 
+**Opciones al vender (ronda 10 ampliada, `docs/mejoras/ronda-10.md §3`, `core/src/options.ts`).** Una pieza puede tener **grupos de opciones** (Correa, Grabado, Empaque…), cada uno **obligatorio u opcional**, con **una opción por pieza**. Cada opción tiene un costo (el del insumo que usa, **una unidad por pieza**, o uno escrito si no usa insumo) y un **precio extra** (≥ 0). Las opciones **no cambian lo que se imprime ni separan existencias**.
+
+```
+precio de la línea = precio de la pieza + Σ extras de sus opciones      (se puede cambiar como siempre)
+lista de la línea  = lista de la pieza  + Σ extras
+costo de la línea  = costo de la pieza  + Σ costos de sus opciones     (se guarda: foto del momento)
+```
+
+- Cada línea de una venta (o artículo de un pedido) lleva su elección y su cantidad; una misma pieza puede ir en varias líneas («6 · Negra», «4 · De piel»).
+- **Se descuenta** el insumo de cada opción: en una venta, **al registrarla**; en un pedido, **al marcarlo listo**, como los insumos de la pieza.
+- No se puede guardar: un grupo obligatorio sin opción (`OPTION_REQUIRED`), una opción que no es de esa pieza o dos del mismo grupo (`VALIDATION_ERROR`), o un insumo que no alcanza sumando todas las líneas (`OPTION_OUT_OF_STOCK`).
+- La pieza y Productos muestran el costo **sin opciones** más el rango («Más la correa: de $4.00 a $12.00») y la ganancia «según la correa»; el costo de Productos es el de la pieza con la opción más barata de cada grupo obligatorio (sin grupos, el de siempre).
+
+> Caso O1 — Llavero con switch: costo $13.83, precio $120. Correa negra $4 (+$0), de piel $12 (+$20). Vender 6 negras y 4 de piel: total **$1,280.00**, costo 10 × 13.83 + 6 × 4 + 4 × 12 = **$210.30**, ganancia **$1,069.70**. Existencias del llavero 10 → 0; correas negras 8 → 2; de piel 5 → 1. La pieza: ganancia **$102.17 a $114.17** según la correa.
+> Caso O2 — Hay 3 correas rojas: una línea de 4 rojas no se puede guardar («Solo hay 3 correas rojas»).
+
 ---
 
 ## 7. Pedidos
@@ -333,6 +359,27 @@ Un registro dice: pieza, cantidad, impresora, resultado (`bien` / `fallo`), hora
 
 > Caso 8.1 — «Llavero robot, prueba en blanco»: 18 g de PLA Blanco, 1.5 h → M 7.182 · L 0.36 · Q 2.70 → pérdida **$10.242**. Ligada al pedido #12 (costo $20.2958): reserva **$1.0148**, exceso **$9.2272**, ganancia **$39.7042 → $30.477**. Sin pedido: resta **$10.24** a la ganancia neta.
 > Caso 8.2 — Un rollo de 1,000 g a $166 sube el valor del inventario $166.00 y no cambia la ganancia; perder 18 g sin horas cuesta 18 × 0.166 × 1.05 = **$3.1374**.
+
+**Placas (ronda 10 ampliada, `docs/mejoras/ronda-10.md §2.3–2.5`).** Una **placa** es todo lo que se imprimió junto en una impresora: varios renglones, cada uno con pieza, parte («Completa» o una de sus partes), cantidad, motivo y, si hay, piezas que fallaron. Cada renglón se guarda como un registro de los de arriba (con sus piezas buenas y, aparte, las fallidas), así que todo lo de esta sección sigue igual. Una placa de un solo renglón es el registro de siempre. Una placa es de **una sola impresora**.
+
+```
+esperadoᵢ = qᵢ × tᵢ                         (tᵢ: tiempo por pieza, o el de su parte)
+prep      = la mayor preparación de las piezas con qᵢ > 0      (se cuenta una vez)
+impresión = Σ esperadoᵢ          calculado = prep + impresión
+k         = 1; o, si se escribió el real R:  (R − prep) ÷ impresión
+            (si R ≤ prep: todo × R ÷ calculado)
+minutosᵢ  = esperadoᵢ × k + prep × esperadoᵢ ÷ impresión
+gramosᵢ   = qᵢ × gᵢ × (real del filamento ÷ calculado del filamento, si se escribió)
+```
+
+Sin tiempo en ningún renglón, la preparación se reparte por piezas. Lo que se guarda va a **0.01 min** y **0.1 g**, y lo que deja el redondeo va al renglón más grande, así que **lo repartido suma exactamente el total** (calculado o real). Lo que se muestra por pieza es el valor sin redondear. Las piezas que fallaron de un renglón se llevan su parte (por piezas) y son pérdida con las reglas de la ronda 6.
+
+> Caso P2 — Placa negra en la Bambu Lab P1S: 4 × Mono de nieve (parte negra: 12 min, 4 g, prep 8), 5 × Llavero con switch (25 min, 9 g, prep 6), 1 × Servilletero con logo (150 min, 45 g, prep 0). Impresión 48 + 125 + 150 = **323 min**; prep **8**; calculado **331 min (5 h 31 min) · 106 g**. Cada mono (parte negra): 12 + 8 × 48 ÷ 323 ÷ 4 = **12.30 min**; cada llavero **25.62 min**; el servilletero **153.72 min** (guardados 49.19 · 128.10 · 153.71, que suman 331).
+> Caso P3 — La misma placa con el laminador en 5 h 10 min (310) y 100 g: k = 302 ÷ 323 = 0.935; cada mono **11.52 min** y 4 × 100 ÷ 106 = **3.77 g**.
+
+**Partes que esperan.** Un renglón de una parte no suma piezas: suma **partes impresas**, con su costo (`M + L + Q` de su parte), a su destino (Existencias o el artículo de un pedido). Cuando para un mismo destino hay de **todas** las partes, se juntan: **piezas completas = el mínimo** de lo que espera de cada parte, tomando primero las más viejas; cada una cuesta la suma de sus partes. Entran a Existencias (en la combinación de filamentos de sus partes, §5) o cuentan como impresas en el pedido, y gastan entonces los insumos de la pieza, una vez por pieza completa. Lo que sobra de una parte sigue esperando; se puede descartar (pérdida). Una parte que falla es pérdida y no suma.
+
+> Caso P4 — 4 partes blancas del mono (15 dic) + la placa negra del caso P2 (4 partes negras) → **4 monos completos a Existencias**, cada uno con el costo de su parte blanca + el de su parte negra. Con 6 blancas y 4 negras: 4 completos y **2 blancas esperando**.
 
 ---
 
