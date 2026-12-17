@@ -128,7 +128,8 @@ function PieceForm({ initial, parent, root, c, channels, editId, fromId }: { ini
     ? [...sortedFil.filter((y) => used.has(y.id)).map((y) => filOption(y, L.usedInPiece)), ...sortedFil.filter((y) => !used.has(y.id)).map((y) => filOption(y, L.otherFilaments))]
     : sortedFil.map((y) => filOption(y));
   const supOptions: PickerOption[] = c.supplies.filter((o) => o.usedIn === 'piece').map((o) => ({ value: o.id, label: o.name }));
-  const rowInput = (row: string) => (el: HTMLElement) => el.closest(row)?.querySelector<HTMLInputElement>('.unit input');
+  // After choosing, the focus goes to the amount of the row: the grams of a filament (not the time of its colour), the quantity of a supply.
+  const rowInput = (row: string) => (el: HTMLElement) => el.closest(row)?.querySelector<HTMLInputElement>('.unit:not(.tm) input');
   const heading = newOf ? t('screens.products.variants.editorTitle', { name: newOf.name }) : isVariant && root ? `${root.name} · ${d.variantLabel.trim() || '…'}` : d.name.trim() || (editId ? L.edit : L.new);
   const hexes = d.filaments.map((f) => c.filaments.find((x) => x.id === f.filamentId)?.hex ?? '').filter(Boolean);
   return (
@@ -163,7 +164,7 @@ function PieceForm({ initial, parent, root, c, channels, editId, fromId }: { ini
                 <div className={`frow${multi ? ' tm' : ''}`} key={i}>
                   <span className="sw lg" style={{ ['--c' as string]: x?.hex ?? 'var(--no-color)' }} />
                   <div className="fld"><Picker label={L.filament} value={f.filamentId} options={filOptions} placeholder={L.chooseFilament} onChange={(v) => fil(i, { filamentId: v })} autoOpen={fresh?.kind === 'filament' && fresh.i === i} next={rowInput('.frow')} /></div>
-                  {multi ? <label className="fld"><span className="sr">{x ? t('screens.calculator.colourTime', { name: `${x.material} ${x.color}` }) : L.colourTimeAny}</span><UnitInput unit="min" inputMode="numeric" value={f.minutes ?? ''} onChange={(e) => fil(i, { minutes: e.target.value })} placeholder="0" /></label> : null}
+                  {multi ? <label className="fld"><span className="sr">{x ? t('screens.calculator.colourTime', { name: `${x.material} ${x.color}` }) : L.colourTimeAny}</span><UnitInput unit="min" className="tm" inputMode="numeric" value={f.minutes ?? ''} onChange={(e) => fil(i, { minutes: e.target.value })} placeholder="0" /></label> : null}
                   <label className="fld"><span className="sr">{L.grams}</span><UnitInput unit="g" inputMode="decimal" value={f.grams} onChange={(e) => fil(i, { grams: e.target.value })} placeholder="0" /></label>
                   <span className="fcost num">{money(g * (x?.costPerGram ?? 0))}</span>
                   <button type="button" className="btn ghost icon" onClick={() => set({ filaments: d.filaments.filter((_, k) => k !== i) })} aria-label={L.removeFilament} disabled={d.filaments.length < 2}><Icon name="x" size={16} /></button>

@@ -104,7 +104,7 @@ test('D1: the filament picker works with the keyboard alone, with a visible focu
   await page.keyboard.press('Enter');
   await expect(page.getByRole('listbox')).toHaveCount(0);
   await expect(first).toHaveAccessibleName(/^Filamento: PLA Negro$/);
-  await expect(page.locator('.frow .unit input').first()).toBeFocused();
+  await expect(page.locator('.frow .unit:not(.tm) input').first()).toBeFocused();
   // Esc closes and returns the focus to the button.
   await first.focus();
   await page.keyboard.press('ArrowDown');

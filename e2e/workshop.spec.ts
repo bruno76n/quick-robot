@@ -18,7 +18,7 @@ test('catalog shows the mockup costs; the calculator saves the cost it shows', a
   await page.getByRole('button', { name: 'Nueva pieza' }).first().click();
   await page.getByPlaceholder('Nombre de la pieza, por ejemplo: Llavero con nombre').fill('Pieza de prueba');
   await pick(page, page.locator('.frow .pkr-b').first(), 'PLA Negro');
-  await page.locator('.frow .unit input').first().fill('50');
+  await page.locator('.frow .unit:not(.tm) input').first().fill('50');
   await page.getByLabel('Horas').fill('2');
   const shown = await page.locator('.res-top .big').first().textContent();
   await page.locator('.res-top input').fill('120');
