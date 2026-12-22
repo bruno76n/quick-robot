@@ -21,7 +21,11 @@
 |---|---|---|---|
 | Pruebas | 1377 unidades · 354 e2e | **1399 unidades** (7 omitidas); e2e sin correr: la fase no toca la app ni el servidor (nadie usa lo nuevo todavía) | + 22 de las reglas nuevas |
 | Casos de `04` y golden | en verde | en verde, sin cambiar ninguno | — |
-| Números, cuerpos, capturas, clics, tamaño | línea base | ver `a-despues.json` | — |
+| Números (r9, r10, r10pv, r11; seed, v7 y la copia con opciones) | líneas base | **iguales** | — |
+| Cuerpos (15 formularios) | líneas base | **iguales** | — |
+| Capturas | 114, 18 identidades en 0 | 114, **18 en 0** | — |
+| Clics y accesibilidad | 48, 0 fallas | 48, 0 fallas | — |
+| JS inicial | 283.2 KB | 283.9 KB | + 0.7 KB: la web importa `core` y `options.ts` creció (aún no usa lo nuevo) |
 | Lint · tipos | 0 errores | 0 errores | — |
 
 ## Decisiones

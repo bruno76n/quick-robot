@@ -174,7 +174,7 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Parte | Fase | Estado | Notas |
 |---|---|---|---|
 | Línea base y herramientas de medida | 0 | terminada | [`mejoras/informe-ronda11-0.md`](mejoras/informe-ronda11-0.md): copia de datos con opciones de la ronda 10, números, 15 cuerpos, 114 capturas; `pnpm measure:r11`; 1377 unidades, 354 e2e |
-| Reglas | A | pendiente | |
+| Reglas | A | terminada | [`mejoras/informe-ronda11-a.md`](mejoras/informe-ronda11-a.md): `core/src/options.ts` (qué usa una opción, grupos de varias, agotada, rango, ciclos) y `plates.ts › colourRows`; casos M1, M2, L1, L2, C1; números, cuerpos y capturas iguales; 1399 unidades |
 | Datos y operaciones | B | pendiente | |
 | La pieza y el grupo | C | pendiente | |
 | Vender, pedir y Reportes | D | pendiente | |
