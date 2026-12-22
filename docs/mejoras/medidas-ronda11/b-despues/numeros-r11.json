@@ -1,0 +1,3277 @@
+{
+  "clock": "2026-11-01",
+  "built": {
+    "pieces": {
+      "Llavero con correa (r10)": {
+        "id": "pieza:Llavero con correa (r10)",
+        "name": "Llavero con correa (r10)",
+        "tags": [],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 512,
+        "listCents": 12000,
+        "floorCents": 732,
+        "tracksStock": true,
+        "free": 3,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#f1f1ee"
+        ],
+        "hours": 0.42,
+        "printerId": null,
+        "printerName": null,
+        "parentName": null,
+        "collections": [],
+        "sold": 17,
+        "physical": 6,
+        "reserved": 3,
+        "displayName": "Llavero con correa (r10)",
+        "variantLabel": null,
+        "hasOptions": true,
+        "marginPct": null,
+        "priceCents": 12000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "grams": 9,
+            "minutes": 25
+          }
+        ],
+        "supplies": [],
+        "prepMinutes": 6,
+        "optionGroups": [
+          {
+            "id": "grupo:Correa",
+            "name": "Correa",
+            "required": true,
+            "options": [
+              {
+                "id": "opción:Correa/Negra",
+                "name": "Negra",
+                "hex": "#1d1d1f",
+                "supplyId": "insumo:Correa negra (r10)",
+                "supplyName": "Correa negra (r10)",
+                "costCents": 400,
+                "typedCostCents": null,
+                "priceDeltaCents": 0,
+                "available": 22
+              },
+              {
+                "id": "opción:Correa/Roja",
+                "name": "Roja",
+                "hex": "#d22f2f",
+                "supplyId": "insumo:Correa roja (r10)",
+                "supplyName": "Correa roja (r10)",
+                "costCents": 400,
+                "typedCostCents": null,
+                "priceDeltaCents": 0,
+                "available": 6
+              },
+              {
+                "id": "opción:Correa/De piel",
+                "name": "De piel",
+                "hex": null,
+                "supplyId": "insumo:Correa de piel (r10)",
+                "supplyName": "Correa de piel (r10)",
+                "costCents": 1200,
+                "typedCostCents": null,
+                "priceDeltaCents": 2000,
+                "available": 3
+              }
+            ]
+          },
+          {
+            "id": "grupo:Grabado",
+            "name": "Grabado",
+            "required": false,
+            "options": [
+              {
+                "id": "opción:Grabado/Nombre",
+                "name": "Nombre",
+                "hex": null,
+                "supplyId": null,
+                "supplyName": null,
+                "costCents": 150,
+                "typedCostCents": 150,
+                "priceDeltaCents": 3000,
+                "available": null
+              }
+            ]
+          }
+        ],
+        "optionRange": {
+          "minCostCents": 400,
+          "maxCostCents": 1350,
+          "minProfitCents": 11088,
+          "maxProfitCents": 15138
+        },
+        "breakdown": {
+          "materialCents": 342,
+          "powerCents": 21,
+          "machineCents": 124,
+          "extrasCents": 0,
+          "failureReserveCents": 26,
+          "costCents": 512
+        },
+        "suggestedCents": 1024,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 1024,
+            "profitCents": 11488
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 1024,
+            "profitCents": 11488
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 1024,
+            "profitCents": 11488
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 1552,
+            "profitCents": 9448
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 1104,
+            "profitCents": 11056
+          }
+        ],
+        "stock": {
+          "physical": 6,
+          "reserved": 3,
+          "free": 3
+        }
+      },
+      "Llavero sin opciones (r10)": {
+        "id": "pieza:Llavero sin opciones (r10)",
+        "name": "Llavero sin opciones (r10)",
+        "tags": [],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 733,
+        "listCents": 12000,
+        "floorCents": 1047,
+        "tracksStock": true,
+        "free": 7,
+        "technical": true,
+        "mode": "value",
+        "hexes": [
+          "#26242b"
+        ],
+        "hours": 0.52,
+        "printerId": null,
+        "printerName": null,
+        "parentName": null,
+        "collections": [],
+        "sold": 3,
+        "physical": 7,
+        "reserved": 0,
+        "displayName": "Llavero sin opciones (r10)",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 12000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PETG Negro",
+            "grams": 12
+          }
+        ],
+        "supplies": [],
+        "breakdown": {
+          "materialCents": 552,
+          "powerCents": 21,
+          "machineCents": 124,
+          "extrasCents": 0,
+          "failureReserveCents": 37,
+          "costCents": 733
+        },
+        "suggestedCents": 1466,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 1466,
+            "profitCents": 11267
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 1466,
+            "profitCents": 11267
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 1466,
+            "profitCents": 11267
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 2222,
+            "profitCents": 9227
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 1580,
+            "profitCents": 10835
+          }
+        ],
+        "stock": {
+          "physical": 7,
+          "reserved": 0,
+          "free": 7
+        }
+      }
+    },
+    "stock": {
+      "Llavero con correa (r10)": {
+        "productId": "pieza:Llavero con correa (r10)",
+        "name": "Llavero con correa (r10)",
+        "tracksStock": true,
+        "photoUrl": null,
+        "listCents": 12000,
+        "costCents": 512,
+        "physical": 6,
+        "reserved": 3,
+        "free": 3,
+        "status": "ok",
+        "reservedBy": [
+          {
+            "orderId": "pedido:#9",
+            "number": 9,
+            "status": "accepted",
+            "customer": "Tacos El Güero",
+            "qty": 3
+          }
+        ],
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "delivery",
+            "qty": -5,
+            "note": "Pedido #8",
+            "refId": "pedido:#8"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "order_print",
+            "qty": 3,
+            "note": "Pedido #8",
+            "refId": "pedido:#8"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "return",
+            "qty": 1,
+            "note": "Venta eliminada",
+            "refId": "<id>"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "sale",
+            "qty": -1,
+            "note": "Venta",
+            "refId": "<id>"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "return",
+            "qty": 2,
+            "note": "No le gustó",
+            "refId": "<id>"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "sale",
+            "qty": -2,
+            "note": "Venta",
+            "refId": "<id>"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "sale",
+            "qty": -2,
+            "note": "Venta",
+            "refId": "<id>"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "sale",
+            "qty": -10,
+            "note": "Venta",
+            "refId": "<id>"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "print",
+            "qty": 20,
+            "note": "Impresión para existencias",
+            "refId": "<id>"
+          }
+        ]
+      },
+      "Llavero sin opciones (r10)": {
+        "productId": "pieza:Llavero sin opciones (r10)",
+        "name": "Llavero sin opciones (r10)",
+        "tracksStock": true,
+        "photoUrl": null,
+        "listCents": 12000,
+        "costCents": 733,
+        "physical": 7,
+        "reserved": 0,
+        "free": 7,
+        "status": "ok",
+        "reservedBy": [],
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "delivery",
+            "qty": -2,
+            "note": "Pedido #8",
+            "refId": "pedido:#8"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "sale",
+            "qty": -1,
+            "note": "Venta",
+            "refId": "<id>"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "print",
+            "qty": 10,
+            "note": "Impresión para existencias",
+            "refId": "<id>"
+          }
+        ]
+      }
+    },
+    "sales": [
+      {
+        "on": "2026-11-01",
+        "channelId": "<id>",
+        "channel": "Facebook",
+        "commissionPct": 0,
+        "customerId": "cliente:Tacos El Güero",
+        "customer": "Tacos El Güero",
+        "orderId": "pedido:#8",
+        "orderNumber": 8,
+        "note": "Pedido #8",
+        "tracksPayments": false,
+        "return": null,
+        "items": [
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 5,
+            "priceCents": 14000,
+            "listCents": 14000,
+            "costCents": 1700,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "extrasCents": 0,
+            "totalCents": 70000,
+            "parts": [],
+            "options": [
+              {
+                "hex": null,
+                "name": "De piel",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/De piel",
+                "supplyId": "insumo:Correa de piel (r10)",
+                "costCents": 1200,
+                "priceDeltaCents": 2000
+              }
+            ]
+          },
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero sin opciones (r10)",
+            "collectionId": null,
+            "name": "Llavero sin opciones (r10)",
+            "qty": 2,
+            "priceCents": 9000,
+            "listCents": 12000,
+            "costCents": 733,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "extrasCents": 0,
+            "totalCents": 18000,
+            "parts": []
+          }
+        ],
+        "payments": [],
+        "totals": {
+          "grossCents": 88000,
+          "incomeCents": 88000,
+          "commissionCents": 0,
+          "costCents": 9969,
+          "profitCents": 78031,
+          "paidCents": 88000,
+          "owedCents": 0
+        }
+      },
+      {
+        "on": "2026-11-01",
+        "channelId": "<id>",
+        "channel": "Facebook",
+        "commissionPct": 0,
+        "customerId": null,
+        "customer": "",
+        "orderId": null,
+        "orderNumber": null,
+        "note": "",
+        "tracksPayments": false,
+        "return": {
+          "on": "2026-11-01",
+          "note": "No le gustó",
+          "restock": true,
+          "refundCents": 0
+        },
+        "items": [
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 2,
+            "priceCents": 12000,
+            "listCents": 12000,
+            "costCents": 912,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "extrasCents": 0,
+            "totalCents": 24000,
+            "parts": [],
+            "options": [
+              {
+                "hex": "#d22f2f",
+                "name": "Roja",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/Roja",
+                "supplyId": "insumo:Correa roja (r10)",
+                "costCents": 400,
+                "priceDeltaCents": 0
+              }
+            ]
+          }
+        ],
+        "payments": [],
+        "totals": {
+          "grossCents": 24000,
+          "incomeCents": 0,
+          "commissionCents": 0,
+          "costCents": 0,
+          "profitCents": 0,
+          "paidCents": 24000,
+          "owedCents": 0
+        }
+      },
+      {
+        "on": "2026-11-01",
+        "channelId": "<id>",
+        "channel": "Facebook",
+        "commissionPct": 0,
+        "customerId": "cliente:Tacos El Güero",
+        "customer": "Tacos El Güero",
+        "orderId": null,
+        "orderNumber": null,
+        "note": "",
+        "tracksPayments": true,
+        "return": null,
+        "items": [
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 2,
+            "priceCents": 15000,
+            "listCents": 15000,
+            "costCents": 1062,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "extrasCents": 0,
+            "totalCents": 30000,
+            "parts": [],
+            "options": [
+              {
+                "hex": "#1d1d1f",
+                "name": "Negra",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/Negra",
+                "supplyId": "insumo:Correa negra (r10)",
+                "costCents": 400,
+                "priceDeltaCents": 0
+              },
+              {
+                "hex": null,
+                "name": "Nombre",
+                "count": 1,
+                "group": "Grabado",
+                "groupId": "grupo:Grabado",
+                "optionId": "opción:Grabado/Nombre",
+                "supplyId": null,
+                "costCents": 150,
+                "priceDeltaCents": 3000
+              }
+            ]
+          },
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero sin opciones (r10)",
+            "collectionId": null,
+            "name": "Llavero sin opciones (r10)",
+            "qty": 1,
+            "priceCents": 9000,
+            "listCents": 12000,
+            "costCents": 733,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "extrasCents": 0,
+            "totalCents": 9000,
+            "parts": []
+          }
+        ],
+        "payments": [
+          {
+            "on": "2026-11-01",
+            "amountCents": 10000,
+            "note": "Pago al vender"
+          }
+        ],
+        "totals": {
+          "grossCents": 39000,
+          "incomeCents": 39000,
+          "commissionCents": 0,
+          "costCents": 2858,
+          "profitCents": 36142,
+          "paidCents": 10000,
+          "owedCents": 29000
+        }
+      },
+      {
+        "on": "2026-11-01",
+        "channelId": "<id>",
+        "channel": "Facebook",
+        "commissionPct": 0,
+        "customerId": null,
+        "customer": "",
+        "orderId": null,
+        "orderNumber": null,
+        "note": "",
+        "tracksPayments": false,
+        "return": null,
+        "items": [
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 6,
+            "priceCents": 12000,
+            "listCents": 12000,
+            "costCents": 912,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "extrasCents": 0,
+            "totalCents": 72000,
+            "parts": [],
+            "options": [
+              {
+                "hex": "#1d1d1f",
+                "name": "Negra",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/Negra",
+                "supplyId": "insumo:Correa negra (r10)",
+                "costCents": 400,
+                "priceDeltaCents": 0
+              }
+            ]
+          },
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 4,
+            "priceCents": 14000,
+            "listCents": 14000,
+            "costCents": 1712,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "extrasCents": 0,
+            "totalCents": 56000,
+            "parts": [],
+            "options": [
+              {
+                "hex": null,
+                "name": "De piel",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/De piel",
+                "supplyId": "insumo:Correa de piel (r10)",
+                "costCents": 1200,
+                "priceDeltaCents": 2000
+              }
+            ]
+          }
+        ],
+        "payments": [],
+        "totals": {
+          "grossCents": 128000,
+          "incomeCents": 128000,
+          "commissionCents": 0,
+          "costCents": 12322,
+          "profitCents": 115678,
+          "paidCents": 128000,
+          "owedCents": 0
+        }
+      }
+    ],
+    "orders": {
+      "#8": {
+        "number": 8,
+        "status": "delivered",
+        "customerId": "cliente:Tacos El Güero",
+        "customer": {
+          "id": "cliente:Tacos El Güero",
+          "name": "Tacos El Güero",
+          "phone": "33 1234 5678",
+          "type": "Restaurante",
+          "hasLogo": true,
+          "logoUrl": null
+        },
+        "channelId": "<id>",
+        "channel": "Facebook",
+        "commissionPct": 0,
+        "note": "",
+        "createdOn": "2026-11-01",
+        "dueOn": "2026-11-08",
+        "productionOn": "2026-11-01",
+        "readyOn": "2026-11-01",
+        "deliveredOn": "2026-11-01",
+        "filamentDeducted": true,
+        "runsLogged": true,
+        "stockReserved": {
+          "pieza:Llavero con correa (r10)": 5,
+          "pieza:Llavero sin opciones (r10)": 2
+        },
+        "cancellation": null,
+        "items": [
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 5,
+            "priceCents": 14000,
+            "listCents": 14000,
+            "costCents": 1700,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "spentSupplies": [],
+            "extrasCents": 0,
+            "totalCents": 70000,
+            "parts": [],
+            "fromStock": {
+              "pieza:Llavero con correa (r10)": 2
+            },
+            "toPrint": 3,
+            "printBatches": [],
+            "printerId": "impresora:Bambu Lab P1S",
+            "printerName": "Bambu Lab P1S",
+            "freeNow": {
+              "pieza:Llavero con correa (r10)": 3
+            },
+            "options": [
+              {
+                "hex": null,
+                "name": "De piel",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/De piel",
+                "supplyId": "insumo:Correa de piel (r10)",
+                "costCents": 1200,
+                "priceDeltaCents": 2000
+              }
+            ]
+          },
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero sin opciones (r10)",
+            "collectionId": null,
+            "name": "Llavero sin opciones (r10)",
+            "qty": 2,
+            "priceCents": 9000,
+            "listCents": 12000,
+            "costCents": 733,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "spentSupplies": [],
+            "extrasCents": 0,
+            "totalCents": 18000,
+            "parts": [],
+            "fromStock": {
+              "pieza:Llavero sin opciones (r10)": 2
+            },
+            "toPrint": 0,
+            "printBatches": [],
+            "printerId": null,
+            "printerName": null,
+            "freeNow": {
+              "pieza:Llavero sin opciones (r10)": 7
+            }
+          }
+        ],
+        "payments": [
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "amountCents": 88000,
+            "note": "Al entregar"
+          }
+        ],
+        "supplies": [],
+        "suppliesCostCents": 0,
+        "failures": [],
+        "failureReserveCents": 498,
+        "failureExcessCents": 0,
+        "totals": {
+          "totalCents": 88000,
+          "commissionCents": 0,
+          "costCents": 9969,
+          "profitCents": 78031,
+          "paidCents": 88000,
+          "owedCents": 0
+        },
+        "queue": [],
+        "material": {
+          "needs": [
+            {
+              "filamentId": "filamento:PLA Blanco",
+              "grams": 27
+            }
+          ],
+          "shortfall": []
+        },
+        "nextStep": null,
+        "suggestedLossCents": 0
+      },
+      "#9": {
+        "number": 9,
+        "status": "accepted",
+        "customerId": "cliente:Tacos El Güero",
+        "customer": {
+          "id": "cliente:Tacos El Güero",
+          "name": "Tacos El Güero",
+          "phone": "33 1234 5678",
+          "type": "Restaurante",
+          "hasLogo": true,
+          "logoUrl": null
+        },
+        "channelId": "<id>",
+        "channel": "Facebook",
+        "commissionPct": 0,
+        "note": "",
+        "createdOn": "2026-11-01",
+        "dueOn": "2026-11-08",
+        "productionOn": null,
+        "readyOn": null,
+        "deliveredOn": null,
+        "filamentDeducted": false,
+        "runsLogged": false,
+        "stockReserved": null,
+        "cancellation": null,
+        "items": [
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 3,
+            "priceCents": 15000,
+            "listCents": 15000,
+            "costCents": 1062,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "spentSupplies": [],
+            "extrasCents": 0,
+            "totalCents": 45000,
+            "parts": [],
+            "fromStock": {
+              "pieza:Llavero con correa (r10)": 3
+            },
+            "toPrint": 0,
+            "printBatches": [],
+            "printerId": null,
+            "printerName": null,
+            "freeNow": {
+              "pieza:Llavero con correa (r10)": 6
+            },
+            "options": [
+              {
+                "hex": "#d22f2f",
+                "name": "Roja",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/Roja",
+                "supplyId": "insumo:Correa roja (r10)",
+                "costCents": 400,
+                "priceDeltaCents": 0
+              },
+              {
+                "hex": null,
+                "name": "Nombre",
+                "count": 1,
+                "group": "Grabado",
+                "groupId": "grupo:Grabado",
+                "optionId": "opción:Grabado/Nombre",
+                "supplyId": null,
+                "costCents": 150,
+                "priceDeltaCents": 3000
+              }
+            ]
+          }
+        ],
+        "payments": [],
+        "supplies": [],
+        "suppliesCostCents": 0,
+        "failures": [],
+        "failureReserveCents": 159,
+        "failureExcessCents": 0,
+        "totals": {
+          "totalCents": 45000,
+          "commissionCents": 0,
+          "costCents": 3187,
+          "profitCents": 41813,
+          "paidCents": 0,
+          "owedCents": 45000
+        },
+        "queue": [],
+        "material": {
+          "needs": [],
+          "shortfall": []
+        },
+        "nextStep": "ready",
+        "suggestedLossCents": 0
+      },
+      "#10": {
+        "number": 10,
+        "status": "cancelled",
+        "customerId": "cliente:Tacos El Güero",
+        "customer": {
+          "id": "cliente:Tacos El Güero",
+          "name": "Tacos El Güero",
+          "phone": "33 1234 5678",
+          "type": "Restaurante",
+          "hasLogo": true,
+          "logoUrl": null
+        },
+        "channelId": "<id>",
+        "channel": "Facebook",
+        "commissionPct": 0,
+        "note": "",
+        "createdOn": "2026-11-01",
+        "dueOn": "2026-11-08",
+        "productionOn": null,
+        "readyOn": null,
+        "deliveredOn": null,
+        "filamentDeducted": false,
+        "runsLogged": false,
+        "stockReserved": null,
+        "cancellation": {
+          "on": "2026-11-01",
+          "reason": "Ya no lo quiso",
+          "lossCents": 0,
+          "refundCents": 0,
+          "retainedCents": 0
+        },
+        "items": [
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 2,
+            "priceCents": 12000,
+            "listCents": 12000,
+            "costCents": 898,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "spentSupplies": [],
+            "extrasCents": 0,
+            "totalCents": 24000,
+            "parts": [],
+            "fromStock": {},
+            "toPrint": 2,
+            "printBatches": [],
+            "printerId": null,
+            "printerName": null,
+            "freeNow": {
+              "pieza:Llavero con correa (r10)": 3
+            },
+            "options": [
+              {
+                "hex": "#1d1d1f",
+                "name": "Negra",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/Negra",
+                "supplyId": "insumo:Correa negra (r10)",
+                "costCents": 400,
+                "priceDeltaCents": 0
+              }
+            ]
+          }
+        ],
+        "payments": [],
+        "supplies": [],
+        "suppliesCostCents": 0,
+        "failures": [],
+        "failureReserveCents": 90,
+        "failureExcessCents": 0,
+        "totals": {
+          "totalCents": 24000,
+          "commissionCents": 0,
+          "costCents": 1795,
+          "profitCents": 22205,
+          "paidCents": 0,
+          "owedCents": 0
+        },
+        "queue": [],
+        "material": {
+          "needs": [
+            {
+              "filamentId": "filamento:PLA Blanco",
+              "grams": 18
+            }
+          ],
+          "shortfall": []
+        },
+        "nextStep": null,
+        "suggestedLossCents": 0
+      }
+    },
+    "supplies": {
+      "Correa negra (r10)": {
+        "id": "insumo:Correa negra (r10)",
+        "name": "Correa negra (r10)",
+        "unit": "pza",
+        "costCents": 400,
+        "stock": 22,
+        "minimum": 0,
+        "status": "ok",
+        "note": "",
+        "usedIn": "piece",
+        "supplier": null,
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "adjustment",
+            "qty": 1,
+            "note": "Venta eliminada",
+            "refId": "<id>",
+            "reason": "other",
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "use",
+            "qty": -1,
+            "note": "Venta",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "use",
+            "qty": -2,
+            "note": "Venta",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "use",
+            "qty": -6,
+            "note": "Venta",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "purchase",
+            "qty": 30,
+            "note": "",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          }
+        ],
+        "products": []
+      },
+      "Correa roja (r10)": {
+        "id": "insumo:Correa roja (r10)",
+        "name": "Correa roja (r10)",
+        "unit": "pza",
+        "costCents": 400,
+        "stock": 6,
+        "minimum": 0,
+        "status": "ok",
+        "note": "",
+        "usedIn": "piece",
+        "supplier": null,
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "adjustment",
+            "qty": 2,
+            "note": "No le gustó",
+            "refId": "<id>",
+            "reason": "other",
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "use",
+            "qty": -2,
+            "note": "Venta",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "purchase",
+            "qty": 6,
+            "note": "",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          }
+        ],
+        "products": []
+      },
+      "Correa de piel (r10)": {
+        "id": "insumo:Correa de piel (r10)",
+        "name": "Correa de piel (r10)",
+        "unit": "pza",
+        "costCents": 1200,
+        "stock": 3,
+        "minimum": 0,
+        "status": "ok",
+        "note": "",
+        "usedIn": "piece",
+        "supplier": null,
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "use",
+            "qty": -5,
+            "note": "Pedido #8",
+            "refId": "pedido:#8",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "use",
+            "qty": -4,
+            "note": "Venta",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "purchase",
+            "qty": 12,
+            "note": "",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          }
+        ],
+        "products": []
+      }
+    },
+    "salesTotals": {
+      "count": 29,
+      "incomeCents": 1572000,
+      "profitCents": 1287375,
+      "costCents": 259677,
+      "owedCents": 79000
+    },
+    "stockTotals": {
+      "units": 35,
+      "pieces": 8,
+      "free": 23,
+      "reserved": 12,
+      "physical": 35
+    },
+    "reports": {
+      "range": {
+        "from": "2026-10-03",
+        "to": "2026-11-01",
+        "days": 30,
+        "unit": "week",
+        "period": "30"
+      },
+      "totals": {
+        "incomeCents": 882000,
+        "commissionCents": 8500,
+        "costCents": 135924,
+        "profitCents": 737576,
+        "pieces": 66,
+        "marginPct": 83.6,
+        "count": 17,
+        "listCents": 910800,
+        "discountCents": 37000
+      },
+      "previous": {
+        "incomeCents": 547000,
+        "commissionCents": 12920,
+        "costCents": 102324,
+        "profitCents": 431756,
+        "pieces": 38,
+        "marginPct": 78.9,
+        "count": 10,
+        "listCents": 564900,
+        "discountCents": 23000
+      },
+      "byChannel": [
+        {
+          "channelId": "<id>",
+          "name": "Facebook",
+          "commissionPct": 0,
+          "incomeCents": 523000,
+          "commissionCents": 0,
+          "costCents": 69078,
+          "profitCents": 453922,
+          "pieces": 35,
+          "marginPct": 86.8,
+          "count": 11,
+          "listCents": 534000,
+          "discountCents": 11000
+        },
+        {
+          "channelId": "<id>",
+          "name": "WhatsApp",
+          "commissionPct": 0,
+          "incomeCents": 285000,
+          "commissionCents": 0,
+          "costCents": 51409,
+          "profitCents": 233591,
+          "pieces": 27,
+          "marginPct": 82,
+          "count": 4,
+          "listCents": 311000,
+          "discountCents": 26000
+        },
+        {
+          "channelId": "<id>",
+          "name": "Efectivo",
+          "commissionPct": 0,
+          "incomeCents": 24000,
+          "commissionCents": 0,
+          "costCents": 7856,
+          "profitCents": 16144,
+          "pieces": 2,
+          "marginPct": 67.3,
+          "count": 1,
+          "listCents": 15800,
+          "discountCents": 0
+        },
+        {
+          "channelId": "<id>",
+          "name": "Mercado Libre",
+          "commissionPct": 17,
+          "incomeCents": 50000,
+          "commissionCents": 8500,
+          "costCents": 7580,
+          "profitCents": 33920,
+          "pieces": 2,
+          "marginPct": 67.8,
+          "count": 1,
+          "listCents": 50000,
+          "discountCents": 0
+        }
+      ],
+      "topProducts": [
+        {
+          "productId": "pieza:Llavero con correa (r10)",
+          "name": "Llavero con correa (r10)",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 17,
+          "incomeCents": 228000,
+          "costCents": 22948,
+          "profitCents": 205052,
+          "times": 9.9
+        },
+        {
+          "productId": "pieza:Spider-Man · salto",
+          "name": "Spider-Man · salto",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 5,
+          "incomeCents": 122500,
+          "costCents": 21230,
+          "profitCents": 101270,
+          "times": 5.8
+        },
+        {
+          "productId": "pieza:Spider-Man · trepando",
+          "name": "Spider-Man · trepando",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 4,
+          "incomeCents": 95500,
+          "costCents": 16292,
+          "profitCents": 79208,
+          "times": 5.9
+        },
+        {
+          "productId": "pieza:Hulk · puño",
+          "name": "Hulk · puño",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 4,
+          "incomeCents": 100000,
+          "costCents": 16409,
+          "profitCents": 75091,
+          "times": 6.1
+        },
+        {
+          "productId": "pieza:Llavero con nombre",
+          "name": "Llavero con nombre",
+          "hexes": [
+            "#d8283f"
+          ],
+          "qty": 19,
+          "incomeCents": 77000,
+          "costCents": 6982,
+          "profitCents": 70018,
+          "times": 11
+        },
+        {
+          "productId": "pieza:Servilletero con logo",
+          "name": "Servilletero con logo",
+          "hexes": [
+            "#26242b"
+          ],
+          "qty": 8,
+          "incomeCents": 88000,
+          "costCents": 21398,
+          "profitCents": 66602,
+          "times": 4.1
+        },
+        {
+          "productId": "pieza:Doctor Doom · busto",
+          "name": "Doctor Doom · busto",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 3,
+          "incomeCents": 75000,
+          "costCents": 13719,
+          "profitCents": 61281,
+          "times": 5.5
+        },
+        {
+          "productId": "pieza:Letrero de taquería",
+          "name": "Letrero de taquería",
+          "hexes": [
+            "#d8283f",
+            "#f1f1ee"
+          ],
+          "qty": 1,
+          "incomeCents": 45000,
+          "costCents": 6889,
+          "profitCents": 38111,
+          "times": 6.5
+        },
+        {
+          "productId": "pieza:Llavero sin opciones (r10)",
+          "name": "Llavero sin opciones (r10)",
+          "hexes": [
+            "#26242b"
+          ],
+          "qty": 3,
+          "incomeCents": 27000,
+          "costCents": 2200,
+          "profitCents": 24800,
+          "times": 12.3
+        },
+        {
+          "productId": "pieza:Soporte de celular PETG",
+          "name": "Soporte de celular PETG",
+          "hexes": [
+            "#26242b"
+          ],
+          "qty": 2,
+          "incomeCents": 24000,
+          "costCents": 7856,
+          "profitCents": 16144,
+          "times": 3.1
+        }
+      ],
+      "byCollection": [
+        {
+          "id": "<id>",
+          "name": "Colección Doomsday blanca",
+          "qty": 2,
+          "incomeCents": 200000,
+          "costCents": 35955,
+          "profitCents": 164045
+        },
+        {
+          "id": "<id>",
+          "name": "Spider-Man · 2 poses",
+          "qty": 1,
+          "incomeCents": 45000,
+          "costCents": 8531,
+          "profitCents": 36469
+        }
+      ],
+      "byCustomer": [
+        {
+          "id": null,
+          "name": "",
+          "count": 12,
+          "incomeCents": 512000,
+          "profitCents": 427402,
+          "owedCents": 0
+        },
+        {
+          "id": "cliente:Tacos El Güero",
+          "name": "Tacos El Güero",
+          "count": 3,
+          "incomeCents": 215000,
+          "profitCents": 180776,
+          "owedCents": 404000
+        },
+        {
+          "id": "cliente:Mariana R.",
+          "name": "Mariana R.",
+          "count": 1,
+          "incomeCents": 110000,
+          "profitCents": 91287,
+          "owedCents": 100000
+        },
+        {
+          "id": "cliente:Taquería Los Compadres",
+          "name": "Taquería Los Compadres",
+          "count": 1,
+          "incomeCents": 45000,
+          "profitCents": 38111,
+          "owedCents": 135000
+        }
+      ],
+      "costConcepts": {
+        "materialCents": 70326,
+        "powerCents": 5305,
+        "machineCents": 40547,
+        "extrasCents": 12949,
+        "failureReserveCents": 6796
+      },
+      "operatingExpensesCents": 270700,
+      "materialPurchasesCents": 0,
+      "outflowsCents": 270700,
+      "collectedCents": 1039000,
+      "cashDiffCents": 768300,
+      "buckets": [
+        {
+          "from": "2026-10-03",
+          "to": "2026-10-04",
+          "partial": false,
+          "incomeCents": 5000,
+          "costCents": 367,
+          "commissionCents": 0,
+          "profitCents": 4633,
+          "count": 1,
+          "pieces": 1
+        },
+        {
+          "from": "2026-10-05",
+          "to": "2026-10-11",
+          "partial": false,
+          "incomeCents": 130000,
+          "costCents": 25808,
+          "commissionCents": 0,
+          "profitCents": 104192,
+          "count": 2,
+          "pieces": 20
+        },
+        {
+          "from": "2026-10-12",
+          "to": "2026-10-18",
+          "partial": false,
+          "incomeCents": 125000,
+          "costCents": 21874,
+          "commissionCents": 0,
+          "profitCents": 103126,
+          "count": 2,
+          "pieces": 5
+        },
+        {
+          "from": "2026-10-19",
+          "to": "2026-10-25",
+          "partial": false,
+          "incomeCents": 217000,
+          "costCents": 38755,
+          "commissionCents": 8500,
+          "profitCents": 169745,
+          "count": 5,
+          "pieces": 10
+        },
+        {
+          "from": "2026-10-26",
+          "to": "2026-11-01",
+          "partial": false,
+          "incomeCents": 405000,
+          "costCents": 49119,
+          "commissionCents": 0,
+          "profitCents": 355881,
+          "count": 7,
+          "pieces": 30
+        }
+      ],
+      "expensesCents": 270700,
+      "grossProfitCents": 737576,
+      "netProfitCents": 466876,
+      "netMarginPct": 52.9,
+      "retained": {
+        "cents": 0,
+        "count": 0
+      },
+      "failures": {
+        "realCents": 0,
+        "reserveChargedCents": 1257,
+        "withoutOrderCents": 0,
+        "inOrdersCents": 0,
+        "openOrdersCents": 0,
+        "cancelledOrdersCents": 0
+      },
+      "investmentRecovered": {
+        "equipmentCents": 1580000,
+        "hours": 454.99,
+        "netCents": 774868,
+        "recoveredPct": 49
+      },
+      "periodSales": 17,
+      "corrected": {
+        "sales": 0,
+        "profitDeltaCents": 0
+      },
+      "hasExpenses": true,
+      "previousExpensesCents": 157700,
+      "workshop": {
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Silk Morado",
+            "name": "PLA Silk Morado",
+            "hex": "#7b4bd0",
+            "grams": 549
+          },
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "name": "PLA Blanco",
+            "hex": "#f1f1ee",
+            "grams": 381
+          },
+          {
+            "filamentId": "filamento:PLA Negro",
+            "name": "PLA Negro",
+            "hex": "#26242b",
+            "grams": 361
+          },
+          {
+            "filamentId": "filamento:PLA Rojo",
+            "name": "PLA Rojo",
+            "hex": "#d8283f",
+            "grams": 240
+          },
+          {
+            "filamentId": "filamento:PETG Negro",
+            "name": "PETG Negro",
+            "hex": "#26242b",
+            "grams": 240
+          },
+          {
+            "filamentId": "filamento:TPU 95A Azul",
+            "name": "TPU 95A Azul",
+            "hex": "#2f6fd0",
+            "grams": 120
+          },
+          {
+            "filamentId": "filamento:PLA Gris claro",
+            "name": "PLA Gris claro",
+            "hex": "#b9b7bf",
+            "grams": 36
+          }
+        ],
+        "usedGrams": 1927,
+        "lostGrams": 398,
+        "runs": 14,
+        "failures": 2,
+        "failurePct": 5,
+        "printers": [
+          {
+            "id": "impresora:Bambu Lab P1S",
+            "name": "Bambu Lab P1S",
+            "runs": 12,
+            "hours": 44.2,
+            "failures": 2,
+            "costPerHourCents": 336
+          },
+          {
+            "id": "impresora:Ender 3 V3 SE",
+            "name": "Ender 3 V3 SE",
+            "runs": 2,
+            "hours": 9.4,
+            "failures": 0,
+            "costPerHourCents": 220
+          }
+        ]
+      },
+      "inventory": {
+        "pieces": 35,
+        "free": 23,
+        "reserved": 12,
+        "atCostCents": 61627,
+        "atListCents": 491200,
+        "grams": 4528,
+        "valueCents": 190762,
+        "spools": 8
+      },
+      "ordersNow": {
+        "active": 6,
+        "inProduction": 2,
+        "ready": 1,
+        "totalCents": 860000,
+        "paidCents": 300000,
+        "owedCents": 560000,
+        "profitCents": 706762,
+        "quotes": 1,
+        "quotesCents": 246000
+      }
+    }
+  },
+  "restored": {
+    "pieces": {
+      "Llavero con correa (r10)": {
+        "id": "pieza:Llavero con correa (r10)",
+        "name": "Llavero con correa (r10)",
+        "tags": [],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 512,
+        "listCents": 12000,
+        "floorCents": 732,
+        "tracksStock": true,
+        "free": 3,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#f1f1ee"
+        ],
+        "hours": 0.42,
+        "printerId": null,
+        "printerName": null,
+        "parentName": null,
+        "collections": [],
+        "sold": 17,
+        "physical": 6,
+        "reserved": 3,
+        "displayName": "Llavero con correa (r10)",
+        "variantLabel": null,
+        "hasOptions": true,
+        "marginPct": null,
+        "priceCents": 12000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "grams": 9,
+            "minutes": 25
+          }
+        ],
+        "supplies": [],
+        "prepMinutes": 6,
+        "optionGroups": [
+          {
+            "id": "grupo:Correa",
+            "name": "Correa",
+            "required": true,
+            "options": [
+              {
+                "id": "opción:Correa/Negra",
+                "name": "Negra",
+                "hex": "#1d1d1f",
+                "supplyId": "insumo:Correa negra (r10)",
+                "supplyName": "Correa negra (r10)",
+                "costCents": 400,
+                "typedCostCents": null,
+                "priceDeltaCents": 0,
+                "available": 22
+              },
+              {
+                "id": "opción:Correa/Roja",
+                "name": "Roja",
+                "hex": "#d22f2f",
+                "supplyId": "insumo:Correa roja (r10)",
+                "supplyName": "Correa roja (r10)",
+                "costCents": 400,
+                "typedCostCents": null,
+                "priceDeltaCents": 0,
+                "available": 6
+              },
+              {
+                "id": "opción:Correa/De piel",
+                "name": "De piel",
+                "hex": null,
+                "supplyId": "insumo:Correa de piel (r10)",
+                "supplyName": "Correa de piel (r10)",
+                "costCents": 1200,
+                "typedCostCents": null,
+                "priceDeltaCents": 2000,
+                "available": 3
+              }
+            ]
+          },
+          {
+            "id": "grupo:Grabado",
+            "name": "Grabado",
+            "required": false,
+            "options": [
+              {
+                "id": "opción:Grabado/Nombre",
+                "name": "Nombre",
+                "hex": null,
+                "supplyId": null,
+                "supplyName": null,
+                "costCents": 150,
+                "typedCostCents": 150,
+                "priceDeltaCents": 3000,
+                "available": null
+              }
+            ]
+          }
+        ],
+        "optionRange": {
+          "minCostCents": 400,
+          "maxCostCents": 1350,
+          "minProfitCents": 11088,
+          "maxProfitCents": 15138
+        },
+        "breakdown": {
+          "materialCents": 342,
+          "powerCents": 21,
+          "machineCents": 124,
+          "extrasCents": 0,
+          "failureReserveCents": 26,
+          "costCents": 512
+        },
+        "suggestedCents": 1024,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 1024,
+            "profitCents": 11488
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 1024,
+            "profitCents": 11488
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 1024,
+            "profitCents": 11488
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 1552,
+            "profitCents": 9448
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 1104,
+            "profitCents": 11056
+          }
+        ],
+        "stock": {
+          "physical": 6,
+          "reserved": 3,
+          "free": 3
+        }
+      },
+      "Llavero sin opciones (r10)": {
+        "id": "pieza:Llavero sin opciones (r10)",
+        "name": "Llavero sin opciones (r10)",
+        "tags": [],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 733,
+        "listCents": 12000,
+        "floorCents": 1047,
+        "tracksStock": true,
+        "free": 7,
+        "technical": true,
+        "mode": "value",
+        "hexes": [
+          "#26242b"
+        ],
+        "hours": 0.52,
+        "printerId": null,
+        "printerName": null,
+        "parentName": null,
+        "collections": [],
+        "sold": 3,
+        "physical": 7,
+        "reserved": 0,
+        "displayName": "Llavero sin opciones (r10)",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 12000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PETG Negro",
+            "grams": 12
+          }
+        ],
+        "supplies": [],
+        "breakdown": {
+          "materialCents": 552,
+          "powerCents": 21,
+          "machineCents": 124,
+          "extrasCents": 0,
+          "failureReserveCents": 37,
+          "costCents": 733
+        },
+        "suggestedCents": 1466,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 1466,
+            "profitCents": 11267
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 1466,
+            "profitCents": 11267
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 1466,
+            "profitCents": 11267
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 2222,
+            "profitCents": 9227
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 1580,
+            "profitCents": 10835
+          }
+        ],
+        "stock": {
+          "physical": 7,
+          "reserved": 0,
+          "free": 7
+        }
+      }
+    },
+    "stock": {
+      "Llavero con correa (r10)": {
+        "productId": "pieza:Llavero con correa (r10)",
+        "name": "Llavero con correa (r10)",
+        "tracksStock": true,
+        "photoUrl": null,
+        "listCents": 12000,
+        "costCents": 512,
+        "physical": 6,
+        "reserved": 3,
+        "free": 3,
+        "status": "ok",
+        "reservedBy": [
+          {
+            "orderId": "pedido:#9",
+            "number": 9,
+            "status": "accepted",
+            "customer": "Tacos El Güero",
+            "qty": 3
+          }
+        ],
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "delivery",
+            "qty": -5,
+            "note": "Pedido #8",
+            "refId": "pedido:#8"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "order_print",
+            "qty": 3,
+            "note": "Pedido #8",
+            "refId": "pedido:#8"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "return",
+            "qty": 1,
+            "note": "Venta eliminada",
+            "refId": "<id>"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "sale",
+            "qty": -1,
+            "note": "Venta",
+            "refId": "<id>"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "return",
+            "qty": 2,
+            "note": "No le gustó",
+            "refId": "<id>"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "sale",
+            "qty": -2,
+            "note": "Venta",
+            "refId": "<id>"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "sale",
+            "qty": -2,
+            "note": "Venta",
+            "refId": "<id>"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "sale",
+            "qty": -10,
+            "note": "Venta",
+            "refId": "<id>"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "print",
+            "qty": 20,
+            "note": "Impresión para existencias",
+            "refId": "<id>"
+          }
+        ]
+      },
+      "Llavero sin opciones (r10)": {
+        "productId": "pieza:Llavero sin opciones (r10)",
+        "name": "Llavero sin opciones (r10)",
+        "tracksStock": true,
+        "photoUrl": null,
+        "listCents": 12000,
+        "costCents": 733,
+        "physical": 7,
+        "reserved": 0,
+        "free": 7,
+        "status": "ok",
+        "reservedBy": [],
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "delivery",
+            "qty": -2,
+            "note": "Pedido #8",
+            "refId": "pedido:#8"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "sale",
+            "qty": -1,
+            "note": "Venta",
+            "refId": "<id>"
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "print",
+            "qty": 10,
+            "note": "Impresión para existencias",
+            "refId": "<id>"
+          }
+        ]
+      }
+    },
+    "sales": [
+      {
+        "on": "2026-11-01",
+        "channelId": "<id>",
+        "channel": "Facebook",
+        "commissionPct": 0,
+        "customerId": "cliente:Tacos El Güero",
+        "customer": "Tacos El Güero",
+        "orderId": "pedido:#8",
+        "orderNumber": 8,
+        "note": "Pedido #8",
+        "tracksPayments": false,
+        "return": null,
+        "items": [
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 5,
+            "priceCents": 14000,
+            "listCents": 14000,
+            "costCents": 1700,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "extrasCents": 0,
+            "totalCents": 70000,
+            "parts": [],
+            "options": [
+              {
+                "hex": null,
+                "name": "De piel",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/De piel",
+                "supplyId": "insumo:Correa de piel (r10)",
+                "costCents": 1200,
+                "priceDeltaCents": 2000
+              }
+            ]
+          },
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero sin opciones (r10)",
+            "collectionId": null,
+            "name": "Llavero sin opciones (r10)",
+            "qty": 2,
+            "priceCents": 9000,
+            "listCents": 12000,
+            "costCents": 733,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "extrasCents": 0,
+            "totalCents": 18000,
+            "parts": []
+          }
+        ],
+        "payments": [],
+        "totals": {
+          "grossCents": 88000,
+          "incomeCents": 88000,
+          "commissionCents": 0,
+          "costCents": 9969,
+          "profitCents": 78031,
+          "paidCents": 88000,
+          "owedCents": 0
+        }
+      },
+      {
+        "on": "2026-11-01",
+        "channelId": "<id>",
+        "channel": "Facebook",
+        "commissionPct": 0,
+        "customerId": null,
+        "customer": "",
+        "orderId": null,
+        "orderNumber": null,
+        "note": "",
+        "tracksPayments": false,
+        "return": {
+          "on": "2026-11-01",
+          "note": "No le gustó",
+          "restock": true,
+          "refundCents": 0
+        },
+        "items": [
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 2,
+            "priceCents": 12000,
+            "listCents": 12000,
+            "costCents": 912,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "extrasCents": 0,
+            "totalCents": 24000,
+            "parts": [],
+            "options": [
+              {
+                "hex": "#d22f2f",
+                "name": "Roja",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/Roja",
+                "supplyId": "insumo:Correa roja (r10)",
+                "costCents": 400,
+                "priceDeltaCents": 0
+              }
+            ]
+          }
+        ],
+        "payments": [],
+        "totals": {
+          "grossCents": 24000,
+          "incomeCents": 0,
+          "commissionCents": 0,
+          "costCents": 0,
+          "profitCents": 0,
+          "paidCents": 24000,
+          "owedCents": 0
+        }
+      },
+      {
+        "on": "2026-11-01",
+        "channelId": "<id>",
+        "channel": "Facebook",
+        "commissionPct": 0,
+        "customerId": "cliente:Tacos El Güero",
+        "customer": "Tacos El Güero",
+        "orderId": null,
+        "orderNumber": null,
+        "note": "",
+        "tracksPayments": true,
+        "return": null,
+        "items": [
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 2,
+            "priceCents": 15000,
+            "listCents": 15000,
+            "costCents": 1062,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "extrasCents": 0,
+            "totalCents": 30000,
+            "parts": [],
+            "options": [
+              {
+                "hex": "#1d1d1f",
+                "name": "Negra",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/Negra",
+                "supplyId": "insumo:Correa negra (r10)",
+                "costCents": 400,
+                "priceDeltaCents": 0
+              },
+              {
+                "hex": null,
+                "name": "Nombre",
+                "count": 1,
+                "group": "Grabado",
+                "groupId": "grupo:Grabado",
+                "optionId": "opción:Grabado/Nombre",
+                "supplyId": null,
+                "costCents": 150,
+                "priceDeltaCents": 3000
+              }
+            ]
+          },
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero sin opciones (r10)",
+            "collectionId": null,
+            "name": "Llavero sin opciones (r10)",
+            "qty": 1,
+            "priceCents": 9000,
+            "listCents": 12000,
+            "costCents": 733,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "extrasCents": 0,
+            "totalCents": 9000,
+            "parts": []
+          }
+        ],
+        "payments": [
+          {
+            "on": "2026-11-01",
+            "amountCents": 10000,
+            "note": "Pago al vender"
+          }
+        ],
+        "totals": {
+          "grossCents": 39000,
+          "incomeCents": 39000,
+          "commissionCents": 0,
+          "costCents": 2858,
+          "profitCents": 36142,
+          "paidCents": 10000,
+          "owedCents": 29000
+        }
+      },
+      {
+        "on": "2026-11-01",
+        "channelId": "<id>",
+        "channel": "Facebook",
+        "commissionPct": 0,
+        "customerId": null,
+        "customer": "",
+        "orderId": null,
+        "orderNumber": null,
+        "note": "",
+        "tracksPayments": false,
+        "return": null,
+        "items": [
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 6,
+            "priceCents": 12000,
+            "listCents": 12000,
+            "costCents": 912,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "extrasCents": 0,
+            "totalCents": 72000,
+            "parts": [],
+            "options": [
+              {
+                "hex": "#1d1d1f",
+                "name": "Negra",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/Negra",
+                "supplyId": "insumo:Correa negra (r10)",
+                "costCents": 400,
+                "priceDeltaCents": 0
+              }
+            ]
+          },
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 4,
+            "priceCents": 14000,
+            "listCents": 14000,
+            "costCents": 1712,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "extrasCents": 0,
+            "totalCents": 56000,
+            "parts": [],
+            "options": [
+              {
+                "hex": null,
+                "name": "De piel",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/De piel",
+                "supplyId": "insumo:Correa de piel (r10)",
+                "costCents": 1200,
+                "priceDeltaCents": 2000
+              }
+            ]
+          }
+        ],
+        "payments": [],
+        "totals": {
+          "grossCents": 128000,
+          "incomeCents": 128000,
+          "commissionCents": 0,
+          "costCents": 12322,
+          "profitCents": 115678,
+          "paidCents": 128000,
+          "owedCents": 0
+        }
+      }
+    ],
+    "orders": {
+      "#8": {
+        "number": 8,
+        "status": "delivered",
+        "customerId": "cliente:Tacos El Güero",
+        "customer": {
+          "id": "cliente:Tacos El Güero",
+          "name": "Tacos El Güero",
+          "phone": "33 1234 5678",
+          "type": "Restaurante",
+          "hasLogo": true,
+          "logoUrl": null
+        },
+        "channelId": "<id>",
+        "channel": "Facebook",
+        "commissionPct": 0,
+        "note": "",
+        "createdOn": "2026-11-01",
+        "dueOn": "2026-11-08",
+        "productionOn": "2026-11-01",
+        "readyOn": "2026-11-01",
+        "deliveredOn": "2026-11-01",
+        "filamentDeducted": true,
+        "runsLogged": true,
+        "stockReserved": {
+          "pieza:Llavero con correa (r10)": 5,
+          "pieza:Llavero sin opciones (r10)": 2
+        },
+        "cancellation": null,
+        "items": [
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 5,
+            "priceCents": 14000,
+            "listCents": 14000,
+            "costCents": 1700,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "spentSupplies": [],
+            "extrasCents": 0,
+            "totalCents": 70000,
+            "parts": [],
+            "fromStock": {
+              "pieza:Llavero con correa (r10)": 2
+            },
+            "toPrint": 3,
+            "printBatches": [],
+            "printerId": "impresora:Bambu Lab P1S",
+            "printerName": "Bambu Lab P1S",
+            "freeNow": {
+              "pieza:Llavero con correa (r10)": 3
+            },
+            "options": [
+              {
+                "hex": null,
+                "name": "De piel",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/De piel",
+                "supplyId": "insumo:Correa de piel (r10)",
+                "costCents": 1200,
+                "priceDeltaCents": 2000
+              }
+            ]
+          },
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero sin opciones (r10)",
+            "collectionId": null,
+            "name": "Llavero sin opciones (r10)",
+            "qty": 2,
+            "priceCents": 9000,
+            "listCents": 12000,
+            "costCents": 733,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "spentSupplies": [],
+            "extrasCents": 0,
+            "totalCents": 18000,
+            "parts": [],
+            "fromStock": {
+              "pieza:Llavero sin opciones (r10)": 2
+            },
+            "toPrint": 0,
+            "printBatches": [],
+            "printerId": null,
+            "printerName": null,
+            "freeNow": {
+              "pieza:Llavero sin opciones (r10)": 7
+            }
+          }
+        ],
+        "payments": [
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "amountCents": 88000,
+            "note": "Al entregar"
+          }
+        ],
+        "supplies": [],
+        "suppliesCostCents": 0,
+        "failures": [],
+        "failureReserveCents": 498,
+        "failureExcessCents": 0,
+        "totals": {
+          "totalCents": 88000,
+          "commissionCents": 0,
+          "costCents": 9969,
+          "profitCents": 78031,
+          "paidCents": 88000,
+          "owedCents": 0
+        },
+        "queue": [],
+        "material": {
+          "needs": [
+            {
+              "filamentId": "filamento:PLA Blanco",
+              "grams": 27
+            }
+          ],
+          "shortfall": []
+        },
+        "nextStep": null,
+        "suggestedLossCents": 0
+      },
+      "#9": {
+        "number": 9,
+        "status": "accepted",
+        "customerId": "cliente:Tacos El Güero",
+        "customer": {
+          "id": "cliente:Tacos El Güero",
+          "name": "Tacos El Güero",
+          "phone": "33 1234 5678",
+          "type": "Restaurante",
+          "hasLogo": true,
+          "logoUrl": null
+        },
+        "channelId": "<id>",
+        "channel": "Facebook",
+        "commissionPct": 0,
+        "note": "",
+        "createdOn": "2026-11-01",
+        "dueOn": "2026-11-08",
+        "productionOn": null,
+        "readyOn": null,
+        "deliveredOn": null,
+        "filamentDeducted": false,
+        "runsLogged": false,
+        "stockReserved": null,
+        "cancellation": null,
+        "items": [
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 3,
+            "priceCents": 15000,
+            "listCents": 15000,
+            "costCents": 1062,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "spentSupplies": [],
+            "extrasCents": 0,
+            "totalCents": 45000,
+            "parts": [],
+            "fromStock": {
+              "pieza:Llavero con correa (r10)": 3
+            },
+            "toPrint": 0,
+            "printBatches": [],
+            "printerId": null,
+            "printerName": null,
+            "freeNow": {
+              "pieza:Llavero con correa (r10)": 6
+            },
+            "options": [
+              {
+                "hex": "#d22f2f",
+                "name": "Roja",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/Roja",
+                "supplyId": "insumo:Correa roja (r10)",
+                "costCents": 400,
+                "priceDeltaCents": 0
+              },
+              {
+                "hex": null,
+                "name": "Nombre",
+                "count": 1,
+                "group": "Grabado",
+                "groupId": "grupo:Grabado",
+                "optionId": "opción:Grabado/Nombre",
+                "supplyId": null,
+                "costCents": 150,
+                "priceDeltaCents": 3000
+              }
+            ]
+          }
+        ],
+        "payments": [],
+        "supplies": [],
+        "suppliesCostCents": 0,
+        "failures": [],
+        "failureReserveCents": 159,
+        "failureExcessCents": 0,
+        "totals": {
+          "totalCents": 45000,
+          "commissionCents": 0,
+          "costCents": 3187,
+          "profitCents": 41813,
+          "paidCents": 0,
+          "owedCents": 45000
+        },
+        "queue": [],
+        "material": {
+          "needs": [],
+          "shortfall": []
+        },
+        "nextStep": "ready",
+        "suggestedLossCents": 0
+      },
+      "#10": {
+        "number": 10,
+        "status": "cancelled",
+        "customerId": "cliente:Tacos El Güero",
+        "customer": {
+          "id": "cliente:Tacos El Güero",
+          "name": "Tacos El Güero",
+          "phone": "33 1234 5678",
+          "type": "Restaurante",
+          "hasLogo": true,
+          "logoUrl": null
+        },
+        "channelId": "<id>",
+        "channel": "Facebook",
+        "commissionPct": 0,
+        "note": "",
+        "createdOn": "2026-11-01",
+        "dueOn": "2026-11-08",
+        "productionOn": null,
+        "readyOn": null,
+        "deliveredOn": null,
+        "filamentDeducted": false,
+        "runsLogged": false,
+        "stockReserved": null,
+        "cancellation": {
+          "on": "2026-11-01",
+          "reason": "Ya no lo quiso",
+          "lossCents": 0,
+          "refundCents": 0,
+          "retainedCents": 0
+        },
+        "items": [
+          {
+            "kind": "piece",
+            "productId": "pieza:Llavero con correa (r10)",
+            "collectionId": null,
+            "name": "Llavero con correa (r10)",
+            "qty": 2,
+            "priceCents": 12000,
+            "listCents": 12000,
+            "costCents": 898,
+            "costRevised": false,
+            "costBeforeCents": null,
+            "spentSupplies": [],
+            "extrasCents": 0,
+            "totalCents": 24000,
+            "parts": [],
+            "fromStock": {},
+            "toPrint": 2,
+            "printBatches": [],
+            "printerId": null,
+            "printerName": null,
+            "freeNow": {
+              "pieza:Llavero con correa (r10)": 3
+            },
+            "options": [
+              {
+                "hex": "#1d1d1f",
+                "name": "Negra",
+                "count": 1,
+                "group": "Correa",
+                "groupId": "grupo:Correa",
+                "optionId": "opción:Correa/Negra",
+                "supplyId": "insumo:Correa negra (r10)",
+                "costCents": 400,
+                "priceDeltaCents": 0
+              }
+            ]
+          }
+        ],
+        "payments": [],
+        "supplies": [],
+        "suppliesCostCents": 0,
+        "failures": [],
+        "failureReserveCents": 90,
+        "failureExcessCents": 0,
+        "totals": {
+          "totalCents": 24000,
+          "commissionCents": 0,
+          "costCents": 1795,
+          "profitCents": 22205,
+          "paidCents": 0,
+          "owedCents": 0
+        },
+        "queue": [],
+        "material": {
+          "needs": [
+            {
+              "filamentId": "filamento:PLA Blanco",
+              "grams": 18
+            }
+          ],
+          "shortfall": []
+        },
+        "nextStep": null,
+        "suggestedLossCents": 0
+      }
+    },
+    "supplies": {
+      "Correa negra (r10)": {
+        "id": "insumo:Correa negra (r10)",
+        "name": "Correa negra (r10)",
+        "unit": "pza",
+        "costCents": 400,
+        "stock": 22,
+        "minimum": 0,
+        "status": "ok",
+        "note": "",
+        "usedIn": "piece",
+        "supplier": null,
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "adjustment",
+            "qty": 1,
+            "note": "Venta eliminada",
+            "refId": "<id>",
+            "reason": "other",
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "use",
+            "qty": -1,
+            "note": "Venta",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "use",
+            "qty": -2,
+            "note": "Venta",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "use",
+            "qty": -6,
+            "note": "Venta",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "purchase",
+            "qty": 30,
+            "note": "",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          }
+        ],
+        "products": []
+      },
+      "Correa roja (r10)": {
+        "id": "insumo:Correa roja (r10)",
+        "name": "Correa roja (r10)",
+        "unit": "pza",
+        "costCents": 400,
+        "stock": 6,
+        "minimum": 0,
+        "status": "ok",
+        "note": "",
+        "usedIn": "piece",
+        "supplier": null,
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "adjustment",
+            "qty": 2,
+            "note": "No le gustó",
+            "refId": "<id>",
+            "reason": "other",
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "use",
+            "qty": -2,
+            "note": "Venta",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "purchase",
+            "qty": 6,
+            "note": "",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          }
+        ],
+        "products": []
+      },
+      "Correa de piel (r10)": {
+        "id": "insumo:Correa de piel (r10)",
+        "name": "Correa de piel (r10)",
+        "unit": "pza",
+        "costCents": 1200,
+        "stock": 3,
+        "minimum": 0,
+        "status": "ok",
+        "note": "",
+        "usedIn": "piece",
+        "supplier": null,
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "use",
+            "qty": -5,
+            "note": "Pedido #8",
+            "refId": "pedido:#8",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "use",
+            "qty": -4,
+            "note": "Venta",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-11-01",
+            "kind": "purchase",
+            "qty": 12,
+            "note": "",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          }
+        ],
+        "products": []
+      }
+    },
+    "salesTotals": {
+      "count": 29,
+      "incomeCents": 1572000,
+      "profitCents": 1287375,
+      "costCents": 259677,
+      "owedCents": 79000
+    },
+    "stockTotals": {
+      "units": 35,
+      "pieces": 8,
+      "free": 23,
+      "reserved": 12,
+      "physical": 35
+    },
+    "reports": {
+      "range": {
+        "from": "2026-10-03",
+        "to": "2026-11-01",
+        "days": 30,
+        "unit": "week",
+        "period": "30"
+      },
+      "totals": {
+        "incomeCents": 882000,
+        "commissionCents": 8500,
+        "costCents": 135924,
+        "profitCents": 737576,
+        "pieces": 66,
+        "marginPct": 83.6,
+        "count": 17,
+        "listCents": 910800,
+        "discountCents": 37000
+      },
+      "previous": {
+        "incomeCents": 547000,
+        "commissionCents": 12920,
+        "costCents": 102324,
+        "profitCents": 431756,
+        "pieces": 38,
+        "marginPct": 78.9,
+        "count": 10,
+        "listCents": 564900,
+        "discountCents": 23000
+      },
+      "byChannel": [
+        {
+          "channelId": "<id>",
+          "name": "Facebook",
+          "commissionPct": 0,
+          "incomeCents": 523000,
+          "commissionCents": 0,
+          "costCents": 69078,
+          "profitCents": 453922,
+          "pieces": 35,
+          "marginPct": 86.8,
+          "count": 11,
+          "listCents": 534000,
+          "discountCents": 11000
+        },
+        {
+          "channelId": "<id>",
+          "name": "WhatsApp",
+          "commissionPct": 0,
+          "incomeCents": 285000,
+          "commissionCents": 0,
+          "costCents": 51409,
+          "profitCents": 233591,
+          "pieces": 27,
+          "marginPct": 82,
+          "count": 4,
+          "listCents": 311000,
+          "discountCents": 26000
+        },
+        {
+          "channelId": "<id>",
+          "name": "Efectivo",
+          "commissionPct": 0,
+          "incomeCents": 24000,
+          "commissionCents": 0,
+          "costCents": 7856,
+          "profitCents": 16144,
+          "pieces": 2,
+          "marginPct": 67.3,
+          "count": 1,
+          "listCents": 15800,
+          "discountCents": 0
+        },
+        {
+          "channelId": "<id>",
+          "name": "Mercado Libre",
+          "commissionPct": 17,
+          "incomeCents": 50000,
+          "commissionCents": 8500,
+          "costCents": 7580,
+          "profitCents": 33920,
+          "pieces": 2,
+          "marginPct": 67.8,
+          "count": 1,
+          "listCents": 50000,
+          "discountCents": 0
+        }
+      ],
+      "topProducts": [
+        {
+          "productId": "pieza:Llavero con correa (r10)",
+          "name": "Llavero con correa (r10)",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 17,
+          "incomeCents": 228000,
+          "costCents": 22948,
+          "profitCents": 205052,
+          "times": 9.9
+        },
+        {
+          "productId": "pieza:Spider-Man · salto",
+          "name": "Spider-Man · salto",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 5,
+          "incomeCents": 122500,
+          "costCents": 21230,
+          "profitCents": 101270,
+          "times": 5.8
+        },
+        {
+          "productId": "pieza:Spider-Man · trepando",
+          "name": "Spider-Man · trepando",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 4,
+          "incomeCents": 95500,
+          "costCents": 16292,
+          "profitCents": 79208,
+          "times": 5.9
+        },
+        {
+          "productId": "pieza:Hulk · puño",
+          "name": "Hulk · puño",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 4,
+          "incomeCents": 100000,
+          "costCents": 16409,
+          "profitCents": 75091,
+          "times": 6.1
+        },
+        {
+          "productId": "pieza:Llavero con nombre",
+          "name": "Llavero con nombre",
+          "hexes": [
+            "#d8283f"
+          ],
+          "qty": 19,
+          "incomeCents": 77000,
+          "costCents": 6982,
+          "profitCents": 70018,
+          "times": 11
+        },
+        {
+          "productId": "pieza:Servilletero con logo",
+          "name": "Servilletero con logo",
+          "hexes": [
+            "#26242b"
+          ],
+          "qty": 8,
+          "incomeCents": 88000,
+          "costCents": 21398,
+          "profitCents": 66602,
+          "times": 4.1
+        },
+        {
+          "productId": "pieza:Doctor Doom · busto",
+          "name": "Doctor Doom · busto",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 3,
+          "incomeCents": 75000,
+          "costCents": 13719,
+          "profitCents": 61281,
+          "times": 5.5
+        },
+        {
+          "productId": "pieza:Letrero de taquería",
+          "name": "Letrero de taquería",
+          "hexes": [
+            "#d8283f",
+            "#f1f1ee"
+          ],
+          "qty": 1,
+          "incomeCents": 45000,
+          "costCents": 6889,
+          "profitCents": 38111,
+          "times": 6.5
+        },
+        {
+          "productId": "pieza:Llavero sin opciones (r10)",
+          "name": "Llavero sin opciones (r10)",
+          "hexes": [
+            "#26242b"
+          ],
+          "qty": 3,
+          "incomeCents": 27000,
+          "costCents": 2200,
+          "profitCents": 24800,
+          "times": 12.3
+        },
+        {
+          "productId": "pieza:Soporte de celular PETG",
+          "name": "Soporte de celular PETG",
+          "hexes": [
+            "#26242b"
+          ],
+          "qty": 2,
+          "incomeCents": 24000,
+          "costCents": 7856,
+          "profitCents": 16144,
+          "times": 3.1
+        }
+      ],
+      "byCollection": [
+        {
+          "id": "<id>",
+          "name": "Colección Doomsday blanca",
+          "qty": 2,
+          "incomeCents": 200000,
+          "costCents": 35955,
+          "profitCents": 164045
+        },
+        {
+          "id": "<id>",
+          "name": "Spider-Man · 2 poses",
+          "qty": 1,
+          "incomeCents": 45000,
+          "costCents": 8531,
+          "profitCents": 36469
+        }
+      ],
+      "byCustomer": [
+        {
+          "id": null,
+          "name": "",
+          "count": 12,
+          "incomeCents": 512000,
+          "profitCents": 427402,
+          "owedCents": 0
+        },
+        {
+          "id": "cliente:Tacos El Güero",
+          "name": "Tacos El Güero",
+          "count": 3,
+          "incomeCents": 215000,
+          "profitCents": 180776,
+          "owedCents": 404000
+        },
+        {
+          "id": "cliente:Mariana R.",
+          "name": "Mariana R.",
+          "count": 1,
+          "incomeCents": 110000,
+          "profitCents": 91287,
+          "owedCents": 100000
+        },
+        {
+          "id": "cliente:Taquería Los Compadres",
+          "name": "Taquería Los Compadres",
+          "count": 1,
+          "incomeCents": 45000,
+          "profitCents": 38111,
+          "owedCents": 135000
+        }
+      ],
+      "costConcepts": {
+        "materialCents": 70326,
+        "powerCents": 5305,
+        "machineCents": 40547,
+        "extrasCents": 12949,
+        "failureReserveCents": 6796
+      },
+      "operatingExpensesCents": 270700,
+      "materialPurchasesCents": 0,
+      "outflowsCents": 270700,
+      "collectedCents": 1039000,
+      "cashDiffCents": 768300,
+      "buckets": [
+        {
+          "from": "2026-10-03",
+          "to": "2026-10-04",
+          "partial": false,
+          "incomeCents": 5000,
+          "costCents": 367,
+          "commissionCents": 0,
+          "profitCents": 4633,
+          "count": 1,
+          "pieces": 1
+        },
+        {
+          "from": "2026-10-05",
+          "to": "2026-10-11",
+          "partial": false,
+          "incomeCents": 130000,
+          "costCents": 25808,
+          "commissionCents": 0,
+          "profitCents": 104192,
+          "count": 2,
+          "pieces": 20
+        },
+        {
+          "from": "2026-10-12",
+          "to": "2026-10-18",
+          "partial": false,
+          "incomeCents": 125000,
+          "costCents": 21874,
+          "commissionCents": 0,
+          "profitCents": 103126,
+          "count": 2,
+          "pieces": 5
+        },
+        {
+          "from": "2026-10-19",
+          "to": "2026-10-25",
+          "partial": false,
+          "incomeCents": 217000,
+          "costCents": 38755,
+          "commissionCents": 8500,
+          "profitCents": 169745,
+          "count": 5,
+          "pieces": 10
+        },
+        {
+          "from": "2026-10-26",
+          "to": "2026-11-01",
+          "partial": false,
+          "incomeCents": 405000,
+          "costCents": 49119,
+          "commissionCents": 0,
+          "profitCents": 355881,
+          "count": 7,
+          "pieces": 30
+        }
+      ],
+      "expensesCents": 270700,
+      "grossProfitCents": 737576,
+      "netProfitCents": 466876,
+      "netMarginPct": 52.9,
+      "retained": {
+        "cents": 0,
+        "count": 0
+      },
+      "failures": {
+        "realCents": 0,
+        "reserveChargedCents": 1257,
+        "withoutOrderCents": 0,
+        "inOrdersCents": 0,
+        "openOrdersCents": 0,
+        "cancelledOrdersCents": 0
+      },
+      "investmentRecovered": {
+        "equipmentCents": 1580000,
+        "hours": 454.99,
+        "netCents": 774868,
+        "recoveredPct": 49
+      },
+      "periodSales": 17,
+      "corrected": {
+        "sales": 0,
+        "profitDeltaCents": 0
+      },
+      "hasExpenses": true,
+      "previousExpensesCents": 157700,
+      "workshop": {
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Silk Morado",
+            "name": "PLA Silk Morado",
+            "hex": "#7b4bd0",
+            "grams": 549
+          },
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "name": "PLA Blanco",
+            "hex": "#f1f1ee",
+            "grams": 381
+          },
+          {
+            "filamentId": "filamento:PLA Negro",
+            "name": "PLA Negro",
+            "hex": "#26242b",
+            "grams": 361
+          },
+          {
+            "filamentId": "filamento:PLA Rojo",
+            "name": "PLA Rojo",
+            "hex": "#d8283f",
+            "grams": 240
+          },
+          {
+            "filamentId": "filamento:PETG Negro",
+            "name": "PETG Negro",
+            "hex": "#26242b",
+            "grams": 240
+          },
+          {
+            "filamentId": "filamento:TPU 95A Azul",
+            "name": "TPU 95A Azul",
+            "hex": "#2f6fd0",
+            "grams": 120
+          },
+          {
+            "filamentId": "filamento:PLA Gris claro",
+            "name": "PLA Gris claro",
+            "hex": "#b9b7bf",
+            "grams": 36
+          }
+        ],
+        "usedGrams": 1927,
+        "lostGrams": 398,
+        "runs": 14,
+        "failures": 2,
+        "failurePct": 5,
+        "printers": [
+          {
+            "id": "impresora:Bambu Lab P1S",
+            "name": "Bambu Lab P1S",
+            "runs": 12,
+            "hours": 44.2,
+            "failures": 2,
+            "costPerHourCents": 336
+          },
+          {
+            "id": "impresora:Ender 3 V3 SE",
+            "name": "Ender 3 V3 SE",
+            "runs": 2,
+            "hours": 9.4,
+            "failures": 0,
+            "costPerHourCents": 220
+          }
+        ]
+      },
+      "inventory": {
+        "pieces": 35,
+        "free": 23,
+        "reserved": 12,
+        "atCostCents": 61627,
+        "atListCents": 491200,
+        "grams": 4528,
+        "valueCents": 190762,
+        "spools": 8
+      },
+      "ordersNow": {
+        "active": 6,
+        "inProduction": 2,
+        "ready": 1,
+        "totalCents": 860000,
+        "paidCents": 300000,
+        "owedCents": 560000,
+        "profitCents": 706762,
+        "quotes": 1,
+        "quotesCents": 246000
+      }
+    }
+  }
+}
