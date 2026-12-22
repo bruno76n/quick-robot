@@ -107,7 +107,7 @@ export async function productDetail(deps: Deps, ex: Executor, ctx: Ctx, id: stri
   if (!p) throw notFound('product');
   const c = await costingFor(ex, ctx, [p]);
   const optionSupplies = p.optionGroups.length ? await supplyStocks(ex, ctx, p.optionGroups.flatMap((g) => g.options.flatMap((o) => (o.supplyId ? [o.supplyId] : [])))) : new Map();
-  return productDetailView(p, c, await (await extrasFor(deps, ex, ctx, [p]))(p), optionSupplies, await optionShelvesOf(ex, ctx, p, c));
+  return productDetailView(p, c, await (await extrasFor(deps, ex, ctx, [p]))(p), optionSupplies, await optionShelvesOf(ex, ctx, p, c, productHooks.shelfFree));
 }
 
 async function checkRefs(tx: Executor, ctx: Ctx, input: SaveProductInput, id?: string) {

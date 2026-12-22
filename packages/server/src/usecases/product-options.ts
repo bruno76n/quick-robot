@@ -5,7 +5,6 @@ import { optionCycle, slotsOfKey, splitStockKey, stockKey } from '@app/core';
 import { getFilament, listProducts, type Ctx, type Executor, type ProductFull } from '@app/db';
 import { notFound } from '../http';
 import { displayNames, loadCostingContext, supplyIdsOf, withPieces, type CostingContext, type OptionShelves } from '../views/costing';
-import { productHooks } from './products';
 import { filamentLabels } from './sell/fil-view';
 
 /** Whether some pieces have an option of a product (ronda 11 §2): only then are all the pieces loaded to cost them. */
@@ -22,11 +21,11 @@ export async function costingFor(ex: Executor, ctx: Ctx, ps: readonly ProductFul
 }
 
 /** The shelves the options of products of a piece use: the product's name, its free pieces and the filaments of the shelf (ronda 11 §2). */
-export async function optionShelvesOf(ex: Executor, ctx: Ctx, p: ProductFull, c: CostingContext): Promise<OptionShelves> {
+export async function optionShelvesOf(ex: Executor, ctx: Ctx, p: ProductFull, c: CostingContext, shelfFree: (ex: Executor, ctx: Ctx, keys: readonly string[]) => Promise<Map<string, number>>): Promise<OptionShelves> {
   const opts = p.optionGroups.flatMap((g) => g.options).filter((o) => o.kind === 'product' && o.productId);
   if (!opts.length) return new Map();
   const keys = [...new Set(opts.map((o) => stockKey(o.productId!, o.filKey)))];
-  const free = await productHooks.shelfFree(ex, ctx, keys);
+  const free = await shelfFree(ex, ctx, keys);
   const labels = await filamentLabels(ex, ctx);
   const names = displayNames([...(c.pieces?.values() ?? [])]);
   return new Map(keys.map((k) => {
