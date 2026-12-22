@@ -863,6 +863,9 @@ export const es = {
       title: 'Registrar placa', printer: 'Impresora', date: 'Fecha', what: 'Qué iba en la placa', whatSub: 'Pieza, parte, cantidad y para qué',
       piece: 'Pieza', choosePiece: 'Elegir pieza…', part: 'Parte de {name}', complete: 'Completa', partOf: 'Parte {color}', qty: 'Cantidad de {name}', qtyAny: 'Cantidad', pieces: 'pza',
       why: '¿Para qué? ({name})', stock: 'Existencias', test: 'Prueba', order: 'Pedido #{folio}', calc: '{qty} × {time} · {grams}',
+      // Ronda 11 §4 (reference/ronda-11/placa-colores.html): one row of a piece in several colours.
+      oneColour: 'Un color', manyColours: 'Varios colores', coloursOf: 'Colores de {name}', changes: 'Cambia', changesOf: 'Qué filamento cambia en {name}', changesSlot: '{name}',
+      inColour: '{name} en {colour}', colour: 'Color {n}', chooseColour: 'Elegir color…', ownColour: 'el de la pieza', colourQty: 'Piezas en {name}', colourFailed: 'Fallaron en {name}', otherColour: 'Otro color', removeColour: 'Quitar {name}',
       remove: 'Quitar {name}', removeAny: 'Quitar renglón', addPiece: 'Agregar pieza', addAnother: 'Agregar otra pieza a la placa', failedOf: 'Fallaron de {name}', failedUnit: 'fallaron',
       totals: 'Tiempo y material de la placa', prep: 'Preparación', prepSub: 'una vez, la mayor de la placa', printing: 'Impresión', printingSub: 'suma de los renglones',
       computed: 'Calculado', computedValue: '{time} · {grams}',

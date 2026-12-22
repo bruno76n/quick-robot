@@ -1,6 +1,6 @@
 // Ronda 10 · C: «Registrar placa» shows the numbers of cases P2 and P3 and sends the body of docs/12 › logPlate.
 import { describe, expect, it } from 'vitest';
-import { buildPlate, joinedAfter, partColour, previewPlate, realOf, type PieceInfo, type PlateDraft, type RowDraft } from './plate';
+import { buildPlate, expandRows, joinedAfter, partColour, previewPlate, realOf, type PieceInfo, type PlateDraft, type RowDraft } from './plate';
 
 const mono: PieceInfo = { id: 'mono', name: 'Mono de nieve', hours: 47 / 60, prepMinutes: 8, tracksStock: true, filaments: [{ filamentId: 'w', grams: 22, minutes: 35 }, { filamentId: 'b', grams: 4, minutes: 12 }] };
 const llavero: PieceInfo = { id: 'llav', name: 'Llavero con switch', hours: 25 / 60, prepMinutes: 6, tracksStock: true, filaments: [{ filamentId: 'b', grams: 9 }] };
@@ -107,5 +107,29 @@ describe('a part row sends only the filament of the slot it prints (review, rond
     const out = buildPlate(draft({ rows: [row({ productId: 'mono', part: 1, qty: '4', over: [{ slot: 0, filamentId: 'petg', grams: 22.6 }, { slot: 1, filamentId: 'r', grams: 4 }] })] }));
     if ('error' in out) throw new Error(out.error);
     expect(out.input.rows[0]!.filamentOverrides).toEqual([{ slot: 1, filamentId: 'r', grams: 4 }]);
+  });
+});
+
+describe('«Varios colores» (ronda 11 §4)', () => {
+  // Caso C1: Tecla, preparation 6 min, 14 min each, 2 g of white and 0.3 g of letter (black, yellow and red are the same material).
+  const tecla: PieceInfo = { id: 'tecla', name: 'Tecla', hours: 14 / 60, prepMinutes: 6, tracksStock: true, filaments: [{ filamentId: 'w', grams: 2 }, { filamentId: 'k', grams: 0.3 }] };
+  const tp = new Map([[tecla.id, tecla]]);
+  const same = (own: { grams: number }) => own.grams;
+  const one = row({ productId: 'tecla', key: 'c1', colours: { slot: 1, list: [
+    { key: 'a', filamentId: 'k', qty: '20', failed: '' }, { key: 'b', filamentId: 'y', qty: '20', failed: '' }, { key: 'c', filamentId: 'r', qty: '20', failed: '' }, { key: 'd', filamentId: '', qty: '', failed: '' },
+  ] } });
+  const three = [row({ key: 'x', productId: 'tecla', qty: '20' }), row({ key: 'y', productId: 'tecla', qty: '20', over: [{ slot: 1, filamentId: 'y', grams: 0.3 }] }), row({ key: 'z', productId: 'tecla', qty: '20', over: [{ slot: 1, filamentId: 'r', grams: 0.3 }] })];
+
+  it('caso C1: 20 black, 20 yellow and 20 red: 6 + 60 × 14 = 846 min; 120 g of white and 6 g of each letter; the same as three rows', () => {
+    const flat = expandRows([one], tp, same);
+    const s = previewPlate(flat, tp, { minutes: null, grams: null });
+    expect(s.computed).toBe(846);
+    expect(s.gramsComputed).toEqual({ w: 120, k: 6, y: 6, r: 6 });
+    expect(s).toEqual(previewPlate(three, tp, { minutes: null, grams: null }));
+  });
+
+  it('is sent as three rows of the piece, with the body of three rows of «Un color»', () => {
+    const body = (rs: RowDraft[]) => { const out = buildPlate(draft({ rows: rs })); return 'input' in out ? out.input.rows : out; };
+    expect(body(expandRows([one], tp, same))).toEqual(body(three));
   });
 });

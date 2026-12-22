@@ -16,7 +16,7 @@ import { spoolPicks, type SpoolChoice } from '../filament/SpoolUse';
 import { useOrderList } from '../orders/api';
 import { productionApi, usePartStock } from './api';
 import { OPEN_FOR_FAILURES } from './FailureParts';
-import { buildPlate, previewPlate, realOf, type PieceInfo, type PlateError, type RowDraft } from './plate';
+import { buildPlate, expandRows, previewPlate, qtyOf, realOf, type PieceInfo, type PlateError, type RowDraft } from './plate';
 import { useWriteWithWarnings, warningTexts } from './write';
 
 const L = es.screens.plate;
@@ -52,7 +52,9 @@ export function usePlateForm({ seed, onClose, onDone }: { seed?: PlateSeed | und
   // Ronda 10 §4.5: a row for an order item prints in the item's filament unless the row says otherwise.
   const itemOver = new Map(openOrders.flatMap((o) => o.items.flatMap((it) => (it.filamentOverrides?.length ? [[it.id, it.filamentOverrides] as const] : []))));
   const overOf = (r: RowDraft): FilamentOverride[] => r.over ?? (r.dest.startsWith('order:') ? itemOver.get(r.dest.slice(6)) ?? [] : []);
-  const split = previewPlate(rows, pieces, realNow, overOf);
+  // Ronda 11 §4: a row of «Varios colores» counts as one row per colour (case C1).
+  const gramsOf = (own: { filamentId: string; grams: number }, to: string) => swapGrams(fil(own.filamentId), fil(to), own.grams, densityOf), flat = expandRows(rows, pieces, gramsOf, overOf);
+  const split = previewPlate(flat, pieces, realNow, overOf);
   const plateFilaments = Object.keys(split.gramsComputed).filter((id) => (split.gramsComputed[id] ?? 0) > 0);
 
   const setRow = (key: string, patch: Partial<RowDraft>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -79,14 +81,15 @@ export function usePlateForm({ seed, onClose, onDone }: { seed?: PlateSeed | und
   });
   const submit = () => {
     const spools = Object.fromEntries(plateFilaments.flatMap((id) => { const sp = spoolPicks(fil(id), choices[id])?.[0]; return sp ? [[id, sp.spoolId]] : []; }));
-    const out = buildPlate({ on, printerId, rows, realH: real.h, realM: real.m, realG: real.g, failed, spools, photoFileId: null });
+    if (rows.some((r) => r.colours && r.productId && !r.colours.list.some((c) => c.filamentId && qtyOf(c) > 0))) { toast(errorText.qty); return; }
+    const out = buildPlate({ on, printerId, rows: flat, realH: real.h, realM: real.m, realG: real.g, failed, spools, photoFileId: null });
     if ('error' in out) { toast(errorText[out.error]); return; }
     sent.current = out.input.rows;
     save.mutate(out.input);
   };
 
   return {
-    printers, products, filaments, fil, purge, overOf, setSwap, densityOf,
+    printers, products, filaments, fil, purge, overOf, setSwap, densityOf, gramsOf, flat,
     swapChoices: filaments.filter((x) => x.spoolCount > 0 || rows.some((r) => pieces.get(r.productId)?.filaments.some((f) => f.filamentId === x.id))), parts, openOrders, on, setOn, printerId, setPrinter, rows, setRow, pieces, split, plateFilaments,
     addRow: () => setRows((rs) => [...rs, newRow()]), removeRow: (key: string) => setRows((rs) => (rs.length > 1 ? rs.filter((r) => r.key !== key) : rs)),
     real, setReal, realNow, failed, setFailed, choices, choose: (id: string) => (c: SpoolChoice) => setChoices((x) => ({ ...x, [id]: c })), save, submit,

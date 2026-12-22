@@ -21,7 +21,9 @@ export function outcomeLines(f: Pick<PlateForm, 'rows' | 'pieces' | 'products' |
     const p = f.pieces.get(r.productId);
     const qty = qtyOf(r);
     if (!p || qty < 1) continue;
-    const own = f.products.find((x) => x.id === r.productId)?.displayName ?? p.name;
+    const piece = f.products.find((x) => x.id === r.productId)?.displayName ?? p.name;
+    const colour = r.colourOf ? f.fil(r.colourOf) : undefined;
+    const own = colour ? t('screens.plate.inColour', { name: piece, colour: `${colour.material} ${colour.color}` }) : piece;
     // Saved also as a variant: what is printed goes to the variant (§4.6).
     const name = r.asVariant && canSaveAsVariant(r) && filKeyOf(r.over!) === r.asVariant.filKey ? t('screens.plate.asVariantName', { name: own, label: r.asVariant.label }) : own;
     const bad = f.failed ? Math.min(qty, Math.max(0, Math.round(Number(r.failed) || 0))) : 0;
@@ -59,7 +61,8 @@ function partLine(f: Pick<PlateForm, 'rows' | 'pieces' | 'parts' | 'failed' | 'f
 }
 
 export function PlateOutcome({ f }: { f: PlateForm }) {
-  const lines = outcomeLines(f);
+  // Ronda 11 §4: a row of «Varios colores» says what goes to each colour.
+  const lines = outcomeLines({ ...f, rows: f.flat });
   if (!lines.length) return null;
   return (
     <div className="fld">

@@ -1090,3 +1090,14 @@ En `es.ts › screens.stock`: `optionIn` = «Va como opción en {names}» (bajo 
 | `saleOptions.productsOutSale` · `productsOutOrder` · `productCount` | Salen de Existencias para las opciones: {list}. · Para las opciones: {list}; lo que no hay se imprime. · {count} {name} | Bajo las líneas |
 | `order.optionOf` | Para las opciones de {name} | Artículo del pedido que es pieza de una opción |
 | `reports.usedInOptions` · `usedInOptionsItem` | Usadas en opciones (no cuentan como venta suya): {list}. · {count} {name} | Reportes (caso M1) |
+
+## 9.22 Textos de la ronda 11 · Varios colores en la placa (`mejoras/ronda-11.md §4`, fase E)
+
+En `es.ts › screens.plate`:
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `oneColour` · `manyColours` · `coloursOf` | Un color · Varios colores · Colores de {name} (nombre accesible) | Switch del renglón |
+| `changes` · `changesOf` · `changesSlot` | Cambia · Qué filamento cambia en {name} · {name} | Qué filamento cambia |
+| `colour` · `chooseColour` · `ownColour` · `colourQty` · `colourFailed` · `otherColour` · `removeColour` | Color {n} · Elegir color… · el de la pieza · Piezas en {name} · Fallaron en {name} · Otro color · Quitar {name} | Una línea por color |
+| `inColour` | {name} en {colour} | «Lo que va a pasar»: «+20 × Tecla en PLA Amarillo a Existencias.» |
