@@ -1,0 +1,32 @@
+/* Ronda 11 · opciones que son productos, grupos de varias y «Varios colores». Sobre filamento.css (ronda 10). */
+.ok-k { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ok-k .ui-pill { font-size: 11px; }
+.g-n { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-start; }
+.g-n .ui-input { width: 150px; }
+[data-x="grp"] .fsec { display: grid; gap: 10px; }
+
+/* Vender el llavero: + y − por color de letra */
+.st-l { list-style: none; margin: 0; padding: 0; display: grid; border: 1px solid var(--u-line); border-radius: 10px; overflow: hidden; }
+.st-r { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--u-line); }
+.st-r:first-child { border-top: 0; }
+.st-r .sw { margin-right: 0; }
+.st-r .fil-n b { display: block; font-size: 13.5px; }
+.st { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
+.st b { min-width: 18px; text-align: center; font-size: 15px; }
+.st .ui-btn[aria-disabled="true"] { opacity: .35; pointer-events: none; }
+
+/* Placa: varios colores en un renglón */
+.vc { display: grid; gap: 8px; }
+.vc-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vc-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border: 1px solid var(--u-line); border-radius: 8px; }
+.vc-r { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-top: 1px solid var(--u-line); }
+.vc-r:first-child { border-top: 0; }
+.vc-r .sw { margin-right: 0; }
+.vc-r .fil-n b { display: block; font-size: 13px; }
+.vc-r .q { margin-left: auto; width: 88px; }
+.vc .ui-btn.sm { justify-self: start; }
+.rl-l { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--u-line); display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.rl-l li { display: flex; align-items: center; gap: 6px; }
+.rl-l .sw { margin-right: 0; }
+.msg.warn { border-left-color: #c98a00; }
+.op-t .ok-k { flex-wrap: nowrap; white-space: nowrap; }

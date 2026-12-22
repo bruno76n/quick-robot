@@ -760,3 +760,7 @@ Además:
 - **Cómo quedó:** dos campos (`h` · `min`, componente `HoursMinutes`) en «Una pieza», «Prueba» y «Otra cosa». La API sigue recibiendo horas con decimales (se mandan con 4 decimales; la base guarda 2). El campo de horas acepta decimales para quien los siga usando.
 - **La propuesta de tiempo incluye la preparación:** antes era tiempo de la pieza × cantidad, sin la preparación de la ronda 10; ahora es preparación una vez + cantidad × tiempo (`core › runMinutes`), igual que la placa, la cola y el pedido (`ronda-10.md §1`). Una pieza de 53 min con 7 de preparación propone 1 h.
 - **Datos de la persona (no es regla de la app):** a petición suya, a sus 48 piezas se les puso 7 min de preparación y se les restaron 7 min del tiempo por pieza (antes el tiempo por pieza incluía la preparación). Se hizo con la app cerrada, en una transacción, después de copiar la carpeta de datos a `backups/before-prep7-2026-12-17T14-27-14`. Por los 2 decimales de horas, el tiempo de una pieza sola puede quedar hasta 0.4 min distinto del de antes.
+
+## 2026-12-22 · Ronda 11 · Fase 0 · Línea base
+- **Ciclo `ronda11`**, fases 0 y A–F, etiquetas `antes-ronda11-<fase>`; se fusionan a la principal al cerrar cada una en verde (`ronda-11.md §8`).
+- **Copia de datos con opciones de la ronda 10:** se arma por la API sobre la semilla (`ronda11-numbers.test.ts`) y se guarda exportada en `medidas-ronda11/datos-r10-opciones.json`; nunca se usan los datos reales.
