@@ -84,3 +84,35 @@ describe('opciones al vender (ronda 10 §3.1)', () => {
     expect(toInput({ ...base, groups: [], hadGroups: true }, c).optionGroups).toEqual([]);
   });
 });
+
+describe('opciones que son productos (ronda 11 §2–§3)', () => {
+  const sup = [{ id: 'color', costCents: 300 }, { id: 'cadenita', costCents: 500 }] as Catalog['supplies'];
+  const products = [{ id: 'base', displayName: 'Base de muñeco', costCents: 600, free: 3, tracksStock: true }, { id: 'tecla', displayName: 'Tecla', costCents: 120, free: 20, tracksStock: true }];
+  const llaveros: DraftGroup = { name: 'Llaveros', required: true, options: [{ name: 'De color', supplyId: 'color', cost: '', delta: '' }, { name: 'De cadenita', supplyId: 'cadenita', cost: '', delta: '' }] };
+  const teclas: DraftGroup = { name: 'Teclas', required: true, pickCount: 3, allowRepeat: true, options: [
+    { name: 'Letra negra', supplyId: '', cost: '', delta: '', kind: 'product', productId: 'tecla', filKey: '', units: '1' },
+    { name: 'Letra roja', supplyId: '', cost: '', delta: '', kind: 'product', productId: 'tecla', filKey: '1:0190aaaa-0000-7000-8000-000000000001', units: '1', known: { key: 'tecla/1:0190aaaa-0000-7000-8000-000000000001', cost: 1.2, available: 20 } },
+  ] };
+
+  it('case L1: at $79 with cost $20.62 the profit goes from $49.78 to $51.78 «según el llavero»', () => {
+    const [lo, hi] = optionEnds(draftGroups({ groups: [llaveros, teclas] }, { supplies: sup, products }), 79, 20.62)!;
+    expect([Math.round(lo.gain * 100), Math.round(hi.gain * 100)]).toEqual([4978, 5178]);
+  });
+
+  it('case M1: a lone optional base: $62.00 without it and $76.00 with it', () => {
+    const base: DraftGroup = { name: 'Base', required: false, options: [{ name: 'Con base', supplyId: '', cost: '', delta: '20', kind: 'product', productId: 'base', units: '1' }] };
+    const [lo, hi] = optionEnds(draftGroups({ groups: [base] }, { supplies: [], products }), 80, 18)!;
+    expect([lo.gain, hi.gain]).toEqual([62, 76]);
+  });
+
+  it('sends pickCount, allowRepeat and the product only when they are used; a group of «Una» is the body of before', () => {
+    const base = piece({ filaments: [{ filamentId: 'b', grams: '9' }] });
+    expect(toInput({ ...base, groups: [llaveros, teclas] }, c).optionGroups).toEqual([
+      { name: 'Llaveros', required: true, options: [{ name: 'De color', supplyId: 'color', costCents: null, priceDeltaCents: 0 }, { name: 'De cadenita', supplyId: 'cadenita', costCents: null, priceDeltaCents: 0 }] },
+      { name: 'Teclas', required: true, pickCount: 3, allowRepeat: true, options: [
+        { name: 'Letra negra', kind: 'product', productId: 'tecla', priceDeltaCents: 0 },
+        { name: 'Letra roja', kind: 'product', productId: 'tecla', filKey: '1:0190aaaa-0000-7000-8000-000000000001', priceDeltaCents: 0 },
+      ] },
+    ]);
+  });
+});

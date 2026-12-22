@@ -17,6 +17,8 @@ const pieceFields = {
   listCents: z.number().int(), costCents: z.number().int(), printerName: z.string().nullable(), ...level,
   /** Only when the piece has more than one shelf to show: one per filament, its own first. */
   shelves: z.array(stockShelf).optional(),
+  /** Ronda 11 §2: the pieces that have this one as an option («Va como opción en Muñeco»); absent when none. */
+  optionIn: z.array(z.string()).optional(),
 };
 /** A member of a family (original first, `label` null for it). */
 export const stockMember = z.object({ ...pieceFields, label: z.string().nullable(), isOriginal: z.boolean() });

@@ -12,6 +12,18 @@ import { visibleShelves } from './stock';
 
 const STATUS_KEY = { all: 'all', few: 'few', all_reserved: 'allReserved', ok: 'ok', out: 'out' } as const;
 
+/** Ronda 11 §2: the pieces each product is an option of, by name («Va como opción en Muñeco»). */
+function optionInOf(products: readonly ProductFull[], names: ReadonlyMap<string, string>) {
+  const optionIn = new Map<string, string[]>();
+  for (const p of products) for (const o of p.optionGroups.flatMap((g) => g.options)) {
+    if (o.kind !== 'product' || !o.productId) continue;
+    const list = optionIn.get(o.productId) ?? [];
+    const name = names.get(p.id) ?? p.name;
+    if (!list.includes(name)) optionIn.set(o.productId, [...list, name]);
+  }
+  return optionIn;
+}
+
 export async function stockList(deps: Deps, ex: Executor, ctx: Ctx, q: StockQuery): Promise<StockPage> {
   const products = await listProducts(ex, ctx);
   const st = await loadStock(ex, ctx, products);
@@ -21,6 +33,7 @@ export async function stockList(deps: Deps, ex: Executor, ctx: Ctx, q: StockQuer
   const alive = new Map(products.map((p) => [p.id, p]));
   const rootOf = (p: ProductFull) => (p.parentId && alive.has(p.parentId) ? p.parentId : p.id);
 
+  const optionIn = optionInOf(products, names);
   const today = deps.clock.today();
   let labels: Awaited<ReturnType<typeof filamentLabels>> | null = null;
   // A piece printed in other filaments is a family of its shelves (ronda 10 §2.5): the sum and the family rule; one per filament below.
@@ -38,6 +51,7 @@ export async function stockList(deps: Deps, ex: Executor, ctx: Ctx, q: StockQuer
       listCents: Math.round(priceOf(p, c, total) * 100), costCents: Math.round(total * 100), printerName: p.printerId ? printers.get(p.printerId) ?? null : null,
       physical, reserved, free: shelves.reduce((a, s) => a + s.free, 0), status: many ? familyStockStatus(shelves) : stockStatus(physical, reserved),
       ...(many ? { shelves: shelves.map((s) => ({ filKey: s.filKey, filaments: shelfView(s.filKey, labels!), physical: s.physical, reserved: s.reserved, free: s.free, status: s.status })) } : {}),
+      ...(optionIn.has(p.id) ? { optionIn: optionIn.get(p.id)! } : {}),
     };
   };
 

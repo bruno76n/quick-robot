@@ -19,7 +19,7 @@ import { api } from '../../lib/api';
 import { grams as fmtGrams, hours as fmtHours, money } from '../../lib/format';
 import { useWrite } from '../../lib/mutate';
 import { go } from '../../lib/nav';
-import { keys, usePrinters, useSettings, useSupplies } from '../../lib/queries';
+import { keys, usePrinters, useProducts, useSettings, useSupplies } from '../../lib/queries';
 import { useFilaments } from '../filament/api';
 import { SpoolDialog } from '../filament/SpoolDialog';
 import { CostInfo } from '../filament/spools';
@@ -62,11 +62,13 @@ export function ProductEditor() {
   const printers = usePrinters().data?.items;
   const filaments = useFilaments().data?.items;
   const supplies = useSupplies().data?.items;
+  // Ronda 11: the pieces an option may use (does not hold the page: an option of a product costs what the server said until they load).
+  const products = useProducts().data?.items;
   const loadId = editId ?? fromId;
   const detail = useQuery({ queryKey: [...keys.products, 'detail', loadId], queryFn: async () => (await api.products.get(loadId!)).data, enabled: Boolean(loadId) });
   const parentId = detail.data?.parentId ?? null;
   const parentQ = useQuery({ queryKey: [...keys.products, 'detail', parentId], queryFn: async () => (await api.products.get(parentId!)).data, enabled: Boolean(parentId) });
-  const c: Catalog | null = settings && printers && filaments && supplies ? { settings: settings.settings, printers, filaments, supplies } : null;
+  const c: Catalog | null = settings && printers && filaments && supplies ? { settings: settings.settings, printers, filaments, supplies, ...(products ? { products } : {}) } : null;
   if (!c || (loadId && !detail.data) || (parentId && !parentQ.data)) return <div className="skel" />;
   let initial: Draft;
   let parent: Draft | null = null;
@@ -189,7 +191,7 @@ function PieceForm({ initial, parent, root, c, channels, editId, fromId }: { ini
             ) : <p className="hint">{L.noSuppliesYet}</p>}
             <p className="hint">{L.suppliesHint}</p>
           </fieldset>
-          <PieceOptions d={d} c={c} set={set} />
+          <PieceOptions d={d} c={c} set={set} selfId={editId} />
           <fieldset className="blk"><legend>{L.extrasStock}</legend>
             <div className="grid2">
               <Field label={L.otherExtras} hint={L.otherExtrasHint}><UnitInput unit="$" inputMode="decimal" value={d.extras} onChange={(e) => set({ extras: e.target.value })} placeholder="0" /></Field>

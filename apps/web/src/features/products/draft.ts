@@ -1,7 +1,7 @@
 // The piece form's draft (Calculadora): from a saved piece, blank, and what is sent to save it (moved here from ProductEditor so the
 // quick variant of ronda 10 saves a piece exactly like the calculator does).
 import type { ProductDetail, SaveProductInput } from '@app/contract';
-import { draftHours, draftPrep, num, previewCost, priceOf, type Catalog, type Draft } from './costing';
+import { draftHours, draftPrep, num, optionUnits, previewCost, priceOf, type Catalog, type Draft } from './costing';
 
 export function fromDetail(p: ProductDetail): Draft {
   const h = Math.floor(p.hours + 1e-9);
@@ -15,8 +15,12 @@ export function fromDetail(p: ProductDetail): Draft {
     ...(p.optionGroups?.length ? {
       hadGroups: true,
       groups: p.optionGroups.map((g) => ({
-        id: g.id, name: g.name, required: g.required,
-        options: g.options.map((o) => ({ id: o.id, name: o.name, hex: o.hex, supplyId: o.supplyId ?? '', cost: o.typedCostCents !== null ? String(o.typedCostCents / 100) : '', delta: o.priceDeltaCents ? String(o.priceDeltaCents / 100) : '' })),
+        id: g.id, name: g.name, required: g.required, ...(g.pickCount ? { pickCount: g.pickCount, allowRepeat: !!g.allowRepeat } : {}),
+        options: g.options.map((o) => ({
+          id: o.id, name: o.name, hex: o.hex, supplyId: o.supplyId ?? '', cost: o.typedCostCents !== null ? String(o.typedCostCents / 100) : '', delta: o.priceDeltaCents ? String(o.priceDeltaCents / 100) : '',
+          // Ronda 11: an option of a product, with the cost of one piece of its shelf as the server gave it.
+          ...(o.kind === 'product' ? { kind: 'product' as const, productId: o.productId, filKey: o.filKey ?? '', units: String(o.units ?? 1), known: { key: `${o.productId}/${o.filKey ?? ''}`, cost: o.costCents / 100 / (o.units ?? 1), ...(o.available !== null ? { available: o.available } : {}) } } : {}),
+        })),
       })),
     } : {}),
   };
@@ -42,9 +46,14 @@ export function toInput(d: Draft, c: Catalog): SaveProductInput {
 
 /** «Opciones al vender» as saveProduct takes them: groups with a name and at least one named option (ronda 10 §3.1). */
 function groupsInput(d: Draft): NonNullable<SaveProductInput['optionGroups']> {
+  // Ronda 11: «Varias» and options of products only add their fields; a group of «Una» with supplies or typed costs is sent as before.
   return (d.groups ?? []).map((g) => ({
     ...(g.id ? { id: g.id } : {}), name: g.name.trim(), required: g.required,
-    options: g.options.filter((o) => o.name.trim()).map((o) => ({
+    ...((g.pickCount ?? 1) > 1 ? { pickCount: Math.min(20, Math.round(g.pickCount!)), ...(g.allowRepeat ? { allowRepeat: true } : {}) } : {}),
+    options: g.options.filter((o) => o.name.trim()).map((o) => (o.kind === 'product' && o.productId ? {
+      ...(o.id ? { id: o.id } : {}), name: o.name.trim(), ...(o.hex ? { hex: o.hex } : {}), kind: 'product' as const, productId: o.productId,
+      ...(o.filKey ? { filKey: o.filKey } : {}), ...(optionUnits(o) > 1 ? { units: optionUnits(o) } : {}), priceDeltaCents: Math.max(0, Math.round(num(o.delta) * 100)),
+    } : {
       ...(o.id ? { id: o.id } : {}), name: o.name.trim(), ...(o.hex ? { hex: o.hex } : {}), supplyId: o.supplyId || null,
       costCents: o.supplyId ? null : Math.max(0, Math.round(num(o.cost) * 100)), priceDeltaCents: Math.max(0, Math.round(num(o.delta) * 100)),
     })),

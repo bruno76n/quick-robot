@@ -42,7 +42,7 @@ test('the piece page: the strap adds $4.00 to $12.00 and the profit is a range �
   await page.goto(`${server.url}/productos/pieza?id=${ids.llavero}`);
   const group = page.getByTestId('option-group');
   await expect(group).toContainText('Correa');
-  await expect(group).toContainText('Obligatoria · una por llavero');
+  await expect(group).toContainText('Obligatorio · elige 1');
   await expect(group.locator('tbody tr')).toHaveCount(3);
   await expect(group).toContainText('+$20.00');
   await expect(page.getByTestId('option-range')).toHaveText('Más la correa: de $4.00 a $12.00. Con correa de piel se cobra $140.00.');
@@ -70,7 +70,7 @@ test('a group is added from the piece and saved with it', async ({ page, request
   await shot(page, 'grupo-1440');
   await dlg.getByRole('button', { name: 'Listo' }).click();
   await expect(page.getByTestId('option-group')).toHaveCount(2);
-  await expect(page.getByTestId('option-group').nth(1)).toContainText('Opcional · una por llavero');
+  await expect(page.getByTestId('option-group').nth(1)).toContainText('Opcional · hasta 1');
   await page.getByRole('button', { name: 'Guardar cambios' }).first().click();
   await expect.poll(async () => (await api<{ optionGroups?: { name: string; required: boolean; options: { name: string; costCents: number; priceDeltaCents: number }[] }[] }>(request, server.url, 'GET', `/products/${ids.llavero}`)).optionGroups?.map((g) => [g.name, g.required, g.options.length]))
     .toEqual([['Correa', true, 3], ['Empaque', false, 1]]);

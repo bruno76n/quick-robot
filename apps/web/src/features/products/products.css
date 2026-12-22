@@ -269,6 +269,9 @@
 .op-ed { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
 .op-ed li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, .9fr) minmax(0, .9fr) auto; gap: 8px; align-items: center; }
 .op-ed .op-c { text-align: right; padding-right: 8px; }
+/* Ronda 11: the product of an option, its filaments under the row. */
+.op-ed .op-p { grid-column: 1 / -1; display: grid; gap: 4px; padding-left: 4px; }
+.fld > .chk { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 .op-r { margin: 6px 0 0; }
 .pz-k .g dd .rng { display: block; font-size: 12px; font-weight: 500; color: var(--ink-2); letter-spacing: 0; text-align: right; }
 @media (max-width: 640px) {

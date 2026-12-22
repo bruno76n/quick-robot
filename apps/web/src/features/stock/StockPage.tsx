@@ -163,7 +163,9 @@ function StockList({ rows, sel, needle, sort, onSort, onOpen, foot }: {
         // A search that only matches a variant, or a selected member or filament, shows the family open.
         const auto = family && ((lower !== '' && !r.name.toLocaleLowerCase('es').includes(lower)) || r.members.some((m) => m.productId === selected) || (shelved && r.productId === selected));
         const open = family && toggled.has(r.productId) !== auto;
-        const sub = [r.printerName, r.members.length ? t('screens.stock.variantsSub', { count: r.members.length }) : shelved ? t('screens.stock.filamentsSub', { count: r.shelves!.length }) : null].filter(Boolean).join(' · ');
+        const sub = [r.printerName, r.members.length ? t('screens.stock.variantsSub', { count: r.members.length }) : shelved ? t('screens.stock.filamentsSub', { count: r.shelves!.length }) : null,
+          // Ronda 11 §2: a product that is an option of other pieces says so.
+          r.optionIn?.length ? t('screens.stock.optionIn', { names: r.optionIn.join(', ') }) : null].filter(Boolean).join(' · ');
         return (
           <div key={r.productId} className="sk-item" data-testid="stock-row" data-family={family ? 'true' : undefined}>
             <div className={`sk-row sk ${r.status} click${!family && selected === r.productId ? ' sel' : ''}`} onClick={() => (family ? flip(r.productId) : onOpen(r.productId))}>
