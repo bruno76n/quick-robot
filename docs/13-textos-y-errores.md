@@ -1039,6 +1039,7 @@ En `es.ts › screens.calculator` (la pieza, `reference/ronda-10/pieza-opciones.
 | `optionName` · `optionNamePlaceholder` · `optionSupply` · `optionCost` · `optionDelta` · `optionNth` · `optionSupplyHint` | Nombre de la opción · Negra · Insumo de {name} · Costo de {name} · Precio extra de {name} · opción {n} · Con insumo, su costo es el del insumo y se descuenta uno por pieza al vender; sin insumo, se escribe el costo. | Renglones del diálogo |
 | `addOption` · `removeOption` · `removeGroup` · `saveGroup` · `groupSaveNote` | Agregar opción · Quitar opción · Quitar grupo · Listo · Se guarda con la pieza. | Diálogo |
 | `groupNeedsName` · `groupNeedsOption` | Escribir el nombre del grupo. · Agregar al menos una opción con nombre. | Aviso al dar «Listo» |
+| `groupNeedsMore` | Para elegir {n} sin repetir hacen falta al menos {n} opciones. | Aviso al dar «Listo» en un grupo obligatorio de varias sin repetir (ronda 11) |
 | `optionsMore` · `optionsCharge` · `gainRange` · `theOptions` | Más {group}: de {min} a {max}. · Con {option} se cobra {price}. · a {amount} según {group} · las opciones | Resultado de la pieza: «Más la correa: de $4.00 a $12.00. Con correa de piel se cobra $140.00.» y la ganancia «$102.17 a $114.17 según la correa»; con más de un grupo, «las opciones» |
 
 En `es.ts › screens.saleOptions` (armar venta o pedido, `reference/ronda-10/vender-opciones.html`):

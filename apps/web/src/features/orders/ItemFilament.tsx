@@ -22,7 +22,12 @@ export const itemInput = (it: OrderItem) => ({
   kind: it.kind, ...(it.kind === 'set' ? { collectionId: it.collectionId! } : { productId: it.productId! }), qty: it.qty, priceCents: it.priceCents,
   ...(Object.keys(it.fromStock).length ? { fromStock: it.fromStock } : {}),
   ...(it.filamentOverrides?.length ? { filamentOverrides: it.filamentOverrides } : {}),
+  // The options chosen go back as they were (ronda 10 §3.2; ronda 11: a repeated pick with its count), so the item keeps them.
+  ...(it.options?.length ? { options: it.options.map((x) => ((x.count ?? 1) > 1 ? { optionId: x.optionId, count: x.count! } : x.optionId)) } : {}),
 });
+
+/** The items of updateOrder from the order as it is: the pieces of the options (ronda 11) are not sent, the server makes them again. */
+export const orderItemsInput = (items: readonly OrderItem[]) => items.filter((x) => !x.optionOf).map((x) => ({ id: x.id, input: itemInput(x) }));
 
 export function ItemFilamentDialog({ o, it, onClose }: { o: OrderDetail; it: OrderItem; onClose: () => void }) {
   const filamentsOf = usePieceFilaments([it]);
@@ -34,10 +39,10 @@ export function ItemFilamentDialog({ o, it, onClose }: { o: OrderDetail; it: Ord
   const save = useWrite(async () => {
     const out = await ordersApi.update(o.id, {
     customerId: o.customerId || null, channelId: o.channelId, createdOn: o.createdOn, dueOn: o.dueOn, note: o.note,
-      items: o.items.map((x) => {
-        if (x.id !== it.id) return itemInput(x);
-        const { filamentOverrides: _old, ...rest } = itemInput(x);
-        const ov = swap.changed(x) ? swap.assignment(x).filamentOverrides ?? [] : x.filamentOverrides ?? [];
+      items: orderItemsInput(o.items).map(({ id, input }) => {
+        if (id !== it.id) return input;
+        const { filamentOverrides: _old, ...rest } = input;
+        const ov = swap.changed(it) ? swap.assignment(it).filamentOverrides ?? [] : it.filamentOverrides ?? [];
         return { ...rest, priceCents, ...(ov.length ? { filamentOverrides: ov } : {}) };
       }),
     });

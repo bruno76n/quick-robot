@@ -180,7 +180,8 @@ function ProductionForm({ o, printers, reassign, onClose }: { o: OrderDetail; pr
                   {printers.map((p) => <option key={p.id} value={p.id}>{(base.get(p.id) ?? 0) > 0 ? t('screens.order.printerFreeIn', { name: p.name, time: queueDuration(base.get(p.id)!) }) : t('screens.order.printerFree', { name: p.name })}</option>)}
                 </select></label>
               {reassign ? null : swap.render(o.items.find((x) => x.id === it.id)!)}
-              {reassign ? null : Object.entries(itemToPrint(lineData(it))).map(([pid, n]) => (
+              {/* The pieces of an option (ronda 11) have no slicer numbers of their own: the server refuses them (BATCH_INVALID). */}
+              {reassign || it.optionOf ? null : Object.entries(itemToPrint(lineData(it))).map(([pid, n]) => (
                 <BatchBox key={pid} piece={{ hours: hoursOf(pid), filaments: printedWith(it, pid) }} printN={n} draft={draftOf(it, pid)} filaments={filamentList} purgePct={mat.purge} failurePct={failurePct}
                   onChange={(d) => setEdits({ ...edits, [it.id]: { ...(edits[it.id] ?? {}), [pid]: d } })} />
               ))}

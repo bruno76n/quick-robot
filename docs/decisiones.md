@@ -807,3 +807,12 @@ Además:
 - **Solo pieza completa:** el switch no sale en un renglón de una parte (la parte ya es de un color).
 - **Fallas:** con «Algo falló», cada color tiene su «fallaron» (es un renglón propio al guardar).
 - **Variante:** «Guardar también como variante» no se ofrece en «Varios colores» (serían varias a la vez); se puede hacer renglón por renglón.
+
+## 2026-12-22 · Ronda 11 · Fase F · Cierre (revisión del código)
+Un revisor aparte leyó el código de B–E sin ver estas conclusiones. Cuatro defectos reales, **corregidos** con su prueba (`server/test/usecases/ronda11-f.test.ts`, `orders/ItemFilament.test.ts`, `e2e/ronda11-sell.spec.ts`):
+- **«Cambiar filamento / precio» de un artículo del pedido** mandaba los artículos de las opciones como artículos propios y no mandaba las opciones: el artículo perdía su opción (y su costo y extra) y la base quedaba como artículo de $0 que se vendería al entregar. Ahora no se mandan las piezas de las opciones (el servidor las rehace) y cada artículo manda sus opciones con su `count`. Lo de perder las opciones ya pasaba en la ronda 10 con opciones de insumo; queda arreglado también.
+- **Guardar también como variante** (placa o impresión) copiaba los grupos sin `pickCount`/`allowRepeat` y las opciones de producto como «Nada» a $0. Ahora se copian tal cual.
+- **Poner en producción** mostraba la caja del laminador en el artículo de las opciones, y si se escribía el servidor negaba todo (`BATCH_INVALID`). Ya no se muestra.
+- **Restaurar una pieza cuya opción usa un producto eliminado después** dejaba la opción apuntando a un producto eliminado (costo 0, sin mover existencias). Lo más simple: restaurar la pieza regresa también ese producto (estaba vivo cuando se eliminó la pieza, porque no se puede eliminar mientras es opción de una pieza viva).
+- **Hueco de validación:** un grupo obligatorio «elige 3» sin repetir y con 2 opciones no se podía llenar nunca. Ahora el contrato lo niega (`VALIDATION_ERROR` en `pickCount`) y el diálogo del grupo avisa «Para elegir 3 sin repetir hacen falta al menos 3 opciones.». Un grupo opcional así sigue permitido (es «hasta 3»).
+- La prueba del caso L2 (`ronda11-b.test.ts`) apagaba «Se pueden repetir» en un grupo «elige 3» de 2 opciones, justo el grupo que ya no se puede guardar; se le agregó una tercera opción («Letra roja»). El caso L2 de `04` no cambia.

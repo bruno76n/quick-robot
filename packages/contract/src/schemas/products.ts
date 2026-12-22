@@ -30,7 +30,8 @@ export const saleOptionInput = z.object({
 export const optionGroupInput = z.object({
   id: id.optional(), name: z.string().trim().min(1).max(LIMITS.short), required: z.boolean().default(true), options: z.array(saleOptionInput).min(1).max(20),
   pickCount: z.number().int().min(1).max(20).optional(), allowRepeat: z.boolean().optional(),
-}).strict();
+  // A required group «elige 3» without repeats needs at least 3 options: otherwise no sale could fill it.
+}).strict().refine((g) => !g.required || g.allowRepeat || (g.pickCount ?? 1) <= g.options.length, { path: ['pickCount'], message: 'too_many' });
 
 export const saveProductInput = z.object({
   name, tags: z.array(tag).max(LIMITS.tagsPerProduct).default([]), mode: z.enum(['value', 'formula']),
