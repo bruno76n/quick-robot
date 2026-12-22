@@ -81,6 +81,8 @@ export async function applyStartBatches(tx: Executor, ctx: Ctx, items: readonly 
     const pruned = pruneRow(row, byId, c, names, row.kind === 'set' ? partsOfRow(row, byId, c) : []);
     if (pruned) { current = (await updateLineItem(tx, ctx, row.id, pruned.patch))!; warnings.push(...pruned.warnings); }
     const sent = asked.get(row.id);
+    // An item of an option's pieces (ronda 11 §2) costs nothing of its own: its pieces are costed in the item that chose them.
+    if (sent && row.optionOf) throw new BusinessError('BATCH_INVALID', { productId: row.productId, field: 'piece' });
     if (sent) {
       const batches = batchRows(sent, itemToPrint(lineItemData(current)), byId, current.filamentOverrides);
       const parts = current.kind === 'set' ? partsOfRow(current, byId, c) : [];

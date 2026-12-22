@@ -175,6 +175,9 @@ Un renglón por código de `12 §2`. Entre llaves, los parámetros de `details`.
 | `OPTION_REQUIRED` | Falta elegir {group}. |
 | `OPTION_OUT_OF_STOCK` | Solo hay {available} de «{option}». |
 | `PARTS_NOT_WAITING` | Solo hay {waiting} esperando. |
+| `OPTION_PICK_COUNT` | En {group} se eligen {pickCount}; van {picked}. |
+| `OPTION_NO_REPEAT` | «{option}» no se puede repetir en {group}. |
+| `PRODUCT_USED_AS_OPTION` | {name} va como opción en {usedIn}. Primero hay que quitarla de ahí. |
 
 ### Pantallas de falla (`screens.fatal`)
 

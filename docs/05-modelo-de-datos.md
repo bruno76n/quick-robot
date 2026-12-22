@@ -56,7 +56,7 @@ Punto de partida: el estado del mockup (esquema v7). Aquí se traduce a tablas. 
 
 | Tabla | Columnas principales |
 |---|---|
-| `stock_movement` | `workspace_id`, `product_id`, `on`, `kind` (`initial` \| `print` \| `order_print` \| `sale` \| `return` \| `delivery` \| `adjustment`), `qty` (±), `note`, `ref_id?`, `fil_key` (texto, `''` por omisión = el filamento de la pieza; ronda 10: «ranura:filamento» de cada ranura cambiada, por ranura) |
+| `stock_movement` | `workspace_id`, `product_id`, `on`, `kind` (`initial` \| `print` \| `order_print` \| `sale` \| `return` \| `delivery` \| `adjustment` \| `option`: ronda 11, salió como opción de otra pieza vendida), `qty` (±), `note`, `ref_id?`, `fil_key` (texto, `''` por omisión = el filamento de la pieza; ronda 10: «ranura:filamento» de cada ranura cambiada, por ranura) |
 
 *Físicas*, *apartadas* y *libres* **no se guardan**: se calculan (suma de movimientos, y pedidos en cierto estado) **por pieza y `fil_key`** (cada combinación de filamentos es una repisa, ronda 10 §2.5). Para listas grandes se usa una vista que agrupa por pieza y `fil_key`. En `order.stock_reserved` y en `core` una repisa se nombra `pieza` (la del filamento de la pieza) o `pieza/fil_key`.
 
@@ -104,6 +104,17 @@ Migración `0014_filament_overrides`: agrega las columnas con su valor por omisi
 Lo que espera en partes **se suma** (regla 9): por pieza, destino y ranura, las entradas menos las salidas, las más viejas primero. Al juntarse, las piezas completas entran a `stock_movement` (`print`, `ref_id` = la unión) y los insumos de la pieza salen una vez. Descartar escribe `discard` y un `print_run` sin pieza (`kind = 'waste'`) con su costo como pérdida; deshacerlo devuelve las partes.
 
 Migración `0015_plates_parts_options`: solo agrega (preparación 0, tiempos y opciones nulos, tablas vacías); ningún número cambia (prueba: `packages/db/test/migration-plates.test.ts` con `reference/mockup-backup-v7.json`). Un respaldo anterior entra igual: piezas sin preparación ni opciones y sin placas.
+
+## Opciones que son productos (ronda 11, `mejoras/ronda-11.md §5`)
+
+| Dónde | Columna o tabla |
+|---|---|
+| `product_option_group` | + `pick_count` (entero 1–20, por omisión 1 = «Una»), `allow_repeat` (bool, por omisión `false`) |
+| `product_option` | + `kind` (`supply` \| `product` \| `none`), `product_id?` (solo con `product`, del mismo negocio), `fil_key` (texto, `''` = el filamento del producto), `units` (entero 1–1000, por omisión 1). `cost_cents` solo con `none` |
+| `line_item` | `options[]` lleva además `count` (veces elegida; las de antes, 1) y, si usa un producto, `kind`, `productId`, `filKey`, `units`; `costCents` y `priceDeltaCents` son por elección. + `option_of` (uuid, nulo; solo pedidos): el artículo cuyas opciones usan esas piezas (precio, lista y costo 0) |
+| `stock_movement` | + `kind` = `option`: la pieza salió como opción de otra vendida (`ref_id` = la venta) |
+
+Migración `0016_option_products`: agrega las columnas con lo de hoy (grupos de una sin repetir; opciones con insumo `supply`, las de costo escrito `none`, una unidad) y pone `count: 1` en las opciones elegidas; ningún número cambia (prueba: `packages/db/test/migration-option-products.test.ts` con `reference/mockup-backup-v7.json` y opciones de la ronda 10). Un respaldo anterior entra igual (`workspace-data-r11.ts`).
 
 ## Correcciones y cotizaciones (ronda 7)
 

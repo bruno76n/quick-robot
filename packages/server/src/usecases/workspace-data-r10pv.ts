@@ -8,7 +8,10 @@ const isInt = (v: unknown) => typeof v === 'number' && Number.isInteger(v);
 const frozenOptions = z.array(z.object({
   groupId: z.uuid(), group: z.string().max(LIMITS.short), optionId: z.uuid(), name: z.string().max(LIMITS.short), hex: z.string().nullable(), supplyId: z.uuid().nullable(),
   costCents: z.number().finite().min(0), priceDeltaCents: z.number().int().min(0),
-}).strict()).max(10).nullable();
+  // Ronda 11 §5: how many times, and what an option of a product takes.
+  count: z.number().int().min(1).max(20).optional(), kind: z.enum(['supply', 'product', 'none']).optional(), productId: z.uuid().nullable().optional(),
+  filKey: z.string().max(LIMITS.filamentsPerProduct * 40).optional(), units: z.number().int().min(1).max(1000).optional(),
+}).strict()).max(200).nullable();
 const intIn = (v: unknown, min: number, max: number) => isInt(v) && (v as number) >= min && (v as number) <= max;
 
 /**

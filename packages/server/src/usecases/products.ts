@@ -6,13 +6,14 @@ import {
 import { allColoursTimed, effectiveFilaments, perPieceFromColours, sameFilaments, slotsOfKey, TECHNICAL_MATERIALS, tidyName, variantDisplayName } from '@app/core';
 import {
   countLiveVariants, getCollection, getFile, getFilament, getPrinter, getProduct, getSupply, insertCollection, insertProduct, listCollections, listPrinters, listProductFamilies, listProducts,
-  replaceCollectionParts, replaceOptionGroups, replaceProductParts, supplyStocks, setCollectionDeleted, setProductDeleted, transaction, updateCollection, updateProduct,
+  piecesUsingAsOption, replaceCollectionParts, replaceOptionGroups, replaceProductParts, supplyStocks, setCollectionDeleted, setProductDeleted, transaction, updateCollection, updateProduct,
   type Ctx, type Executor, type ProductFull,
 } from '@app/db';
 import type { Deps } from '../deps';
 import { previewDone, recostOpenOrders, sameRecipe, type Recipe } from './corrections/recipe';
 import { notFound } from '../http';
 import { collectionDetailView, collectionListView, loadCostingContext, materialOf, productDetailView, productListView, supplyIdsOf, type CostingContext, type ProductExtras } from '../views/costing';
+import { checkOptionProducts, costingFor, optionShelvesOf } from './product-options';
 
 /** Stock and order checks live in phase 3; they plug in here (decision 2.3). */
 export interface ProductHooks {
@@ -22,8 +23,11 @@ export interface ProductHooks {
   sold(tx: Executor, ctx: Ctx, productIds?: readonly string[]): Promise<{ products: Map<string, number>; collections: Map<string, number> }>;
   /** Ronda 10: the shelves of the pieces that have more than one in sight (the others are not in the map). */
   shelves(tx: Executor, ctx: Ctx, productIds: readonly string[], today: string): Promise<Map<string, StockShelf[]>>;
+  /** Ronda 11: free pieces of some shelves (`stockKey`), for options of products. */
+  shelfFree(tx: Executor, ctx: Ctx, keys: readonly string[]): Promise<Map<string, number>>;
 }
-export const productHooks: ProductHooks = { stock: async () => new Map(), activeOrderFolios: async () => [], sold: async () => ({ products: new Map(), collections: new Map() }), shelves: async () => new Map() };
+export const productHooks: ProductHooks = { stock: async () => new Map(), activeOrderFolios: async () => [], sold: async () => ({ products: new Map(), collections: new Map() }), shelves: async () => new Map(), shelfFree: async () => new Map() };
+
 const NO_STOCK = { physical: 0, reserved: 0, free: 0 };
 
 export async function photoUrl(_deps: Deps, _ctx: Ctx, fileId: string | null): Promise<string | null> {
@@ -58,7 +62,7 @@ async function extrasFor(deps: Deps, ex: Executor, ctx: Ctx, products: readonly 
 /** Every live piece, ordered by family (the original first, then its variants): GET /products/options (D-1). */
 export async function productOptions(deps: Deps, ex: Executor, ctx: Ctx): Promise<ProductListItem[]> {
   const products = await listProducts(ex, ctx);
-  const c = await loadCostingContext(ex, ctx, supplyIdsOf(products));
+  const c = await costingFor(ex, ctx, products, products);
   const extras = await extrasFor(deps, ex, ctx, products);
   const alive = new Set(products.map((p) => p.id));
   const rootOf = (p: ProductFull) => (p.parentId && alive.has(p.parentId) ? p.parentId : p.id);
@@ -75,7 +79,7 @@ const matches = (p: ProductFull, needle: string) => [p.name, p.variantLabel ?? '
 export async function productFamilies(deps: Deps, ex: Executor, ctx: Ctx, opts: { q?: string | undefined; filter?: ProductFamilyFilter | undefined; tag?: string | undefined; page: number; pageSize: number }): Promise<ProductFamilyPage> {
   const pg = await listProductFamilies(ex, ctx, { ...opts, technicalPrefixes: TECHNICAL_MATERIALS });
   const members = [...pg.roots, ...pg.variants];
-  const c = await loadCostingContext(ex, ctx, supplyIdsOf(members));
+  const c = await costingFor(ex, ctx, members);
   const extras = await extrasFor(deps, ex, ctx, members);
   const needle = opts.q?.trim().toLocaleLowerCase('es') ?? '';
   const items = await Promise.all(pg.roots.map(async (r) => {
@@ -101,12 +105,12 @@ function variantItem(v: ProductFull, l: ProductListItem, c: CostingContext): Pro
 export async function productDetail(deps: Deps, ex: Executor, ctx: Ctx, id: string): Promise<ProductDetail> {
   const p = await getProduct(ex, ctx, id);
   if (!p) throw notFound('product');
-  const c = await loadCostingContext(ex, ctx, supplyIdsOf([p]));
+  const c = await costingFor(ex, ctx, [p]);
   const optionSupplies = p.optionGroups.length ? await supplyStocks(ex, ctx, p.optionGroups.flatMap((g) => g.options.flatMap((o) => (o.supplyId ? [o.supplyId] : [])))) : new Map();
-  return productDetailView(p, c, await (await extrasFor(deps, ex, ctx, [p]))(p), optionSupplies);
+  return productDetailView(p, c, await (await extrasFor(deps, ex, ctx, [p]))(p), optionSupplies, await optionShelvesOf(ex, ctx, p, c, productHooks.shelfFree));
 }
 
-async function checkRefs(tx: Executor, ctx: Ctx, input: SaveProductInput) {
+async function checkRefs(tx: Executor, ctx: Ctx, input: SaveProductInput, id?: string) {
   if (input.printerId && !(await getPrinter(tx, ctx, input.printerId))) throw notFound('printer');
   for (const f of input.filaments) if (!(await getFilament(tx, ctx, f.filamentId))) throw notFound('filament');
   for (const s of input.supplies) {
@@ -123,6 +127,7 @@ async function checkRefs(tx: Executor, ctx: Ctx, input: SaveProductInput) {
     if (sup.archivedAt) throw new BusinessError('SUPPLY_ARCHIVED', { supplyId: o.supplyId });
     if (sup.usedIn !== 'piece') throw new BusinessError('SUPPLY_NOT_FOR_PIECES', { supplyId: o.supplyId });
   }
+  await checkOptionProducts(tx, ctx, input, id);
   if (input.photoFileId) {
     const file = await getFile(tx, ctx, input.photoFileId);
     if (!file || file.kind !== 'product_photo') throw notFound('file');
@@ -153,7 +158,13 @@ async function writeParts(deps: Deps, tx: Executor, ctx: Ctx, id: string, input:
   if (input.optionGroups !== undefined) {
     await replaceOptionGroups(tx, ctx, id, (input.optionGroups ?? []).map((g) => ({
       id: keep(g.id), name: tidyName(g.name), required: g.required,
-      options: g.options.map((o) => ({ id: keep(o.id), name: tidyName(o.name), hex: o.hex ?? null, supplyId: o.supplyId ?? null, costCents: o.supplyId ? null : o.costCents ?? 0, priceDeltaCents: o.priceDeltaCents })),
+      // Ronda 11 §3: «Una» is 1 without repeats (repeating one pick means nothing).
+      pickCount: g.pickCount ?? 1, allowRepeat: (g.pickCount ?? 1) > 1 && !!g.allowRepeat,
+      options: g.options.map((o) => {
+        const kind = o.kind ?? (o.productId ? 'product' : o.supplyId ? 'supply' : 'none');
+        if (kind === 'product') return { id: keep(o.id), name: tidyName(o.name), hex: o.hex ?? null, kind, supplyId: null, productId: o.productId!, filKey: o.filKey ?? '', units: o.units ?? 1, costCents: null, priceDeltaCents: o.priceDeltaCents };
+        return { id: keep(o.id), name: tidyName(o.name), hex: o.hex ?? null, kind, supplyId: kind === 'supply' ? o.supplyId ?? null : null, costCents: kind === 'supply' ? null : o.costCents ?? 0, priceDeltaCents: o.priceDeltaCents };
+      }),
     })));
   }
 }
@@ -169,7 +180,7 @@ export async function createProductIn(deps: Deps, tx: Executor, ctx: Ctx, input:
 /** saveProduct · POST /products and PUT /products/:id. Costs are never taken from the client. */
 export async function saveProduct(deps: Deps, ctx: Ctx, input: SaveProductInput, id?: string): Promise<ProductDetail> {
   return transaction(deps.db, async (tx) => {
-    await checkRefs(tx, ctx, input);
+    await checkRefs(tx, ctx, input, id);
     let productId = id;
     let recipeBefore: Recipe[] | null = null;
     if (id) {
@@ -254,6 +265,9 @@ export async function deleteProduct(deps: Deps, ctx: Ctx, id: string): Promise<v
     if (!(await getProduct(tx, ctx, id, { forUpdate: true }))) throw notFound('product');
     const variants = await countLiveVariants(tx, ctx, id);
     if (variants > 0) throw new BusinessError('PRODUCT_HAS_VARIANTS', { count: variants });
+    // Ronda 11 §2: a product that is an option of another piece stays («Base de muñeco se usa como opción en Muñeco»).
+    const usedIn = await piecesUsingAsOption(tx, ctx, id);
+    if (usedIn.length) throw new BusinessError('PRODUCT_USED_AS_OPTION', { name: (await getProduct(tx, ctx, id))!.name, usedIn: usedIn.map((x) => x.name).join(', ') });
     const folios = await productHooks.activeOrderFolios(tx, ctx, id);
     if (folios.length) throw new BusinessError('PRODUCT_IN_ACTIVE_ORDERS', { count: folios.length, folios: folios.map((f) => `#${f}`) });
     const onHand = (await productHooks.stock(tx, ctx, [id])).get(id)?.physical ?? 0;

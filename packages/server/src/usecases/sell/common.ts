@@ -3,15 +3,15 @@
 import { BusinessError, type LineItemInput, type Warning } from '@app/contract';
 import {
   activeBatch, blendedPieceCost, effectiveFilaments, free as freeOf, itemNeed, itemStockNeed, itemToPrint, normalizeOverrides, overrideProblem, partQty, physical, pruneBatches, reserved,
-  roundBatchGrams, setCost, setPrice, splitStockKey, stockKey, validateBatch, type FilamentOverride, type LineItemData, type OrderStatus, type OrderStockView, type SaleData, type SetPart,
+  optionProductUse, roundBatchGrams, setCost, setPrice, slotsOfKey, splitStockKey, stockKey, validateBatch, type FilamentOverride, type LineItemData, type OrderStatus, type OrderStockView, type SaleData, type SetPart,
 } from '@app/core';
 import {
   failureRunsOfOrders, getCollection, getFilament, getSettings, listCollections, listLineItems, listOrderSupplies, listOrders, listPayments, listProducts, stockShelves,
   type Ctx, type Executor, type FailureRunRow, type FrozenOption, type LineItemRow, type OrderRow, type OrderSupplyRow, type PaymentRow, type PrintBatchRow, type ProductFull, type SaleFact, type SaleRow,
 } from '@app/db';
-import { asPrinted, batchCostOf, type CostingContext, costOf, costOfN, displayNames, loadCostingContext, priceOf, setPartsOf, supplyIdsOf, withGrams } from '../../views/costing';
+import { asPrinted, batchCostOf, type CostingContext, costOf, costOfN, displayNames, loadCostingContext, priceOf, setPartsOf, supplyIdsOf, withGrams, withPieces } from '../../views/costing';
 import { notFound } from '../../http';
-import { assertOptions, frozenOptions, optionsCostCents } from './options';
+import { assertOptions, frozenOptions, optionsCostCents, optionsDeltaCents } from './options';
 
 export { moveOptionSupplies, optionsCostCents } from './options';
 
@@ -188,14 +188,13 @@ export async function buildItems(ex: Executor, ctx: Ctx, inputs: readonly LineIt
   if (!inputs.length) throw new BusinessError('LINE_ITEMS_REQUIRED');
   await assertOwnFilaments(ex, ctx, inputs.map((i) => i.printBatches ?? []));
   const products = await listProducts(ex, ctx);
-  const byId = new Map(products.map((p) => [p.id, p]));
-  const names = displayNames(products);
-  const c = await loadCostingContext(ex, ctx, supplyIdsOf(products));
+  const [byId, names] = [new Map(products.map((p) => [p.id, p])), displayNames(products)] as const;
+  const c = withPieces(await loadCostingContext(ex, ctx, supplyIdsOf(products)), products);
   const cols = new Map((await listCollections(ex, ctx)).map((x) => [x.id, x]));
-  // Options: a sale takes their supplies now, so it checks there are enough; an order takes them when it is ready (ronda 10 §3.2).
-  await assertOptions(ex, ctx, inputs, byId, c, !opts.keepFromStock);
-  return Promise.all(inputs.map(async (it, position): Promise<NewItem> => {
-    const base = { id: nextId(), position, qty: it.qty, priceCents: it.priceCents, printerId: null, printBatches: null as PrintBatchRow[] | null, filamentOverrides: null as FilamentOverride[] | null, options: null as FrozenOption[] | null };
+  // Options: a sale takes their supplies and products now, so it checks there are enough; an order does not (ronda 10 §3.2, ronda 11 §2).
+  await assertOptions(ex, ctx, inputs, byId, c, opts.keepFromStock ? null : await optionFree(ex, ctx, inputs, byId, products));
+  const items = await Promise.all(inputs.map(async (it, position): Promise<NewItem> => {
+    const base = { id: nextId(), position, qty: it.qty, priceCents: it.priceCents, printerId: null, printBatches: null as PrintBatchRow[] | null, filamentOverrides: null as FilamentOverride[] | null, options: null as FrozenOption[] | null, optionOf: null as string | null };
     // Batches: sent ones are checked against what is printed; absent ones are kept if the item is the same and its `n` did not change.
     const withBatches = (row: NewItem, parts: readonly CostedPart[]): NewItem => {
       if (!opts.keepFromStock) return row; // sales never carry batches
@@ -223,11 +222,10 @@ export async function buildItems(ex: Executor, ctx: Ctx, inputs: readonly LineIt
     if (it.kind === 'piece') {
       const p = byId.get(it.productId!);
       if (!p) throw notFound('product');
-      // The list price is the piece's; the cost, the piece's in the item's filament (ronda 10 §2.4).
+      // The list price is the piece's plus its options' extras; the cost, the piece's in the item's filament plus its options' (ronda 10 §2.4, §3.2).
       const filamentOverrides = overridesOf(p, it.filamentOverrides, c, `items[${position}].filamentOverrides`);
-      // Options (ronda 10 §3.2): the list price adds their extras and the cost their costs, frozen with the item.
       const options = frozenOptions(p, c, it.options);
-      const listCents = Math.round(priceOf(p, c) * 100) + (options ?? []).reduce((a, o) => a + o.priceDeltaCents, 0);
+      const listCents = Math.round(priceOf(p, c) * 100) + optionsDeltaCents({ options });
       const fromStock = opts.keepFromStock && it.fromStock?.[p.id] ? { [p.id]: Math.min(it.qty, it.fromStock[p.id]!) } : null;
       return withBatches({ ...base, kind: 'piece', productId: p.id, collectionId: null, name: names.get(p.id) ?? p.name, listCents, costCents: costOf(asPrinted(p, filamentOverrides), c).total * 100 + optionsCostCents({ options }), extrasCents: 0, parts: null, fromStock, filamentOverrides, options }, []);
     }
@@ -248,6 +246,37 @@ export async function buildItems(ex: Executor, ctx: Ctx, inputs: readonly LineIt
       parts: parts.map((p) => ({ productId: p.productId, name: p.name, qty: p.qty, listCents: Math.round(p.listPrice * 100), costCents: p.cost * 100 })), fromStock,
     }, parts);
   }));
+  return opts.keepFromStock ? [...items, ...optionItems(items, byId, names, c, nextId)] : items;
+}
+
+/**
+ * The items of an order for what its options of products use (ronda 11 §2): one per item and shelf, after all the others, with price, list
+ * and cost 0 (the option's cost is in its item) and `optionOf` = that item. They ask for every piece from Existencias; accepting reserves
+ * what is free and the rest is printed, like any item.
+ */
+function optionItems(items: readonly NewItem[], byId: ReadonlyMap<string, ProductFull>, names: ReadonlyMap<string, string>, c: CostingContext, nextId: () => string): NewItem[] {
+  const out: NewItem[] = [];
+  for (const it of items) {
+    for (const u of optionProductUse(it.options ?? [], it.qty)) {
+      const p = byId.get(u.productId);
+      if (!p || u.qty <= 0) continue;
+      const overrides = u.filKey ? normalizeOverrides(p.filaments, withGrams(p, slotsOfKey(u.filKey), c)) : null;
+      out.push({
+        id: nextId(), position: items.length + out.length, qty: u.qty, priceCents: 0, printerId: null, printBatches: null, filamentOverrides: overrides?.length ? overrides : null, options: null,
+        optionOf: it.id, kind: 'piece', productId: p.id, collectionId: null, name: names.get(p.id) ?? p.name, listCents: 0, costCents: 0, extrasCents: 0, parts: null,
+        fromStock: { [p.id]: u.qty },
+      });
+    }
+  }
+  return out;
+}
+
+/** Free pieces of a shelf for the options of products of a sale; a piece that does not track stock is not limited (ronda 11 §2). */
+async function optionFree(ex: Executor, ctx: Ctx, inputs: readonly LineItemInput[], byId: ReadonlyMap<string, ProductFull>, products: readonly ProductFull[]) {
+  const uses = inputs.some((it) => it.kind === 'piece' && it.options?.length && byId.get(it.productId ?? '')?.optionGroups.some((g) => g.options.some((o) => o.kind === 'product')));
+  if (!uses) return () => Number.POSITIVE_INFINITY;
+  const st = await loadStock(ex, ctx, products);
+  return (key: string) => (st.tracks.get(splitStockKey(key).productId) ? st.free(key) : Number.POSITIVE_INFINITY);
 }
 
 export const discardedWarning = (d: { productId: string; from: number; to: number }, byId: ReadonlyMap<string, { name: string }>, names: ReadonlyMap<string, string>): Warning => ({

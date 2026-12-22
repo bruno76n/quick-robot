@@ -74,7 +74,7 @@ export async function orderList(deps: Deps, ex: Executor, ctx: Ctx, f: { statuse
       origins: { fromStock: pieces - toPrint, toPrint }, queueProgress: jobs.length ? Math.round(jobs.reduce((a, j) => a + j.progress, 0) / jobs.length) : null,
       queueRemainingMinutes: jobs.length ? Math.max(...jobs.map((j) => j.waitMinutes + j.remainingMinutes)) : null, nextStep: nextStep(d),
       // Board cards show each item and where its pieces are (docs/06 §5).
-      items: ch.items(o.id).map((r) => ({ id: r.id, kind: r.kind, productId: r.productId, name: r.name, qty: r.qty, totalCents: r.qty * r.priceCents, parts: (r.parts ?? []).map((p) => ({ productId: p.productId, name: p.name, qty: p.qty })), fromStock: r.fromStock ?? {}, printerId: r.printerId, ...(r.filamentOverrides?.length ? { filamentOverrides: r.filamentOverrides } : {}) })),
+      items: ch.items(o.id).map((r) => ({ id: r.id, kind: r.kind, productId: r.productId, name: r.name, qty: r.qty, totalCents: r.qty * r.priceCents, parts: (r.parts ?? []).map((p) => ({ productId: p.productId, name: p.name, qty: p.qty })), fromStock: r.fromStock ?? {}, printerId: r.printerId, ...(r.filamentOverrides?.length ? { filamentOverrides: r.filamentOverrides } : {}), ...(r.optionOf ? { optionOf: r.optionOf } : {}) })),
       jobs: jobs.map((j) => ({ printerId: j.printerId, printerName: j.printerName, progress: j.progress, remainingMinutes: j.remainingMinutes, waitMinutes: j.waitMinutes, position: j.position })),
     };
   });
@@ -138,6 +138,8 @@ export async function orderDetail(deps: Deps, ex: Executor, ctx: Ctx, id: string
         freeNow: Object.fromEntries(Object.keys({ ...(r.productId ? { [r.productId]: 1 } : {}), ...Object.fromEntries((r.parts ?? []).map((p) => [p.productId, 1])) }).map((pid) => [pid, st.free(stockKey(pid, itemFilKey(it)), id)])),
         ...(r.filamentOverrides?.length ? { filamentOverrides: r.filamentOverrides, filaments: slotsView(pieceById.get(r.productId ?? '')?.filaments ?? [], r.filamentOverrides, labels) } : {}),
         ...(r.options?.length ? { options: r.options } : {}),
+        // Ronda 11 §2: an item of the pieces an option uses names the item that chose it.
+        ...(r.optionOf ? { optionOf: r.optionOf } : {}),
       };
     }),
     payments: ch.payments(id).map((p) => ({ id: p.id, on: p.on, amountCents: p.amountCents, note: p.note })),
@@ -321,7 +323,8 @@ async function applyStartFilaments(tx: Executor, ctx: Ctx, orderId: string, item
     const k = out.findIndex((it) => it.id === a.lineItemId);
     if (k < 0) throw notFound('lineItem');
     const row = out[k]!;
-    const p = row.kind === 'piece' && row.productId ? byId.get(row.productId) : undefined;
+    // The pieces of an option keep the option's filament (ronda 11 §2).
+    const p = row.kind === 'piece' && row.productId && !row.optionOf ? byId.get(row.productId) : undefined;
     if (!p) {
       if (a.filamentOverrides!.length) throw new BusinessError('VALIDATION_ERROR', { fields: [{ path: `assignments[${assignments.indexOf(a)}].filamentOverrides`, rule: 'invalid' }] });
       continue;
@@ -403,7 +406,8 @@ export async function deliverOrder(deps: Deps, ctx: Ctx, id: string, input: Deli
     const saleId = deps.ids.next();
     await insertSale(tx, ctx, { id: saleId, on: input.on, channelId: o.channelId, customerId: o.customerId, orderId: o.id, note: input.note?.trim() || `Pedido #${o.number}`, orderSuppliesCostCents: supplies.reduce((a, r) => a + Math.round(r.quantity * r.unitCostCents), 0),
       failureReserveCents: cents(orderFailureReserve(d)), failureCostCents: cents(orderFailureExcess(d)) });
-    await insertLineItems(tx, ctx, items.map((it) => ({
+    // The items of the options' pieces are not sold on their own (ronda 11 §2): they go with the item that chose them.
+    await insertLineItems(tx, ctx, items.filter((it) => !it.optionOf).map((it) => ({
       id: deps.ids.next(), parentKind: 'sale', parentId: saleId, position: it.position, kind: it.kind, productId: it.productId, collectionId: it.collectionId, name: it.name,
       qty: it.qty, priceCents: it.priceCents, listCents: it.listCents, costCents: it.costCents, extrasCents: it.extrasCents, parts: it.parts, printerId: null, fromStock: null, printBatches: null,
       filamentOverrides: it.filamentOverrides ?? null, options: it.options ?? null,

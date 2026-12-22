@@ -3,7 +3,7 @@
 import type { Breakdown, CollectionDetail, CollectionListItem, ProductDetail, ProductListItem } from '@app/contract';
 import {
   cheapestOptionsCost, costHours, costProduct, hoursPerPieceOf, costWithBatch, defaultDensity, optionRange, type OptionGroup, effectiveMargin, floorPrice, gramsInMaterial, isTechnicalMaterial, listPrice, looseSum, normalizeName, partQty, profitAt,
-  setCost, setPrice, slotsOfKey, suggestedPrice, toCents, variantDisplayName, type CostSettings, type FilamentOverride, type PrinterCost, type SetPart,
+  setCost, setPrice, slotsOfKey, stockKey, suggestedPrice, toCents, variantDisplayName, type CostSettings, type FilamentOverride, type PrinterCost, type SetPart,
 } from '@app/core';
 import {
   getSettings, listAllFilaments, listCatalog, listChannels, listPrinters, listSpools, type CollectionFull, type Ctx, type Executor, type FilamentRow,
@@ -24,7 +24,12 @@ export interface CostingContext {
   channels: { id: string; name: string; commissionPct: number }[];
   /** Density per material of the list (normalized name → g/cm³ or null = without density), ronda 10 §2.3. */
   densities: Map<string, number | null>;
+  /** The pieces an option may use (ronda 11 §2), to cost an option of a product; set with `withPieces`. Without it such an option costs 0. */
+  pieces?: ReadonlyMap<string, ProductFull>;
 }
+
+/** The context with the pieces options of products use (their supplies must be in `supplyCost`: load it with `supplyIdsOf` of all of them). */
+export const withPieces = (c: CostingContext, products: readonly ProductFull[]): CostingContext => ({ ...c, pieces: new Map(products.map((p) => [p.id, p])) });
 
 export const printerCost = (p: PrinterRow): PrinterCost => ({ costPesos: p.costCents / 100, lifeHours: p.lifeHours, maintenancePerHour: p.maintenanceCentsPerHour / 100, kw: p.kw });
 
@@ -79,16 +84,36 @@ export function asPrinted(p: ProductFull, overrides: readonly FilamentOverride[]
   return { ...p, filaments: p.filaments.map((f, slot) => { const o = overrides.find((x) => x.slot === slot); return o ? { ...f, filamentId: o.filamentId, grams: o.grams } : f; }) };
 }
 
+/**
+ * Cost of ONE piece of a product in the combination of filaments `filKey` (ronda 11 §2): the same with which Existencias values that shelf
+ * (`stockDetail`, Reportes). An option of a product costs this × its units.
+ */
+export function shelfCostOf(c: CostingContext, productId: string, filKey: string): number {
+  const p = c.pieces?.get(productId);
+  if (!p) return 0;
+  return costOf(filKey ? asPrinted(p, shelfOverrides(p, filKey, c)) : p, c).total;
+}
+
 /** Supplies used by a set of pieces, and by their options (to load their costs). */
 export const supplyIdsOf = (products: readonly ProductFull[]) => [...new Set(products.flatMap((p) => [
   ...p.supplies.map((s) => s.supplyId), ...(p.optionGroups ?? []).flatMap((g) => g.options.flatMap((o) => (o.supplyId ? [o.supplyId] : []))),
 ]))];
 
-/** The option groups of a piece as core reads them (ronda 10 §3.1): an option with a supply costs the supply's unit cost now. */
-export function saleOptionsOf(p: Pick<ProductFull, 'optionGroups'>, c: Pick<CostingContext, 'supplyCost'>): OptionGroup[] {
+/**
+ * The option groups of a piece as core reads them (ronda 10 §3.1): an option with a supply costs the supply's unit cost now. Ronda 11: an
+ * option of a product costs its units × the cost of a piece of that shelf (`shelfCostOf`), one of nothing its typed cost; groups of «Varias»
+ * carry how many and whether they repeat.
+ */
+export function saleOptionsOf(p: Pick<ProductFull, 'optionGroups'>, c: CostingContext): OptionGroup[] {
   return (p.optionGroups ?? []).map((g) => ({
     id: g.id, name: g.name, required: g.required,
-    options: g.options.map((o) => ({ id: o.id, name: o.name, supplyId: o.supplyId, cost: o.supplyId ? c.supplyCost.get(o.supplyId) ?? 0 : (o.costCents ?? 0) / 100, priceDelta: o.priceDeltaCents / 100 })),
+    ...(g.pickCount > 1 ? { pickCount: g.pickCount } : {}), ...(g.allowRepeat ? { allowRepeat: true } : {}),
+    options: g.options.map((o) => {
+      if (o.kind === 'product' && o.productId) {
+        return { id: o.id, name: o.name, kind: 'product' as const, supplyId: null, productId: o.productId, filKey: o.filKey, units: o.units, cost: o.units * shelfCostOf(c, o.productId, o.filKey), priceDelta: o.priceDeltaCents / 100 };
+      }
+      return { id: o.id, name: o.name, supplyId: o.supplyId, cost: o.supplyId ? c.supplyCost.get(o.supplyId) ?? 0 : (o.costCents ?? 0) / 100, priceDelta: o.priceDeltaCents / 100 };
+    }),
   }));
 }
 
@@ -151,8 +176,10 @@ export function materialOf(p: ProductFull, c: CostingContext): string | null {
 
 /** Names and what there is of the supplies the options use (for «agotada» and the supply column). */
 export type OptionSupplies = ReadonlyMap<string, { name: string; stock: number }>;
+/** The shelves options of products use, by `stockKey` (ronda 11 §2): the product's name, its free pieces and the filaments of the shelf. */
+export type OptionShelves = ReadonlyMap<string, { name: string; free: number; filaments: { slot: number; filamentId: string; label: string; hex: string | null }[] }>;
 
-export function productDetailView(p: ProductFull, c: CostingContext, opts: ProductExtras, optionSupplies: OptionSupplies = new Map()): ProductDetail {
+export function productDetailView(p: ProductFull, c: CostingContext, opts: ProductExtras, optionSupplies: OptionSupplies = new Map(), optionShelves: OptionShelves = new Map()): ProductDetail {
   const cost = costOf(p, c);
   const list = priceOf(p, c, cost.total);
   const margin = effectiveMargin(p.marginPct, c.settings.formulaMarginPct);
@@ -169,11 +196,22 @@ export function productDetailView(p: ProductFull, c: CostingContext, opts: Produ
     ...(groups.length ? {
       optionGroups: (p.optionGroups ?? []).map((g, gi) => ({
         id: g.id, name: g.name, required: g.required,
-        options: g.options.map((o, oi) => ({
-          id: o.id, name: o.name, hex: o.hex, supplyId: o.supplyId, supplyName: o.supplyId ? optionSupplies.get(o.supplyId)?.name ?? null : null,
-          costCents: toCents(groups[gi]!.options[oi]!.cost), typedCostCents: o.supplyId ? null : o.costCents ?? 0, priceDeltaCents: o.priceDeltaCents,
-          available: o.supplyId ? optionSupplies.get(o.supplyId)?.stock ?? 0 : null,
-        })),
+        ...(g.pickCount > 1 ? { pickCount: g.pickCount } : {}), ...(g.allowRepeat ? { allowRepeat: true } : {}),
+        options: g.options.map((o, oi) => {
+          const cost = toCents(groups[gi]!.options[oi]!.cost);
+          if (o.kind === 'product' && o.productId) {
+            const shelf = optionShelves.get(stockKey(o.productId, o.filKey));
+            return {
+              id: o.id, name: o.name, hex: o.hex, supplyId: null, supplyName: null, costCents: cost, typedCostCents: null, priceDeltaCents: o.priceDeltaCents,
+              available: shelf?.free ?? 0, kind: 'product' as const, productId: o.productId, productName: shelf?.name ?? '', filKey: o.filKey, units: o.units, filaments: shelf?.filaments ?? [],
+            };
+          }
+          return {
+            id: o.id, name: o.name, hex: o.hex, supplyId: o.supplyId, supplyName: o.supplyId ? optionSupplies.get(o.supplyId)?.name ?? null : null,
+            costCents: cost, typedCostCents: o.supplyId ? null : o.costCents ?? 0, priceDeltaCents: o.priceDeltaCents,
+            available: o.supplyId ? optionSupplies.get(o.supplyId)?.stock ?? 0 : null,
+          };
+        }),
       })),
       optionRange: {
         minCostCents: toCents(range!.minCost), maxCostCents: toCents(range!.maxCost),

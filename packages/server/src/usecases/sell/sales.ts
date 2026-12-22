@@ -3,7 +3,7 @@ import { BusinessError, type PaymentInput, type ReturnSaleInput, type SaleInput,
 import { failureReserve, itemTotal, saleCommission, saleCost, saleGross, saleIncome, saleOwed, salePaid, saleProfit, splitStockKey, stockKey } from '@app/core';
 import {
   deletePayment, getChannel, getCustomer, getSale, getSettings, insertLineItems, insertPayments, insertSale, insertStockMovements, listChannels, listCustomers,
-  listOrders, listProducts, saleFacts, saleTotals, setSaleDeleted, stockMovementsByRef, transaction, updateSale, type Ctx, type Executor, type SaleFilter, type SaleRow,
+  listOrders, listProducts, saleFacts, saleTotals, setSaleDeleted, stockMovementsByRef, transaction, updateSale, type Ctx, type Executor, type LineItemRow, type SaleFilter, type SaleRow,
 } from '@app/db';
 import { originalCosts } from '../corrections/views';
 import type { Deps } from '../../deps';
@@ -11,6 +11,7 @@ import { notFound } from '../../http';
 import { displayNames } from '../../views/costing';
 import { filamentLabels, slotsView } from './fil-view';
 import { totalsOf } from './fast';
+import { moveOptionProducts, optionProducts } from './options';
 import { assertStock, buildItems, cents, childrenOf, commissionOf, factSale, lineItemData, loadStock, moveOptionSupplies, needOf, saleData } from './common';
 
 async function context(ex: Executor, ctx: Ctx) {
@@ -80,13 +81,27 @@ async function assertRefs(tx: Executor, ctx: Ctx, channelId?: string, customerId
 const shelfMovements = <T>(need: Record<string, number>, tracks: ReadonlyMap<string, boolean>, row: (m: { productId: string; filKey: string; n: number }) => T): T[] =>
   Object.entries(need).map(([key, n]) => ({ ...splitStockKey(key), n })).filter((m) => tracks.get(m.productId) && m.n > 0).map(row);
 
-/** Pieces that track stock leave the shelf of their filament ("sale" movements); the check uses its free pieces (case R10.4). */
-async function takeFromShelf(deps: Deps, tx: Executor, ctx: Ctx, saleId: string, items: readonly ReturnType<typeof lineItemData>[], on: string, note: string) {
+/**
+ * Pieces that track stock leave the shelf of their filament ("sale" movements); the check uses its free pieces (case R10.4). The pieces the
+ * options of products use leave too, once, as «option» movements (ronda 11 §2): what the lines and the options take of a shelf together
+ * must be free (OPTION_OUT_OF_STOCK names the option).
+ */
+async function takeFromShelf(deps: Deps, tx: Executor, ctx: Ctx, saleId: string, rows: readonly Pick<LineItemRow, 'qty' | 'options'>[], items: readonly ReturnType<typeof lineItemData>[], on: string, note: string) {
   const products = await listProducts(tx, ctx);
   const st = await loadStock(tx, ctx, products);
   const need = needOf(items);
   assertStock(need, st, displayNames(products));
+  const opt = optionProducts(rows);
+  for (const [key, n] of Object.entries(opt)) {
+    const { productId } = splitStockKey(key);
+    const free = st.free(key) - (need[key] ?? 0);
+    if (st.tracks.get(productId) && n > free) {
+      const o = rows.flatMap((r) => r.options ?? []).find((x) => x.productId === productId && stockKey(productId, x.filKey ?? '') === key)!;
+      throw new BusinessError('OPTION_OUT_OF_STOCK', { optionId: o.optionId, option: o.name, available: Math.max(0, free) });
+    }
+  }
   await insertStockMovements(tx, ctx, shelfMovements(need, st.tracks, (m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey, on, kind: 'sale', qty: -m.n, note: note || 'Venta', refId: saleId })));
+  await moveOptionProducts(tx, ctx, opt, st.tracks, 'use', { on, note: note || 'Venta', refId: saleId, nextId: () => deps.ids.next() });
 }
 
 export async function createSale(deps: Deps, ctx: Ctx, input: SaleInput) {
@@ -100,7 +115,7 @@ export async function createSale(deps: Deps, ctx: Ctx, input: SaleInput) {
       failureReserveCents: cents(failureReserve(items.reduce((a, it) => a + (it.qty * it.costCents) / 100, 0), (await getSettings(tx, ctx))?.failurePct ?? 0)) });
     await insertLineItems(tx, ctx, items.map((it) => ({ ...it, parentKind: 'sale', parentId: id })));
     if (partial && input.paidNowCents! > 0) await insertPayments(tx, ctx, [{ id: deps.ids.next(), parentKind: 'sale', parentId: id, on: input.on, amountCents: input.paidNowCents!, note: 'Pago al vender' }]);
-    await takeFromShelf(deps, tx, ctx, id, items.map((it) => lineItemData({ ...it, parentKind: 'sale', parentId: id, workspaceId: ctx.workspaceId, createdAt: new Date(), updatedAt: new Date() })), input.on, input.note?.trim() ?? '');
+    await takeFromShelf(deps, tx, ctx, id, items, items.map((it) => lineItemData({ ...it, parentKind: 'sale', parentId: id, workspaceId: ctx.workspaceId, createdAt: new Date(), updatedAt: new Date() })), input.on, input.note?.trim() ?? '');
     // The supplies of the options chosen leave now (ronda 10 §3.2).
     await moveOptionSupplies(tx, ctx, items, 'use', { on: input.on, note: 'Venta', refId: id, nextId: () => deps.ids.next() });
     return id;
@@ -146,8 +161,9 @@ export async function restoreSale(deps: Deps, ctx: Ctx, id: string) {
     if (!s) throw notFound('sale');
     const ch = await childrenOf(tx, ctx, 'sale', [id]);
     await setSaleDeleted(tx, ctx, id, null);
-    const hadShelf = (await stockMovementsByRef(tx, ctx, id)).some((m) => m.kind === 'sale');
-    if (hadShelf && !s.return?.restock) await takeFromShelf(deps, tx, ctx, id, ch.items(id).map(lineItemData), deps.clock.today(), 'Venta restaurada');
+    // Options of products left the shelf with the sale too (ronda 11 §2).
+    const hadShelf = (await stockMovementsByRef(tx, ctx, id)).some((m) => m.kind === 'sale' || m.kind === 'option');
+    if (hadShelf && !s.return?.restock) await takeFromShelf(deps, tx, ctx, id, s.orderId ? [] : ch.items(id), ch.items(id).map(lineItemData), deps.clock.today(), 'Venta restaurada');
     if (!s.return?.restock && !s.orderId) await moveOptionSupplies(tx, ctx, ch.items(id), 'use', { on: deps.clock.today(), note: 'Venta restaurada', refId: id, nextId: () => deps.ids.next() });
   });
   return saleDetail(deps, deps.db, ctx, id);
@@ -195,6 +211,8 @@ export async function returnSale(deps: Deps, ctx: Ctx, id: string, input: Return
       const ch = await childrenOf(tx, ctx, 'sale', [id]);
       await insertStockMovements(tx, ctx, shelfMovements(needOf(ch.items(id).map(lineItemData)), tracks,
         (m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey, on: input.on, kind: 'return', qty: m.n, note: input.note?.trim() || 'Devolución', refId: id })));
+      // The pieces of its options of products come back with it (ronda 11 §2), also those of an order (they left when it was delivered).
+      await moveOptionProducts(tx, ctx, optionProducts(ch.items(id)), tracks, 'back', { on: input.on, note: input.note?.trim() || 'Devolución', refId: id, nextId: () => deps.ids.next() });
       // What comes back with the piece also brings its options' supplies (ronda 10 §3.2).
       if (!s.orderId) await moveOptionSupplies(tx, ctx, ch.items(id), 'back', { on: input.on, note: input.note?.trim() || 'Devolución', refId: id, nextId: () => deps.ids.next() });
     }

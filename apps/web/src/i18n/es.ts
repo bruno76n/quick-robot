@@ -930,7 +930,7 @@ export const es = {
       reservedHint: 'Siguen en Existencias, pero están reservadas. Salen al entregar el pedido.', movements: 'Movimientos',
       movementsHint: 'Las existencias se calculan sumando cada movimiento; no se editan directamente.', colDate: 'Fecha', colMovement: 'Movimiento', colPieces: 'Piezas', colNote: 'Nota',
       noMovements: 'Sin movimientos. Registra una impresión para existencias o usa Ajustar para indicar el conteo actual.',
-      kind: { initial: 'Inventario inicial', print: 'Impresa', order_print: 'Impresa para pedido', sale: 'Venta', return: 'Devolución', delivery: 'Entrega de pedido', adjustment: 'Ajuste' },
+      kind: { initial: 'Inventario inicial', print: 'Impresa', order_print: 'Impresa para pedido', sale: 'Venta', return: 'Devolución', delivery: 'Entrega de pedido', adjustment: 'Ajuste', option: 'Salió como opción' },
       adjustTitle: 'Ajustar existencias · {name}', counts: 'Total {total} · Disponibles {free} · Apartadas {reserved}', reason: 'Motivo',
       reasonGift: 'Regalo o muestra', reasonDamaged: 'Dañada o defectuosa', reasonExtra: 'Piezas sin registrar (sumar)', reasonCount: 'Conteo: total real',
       noteGift: 'Regalo o muestra', noteDamaged: 'Dañada o defectuosa', noteExtra: 'Piezas sin registrar', noteCount: 'Conteo', noteWith: '{reason}: {note}',

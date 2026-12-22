@@ -9,7 +9,7 @@ export type StockStatus = StockRow['status'];
 export type StockFilter = StockQuery['status'];
 export type StockSort = StockQuery['sort'];
 export interface StockLevel { physical: number; reserved: number; free: number; status: StockStatus }
-export type StockMovementKind = 'initial' | 'print' | 'order_print' | 'sale' | 'return' | 'delivery' | 'adjustment';
+export type StockMovementKind = 'initial' | 'print' | 'order_print' | 'sale' | 'return' | 'delivery' | 'adjustment' | 'option';
 export interface StockDetail extends StockLevel {
   productId: string; name: string; tracksStock: boolean; photoUrl: string | null; listCents: number; costCents: number;
   reservedBy: { orderId: string; number: number; status: string; customer: string; qty: number }[];

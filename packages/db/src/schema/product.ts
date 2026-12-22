@@ -107,28 +107,46 @@ export const productOptionGroup = pgTable('product_option_group', {
   name: text('name').notNull(),
   required: boolean('required').notNull().default(true),
   position: integer('position').notNull().default(0),
+  /** How many are chosen (ronda 11 §3): 1 = «Una», as every group before; 2–20 = «Varias». */
+  pickCount: integer('pick_count').notNull().default(1),
+  /** «Se pueden repetir»: the same option may count more than once (ronda 11 §3). */
+  allowRepeat: boolean('allow_repeat').notNull().default(false),
 }, (t) => [
   unique('product_option_group_ws_id').on(t.workspaceId, t.id),
+  check('product_option_group_pick_count', sql`${t.pickCount} between 1 and 20`),
   foreignKey({ name: 'product_option_group_product_fk', columns: [t.workspaceId, t.productId], foreignColumns: [product.workspaceId, product.id] }),
   index('product_option_group_ws_product').on(t.workspaceId, t.productId),
 ]);
 
-/** One option of a group: the supply it uses (one per piece) or a typed cost, and the price it adds. */
+/**
+ * One option of a group: what it uses (ronda 11 §2: a supply, one per piece; a product of Existencias, `units` pieces of its `fil_key` shelf;
+ * or nothing, with a typed cost) and the price it adds.
+ */
 export const productOption = pgTable('product_option', {
   id: idCol(),
   workspaceId: uuid('workspace_id').notNull().references(() => workspace.id),
   groupId: uuid('group_id').notNull(),
   name: text('name').notNull(),
   hex: text('hex'),
+  /** 'supply' | 'product' | 'none'. The options of ronda 10 are 'supply' with a supply and 'none' without one (the same numbers). */
+  kind: text('kind').notNull().default('supply'),
   supplyId: uuid('supply_id'),
-  /** Typed cost, only when it uses no supply. */
+  productId: uuid('product_id'),
+  /** The product's combination of filaments ('' = its own), like stock_movement.fil_key. */
+  filKey: text('fil_key').notNull().default(''),
+  units: integer('units').notNull().default(1),
+  /** Typed cost, only when it uses no supply nor product. */
   costCents: integer('cost_cents'),
   priceDeltaCents: integer('price_delta_cents').notNull().default(0),
   position: integer('position').notNull().default(0),
 }, (t) => [
   foreignKey({ name: 'product_option_group_fk', columns: [t.workspaceId, t.groupId], foreignColumns: [productOptionGroup.workspaceId, productOptionGroup.id] }),
   foreignKey({ name: 'product_option_supply_fk', columns: [t.workspaceId, t.supplyId], foreignColumns: [supply.workspaceId, supply.id] }),
+  foreignKey({ name: 'product_option_product_fk', columns: [t.workspaceId, t.productId], foreignColumns: [product.workspaceId, product.id] }),
   index('product_option_ws_group').on(t.workspaceId, t.groupId),
   index('product_option_ws_supply').on(t.workspaceId, t.supplyId),
+  index('product_option_ws_product').on(t.workspaceId, t.productId),
+  check('product_option_kind', sql`${t.kind} in ('supply', 'product', 'none') and (${t.kind} <> 'product' or ${t.productId} is not null)`),
+  check('product_option_units', sql`${t.units} between 1 and 1000`),
   check('product_option_amounts', sql`${t.priceDeltaCents} >= 0 and (${t.costCents} is null or ${t.costCents} >= 0)`),
 ]);

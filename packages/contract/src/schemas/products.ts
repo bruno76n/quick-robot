@@ -13,14 +13,23 @@ export const productSpec = z.object({
 const minutes = z.number().int().min(0).max(100_000);
 /**
  * Options chosen when selling (ronda 10 §3.1). An option uses a supply (one per piece; its cost is the supply's) or has a typed cost.
+ * Ronda 11 §2: `kind` says what it uses — a supply, a product of Existencias (`productId`, in its filament `filKey`, `units` pieces) or nothing
+ * (its typed cost). Absent = what ronda 10 sends: a supply when it has one, nothing otherwise.
  * `id`: the id it had, to keep it; a new one otherwise.
  */
 export const saleOptionInput = z.object({
   id: id.optional(), name: z.string().trim().min(1).max(LIMITS.short), hex: hex.nullable().optional(), supplyId: id.nullable().optional(),
   costCents: cents(LIMITS.unitPriceCents).nullable().optional(), priceDeltaCents: cents(LIMITS.unitPriceCents).default(0),
-}).strict();
+  kind: z.enum(['supply', 'product', 'none']).optional(), productId: id.nullable().optional(), filKey: filKey.optional(), units: z.number().int().min(1).max(1000).optional(),
+}).strict().superRefine((x, ctx) => {
+  if (x.kind === 'product' && !x.productId) ctx.addIssue({ code: 'custom', path: ['productId'], message: 'required' });
+  if (x.kind === 'supply' && !x.supplyId) ctx.addIssue({ code: 'custom', path: ['supplyId'], message: 'required' });
+  if (x.kind !== 'product' && (x.productId || x.filKey || x.units !== undefined)) ctx.addIssue({ code: 'custom', path: ['productId'], message: 'invalid' });
+});
+/** Ronda 11 §3: `pickCount` 1 («Una», absent) to 20 («Varias») and «Se pueden repetir». */
 export const optionGroupInput = z.object({
   id: id.optional(), name: z.string().trim().min(1).max(LIMITS.short), required: z.boolean().default(true), options: z.array(saleOptionInput).min(1).max(20),
+  pickCount: z.number().int().min(1).max(20).optional(), allowRepeat: z.boolean().optional(),
 }).strict();
 
 export const saveProductInput = z.object({
@@ -65,12 +74,16 @@ export const productListItem = z.object({
 });
 export const saleOptionView = z.object({
   id, name: z.string(), hex: z.string().nullable(), supplyId: id.nullable(), supplyName: z.string().nullable(),
-  /** The option's cost now: its supply's, or the typed one. */
+  /** The option's cost now: its supply's, the product's (× units) or the typed one. */
   costCents: z.number().int(), typedCostCents: z.number().int().nullable(), priceDeltaCents: z.number().int(),
-  /** How many of its supply there are (null = no supply): an option whose supply is at 0 shows «agotada». */
+  /** How many of its supply there are, or free pieces of its product (null = nothing): at 0 it shows «agotada». */
   available: z.number().nullable(),
+  /** Ronda 11 §2 (present only for an option of a product): what it uses, the product's name and the filaments of its shelf. */
+  kind: z.literal('product').optional(), productId: id.optional(), productName: z.string().optional(), filKey: z.string().optional(), units: z.number().int().optional(),
+  filaments: z.array(z.object({ slot: z.number().int(), filamentId: id, label: z.string(), hex: z.string().nullable() })).optional(),
 });
-export const optionGroupView = z.object({ id, name: z.string(), required: z.boolean(), options: z.array(saleOptionView) });
+/** Ronda 11 §3: `pickCount` and `allowRepeat` only on a group of «Varias». */
+export const optionGroupView = z.object({ id, name: z.string(), required: z.boolean(), options: z.array(saleOptionView), pickCount: z.number().int().optional(), allowRepeat: z.boolean().optional() });
 export const productDetail = productListItem.extend({
   marginPct: z.number().nullable(), priceCents: z.number().int(), batchSize: z.number().int(), extrasCents: z.number().int(), note: z.string(),
   spec: productSpec.nullable(), photoFileId: id.nullable(),
