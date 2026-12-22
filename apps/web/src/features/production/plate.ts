@@ -1,7 +1,7 @@
 // «Registrar placa» (ronda 10 §2.3–2.5, reference/ronda-10/placa.html): what each row prints, the split of the plate with core (the same
 // function the server uses), the body of POST /print-plates and the lines of «Lo que va a pasar». Pure, so each case is tested.
 import type { PlateInput } from '@app/contract';
-import { filKeyOf, partMinutes, perPieceFromColours, splitPlate, type FilamentOverride, type PlateRowInput, type PlateSplit } from '@app/core';
+import { colourRows, filKeyOf, partMinutes, perPieceFromColours, splitPlate, type FilamentOverride, type PlateRowInput, type PlateSplit } from '@app/core';
 
 /** What a row needs of its piece (from GET /products/:id). */
 export interface PieceInfo {
@@ -17,6 +17,33 @@ export interface RowDraft {
   over?: FilamentOverride[] | undefined;
   /** Ronda 10 §4.6: «Guardar también como variante», checked for these filaments (`filKey`) with this label. */
   asVariant?: { filKey: string; label: string } | undefined;
+  /** Ronda 11 §4: «Varios colores»: the slot that changes and how many pieces of each colour (then `qty` is not used). */
+  colours?: { slot: number; list: ColourDraft[] } | undefined;
+  /** A row made from a colour of «Varios colores» (expandRows): that colour, for «Lo que va a pasar». */
+  colourOf?: string | undefined;
+}
+/** A colour of a row of «Varios colores»: its filament, how many pieces and, when something failed, how many of them. */
+export interface ColourDraft { key: string; filamentId: string; qty: string; failed: string }
+
+/**
+ * Ronda 11 §4 (case C1): a row of «Varios colores» is several rows of the same piece, one per colour with the slot in that colour (core ›
+ * colourRows), and is previewed and saved as them; the other rows stay as they are. `gramsOf` gives the grams of one piece of the slot in
+ * another filament (by density, as «Cambiar filamento»).
+ */
+export function expandRows(rows: readonly RowDraft[], pieces: ReadonlyMap<string, PieceInfo>, gramsOf: (own: { filamentId: string; grams: number }, to: string) => number, overOf: (r: RowDraft) => readonly FilamentOverride[] = (r) => r.over ?? []): RowDraft[] {
+  return rows.flatMap((r) => {
+    const p = pieces.get(r.productId);
+    if (!r.colours) return [r];
+    if (!p || !p.filaments[r.colours.slot]) return [];
+    const own = p.filaments.map((f) => ({ filamentId: f.filamentId, grams: f.grams }));
+    const slot = r.colours.slot;
+    return r.colours.list.filter((c) => c.filamentId && qtyOf(c) > 0).map((c) => {
+      const [x] = colourRows({ qty: qtyOf(c), filamentOverrides: [...overOf(r)] }, own, slot, [{ filamentId: c.filamentId, qty: qtyOf(c) }], (id) => gramsOf(own[slot]!, id));
+      // In the piece's own filaments a row for Existencias sends nothing, as a row of «Un color» does; one for an order says it on purpose.
+      const over = x!.filamentOverrides ?? (r.dest.startsWith('order:') ? [] : undefined);
+      return { ...r, key: `${r.key}.${c.key}`, qty: String(x!.qty), failed: c.failed, over, colours: undefined, asVariant: undefined, colourOf: c.filamentId };
+    });
+  });
 }
 
 /** The row may save its filaments as a variant: complete piece, for Existencias, in another filament (docs/12 › logPlate). */

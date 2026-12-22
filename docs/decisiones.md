@@ -800,3 +800,10 @@ Además:
 - **Pedido:** el armador cuenta las piezas de las opciones en lo que se aparta y se imprime, después de las de las líneas (como el servidor). Al editar, las piezas de las opciones no son líneas; «Editar insumos» no las manda.
 - **Documentos:** la cotización y las notas no listan las piezas de las opciones (precio 0) y muestran lo elegido bajo la pieza; esto también aparece ahora en piezas con opciones de la ronda 10 (lo pide §3).
 - **Reportes:** `usedInOptions` sale de las ventas del periodo sin devolver ni eliminar; se calcula con `core › usedInOptions` sobre las opciones congeladas (solo las líneas que tienen alguna opción de producto). No se agrega a Inicio.
+
+## 2026-12-22 · Ronda 11 · Fase E · Varios colores en la placa
+- **Solo en la interfaz:** el renglón de «Varios colores» se expande antes de calcular y de guardar (`plate.ts › expandRows` con `core › colourRows`); `logPlate`, el servidor y el cálculo no cambian, y el cuerpo es el de varios renglones (prueba en `plate.test.ts`).
+- **Qué cambia por omisión:** el último filamento de la pieza (en la Tecla, la letra); con uno solo, ese. No hay nombre por ranura en la pieza, así que «Cambia» muestra el filamento («PLA Negro») en lugar de «la letra (PLA Negro)».
+- **Solo pieza completa:** el switch no sale en un renglón de una parte (la parte ya es de un color).
+- **Fallas:** con «Algo falló», cada color tiene su «fallaron» (es un renglón propio al guardar).
+- **Variante:** «Guardar también como variante» no se ofrece en «Varios colores» (serían varias a la vez); se puede hacer renglón por renglón.
