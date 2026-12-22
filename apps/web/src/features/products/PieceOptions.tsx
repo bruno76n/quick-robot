@@ -140,7 +140,7 @@ function HowMany({ g, piece, set }: { g: DraftGroup; piece: string; set: (g: Dra
           <span>{t('screens.calculator.pickCountLabel', { piece })}</span>
           <UnitInput unit={t('screens.calculator.perPiece', { piece })} inputMode="numeric" value={String(n)} aria-label={t('screens.calculator.pickCountLabel', { piece })}
             onChange={(e) => set({ ...g, pickCount: Math.min(MAX_PICKS, Math.max(2, Math.round(num(e.target.value, 2)) || 2)) })} />
-          <label className="chk"><input type="checkbox" checked={!!g.allowRepeat} onChange={(e) => set({ ...g, allowRepeat: e.target.checked })} /> {L.repeat}</label>
+          <label className="chk op-rep"><input type="checkbox" checked={!!g.allowRepeat} onChange={(e) => set({ ...g, allowRepeat: e.target.checked })} /> {L.repeat}</label>
           <small>{L.repeatHint}</small>
         </div>
       ) : null}
