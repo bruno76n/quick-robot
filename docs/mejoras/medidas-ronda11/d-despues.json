@@ -1,0 +1,72 @@
+{
+  "phase": "d",
+  "when": "despues",
+  "date": "2026-12-22T22:39:25.589Z",
+  "commit": "c67c227",
+  "dirty": false,
+  "ok": true,
+  "units": "1423 passed (7 skipped)",
+  "e2eFull": "362 passed, 5 skipped",
+  "steps": {
+    "numbers": {
+      "ok": true,
+      "ms": 7559,
+      "files": [
+        "docs/mejoras/medidas-ronda11/d-despues/numeros-r9.json",
+        "docs/mejoras/medidas-ronda11/d-despues/numeros.json",
+        "docs/mejoras/medidas-ronda11/d-despues/numeros-pv.json",
+        "docs/mejoras/medidas-ronda11/d-despues/numeros-r11.json"
+      ],
+      "differences": [],
+      "orders": 7,
+      "sales": 25,
+      "trackedPieces": 6
+    },
+    "bodies": {
+      "ok": true,
+      "ms": 16105,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "file": "docs/mejoras/medidas-ronda11/d-despues/cuerpos.json",
+      "forms": 15,
+      "requests": 15
+    },
+    "shots": {
+      "ok": true,
+      "ms": 104948,
+      "passed": 114,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "identityChecks": 18,
+      "captures": "docs/mejoras/medidas-ronda11/capturas/d-despues",
+      "captureCount": 114
+    },
+    "clicksAndA11y": {
+      "ok": true,
+      "ms": 145282,
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "size": {
+      "ok": true,
+      "ms": 1338,
+      "initialJsKb": 288.2,
+      "limitKb": 350
+    }
+  },
+  "files": {
+    "numbers": [
+      "docs/mejoras/medidas-ronda11/d-despues/numeros-r9.json",
+      "docs/mejoras/medidas-ronda11/d-despues/numeros.json",
+      "docs/mejoras/medidas-ronda11/d-despues/numeros-pv.json",
+      "docs/mejoras/medidas-ronda11/d-despues/numeros-r11.json"
+    ],
+    "bodies": "docs/mejoras/medidas-ronda11/d-despues/cuerpos.json",
+    "captures": "docs/mejoras/medidas-ronda11/capturas/d-despues"
+  }
+}

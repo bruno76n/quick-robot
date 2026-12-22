@@ -791,3 +791,12 @@ Además:
 - **Resultado de la pieza:** con varios grupos o varias elecciones, «Más el llavero ($3.00 a $5.00) y 3 teclas ($3.60).»; con una sola opción opcional, «Con base: costo … y se cobra ….» y bajo la ganancia «con base: …»; un grupo de «Una» con varias opciones conserva la frase de la ronda 10. «según X» nombra el único grupo que cambia la ganancia; si cambian varios, «las opciones».
 - **Costo de una opción de producto en la pieza:** el que dio el servidor (repisa × piezas) mientras no se cambie el producto o su filamento; si se cambia, se estima con el costo de la pieza en la lista de Productos y el servidor lo recalcula al guardar.
 - **«Hay» de un producto en otro filamento:** el que dio el servidor; recién elegido, «—» hasta guardar.
+
+## 2026-12-22 · Ronda 11 · Fase D · Vender, pedidos y Reportes
+- **Diseño:** las opciones siguen en la línea del armador (como la ronda 10), no en el diálogo «Vender de existencias» que dibuja la maqueta; los grupos de «Una» conservan el switch de siempre (sin «Elige 1», para no cambiar la ronda 10) y solo los de «Varias» traen «Elige N · llevas M» y − / +.
+- **«Otra línea»:** la regla de la ronda 10 («Otra correa», femenino si termina en -a o -ión) da «Otro base» y «Otro llaveros»; en piezas con opciones de producto o de varias el botón dice «Otra línea», como la maqueta. Las de la ronda 10 no cambian. *Para revisión:* podría usarse «Otra línea» siempre.
+- **Faltante de una opción al vender:** no cuenta como «por imprimir» de la venta; lo detiene su propia revisión («Solo hay 3 de «Con base».»), que resta las piezas que la venta vende sueltas.
+- **Aviso de cuántas faltan:** «Falta 1 de Teclas: el llavero lleva 3.» (la maqueta dice «Falta 1 tecla»; pasar «Teclas» a singular no es seguro en español, se usa el nombre del grupo).
+- **Pedido:** el armador cuenta las piezas de las opciones en lo que se aparta y se imprime, después de las de las líneas (como el servidor). Al editar, las piezas de las opciones no son líneas; «Editar insumos» no las manda.
+- **Documentos:** la cotización y las notas no listan las piezas de las opciones (precio 0) y muestran lo elegido bajo la pieza; esto también aparece ahora en piezas con opciones de la ronda 10 (lo pide §3).
+- **Reportes:** `usedInOptions` sale de las ventas del periodo sin devolver ni eliminar; se calcula con `core › usedInOptions` sobre las opciones congeladas (solo las líneas que tienen alguna opción de producto). No se agrega a Inicio.

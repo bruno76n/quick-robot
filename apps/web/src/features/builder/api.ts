@@ -7,7 +7,8 @@ export interface OrderForEdit {
   id: string; number: number; status: string; customerId: string; channelId: string; note: string; createdOn: string; dueOn: string;
   items: { id: string; kind: 'piece' | 'set'; productId: string | null; collectionId: string | null; qty: number; priceCents: number; fromStock: Record<string, number>; freeNow: Record<string, number>; printBatches?: { productId: string; n: number; minutes: number; grams: { filamentId: string; grams: number }[] }[];
     /** Ronda 10: the item in another filament (only when it changed). */ filamentOverrides?: { slot: number; filamentId: string; grams: number }[];
-    /** Ronda 10 §3.2: the options chosen, frozen with the item. */ options?: ItemOption[] }[];
+    /** Ronda 10 §3.2: the options chosen, frozen with the item. */ options?: ItemOption[];
+    /** Ronda 11 §2: the pieces of the options of products of another item (the server makes them again on saving). */ optionOf?: string }[];
   supplies?: { supplyId: string; name: string; unit: string; quantity: number; unitCostCents: number }[];
   totals: { totalCents: number };
 }

@@ -7,6 +7,7 @@ import { es } from '../i18n/es';
 import { t } from '../i18n/t';
 import { request } from '../lib/api';
 import { date, money } from '../lib/format';
+import { optionsText } from '../lib/options-text';
 import { keys, useSettings } from '../lib/queries';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
@@ -14,7 +15,9 @@ import { toast } from './Toast';
 
 export type DocumentKind = 'quote' | 'order_note' | 'sale_note';
 
-export interface DocItem { kind: 'piece' | 'set'; name: string; qty: number; priceCents: number; parts: { name: string; qty: number }[] }
+export interface DocItem { kind: 'piece' | 'set'; name: string; qty: number; priceCents: number; parts: { name: string; qty: number }[];
+  /** Ronda 10–11: the options chosen (shown under the piece) and, on the pieces of the options of an order, the item they go with (not listed). */
+  options?: { group: string; name: string; count?: number }[]; optionOf?: string }
 export interface DocSource { number: number | null; /** A folio that is not a number (a quote's «C-5»): shown instead of «Pedido #n». */ ref?: string; /** The exact validity of a quote; without it, the date plus the days of Ajustes. */ validUntil?: string; on: string; customerId: string | null; customerName: string; items: DocItem[]; totalCents: number; paidCents: number; owedCents: number; dueOn: string | null; note: string }
 export interface Business { name: string; trade: string; phone: string; email: string; city: string; quoteValidDays: number; footer: string }
 
@@ -24,15 +27,15 @@ const enc = encodeURIComponent;
 async function load(kind: DocumentKind, id: string): Promise<DocSource> {
   if (kind === 'sale_note') {
     const s = (await request<{ on: string; customerId: string | null; customer: string; orderNumber: number | null; note: string; items: DocItem[]; totals: { grossCents: number; paidCents: number; owedCents: number } }>('GET', `/sales/${enc(id)}`)).data;
-    return { number: s.orderNumber, on: s.on, customerId: s.customerId, customerName: s.customer, items: s.items, totalCents: s.totals.grossCents, paidCents: Math.min(s.totals.paidCents, s.totals.grossCents), owedCents: s.totals.owedCents, dueOn: null, note: s.note };
+    return { number: s.orderNumber, on: s.on, customerId: s.customerId, customerName: s.customer, items: s.items.filter((it) => !it.optionOf), totalCents: s.totals.grossCents, paidCents: Math.min(s.totals.paidCents, s.totals.grossCents), owedCents: s.totals.owedCents, dueOn: null, note: s.note };
   }
   const o = (await request<{ number: number; createdOn: string; dueOn: string; note: string; customer: { id: string; name: string } | null; items: DocItem[]; totals: { totalCents: number; paidCents: number; owedCents: number } }>('GET', `/orders/${enc(id)}`)).data;
-  return { number: o.number, on: o.createdOn, customerId: o.customer?.id ?? null, customerName: o.customer?.name ?? '', items: o.items, totalCents: o.totals.totalCents, paidCents: o.totals.paidCents, owedCents: o.totals.owedCents, dueOn: o.dueOn, note: o.note };
+  return { number: o.number, on: o.createdOn, customerId: o.customer?.id ?? null, customerName: o.customer?.name ?? '', items: o.items.filter((it) => !it.optionOf), totalCents: o.totals.totalCents, paidCents: o.totals.paidCents, owedCents: o.totals.owedCents, dueOn: o.dueOn, note: o.note };
 }
 
 const longDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
-const includes = (it: DocItem) => (it.kind === 'set' && it.parts.length ? t('screens.documents.includes', { parts: it.parts.map((p) => (p.qty * it.qty > 1 ? `${p.qty * it.qty} × ` : '') + p.name).join(', ') }) : '');
+const includes = (it: DocItem) => (it.kind === 'set' && it.parts.length ? t('screens.documents.includes', { parts: it.parts.map((p) => (p.qty * it.qty > 1 ? `${p.qty * it.qty} × ` : '') + p.name).join(', ') }) : it.options?.length ? optionsText(it.options) : '');
 const pesos = (c: number) => money(c / 100);
 
 export function Sheet({ kind, d, b, phone }: { kind: DocumentKind; d: DocSource; b: Business; phone: string }) {

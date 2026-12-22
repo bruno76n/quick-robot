@@ -22,6 +22,15 @@
 .ln-op { gap: 10px; }
 .ln-op-f { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .ln-op-f small { color: var(--ink-2); font-size: 12px; }
+/* Ronda 11: a group of «Varias», each option with − count +. */
+.op-many ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.op-many li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.op-many .op-n small { color: var(--ink-2); font-size: 12px; }
+.op-many .op-step { display: inline-flex; align-items: center; gap: 6px; }
+.op-many .op-step .num { min-width: 1.5em; text-align: center; }
+.op-many > span small { font-weight: 500; margin-left: 6px; }
+.op-many .op-short { color: var(--red); }
+.op-many .op-ok { color: var(--ink-2); }
 /* de dónde salen las piezas de una línea: existencias o impresión */
 .ln-sx { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 34px 66px 46px auto auto; column-gap: 12px; align-items: center; border-top: 2px solid var(--ink); margin-top: 4px; }
 .sx-hd, .sx-r { display: contents; }

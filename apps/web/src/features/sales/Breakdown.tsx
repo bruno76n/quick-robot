@@ -5,6 +5,7 @@ import { Fragment } from 'react';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
 import { money, moneyTotal } from '../../lib/format';
+import { optionsText } from '../../lib/options-text';
 import type { SaleItem } from './api';
 
 const L = es.screens.sales;
@@ -15,9 +16,9 @@ export const toLineItem = (it: SaleItem): LineItemData => ({
   parts: it.parts.map((p) => ({ productId: p.productId, name: p.name, qty: p.qty, list: p.listCents / 100, cost: p.costCents / 100 })),
 });
 
-/** Ronda 10 §3.2: under a piece, the options chosen («Correa: Negra»). */
-export function ItemOptions({ it }: { it: { options?: readonly { group: string; name: string }[] | undefined } }) {
-  return it.options?.length ? <small className="blk" data-testid="item-options">{it.options.map((o) => t('screens.saleOptions.chosen', { group: o.group, name: o.name })).join(' · ')}</small> : null;
+/** Ronda 10 §3.2: under a piece, the options chosen («Correa: Negra»); ronda 11, with their count («Teclas: 2 Letra negra, 1 Letra amarilla»). */
+export function ItemOptions({ it }: { it: { options?: readonly { group: string; name: string; count?: number }[] | undefined } }) {
+  return it.options?.length ? <small className="blk" data-testid="item-options">{optionsText(it.options)}</small> : null;
 }
 
 /** "−4% vs lista" when the price is at least 1% away from the list price. */

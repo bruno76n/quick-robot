@@ -1078,3 +1078,15 @@ En `es.ts › screens.calculator` (`reference/ronda-11/pieza-*.html`, `grupo.htm
 | `optionOne` · `gainWith` | {option}: costo {cost} y se cobra {price}. · {option}: {amount} | Una sola opción opcional: «Con base: costo $24.00 y se cobra $100.00.» y «con base: $76.00» |
 
 En `es.ts › screens.stock`: `optionIn` = «Va como opción en {names}» (bajo el nombre en Existencias, `reference/ronda-11/existencias.html`). En `screens.stock.kinds`: `option` = «Salió como opción» (fase B).
+
+## 9.21 Textos de la ronda 11 · Vender, pedidos y Reportes (`mejoras/ronda-11.md §2–§3`, fase D)
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `saleOptions.anotherLine` | Otra línea | Botón de otra línea en una pieza con opciones de producto o de varias |
+| `saleOptions.pickHead` · `has` · `out` · `more` · `less` | Elige {n} · llevas {m} · hay {count} · agotada · Una más de {name} · Una menos de {name} | Grupo de «Varias» (+ y −, nombres accesibles) |
+| `saleOptions.pickCount` | {count} {name} | «Teclas: 2 Letra negra, 1 Letra amarilla» bajo el artículo y en los documentos |
+| `saleOptions.missing` · `missingMany` | Falta 1 de {group}: {piece} lleva {n}. · Faltan {count} de {group}: {piece} lleva {n}. | Aviso al guardar (caso L2) |
+| `saleOptions.productsOutSale` · `productsOutOrder` · `productCount` | Salen de Existencias para las opciones: {list}. · Para las opciones: {list}; lo que no hay se imprime. · {count} {name} | Bajo las líneas |
+| `order.optionOf` | Para las opciones de {name} | Artículo del pedido que es pieza de una opción |
+| `reports.usedInOptions` · `usedInOptionsItem` | Usadas en opciones (no cuentan como venta suya): {list}. · {count} {name} | Reportes (caso M1) |
