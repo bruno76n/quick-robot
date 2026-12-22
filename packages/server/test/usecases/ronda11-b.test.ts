@@ -127,8 +127,13 @@ describe('selling (cases M1, M2, L1, L2)', () => {
     expect([await shelf(ids.muneco), await shelf(ids.base)]).toEqual([10, 10]);
     expect((await call('POST', `/sales/${r.data.id}/restore`)).status).toBe(200);
     expect([await shelf(ids.muneco), await shelf(ids.base)]).toEqual([0, 3]);
+    // Reportes (phase D): 10 muñecos sold; the 7 bases are «usadas en opciones», not sales of the base.
+    const rep = (await call('GET', '/reports?from=2026-12-22&to=2026-12-22')).data;
+    expect([(rep.topProducts as J[]).find((x) => x.productId === ids.muneco)?.qty, (rep.topProducts as J[]).some((x) => x.productId === ids.base)]).toEqual([10, false]);
+    expect(rep.usedInOptions).toEqual([{ productId: ids.base, name: 'Base de muñeco', qty: 7 }]);
     expect((await call('POST', `/sales/${r.data.id}/return`, { on: '2026-12-22', restock: true })).status).toBe(200);
     expect([await shelf(ids.muneco), await shelf(ids.base)]).toEqual([10, 10]);
+    expect((await call('GET', '/reports?from=2026-12-22&to=2026-12-22')).data.usedInOptions).toBeUndefined();
   });
 
   it('case L1: 1 with cadenita, 2 black and 1 yellow: cost = piece + 5.00 + 3 teclas; each tecla leaves its own filament', async () => {

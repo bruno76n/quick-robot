@@ -2,7 +2,7 @@
 import type { Attention, ExpenseInput } from '@app/contract';
 import {
   addDays, ALL_TIME_FROM, collectedInRange, failureBucket, failuresReport, classifyAttention, type AttentionKind, daysBetween, expenseInRange, expensesInRange, filamentPurchase, fixedPerMonth, floorPrice, inPeriod, investmentRecovered, isActive,
-  itemMaterial, maintenanceState, normalizeName, orderOwed, saleOwed, operatingOnly, salesTotals, setCost, setPrice, splitExpenses, supplyPurchase, type OrderStatus,
+  itemMaterial, maintenanceState, normalizeName, usedInOptions, orderOwed, saleOwed, operatingOnly, salesTotals, setCost, setPrice, splitExpenses, supplyPurchase, type OrderStatus,
 } from '@app/core';
 import {
   getExpense, getSettings, insertExpense, listAllFilaments, listChannels, listCollections, listCustomers, listOrders, listPrinters, listProducts,
@@ -17,7 +17,7 @@ import { queueViews } from './queue';
 import { grossProfitAndExpensesFast, totalsOf } from './fast';
 // Reportes › taller y estado actual (agent D).
 import { netMarginPct, orderPaid, orderProfit, orderTotal, spoolCostPerGram } from '@app/core';
-import { cancelledInRange, cashEventsByDay, collectionLines, correctedSalesInRange, failureReserveInRange, failureRunsInRange, firstSaleOn, listPrintRuns, productLines, saleFacts, saleTotals, searchOrders, spoolUseByFilament, type SaleTotalsRow } from '@app/db';
+import { cancelledInRange, cashEventsByDay, collectionLines, correctedSalesInRange, failureReserveInRange, failureRunsInRange, firstSaleOn, listPrintRuns, optionProductItems, productLines, saleFacts, saleTotals, searchOrders, spoolUseByFilament, type SaleTotalsRow } from '@app/db';
 import { priceOf } from '../../views/costing';
 import { toSpoolInput } from '../../views/filament-view';
 import { loadStock } from './common';
@@ -187,6 +187,8 @@ export async function report(deps: Deps, ex: Executor, ctx: Ctx, q: { period?: '
   const lines = await productLines(ex, ctx, range);
   const ranking = lines.map((l) => ({ ...l, name: names.get(l.productId) ?? l.name, times: l.costCents > 0 ? l.incomeCents / l.costCents : 0 })).sort((a, b) => b.profitCents - a.profitCents);
   const byCollection = (await collectionLines(ex, ctx, range)).sort((a, b) => b.profitCents - a.profitCents);
+  // Ronda 11 §2 (case M1): pieces that left as options of other products; they are not sales of theirs.
+  const usedAsOption = Object.entries(usedInOptions(await optionProductItems(ex, ctx, range))).filter(([, n]) => n > 0);
   const byCustomerRows = group('c:').map((r) => ({ r, t: totalsOf(r) })).sort((a, b) => b.t.incomeCents - a.t.incomeCents);
   const byChannelRows = new Map(group('h:').map((r) => [r.key, r]));
   // Cost concepts: each sold piece's cost split by the current breakdown of that piece.
@@ -218,6 +220,7 @@ export async function report(deps: Deps, ex: Executor, ctx: Ctx, q: { period?: '
     totals: T, previous: prevRange ? tv(prevRow) : null,
     byChannel: channels.map((ch) => ({ channelId: ch.id, name: ch.name, commissionPct: ch.commissionPct, ...tv(byChannelRows.get(ch.id)) })).filter((x) => x.count > 0),
     topProducts: ranking.map((r) => ({ productId: r.productId, name: r.name, hexes: W.hexesOf(r.productId), qty: r.qty, incomeCents: Math.round(r.incomeCents), costCents: Math.round(r.costCents), profitCents: Math.round(r.profitCents), times: Math.round(r.times * 10) / 10 })),
+    ...(usedAsOption.length ? { usedInOptions: usedAsOption.map(([productId, qty]) => ({ productId, name: names.get(productId) ?? '', qty })).sort((a, b) => b.qty - a.qty) } : {}),
     byCollection: byCollection.map((x) => ({ id: x.id, name: x.name, qty: x.qty, incomeCents: Math.round(x.incomeCents), costCents: Math.round(x.costCents), profitCents: Math.round(x.profitCents) })),
     byCustomer: byCustomerRows.map(({ r, t }) => ({ id: r.key, name: r.key ? customers.get(r.key) ?? '' : '', count: t.count, incomeCents: t.incomeCents, profitCents: t.profitCents, owedCents: r.key ? Math.round(t.owedCents + W.owedByCustomer(r.key) * 100) : 0 })),
     costConcepts: { materialCents: cents(k.M), powerCents: cents(k.L), machineCents: cents(k.Q), extrasCents: cents(k.E), failureReserveCents: cents(k.F) },

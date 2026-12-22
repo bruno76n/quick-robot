@@ -199,6 +199,10 @@ export const es = {
       none: 'Ninguna', anotherF: 'Otra {group}', anotherM: 'Otro {group}', hint: 'Se elige para cada pieza de la línea; para otra elección, otra línea.',
       suppliesOutSale: 'Salen de Insumos: {list}.', suppliesOutOrder: 'Salen de Insumos al terminar el pedido: {list}.', supplyCount: '{count} {name}',
       chosen: '{group}: {name}',
+      // Ronda 11 (reference/ronda-11/vender-*.html): groups of «Varias» with + and −, and the pieces of the options of products.
+      anotherLine: 'Otra línea', pickHead: 'Elige {n} · llevas {m}', has: 'hay {count}', out: 'agotada', more: 'Una más de {name}', less: 'Una menos de {name}', pickCount: '{count} {name}',
+      missing: 'Falta 1 de {group}: {piece} lleva {n}.', missingMany: 'Faltan {count} de {group}: {piece} lleva {n}.',
+      productsOutSale: 'Salen de Existencias para las opciones: {list}.', productsOutOrder: 'Para las opciones: {list}; lo que no hay se imprime.', productCount: '{count} {name}',
     },
     filSwap: {
       change: 'Cambiar filamento', insteadOf: 'en lugar de {name}', own: 'El de la pieza', search: 'Buscar material o color',
@@ -563,6 +567,7 @@ export const es = {
       belowList: '−{n}% vs lista', aboveList: '+{n}% vs lista', printedAria: '{n}% impreso',
       subReserveOnAccept: 'se aparta al aceptar', subReserved: 'apartada', subReservedInStock: 'apartada en existencias', subPrinting: '{printer} · {n}%',
       subQueued: '{printer} · le toca en ~{time}', subPrinted: 'impresa', subPrintedIn: 'impresa en {printer}', subUnassigned: 'falta asignar',
+      optionOf: 'Para las opciones de {name}',
       apartQuoted: 'Si el cliente acepta, se apartan {count} {count|pieza|piezas} de Existencias para este pedido.',
       apartActive: '{count} {count|pieza está apartada|piezas están apartadas} en Existencias para este pedido: no se pueden vender a otro cliente.',
       apartReady: '{count} {count|pieza está hecha|piezas están hechas} y apartadas en Existencias. Al entregar salen de ahí.',
@@ -702,6 +707,7 @@ export const es = {
       chartLabel: 'Ventas por {unit}: costo, comisión y ganancia', weekOf: 'Semana del {range}', inProgress: 'en curso', inProgressTip: ' (en curso)',
       colTip: '{label}{partial}: {count} {count|venta|ventas} · Total {income} · Costo {cost} · Comisión {commission} · Ganancia {profit}',
       asTable: 'Ver como tabla', noSales: 'Sin ventas en el periodo.', noSalesChart: 'Sin ventas en el periodo. Registrar una venta o entregar un pedido para ver la gráfica.', newSale: 'Registrar venta',
+      usedInOptions: 'Usadas en opciones (no cuentan como venta suya): {list}.', usedInOptionsItem: '{count} {name}',
       byPiece: 'Productos con más ganancia', pieceLine: '{count} {count|vendida|vendidas} · {income} · costo {cost} · margen {margin}',
       pieceTotal: 'Total: {pieces} vendidas · {income} · costo {cost} · ganancia {profit} · margen {margin}', pieceTotalOf: 'Total de {count} piezas: {pieces} vendidas · {income} · costo {cost} · ganancia {profit} · margen {margin}',
       channels: 'Por canal', colChannel: 'Canal', colAmount: 'Total', channelLine: '{count} {count|venta|ventas} · {income} vendidos · comisión {commission}',

@@ -32,6 +32,8 @@ export interface OrderItem {
   filamentOverrides?: FilamentOverride[]; filaments?: SlotView[];
   /** Ronda 10 §3.2: the options chosen, as they were when ordered. */
   options?: ItemOption[];
+  /** Ronda 11 §2: the pieces of the options of products of the item `optionOf` (price and cost 0; reserved and printed as any). */
+  optionOf?: string;
 }
 export interface FilamentOverride { slot: number; filamentId: string; grams: number }
 export interface SlotView { slot: number; filamentId: string; name: string; hex: string; grams: number; changed: boolean }

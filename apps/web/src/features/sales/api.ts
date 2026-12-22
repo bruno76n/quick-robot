@@ -13,7 +13,9 @@ export interface SalePage { items: SaleListItem[]; page: number; pageSize: numbe
 
 export interface SalePart { productId: string; name: string; qty: number; listCents: number; costCents: number }
 /** An option chosen for an item, as it was when sold (ronda 10 §3.2). */
-export interface ItemOption { groupId: string; group: string; optionId: string; name: string; hex: string | null; supplyId: string | null; costCents: number; priceDeltaCents: number }
+export interface ItemOption { groupId: string; group: string; optionId: string; name: string; hex: string | null; supplyId: string | null; costCents: number; priceDeltaCents: number;
+  /** Ronda 11: how many times it was picked (1 for every option of ronda 10) and, for an option of a product, what it took. */
+  count?: number; kind?: 'supply' | 'product' | 'none'; productId?: string | null; filKey?: string; units?: number }
 
 export interface SaleItem {
   id: string; kind: 'piece' | 'set'; productId: string | null; collectionId: string | null; name: string; qty: number;

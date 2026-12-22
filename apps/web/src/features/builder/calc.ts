@@ -1,5 +1,5 @@
 // The builder's live preview (mockup bAlloc, bCalc, bShare). Money in pesos; the server recalculates on save.
-import { blendedPieceCost, chosenOptions, effectiveFilaments, filKeyOf, floorPrice, optionsProblem, stockKey, type CostBreakdown, type FilamentOverride, type OptionGroup, type OptionProblem } from '@app/core';
+import { blendedPieceCost, chosenOptions, effectiveFilaments, filKeyOf, floorPrice, optionProductUse, optionSupplyUse, optionsProblem, picksOf, pickCountOf, stockKey, type CostBreakdown, type FilamentOverride, type OptionGroup, type OptionPick, type OptionProblem } from '@app/core';
 import { parseNumber } from '../../lib/input';
 import { activeBatch, type ActiveBatch, type BatchDraft } from './batch';
 
@@ -7,7 +7,7 @@ export interface Line {
   kind: 'piece' | 'set'; id: string; qty: string; unit: string; man?: Record<string, number>; /** Slicer batches by piece (ronda-5). */ batches?: Record<string, BatchDraft>;
   /** Ronda 10: a piece line in another filament, slot → filament (only the slots that changed). */
   swap?: Record<number, string>;
-  /** Ronda 10 §3.2: the options chosen for this line of a piece (one per group; absent = none yet). */
+  /** Ronda 10 §3.2: the options chosen for this line of a piece (one per group; absent = none yet). Ronda 11: an id once per pick («2 negras» = twice). */
   opts?: string[];
 }
 export interface PieceDef { id: string; name: string; list: number; cost: number; hours: number; tracks: boolean; filaments?: readonly { filamentId: string; grams: number }[];
@@ -112,7 +112,7 @@ export function calc(lines: readonly Line[], d: Defs, o: { order: boolean; gPct:
     }
     // Options: one piece costs its own plus what was chosen; the list price adds their extras (case O1).
     const chosen = line.kind === 'piece' ? chosenOptions((def as PieceDef).groups ?? [], line.opts ?? []) : [];
-    const optDelta = chosen.reduce((a, o) => a + o.priceDelta, 0), optCost = chosen.reduce((a, o) => a + o.cost, 0);
+    const optDelta = chosen.reduce((a, o) => a + o.priceDelta * o.count, 0), optCost = chosen.reduce((a, o) => a + o.cost * o.count, 0);
     c1 += optCost;
     rows.push({ i, line, name: def.name, set: line.kind === 'set', n, unit, c1, list: def.list + optDelta, total: n * unit, cost: n * c1, need, use, print, hours, pieces: sum(need), printN: sum(print), useN: sum(need) - sum(print), batch, stale, material, overrides, filKey, optDelta, optCost });
   });
@@ -121,16 +121,58 @@ export function calc(lines: readonly Line[], d: Defs, o: { order: boolean; gPct:
   const sub = rows.reduce((a, r) => a + r.total, 0), total = sub * f, itemsCost = rows.reduce((a, r) => a + r.cost, 0), cost = itemsCost + sup, commission = (total * o.commissionPct) / 100;
   const print: Record<string, number> = {};
   for (const r of rows) for (const [pid, k] of Object.entries(r.print)) print[pid] = (print[pid] ?? 0) + k;
+  // Ronda 11 §2: the pieces of the options of products, after the lines' own; in an order what is missing is printed (case M2).
+  const optionPieces = allocateOptionPieces(rows, d), opt = optionTotals(optionPieces, d, o.order, print);
   const material: Record<string, number> = {};
   for (const r of rows) for (const [id, g] of Object.entries(r.material)) material[id] = (material[id] ?? 0) + g;
   return {
-    rows, sub, total, discount: sub - total, cost, itemsCost, suppliesCost: sup, commission, profit: total - commission - cost, print, material,
-    hours: rows.reduce((a, r) => a + r.hours, 0), list: rows.reduce((a, r) => a + r.n * r.list, 0), pieces: rows.reduce((a, r) => a + r.pieces, 0),
-    printN: rows.reduce((a, r) => a + r.printN, 0), useN: rows.reduce((a, r) => a + r.useN, 0),
+    rows, sub, total, discount: sub - total, cost, itemsCost, suppliesCost: sup, commission, profit: total - commission - cost, print, material, optionPieces,
+    hours: rows.reduce((a, r) => a + r.hours, 0) + opt.hours, list: rows.reduce((a, r) => a + r.n * r.list, 0), pieces: rows.reduce((a, r) => a + r.pieces, 0),
+    printN: rows.reduce((a, r) => a + r.printN, 0) + opt.printN, useN: rows.reduce((a, r) => a + r.useN, 0) + opt.useN,
     floor: rows.reduce((a, r) => a + r.n * floorPrice(r.c1, o.minMarginPct), 0) + (sup > 0 ? floorPrice(sup, o.minMarginPct) : 0),
   };
 }
 export type Calc = ReturnType<typeof calc>;
+
+/** The pieces the options of products take, by shelf (ronda 11 §2): what is needed, what comes from what is free and what is printed. */
+export interface OptionPieces { productId: string; filKey: string; key: string; need: number; use: number; print: number }
+
+/** Each line's own pieces taken by shelf (a set takes its parts' own shelves). */
+export function lineShelfUse(rows: readonly Row[]): Record<string, number> {
+  const used: Record<string, number> = {};
+  for (const r of rows) for (const [pid, u] of Object.entries(r.use)) { const key = r.set ? pid : stockKey(pid, r.filKey); used[key] = (used[key] ?? 0) + u; }
+  return used;
+}
+
+/**
+ * What the pieces of the options add to the preview: in an order, what is printed (added to `print`) and its hours; in a sale nothing is
+ * printed (an option that does not reach is refused by its own check, case M2, not as a missing piece).
+ */
+function optionTotals(xs: readonly OptionPieces[], d: Defs, order: boolean, print: Record<string, number>) {
+  if (order) for (const x of xs) if (x.print > 0) print[x.productId] = (print[x.productId] ?? 0) + x.print;
+  const printed = order ? xs : [];
+  return { printN: printed.reduce((a, x) => a + x.print, 0), useN: xs.reduce((a, x) => a + x.use, 0), hours: printed.reduce((a, x) => a + x.print * (d.pieces.get(x.productId)?.hours ?? 0), 0) };
+}
+
+/** Ronda 11 §2: the pieces of the options of products, from what the lines left free (the server reserves them after the lines, too). */
+export function allocateOptionPieces(rows: readonly Row[], d: Defs): OptionPieces[] {
+  const used = lineShelfUse(rows);
+  const byKey = new Map<string, OptionPieces>();
+  for (const r of rows) {
+    if (r.set) continue;
+    for (const u of optionProductUse(chosenOptions(d.pieces.get(r.line.id)?.groups ?? [], r.line.opts ?? []), r.n)) {
+      const x = byKey.get(u.key) ?? { productId: u.productId, filKey: u.filKey, key: u.key, need: 0, use: 0, print: 0 };
+      x.need += u.qty;
+      byKey.set(u.key, x);
+    }
+  }
+  for (const x of byKey.values()) {
+    const free = d.pieces.get(x.productId)?.tracks ? Math.max(0, d.free(x.key) - (used[x.key] ?? 0)) : 0;
+    x.use = Math.min(x.need, free);
+    x.print = x.need - x.use;
+  }
+  return [...byKey.values()];
+}
 
 /** Each piece's share of the line price: a set is split by the list price of its pieces (mockup bShare). */
 export function share(r: Row, d: Defs): Record<string, { qty: number; income: number }> {
@@ -158,18 +200,44 @@ export function splitSet(l: Line, d: Defs): Line[] {
   return parts.map((p) => ({ kind: 'piece', id: p.productId, qty: String(Math.max(1, p.qty) * n), unit: String(Math.round(d.pieces.get(p.productId)!.list * f * 100) / 100) }));
 }
 
-/** What is wrong with the options of the lines (ronda 10 §3.2, case O2): a required group without a choice, or (in a sale) a supply that does not reach. */
-export function linesOptionsProblem(lines: readonly Line[], d: Defs, supplyFree: ((supplyId: string) => number) | null): (OptionProblem & { productId: string }) | null {
+/**
+ * What is wrong with the options of the lines (ronda 10 §3.2, case O2; ronda 11 cases L2 and M2): a required group without a choice or
+ * without its picks, or (in a sale) a supply or a product that does not reach. `productFree` (only selling) gives what is free of a shelf
+ * after the lines' own pieces.
+ */
+export function linesOptionsProblem(lines: readonly Line[], d: Defs, supplyFree: ((supplyId: string) => number) | null, productFree?: (key: string) => number): (OptionProblem & { productId: string }) | null {
   const byPiece = new Map<string, { qty: number; optionIds: string[] }[]>();
   for (const l of lines) if (l.kind === 'piece' && d.pieces.get(l.id)?.groups?.length) byPiece.set(l.id, [...(byPiece.get(l.id) ?? []), { qty: lineQty(l), optionIds: l.opts ?? [] }]);
   const used: Record<string, number> = {};
   for (const [productId, ls] of byPiece) {
     const groups = d.pieces.get(productId)!.groups!;
-    const p = optionsProblem(groups, ls, supplyFree ?? (() => Number.POSITIVE_INFINITY), used);
+    const p = optionsProblem(groups, ls, supplyFree ?? (() => Number.POSITIVE_INFINITY), used, productFree);
     if (p) return { ...p, productId };
-    for (const l of ls) for (const o of chosenOptions(groups, l.optionIds)) if (o.supplyId) used[o.supplyId] = (used[o.supplyId] ?? 0) + l.qty;
+    for (const l of ls) {
+      const chosen = chosenOptions(groups, l.optionIds);
+      for (const u of optionSupplyUse(chosen, l.qty)) used[u.supplyId] = (used[u.supplyId] ?? 0) + u.qty;
+      for (const u of optionProductUse(chosen, l.qty)) used[u.key] = (used[u.key] ?? 0) + u.qty;
+    }
   }
   return null;
+}
+
+/** What a line sends as its options: an id per option picked once (the body of ronda 10), `{ optionId, count }` when picked more times. */
+export const optionsBody = (opts: readonly string[]): (string | OptionPick)[] => picksOf(opts).map((p) => (p.count === 1 ? p.optionId : p));
+
+/** Ronda 11 §3: one more (+1) or one less (−1) of an option in a group of «Varias»; the line price moves by its extra price. */
+export function stepOption(l: Line, groups: readonly OptionGroup[], optionId: string, step: 1 | -1): Line {
+  const g = groups.find((x) => x.options.some((o) => o.id === optionId));
+  const o = g?.options.find((x) => x.id === optionId);
+  if (!g || !o) return l;
+  const opts = [...(l.opts ?? [])];
+  const inGroup = new Set(g.options.map((x) => x.id));
+  const mine = opts.filter((id) => id === optionId).length;
+  if (step > 0 && (opts.filter((id) => inGroup.has(id)).length >= pickCountOf(g) || (mine >= 1 && !g.allowRepeat))) return l;
+  if (step < 0 && mine === 0) return l;
+  if (step > 0) opts.push(optionId); else opts.splice(opts.lastIndexOf(optionId), 1);
+  const unit = Math.round((parseNumber(l.unit) + step * o.priceDelta) * 100) / 100;
+  return { ...l, opts, unit: String(Math.max(0, unit)) };
 }
 
 /** Chooses `optionId` in its group for a line: the other option of that group leaves, and the line price moves by the change of extra price. */

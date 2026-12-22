@@ -167,7 +167,7 @@ function Pieces({ o }: { o: OrderDetail }) {
   return (
     <fieldset className="blk dsg-blk"><legend>{L.breakdown}</legend>
       <div className="dsg-sum"><Capas count={count} /><CapasLegend count={count} /></div>
-      <Breakdown o={o} rows={rows} extra={(it) => <><ItemOptions it={it} /><ItemFilament o={o} it={it} own={own} name={nameOf} onChange={() => setFil(it)} /></>} />
+      <Breakdown o={o} rows={rows} extra={(it) => <><ItemOptions it={it} />{it.optionOf ? <small className="blk" data-testid="option-of">{t('screens.order.optionOf', { name: o.items.find((x) => x.id === it.optionOf)?.name ?? '' })}</small> : null}<ItemFilament o={o} it={it} own={own} name={nameOf} onChange={() => setFil(it)} /></>} />
       {note ? <p className="hint">{note}</p> : null}
       {fil ? <ItemFilamentDialog o={o} it={fil} onClose={() => setFil(null)} /> : null}
     </fieldset>
@@ -182,7 +182,7 @@ function ItemFilament({ o, it, own, name, onChange }: { o: OrderDetail; it: Orde
   if (it.kind !== 'piece' || !it.productId) return null;
   const pid = it.productId;
   const changed = (it.filaments ?? []).filter((x) => x.changed);
-  const open = o.status === 'quoted' || o.status === 'accepted';
+  const open = !it.optionOf && (o.status === 'quoted' || o.status === 'accepted');
   if (!changed.length && !open) return null;
   return (
     <small className="blk itm-fil" data-testid="item-filaments">

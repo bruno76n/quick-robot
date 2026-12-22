@@ -166,6 +166,7 @@ function ReportBody({ R }: { R: Report }) {
     <>
       <div data-testid="rank"><HBarList tone="green" label={L.byPiece} items={top.map((r) => ({ key: r.productId, label: r.name, meta: t('screens.reports.pieceLine', { count: r.qty, income: centsTotal(r.incomeCents), cost: centsTotal(r.costCents), margin: pctOf(r.profitCents, r.incomeCents) }), value: Math.max(0, r.profitCents), display: centsTotal(r.profitCents) }))} /></div>
       <p className="rkx-t">{rt(R.topProducts.length > top.length ? 'screens.reports.pieceTotalOf' : 'screens.reports.pieceTotal', totalParams, { profit: T.profitCents < 0 ? 'neg' : 'pos' })}</p>
+      {R.usedInOptions?.length ? <p className="hint" data-testid="used-in-options">{t('screens.reports.usedInOptions', { list: R.usedInOptions.map((x) => t('screens.reports.usedInOptionsItem', { count: x.qty, name: x.name })) })}</p> : null}
     </>
   );
   return (

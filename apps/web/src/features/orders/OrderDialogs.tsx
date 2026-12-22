@@ -235,7 +235,7 @@ export function SuppliesDialog({ o, onClose }: { o: OrderDetail; onClose: () => 
   const [rows, setRows] = useState<SupplyRow[]>(() => o.supplies.map((x) => ({ supplyId: x.supplyId, qty: String(x.quantity) })));
   const save = useWrite(() => ordersApi.update(o.id, {
     customerId: o.customerId || null, channelId: o.channelId, createdOn: o.createdOn, dueOn: o.dueOn, note: o.note,
-    items: o.items.map((it) => ({ kind: it.kind, ...(it.kind === 'set' ? { collectionId: it.collectionId! } : { productId: it.productId! }), qty: it.qty, priceCents: it.priceCents, ...(Object.keys(it.fromStock).length ? { fromStock: it.fromStock } : {}) })),
+    items: o.items.filter((it) => !it.optionOf).map((it) => ({ kind: it.kind, ...(it.kind === 'set' ? { collectionId: it.collectionId! } : { productId: it.productId! }), qty: it.qty, priceCents: it.priceCents, ...(Object.keys(it.fromStock).length ? { fromStock: it.fromStock } : {}) })),
     supplies: rows.filter((r) => r.supplyId).map((r) => ({ supplyId: r.supplyId, quantity: parseNumber(r.qty) })),
   }), { touches: [...ORDER_TOUCHES, 'supplies'], ok: () => L.suppliesSaved, onDone: onClose });
   return (

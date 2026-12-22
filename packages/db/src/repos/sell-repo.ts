@@ -3,7 +3,7 @@ import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lte,
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import type { Ctx } from '../ctx';
 import type { Executor } from '../db';
-import { customer, expense, lineItem, order, orderSupply, partMovement, payment, printPlate, printQueueEntry, printRun, printRunFilament, sale, salesChannel, spool, spoolMovement, stockLevels, stockMovement, supplyMovement, workspace } from '../schema';
+import { customer, expense, lineItem, order, orderSupply, partMovement, payment, printPlate, printQueueEntry, printRun, printRunFilament, sale, salesChannel, spool, spoolMovement, stockLevels, stockMovement, supplyMovement, workspace, type FrozenOption } from '../schema';
 import { inWorkspace, likePattern } from './scope';
 
 type NewRow<T extends { $inferInsert: object }> = Omit<T['$inferInsert'], 'workspaceId' | 'createdAt' | 'updatedAt' | 'deletedAt'>;
@@ -616,6 +616,20 @@ export async function productLines(ex: Executor, ctx: Ctx, f: { from?: string | 
     select product_id, min(name) as name, sum(qty) as qty, sum(income) as income, sum(cost) as cost, sum(income * (1 - cm / 100) - cost) as profit
     from lines group by product_id`);
   return ((res as unknown as { rows: Record<string, string>[] }).rows).map((r) => ({ productId: r.product_id!, name: r.name ?? '', qty: Number(r.qty), incomeCents: Number(r.income), costCents: Number(r.cost), profitCents: Number(r.profit) }));
+}
+
+/**
+ * Ronda 11 §2: the sold items (not returned, in the period) that chose an option of a product, with their quantity and frozen options; the
+ * pieces each product gave as an option are summed by `core › usedInOptions` («usada en opciones» in Reportes).
+ */
+export async function optionProductItems(ex: Executor, ctx: Ctx, f: { from?: string | undefined; to?: string | undefined }) {
+  inWorkspace(sale.workspaceId, ctx);
+  const res = await ex.execute(sql`
+    select li.qty, li.options from ${lineItem} li join ${sale} s on s.workspace_id = li.workspace_id and s.id = li.parent_id
+    where li.workspace_id = ${ctx.workspaceId} and li.parent_kind = 'sale' and li.options is not null
+      and s.workspace_id = ${ctx.workspaceId} and s.deleted_at is null and s.return is null ${f.from ? sql`and s."on" >= ${f.from}` : sql``} ${f.to ? sql`and s."on" <= ${f.to}` : sql``}
+      and jsonb_path_exists(li.options, '$[*] ? (@.kind == "product")')`);
+  return ((res as unknown as { rows: { qty: number | string; options: FrozenOption[] }[] }).rows).map((r) => ({ qty: Number(r.qty), options: r.options }));
 }
 
 /** Sets sold per collection in a period (income, cost and profit after commission), in SQL. */

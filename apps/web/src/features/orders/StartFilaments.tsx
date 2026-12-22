@@ -30,7 +30,8 @@ export function useStartFilaments(filamentsOf: FilamentsOf, filaments: readonly 
     return { ...it, printBatches: [], ...(ov.length ? { filamentOverrides: ov } : { filamentOverrides: [] }) };
   };
   const choose = (it: OrderItem, slot: number, filamentId: string) => setSwaps({ ...swaps, [it.id]: { ...(swaps[it.id] ?? {}), [slot]: filamentId } });
-  const render = (it: OrderItem) => slotsOf(it).map((s) => {
+  // Ronda 11 §2: the pieces of an option print in the filament of the option's shelf; that is chosen in the piece, not here.
+  const render = (it: OrderItem) => (it.optionOf ? [] : slotsOf(it)).map((s) => {
     const own = fil(s.own);
     const cur = fil(s.filamentId);
     return own && cur ? <SlotLine key={s.slot} own={own} current={cur} filaments={filaments} note={swapNote(own, cur, s.pieceGrams, densityOf)} onChange={(id) => choose(it, s.slot, id)} /> : null;

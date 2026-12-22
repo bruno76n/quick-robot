@@ -2,7 +2,7 @@
 // price, a general discount, where each piece comes from, and Total, Costo and Ganancia computed with @app/core.
 // The server recalculates and saves its own numbers.
 import type { Warning } from '@app/contract';
-import { addDays, costProduct, costWithBatch, filKeyOf, splitStockKey, stockKey, type BatchPieceInput, type FilamentOverride } from '@app/core';
+import { addDays, chosenOptions, costProduct, costWithBatch, filKeyOf, optionSupplyUse, splitStockKey, stockKey, type BatchPieceInput, type FilamentOverride } from '@app/core';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -23,9 +23,9 @@ import { CustomerDialog } from '../customers/CustomerDialog';
 import { useCustomers } from '../customers/CustomersPage';
 import { rich } from '../sales/rich';
 import { builderApi, type OrderForEdit } from './api';
-import { calc, lineQty, linesOptionsProblem, splitSet, type Defs, type Line } from './calc';
+import { calc, lineQty, lineShelfUse, linesOptionsProblem, optionsBody, splitSet, type Defs, type Line } from './calc';
+import { optionShelfNames, pickCountText, toOptionGroup } from './options-view';
 import { LineOptions, type OptionInfo } from './LineOptions';
-import type { OptionGroup } from '@app/core';
 import { groupWithArticle, toPrinterCost } from '../products/costing';
 import { draftFromServer, toInput } from './batch';
 import { OrderSupplies, suppliesCost, type SupplyRow } from './OrderSupplies';
@@ -64,7 +64,7 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
   const today = todayLocal();
   const [B, setB] = useState<State>(() => {
     const lines: Line[] = [];
-    if (edit) for (const it of edit.items) lines.push({ kind: it.kind, id: (it.kind === 'set' ? it.collectionId : it.productId) ?? '', qty: String(it.qty), unit: fmtNum(it.priceCents / 100), ...(Object.keys(it.fromStock).length ? { man: { ...it.fromStock } } : {}), ...(it.printBatches?.length ? { batches: Object.fromEntries(it.printBatches.map((b) => [b.productId, draftFromServer(b)])) } : {}), ...(it.filamentOverrides?.length ? { swap: swapOfKey(filKeyOf(it.filamentOverrides)) } : {}), ...(it.options?.length ? { opts: it.options.map((o) => o.optionId) } : {}) });
+    if (edit) for (const it of edit.items.filter((x) => !x.optionOf)) lines.push({ kind: it.kind, id: (it.kind === 'set' ? it.collectionId : it.productId) ?? '', qty: String(it.qty), unit: fmtNum(it.priceCents / 100), ...(Object.keys(it.fromStock).length ? { man: { ...it.fromStock } } : {}), ...(it.printBatches?.length ? { batches: Object.fromEntries(it.printBatches.map((b) => [b.productId, draftFromServer(b)])) } : {}), ...(it.filamentOverrides?.length ? { swap: swapOfKey(filKeyOf(it.filamentOverrides)) } : {}), ...(it.options?.length ? { opts: it.options.flatMap((o) => Array.from({ length: o.count ?? 1 }, () => o.optionId)) } : {}) });
     const p = search.pieza ? products.find((x) => x.id === search.pieza) : undefined;
     const c = search.coleccion ? collections.find((x) => x.id === search.coleccion) : undefined;
     // From Existencias a filament is chosen; otherwise, selling a piece with nothing of its own filament takes another that has (ronda 10 §2.5).
@@ -94,8 +94,9 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
   const pieceDetails = useQueries({ queries: pieceIds.map((id) => ({ queryKey: [...keys.products, 'detail', id], queryFn: async () => (await api.products.get(id)).data })) });
   const filamentsOf = new Map(pieceDetails.flatMap((q) => (q.data ? [[q.data.id, q.data.filaments] as const] : [])));
   // «Opciones al vender» of the pieces in the lines, as core takes them, and what there is of each option's supply.
-  const groupsOf = new Map(pieceDetails.flatMap((q) => (q.data?.optionGroups?.length ? [[q.data.id, q.data.optionGroups.map((g): OptionGroup => ({ id: g.id, name: g.name, required: g.required, options: g.options.map((o) => ({ id: o.id, name: o.name, supplyId: o.supplyId, cost: o.costCents / 100, priceDelta: o.priceDeltaCents / 100 })) }))] as const] : [])));
-  const optionInfo = new Map<string, OptionInfo>(pieceDetails.flatMap((q) => (q.data?.optionGroups ?? []).flatMap((g) => g.options.map((o) => [o.id, { hex: o.hex, available: o.available }] as const))));
+  const groupsOf = new Map(pieceDetails.flatMap((q) => (q.data?.optionGroups?.length ? [[q.data.id, q.data.optionGroups.map(toOptionGroup)] as const] : [])));
+  const optionInfo = new Map<string, OptionInfo>(pieceDetails.flatMap((q) => (q.data?.optionGroups ?? []).flatMap((g) => g.options.map((o) => [o.id, { hex: o.hex ?? (o.kind === 'product' ? o.filaments?.[0]?.hex ?? null : null), available: o.available, product: o.kind === 'product' }] as const))));
+  const shelfName = new Map(pieceDetails.flatMap((q) => optionShelfNames(q.data?.optionGroups ?? [])));
   const supplyName = new Map(pieceDetails.flatMap((q) => (q.data?.optionGroups ?? []).flatMap((g) => g.options.flatMap((o) => (o.supplyId ? [[o.supplyId, o.supplyName ?? o.name] as const] : [])))));
   const supplyFree = new Map(pieceDetails.flatMap((q) => (q.data?.optionGroups ?? []).flatMap((g) => g.options.flatMap((o) => (o.supplyId && o.available !== null ? [[o.supplyId, o.available] as const] : [])))));
   // What is free of each shelf: what the order saw (editing), the shelves of a piece in more than one filament, or the piece's own.
@@ -145,10 +146,7 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
   const customer = customers.find((c) => c.id === B.customerId);
   // What the options chosen take from Insumos (one per piece): «Salen de Insumos: 6 Correa negra y 4 Correa de piel.»
   const optionSupplies = new Map<string, number>();
-  for (const r of C.rows) for (const id of r.set ? [] : r.line.opts ?? []) {
-    const o = groupsOf.get(r.line.id)?.flatMap((g) => g.options).find((x) => x.id === id);
-    if (o?.supplyId) optionSupplies.set(o.supplyId, (optionSupplies.get(o.supplyId) ?? 0) + r.n);
-  }
+  for (const r of C.rows) for (const u of r.set ? [] : optionSupplyUse(chosenOptions(groupsOf.get(r.line.id) ?? [], r.line.opts ?? []), r.n)) optionSupplies.set(u.supplyId, (optionSupplies.get(u.supplyId) ?? 0) + u.qty);
   // A batch that no longer covers exactly what is printed is dropped, with a notice when pieces are still printed (docs/04 §2.5).
   const prune = (lines: Line[]): Line[] => {
     const next = calc(lines, defs, copts);
@@ -185,7 +183,7 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
         ...(B.order && Object.keys(fromStock).length ? { fromStock } : {}),
         ...(B.order ? { printBatches: Object.entries(r.batch).map(([pid, b]) => toInput(pid, b)) } : {}),
         ...(r.overrides.length ? { filamentOverrides: r.overrides } : {}),
-        ...(!r.set && r.line.opts?.length ? { options: r.line.opts } : {}),
+        ...(!r.set && r.line.opts?.length ? { options: optionsBody(r.line.opts) } : {}),
       };
     });
     const note = B.note.trim();
@@ -218,8 +216,12 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
     if (!B.order && C.printN > 0) { toast(es.errors.INSUFFICIENT_STOCK); return; }
     // Options (ronda 10 §3.2): the groups must be known; a required one needs a choice and, in a sale, the supply must reach (case O2).
     if (B.lines.some((l) => l.kind === 'piece' && byProduct.get(l.id)?.hasOptions && !groupsOf.has(l.id))) return;
-    const op = linesOptionsProblem(B.lines, defs, B.order ? null : (id) => supplyFree.get(id) ?? 0);
+    const lineUse = lineShelfUse(C.rows);
+    const productFree = (key: string) => (byProduct.get(splitStockKey(key).productId)?.tracksStock === false ? Number.POSITIVE_INFINITY : defs.free(key) - (lineUse[key] ?? 0));
+    const op = linesOptionsProblem(B.lines, defs, B.order ? null : (id) => supplyFree.get(id) ?? 0, B.order ? undefined : productFree);
     if (op?.code === 'OPTION_REQUIRED') { toast(t('errors.OPTION_REQUIRED', { group: groupWithArticle(op.group) })); return; }
+    if (op?.code === 'OPTION_PICK_COUNT') { toast(pickCountText(op, defs.pieces.get(op.productId)?.name ?? '')); return; }
+    if (op?.code === 'OPTION_NO_REPEAT') { toast(t('errors.OPTION_NO_REPEAT', { option: op.option, group: op.group })); return; }
     if (op?.code === 'OPTION_OUT_OF_STOCK') { toast(t('errors.OPTION_OUT_OF_STOCK', { option: op.option, available: op.available })); return; }
     save.mutate(undefined);
   };
@@ -267,12 +269,13 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
             <div id="b-lines" className="lns" aria-live="polite">
               {C.rows.length ? C.rows.map((r) => (
                 <LineView key={`${r.line.kind}-${r.line.id}-${r.i}`} r={r} defs={defs} order={B.order} gPct={B.gPct} byProduct={byProduct} filaments={filaments} purgePct={settings.purgePct} failurePct={settings.failurePct} ownFilaments={filamentsOf.get(r.line.id)}
-                  options={!r.set && groupsOf.has(r.line.id) ? <LineOptions line={r.line} groups={groupsOf.get(r.line.id)!} info={optionInfo} onChange={(l) => setLine(r.i, l)}
+                  options={!r.set && groupsOf.has(r.line.id) ? <LineOptions line={r.line} groups={groupsOf.get(r.line.id)!} info={optionInfo} order={B.order} onChange={(l) => setLine(r.i, l)}
                     onAnother={() => set({ lines: [...B.lines.slice(0, r.i + 1), { kind: 'piece', id: r.line.id, qty: '1', unit: fmtNum(byProduct.get(r.line.id)!.listCents / 100), ...(r.line.swap ? { swap: r.line.swap } : {}) }, ...B.lines.slice(r.i + 1)] })} /> : null}
                   onChange={(patch) => setLine(r.i, patch)} onRemove={() => set({ lines: B.lines.filter((_, k) => k !== r.i) })}
                   onSplit={() => { set({ lines: B.lines.flatMap((l, k) => (k === r.i ? splitSet(l, defs) : [l])) }); toast(es.toast['builder.split']); }} />
               )) : <div className="ln-empty"><Mascot size={40} /><p>{L.emptyLines}</p></div>}
             </div>
+            {C.optionPieces.length ? <p className="hint" data-testid="option-products">{t(B.order ? 'screens.saleOptions.productsOutOrder' : 'screens.saleOptions.productsOutSale', { list: C.optionPieces.map((x) => t('screens.saleOptions.productCount', { count: x.need, name: shelfName.get(x.key) ?? byProduct.get(x.productId)?.displayName ?? '' })) })}</p> : null}
             {optionSupplies.size ? <p className="hint" data-testid="option-supplies">{t(B.order ? 'screens.saleOptions.suppliesOutOrder' : 'screens.saleOptions.suppliesOutSale', { list: [...optionSupplies].map(([id, n]) => t('screens.saleOptions.supplyCount', { count: n, name: supplyName.get(id) ?? '' })) })}</p> : null}
           </fieldset>
           {B.order ? <OrderSupplies rows={B.sup} supplies={supplies} onChange={(sup) => set({ sup })} /> : null}

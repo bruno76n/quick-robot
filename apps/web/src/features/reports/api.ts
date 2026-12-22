@@ -13,6 +13,8 @@ export interface Report {
   totals: Totals; previous: Totals | null;
   byChannel: (Totals & { channelId: string; name: string; commissionPct: number })[];
   topProducts: { productId: string; name: string; hexes: string[]; qty: number; incomeCents: number; costCents: number; profitCents: number; times: number }[];
+  /** Ronda 11 §2: pieces that left as options of other products (not sales of theirs); absent when none. */
+  usedInOptions?: { productId: string; name: string; qty: number }[];
   byCollection: { id: string; name: string; qty: number; incomeCents: number; costCents: number; profitCents: number }[];
   byCustomer: { id: string | null; name: string; count: number; incomeCents: number; profitCents: number; owedCents: number }[];
   costConcepts: CostConcepts; buckets: Bucket[]; expensesCents: number; grossProfitCents: number; netProfitCents: number; netMarginPct: number;
