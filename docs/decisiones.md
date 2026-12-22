@@ -764,3 +764,12 @@ Además:
 ## 2026-12-22 · Ronda 11 · Fase 0 · Línea base
 - **Ciclo `ronda11`**, fases 0 y A–F, etiquetas `antes-ronda11-<fase>`; se fusionan a la principal al cerrar cada una en verde (`ronda-11.md §8`).
 - **Copia de datos con opciones de la ronda 10:** se arma por la API sobre la semilla (`ronda11-numbers.test.ts`) y se guarda exportada en `medidas-ronda11/datos-r10-opciones.json`; nunca se usan los datos reales.
+
+## 2026-12-22 · Ronda 11 · Fase A · Reglas (lo marcado para revisión, `ronda-11.md §11`)
+- **1 · Costo de una opción de producto:** unidades × el costo de una pieza de ese producto en su filamento, calculado como Existencias ya valora esa repisa (la pieza «como se imprime» en ese filamento: `costOf(asPrinted(…))`). No se promedian lotes: es el mismo número con que se vende esa pieza sola. Se congela en el artículo al vender, como el de un insumo.
+- **2 · Si el producto de una opción se acaba entre aceptar y entregar un pedido:** lo que falta se imprime, como cualquier artículo del pedido (las piezas de las opciones van en el pedido como piezas que se apartan y se imprimen).
+- **3 · Filamento de una opción de producto que no separa por filamento:** no se pregunta; la opción usa la repisa de la pieza (`filKey` vacío).
+- **4 · Máximo de «Varias»:** 20 (`core › MAX_PICK_COUNT`, la base lo exige con un `check`).
+- **Grupos de una, con los errores de antes:** un grupo de «Una» sigue respondiendo `OPTION_REQUIRED` y `VALIDATION_ERROR` como en la ronda 10 (mismos cuerpos y mensajes); `OPTION_PICK_COUNT` y `OPTION_NO_REPEAT` solo salen en grupos de «Varias».
+- **Rango de un grupo de «Varias»:** obligatorio, de N × la más barata a N × la más cara con repetidas, o la suma de las N más baratas (o caras) distintas sin ellas; opcional, de nada a eso. Con N = 1 da el rango de la ronda 10.
+- **Varios colores (C1):** `core › colourRows` convierte un renglón con cantidades por color en los renglones de siempre (uno por color con el filamento cambiado); no hay regla nueva de tiempo, gramos ni existencias.

@@ -36,7 +36,8 @@ const call = async (method: string, path: string, body?: unknown, token = A_TOKE
 async function buildOptionsData() {
   await call('PATCH', '/settings', { purgePct: 0 });
   const fils = ((await call('GET', '/filaments?pageSize=200')).items as J[]).filter((f) => f.spoolCount > 0 && f.remainingGrams >= 500);
-  const [white, black] = fils;
+  const white = fils[0]!;
+  const black = fils[1]!;
   const printer = ((await call('GET', '/printers')).items as J[])[0]!.id as string;
   const channel = ((await call('GET', '/settings')).channels as J[])[0]!.id as string;
   const customer = ((await call('GET', '/customers')) as J[])[0]!.id as string;
