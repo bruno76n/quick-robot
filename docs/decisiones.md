@@ -784,3 +784,10 @@ Además:
 - **Eliminar un producto que es opción:** `PRODUCT_USED_AS_OPTION` se revisa antes que las existencias y los pedidos (lo de las variantes va primero, como antes).
 - **Ciclos:** un producto no puede ser opción de sí mismo ni de una pieza que ya lo tiene como opción (directa o indirectamente): `VALIDATION_ERROR` en `optionGroups[i].options[j].productId`. Un `filKey` que nombra una ranura que el producto no tiene, o su mismo filamento, es `VALIDATION_ERROR` en `filKey`.
 - **Costo en las listas y el detalle de la pieza:** solo cuando una pieza tiene una opción de producto se cargan las demás piezas para costearla; sin ella, la carga es la de siempre.
+
+## 2026-12-22 · Ronda 11 · Fase C · Pieza y Existencias
+- **Diseño:** el diálogo del grupo sigue siendo el de la ronda 10 (diálogo, switch gris de siempre); se agregan «¿Cuántas se eligen?», «Se pueden repetir» y «¿Qué usa?» en una sola lista con grupos (Nada · Un insumo · Un producto) en vez de los tres botones de la maqueta, para no alargar cada renglón. Lo que la maqueta dibuja como tarjeta «Nueva opción» queda como el renglón de siempre.
+- **Textos de la etiqueta:** «Obligatoria · una por llavero» pasa a «Obligatorio · elige 1» (como `reference/ronda-11/`); es una diferencia pedida en las capturas de la pieza con opciones.
+- **Resultado de la pieza:** con varios grupos o varias elecciones, «Más el llavero ($3.00 a $5.00) y 3 teclas ($3.60).»; con una sola opción opcional, «Con base: costo … y se cobra ….» y bajo la ganancia «con base: …»; un grupo de «Una» con varias opciones conserva la frase de la ronda 10. «según X» nombra el único grupo que cambia la ganancia; si cambian varios, «las opciones».
+- **Costo de una opción de producto en la pieza:** el que dio el servidor (repisa × piezas) mientras no se cambie el producto o su filamento; si se cambia, se estima con el costo de la pieza en la lista de Productos y el servidor lo recalcula al guardar.
+- **«Hay» de un producto en otro filamento:** el que dio el servidor; recién elegido, «—» hasta guardar.

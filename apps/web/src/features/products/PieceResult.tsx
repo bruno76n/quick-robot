@@ -2,7 +2,7 @@
 // price, profit, margin, times the cost, status against the minimum price), price shortcuts, profit by channel,
 // by quantity and on another printer.
 import type { ChannelView } from '@app/contract';
-import { floorPrice, nicePrice, optionRange, profitAt, suggestedPrice } from '@app/core';
+import { floorPrice, groupRange, nicePrice, optionRange, profitAt, suggestedPrice } from '@app/core';
 import type { ReactNode } from 'react';
 import { Icon } from '../../components/Icon';
 import { Meter } from '../../components/Meter';
@@ -37,9 +37,22 @@ export function PieceResult({ d, c, parent, channels, method, price, onPrice, on
   // Ronda 10 §3.1: the cost stays without options; below it, what they add, and profit, margin and times as a range.
   const groups = draftGroups(d, c);
   const ends = pr > 0 ? optionEnds(groups, pr, tot) : null;
-  const ofGroup = groups.length === 1 ? groupWithArticle(groups[0]!.name) : L.theOptions;
+  // The group the profit depends on (ronda 11: the one whose choice changes it, «según el llavero»), else «las opciones».
+  const varying = groups.filter((g) => { const r = groupRange(g); return Math.abs(r.maxGain - r.minGain) >= 0.005; });
+  const ofGroup = varying.length === 1 ? groupWithArticle(varying[0]!.name) : groups.length === 1 ? groupWithArticle(groups[0]!.name) : L.theOptions;
   const range = groups.length ? optionRange(groups) : null;
   const dear = groups.flatMap((g) => g.options.map((o) => ({ g, o }))).sort((a, b) => b.o.priceDelta - a.o.priceDelta)[0];
+  // Ronda 11: one optional choice (the muñeco's base) says its cost and price; several groups or picks, what each one adds.
+  const lone = groups.length === 1 && !groups[0]!.required && groups[0]!.options.length === 1 && (groups[0]!.pickCount ?? 1) === 1 ? groups[0]!.options[0]! : null;
+  const parts = groups.length > 1 || groups.some((g) => (g.pickCount ?? 1) > 1);
+  const rangeText = !range ? '' : lone ? t('screens.calculator.optionOne', { option: lone.name, cost: money2d(tot + lone.cost), price: money2d(pr + lone.priceDelta) })
+    : parts ? t('screens.calculator.optionsMoreParts', { parts: joinParts(groups.map((g) => {
+      const r = groupRange(g);
+      const n = g.pickCount ?? 1;
+      const what = n > 1 ? t('screens.calculator.partCount', { n, name: g.name.toLowerCase() }) : groupWithArticle(g.name);
+      return Math.abs(r.maxCost - r.minCost) < 0.005 ? t('screens.calculator.partOne', { what, amount: money2d(r.minCost) }) : t('screens.calculator.partRange', { what, min: money2d(r.minCost), max: money2d(r.maxCost) });
+    })) })
+    : `${t('screens.calculator.optionsMore', { group: ofGroup, min: money2d(range.minCost), max: money2d(range.maxCost) })}${dear && dear.o.priceDelta > 0 && pr > 0 ? ` ${t('screens.calculator.optionsCharge', { option: `${dear.g.name} ${dear.o.name}`.toLowerCase(), price: money2d(pr + dear.o.priceDelta) })}` : ''}`;
   const span = (f: (e: { price: number; cost: number; gain: number }) => number, fmt: (n: number) => string, unit = '') => {
     const [a, b] = ends!.map(f).sort((x, y) => x - y) as [number, number];
     return fmt(a) === fmt(b) ? `${fmt(a)}${unit}` : `${fmt(a)}–${fmt(b)}${unit}`;
@@ -62,13 +75,13 @@ export function PieceResult({ d, c, parent, channels, method, price, onPrice, on
             {rows.map(([label, v]) => <li key={label}><b>{label}</b><Meter value={tot > 0 ? (v / tot) * 100 : 0} /><span className="num mut">{tot > 0 ? pct((v / tot) * 100) : '—'}</span><span className="num">{money(v)}</span></li>)}
           </ul>
           <div className="pz-cost"><span>{L.cost}</span><b className="big num">{money(tot)}</b></div>
-          {range ? <p className="hint op-r" data-testid="option-range">{t('screens.calculator.optionsMore', { group: ofGroup, min: money2d(range.minCost), max: money2d(range.maxCost) })}{dear && dear.o.priceDelta > 0 && pr > 0 ? ` ${t('screens.calculator.optionsCharge', { option: `${dear.g.name} ${dear.o.name}`.toLowerCase(), price: money2d(pr + dear.o.priceDelta) })}` : ''}</p> : null}
+          {range ? <p className="hint op-r" data-testid="option-range">{rangeText}</p> : null}
         </section>
         <div className="pz-price">
           {price}
           <dl className="pz-k">
             <div className="g"><dt>{L.gain}</dt>{ends
-              ? <dd className={`num ${ends[0].gain >= 0 ? 'pos' : 'neg'}`}>{money(ends[0].gain)}{Math.abs(ends[1].gain - ends[0].gain) >= 0.005 ? <small className="rng">{t('screens.calculator.gainRange', { amount: money(ends[1].gain), group: ofGroup })}</small> : null}</dd>
+              ? <dd className={`num ${ends[0].gain >= 0 ? 'pos' : 'neg'}`}>{money(ends[0].gain)}{Math.abs(ends[1].gain - ends[0].gain) >= 0.005 ? <small className="rng">{lone ? t('screens.calculator.gainWith', { option: lone.name.toLowerCase(), amount: money(ends[1].gain) }) : t('screens.calculator.gainRange', { amount: money(ends[1].gain), group: ofGroup })}</small> : null}</dd>
               : <dd className={`num ${gain >= 0 ? 'pos' : 'neg'}`}>{pr > 0 ? money(gain) : '—'}</dd>}</div>
             <div><dt>{L.margin}</dt><dd className="num">{ends ? span((e) => (e.gain / e.price) * 100, (n) => String(Math.round(n)), '%') : pr > 0 ? pct((gain / pr) * 100) : '—'}</dd></div>
             <div><dt>{L.timesCost}</dt><dd className="num">{ends && tot > 0 ? span((e) => e.price / e.cost, number1, '×') : pr > 0 && tot > 0 ? `${number1(pr / tot)}×` : '—'}</dd></div>
@@ -110,3 +123,6 @@ export function PieceResult({ d, c, parent, channels, method, price, onPrice, on
     </>
   );
 }
+
+/** «el llavero ($3.00 a $5.00) y 3 teclas ($3.60)»: the parts joined with commas and «y». */
+const joinParts = (xs: readonly string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${es.screens.calculator.and} ${xs[xs.length - 1]}`);

@@ -1032,10 +1032,10 @@ En `es.ts › screens.calculator` (la pieza, `reference/ronda-10/pieza-opciones.
 |---|---|---|
 | `options` · `optionsSub` · `optionsHint` | Opciones al vender · Se eligen al vender o en el pedido; no cambian lo que se imprime · Ejemplos: correa, grabado con nombre, empaque de regalo. El costo y la ganancia de cada venta salen con lo que elija el cliente. | Panel de la pieza |
 | `addGroup` · `editGroup` · `editGroupOf` | Agregar grupo de opciones · Editar grupo · Editar grupo {name} (nombre accesible) | Panel |
-| `groupRequired` · `groupOptional` · `pieceWord` | Obligatoria · una por {piece} · Opcional · una por {piece} · pieza | Etiqueta del grupo; `{piece}` es la primera palabra del nombre de la pieza («llavero») |
-| `colOption` · `colOptionSupply` · `colOptionCost` · `colOptionDelta` · `colOptionHas` · `noSupply` · `delta` | Opción · Insumo que se usa · Costo · Precio extra · Hay · Sin insumo · +{amount} | Tabla del grupo |
+| `groupRequired` · `groupOptional` · `pieceWord` | Obligatorio · elige {n} · Opcional · hasta {n} · pieza (ronda 11; antes «Obligatoria · una por {piece}») | Etiqueta del grupo; `{piece}` es la primera palabra del nombre de la pieza («llavero») |
+| `colOption` · `colOptionSupply` · `colOptionCost` · `colOptionDelta` · `colOptionHas` · `noSupply` · `delta` | Opción · Usa (ronda 11; antes «Insumo que se usa») · Costo · Precio extra · Hay · Sin insumo · +{amount} | Tabla del grupo |
 | `groupNew` · `groupTitle` · `groupName` · `groupNamePlaceholder` | Nuevo grupo de opciones · Grupo «{name}» · Nombre del grupo · Correa, grabado, empaque | Diálogo del grupo *(no está en la maqueta: se edita como los demás diálogos)* |
-| `requiredLabel` · `required` · `optional` · `requiredHint` | ¿Se tiene que elegir? · Obligatoria · Opcional · Obligatoria: no se puede vender sin elegir una. Opcional: se puede vender sin ninguna. | Diálogo |
+| `requiredLabel` · `required` · `optional` · `requiredHint` | ¿Hay que elegir? · Obligatorio · Opcional · Obligatorio: no se puede vender sin elegir. Opcional: se puede vender sin ninguna. (ronda 11, `reference/ronda-11/grupo.html`) | Diálogo |
 | `optionName` · `optionNamePlaceholder` · `optionSupply` · `optionCost` · `optionDelta` · `optionNth` · `optionSupplyHint` | Nombre de la opción · Negra · Insumo de {name} · Costo de {name} · Precio extra de {name} · opción {n} · Con insumo, su costo es el del insumo y se descuenta uno por pieza al vender; sin insumo, se escribe el costo. | Renglones del diálogo |
 | `addOption` · `removeOption` · `removeGroup` · `saveGroup` · `groupSaveNote` | Agregar opción · Quitar opción · Quitar grupo · Listo · Se guarda con la pieza. | Diálogo |
 | `groupNeedsName` · `groupNeedsOption` | Escribir el nombre del grupo. · Agregar al menos una opción con nombre. | Aviso al dar «Listo» |
@@ -1061,3 +1061,20 @@ La placa usa los textos de `screens.filSwap` que ya tenía el diálogo de una pi
 | Clave | Texto | Dónde |
 |---|---|---|
 | `asVariantName` | {name} · {label} (variante nueva) | «Lo que va a pasar» de un renglón que también se guarda como variante |
+
+## 9.20 Textos de la ronda 11 · Opciones que son productos en la pieza (`mejoras/ronda-11.md §2–§3`, fase C)
+
+En `es.ts › screens.calculator` (`reference/ronda-11/pieza-*.html`, `grupo.html`):
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `groupRepeat` | se pueden repetir | Etiqueta del grupo: «Obligatorio · elige 3 · se pueden repetir» |
+| `usesSupply` · `usesProduct` · `usesNothing` · `productUnits` | Insumo · Producto · Nada · {name} · {units} | Columna «Usa» |
+| `howMany` · `howManyHint` · `one` · `several` · `perPiece` · `pickCountLabel` | ¿Cuántas se eligen? · Por cada {piece} · Una · Varias · por {piece} · Cuántas se eligen por {piece} | Diálogo del grupo |
+| `repeat` · `repeatHint` · `exactly` · `upTo` | Se pueden repetir · Por ejemplo, 2 de una opción y 1 de otra. · Al vender hay que elegir exactamente {n}. · Al vender se eligen hasta {n}. | Diálogo del grupo |
+| `uses` · `usesOf` · `aSupply` · `aProduct` · `nothing` · `unitsOf` | ¿Qué usa? · ¿Qué usa {name}? (nombre accesible) · Un insumo · Un producto · Nada (se escribe el costo) · Piezas de {product} por cada {name} | Renglón de la opción |
+| `productHint` · `productOwn` | Sale de las existencias de {product}: hay {free}. Costo por pieza {cost}. Si no hay, la opción sale agotada al vender y en un pedido se imprime. · «{product}» sigue siendo su propio producto: se imprime, tiene existencias y se puede vender sola. Aquí solo se descuenta cuando el cliente la elige. | Opción de producto; bajo el grupo |
+| `optionsMoreParts` · `partRange` · `partOne` · `partCount` · `and` | Más {parts}. · {what} ({min} a {max}) · {what} ({amount}) · {n} {name} · y | «Más el llavero ($3.00 a $5.00) y 3 teclas ($3.60).» |
+| `optionOne` · `gainWith` | {option}: costo {cost} y se cobra {price}. · {option}: {amount} | Una sola opción opcional: «Con base: costo $24.00 y se cobra $100.00.» y «con base: $76.00» |
+
+En `es.ts › screens.stock`: `optionIn` = «Va como opción en {names}» (bajo el nombre en Existencias, `reference/ronda-11/existencias.html`). En `screens.stock.kinds`: `option` = «Salió como opción» (fase B).
