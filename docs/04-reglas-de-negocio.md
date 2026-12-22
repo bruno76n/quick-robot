@@ -282,6 +282,25 @@ costo de la línea  = costo de la pieza  + Σ costos de sus opciones     (se gua
 > Caso O1 — Llavero con switch: costo $13.83, precio $120. Correa negra $4 (+$0), de piel $12 (+$20). Vender 6 negras y 4 de piel: total **$1,280.00**, costo 10 × 13.83 + 6 × 4 + 4 × 12 = **$210.30**, ganancia **$1,069.70**. Existencias del llavero 10 → 0; correas negras 8 → 2; de piel 5 → 1. La pieza: ganancia **$102.17 a $114.17** según la correa.
 > Caso O2 — Hay 3 correas rojas: una línea de 4 rojas no se puede guardar («Solo hay 3 correas rojas»).
 
+**Opciones que son productos y grupos de varias (ronda 11, `docs/mejoras/ronda-11.md §2–§3`, `core/src/options.ts`).** Una opción dice **qué usa**: **un insumo** (una unidad por pieza, como en la ronda 10), **un producto** de Existencias (por omisión 1 pieza; si el producto tiene existencias por filamento, de cuál: «Tecla · PLA Rojo») o **nada** (solo un costo escrito, por ejemplo «Envolver para regalo»). Un grupo dice **cuántas se eligen**: **una** (lo de siempre) o **varias** (*N* de 2 a 20), con o sin **«Se pueden repetir»**. Los grupos y opciones que ya existían son «una» y «usa un insumo» (o «nada» si no tenían insumo), así que dan lo mismo.
+
+```
+precio de la línea = precio de la pieza + Σ (extra × veces elegida)
+costo de la línea  = costo de la pieza  + Σ (costo × veces elegida)
+costo de una opción de producto = unidades × costo por pieza del producto en ese filamento (el mismo con que Existencias calcula su valor)
+```
+
+- **Grupo obligatorio de varias:** se eligen **exactamente N** (`OPTION_PICK_COUNT` si no). **Opcional:** de 0 a N. Sin «Se pueden repetir», cada opción a lo más una vez (`OPTION_NO_REPEAT`). Un grupo de una sigue con los errores de la ronda 10 (`OPTION_REQUIRED`, `VALIDATION_ERROR`).
+- **Al vender**, una opción de producto **sale de Existencias** (de la repisa de su filamento, movimiento `option`) una sola vez, pero **no cuenta como venta** de ese producto: en Reportes es «usada en opciones» del que se vendió. Si no hay suficiente, no se puede guardar (`OPTION_OUT_OF_STOCK`) y la opción se ve «agotada». Al devolver con reingreso o eliminar la venta, regresa.
+- **En un pedido**, lo que usan las opciones va con el artículo como una pieza más del pedido: al aceptarlo **se aparta** de Existencias lo que haya libre y **lo que falta se imprime** (cola, placa, listo y entrega como cualquier artículo). No se limita por lo que hay.
+- Un producto **no puede ser opción de sí mismo** (ni de una pieza que lo tiene como opción). **Eliminar un producto que es opción de otro** no se puede (`PRODUCT_USED_AS_OPTION`). El producto sigue siendo normal: se imprime, tiene existencias y se vende solo.
+- La pieza muestra la ganancia como rango con lo más barato y lo más caro que se puede elegir: un grupo obligatorio de N suma de N × (la más barata) a N × (la más cara) con repetidas, o las N más baratas o más caras distintas sin ellas; uno opcional, de nada a eso.
+
+> Caso M1 — Muñeco: costo $18.00, precio $80. Grupo «Base», opcional: «Con base» usa 1 «Base de muñeco» (costo $6.00), +$20. Hay 10 muñecos y 10 bases. Vender 7 con base y 3 sin base: total 7 × $100 + 3 × $80 = **$940.00**; costo 7 × $24 + 3 × $18 = **$222.00**; ganancia **$718.00**. Quedan **0 muñecos y 3 bases**. Reportes: 10 muñecos vendidos, 7 con base; 0 bases vendidas, 7 usadas en opciones. La pieza: ganancia **$62.00**, con base **$76.00**.
+> Caso M2 — Con 3 bases: vender 4 con base no se puede guardar («Solo hay 3 bases»). Un pedido de 100 muñecos con base, con 10 muñecos y 3 bases libres, aparta 10 muñecos y 3 bases; por imprimir: **90 muñecos y 97 bases**.
+> Caso L1 — Llavero de teclas: costo $20.62 (base impresa y 3 switches en «Lleva»), precio $79. «Llaveros», obligatorio, elige 1: de color (insumo, $3.00) o de cadenita (insumo, $5.00), +$0. «Teclas», obligatorio, elige 3, se repiten: letra negra, amarilla o roja (la Tecla en ese filamento, $1.20 cada una), +$0. Vender 1 con cadenita, 2 negras y 1 amarilla: costo 20.62 + 5.00 + 3 × 1.20 = **$29.22**; ganancia **$49.78**. Sale 1 llavero de teclas, 1 colgante de cadenita de Insumos y de la Tecla: 2 de PLA Negro y 1 de PLA Amarillo. La pieza: «Más el llavero ($3.00 a $5.00) y 3 teclas ($3.60)», ganancia **$49.78 a $51.78**.
+> Caso L2 — Con 2 teclas elegidas no se puede guardar («Falta 1 tecla: el llavero lleva 3»). Con «Se pueden repetir» apagado, «2 negras» no se puede.
+
 ---
 
 ## 7. Pedidos
@@ -380,6 +399,10 @@ Sin tiempo en ningún renglón, la preparación se reparte por piezas. Lo que se
 **Partes que esperan.** Un renglón de una parte no suma piezas: suma **partes impresas**, con su costo (`M + L + Q` de su parte), a su destino (Existencias o el artículo de un pedido). Cuando para un mismo destino hay de **todas** las partes, se juntan: **piezas completas = el mínimo** de lo que espera de cada parte, tomando primero las más viejas; cada una cuesta la suma de sus partes. Entran a Existencias (en la combinación de filamentos de sus partes, §5) o cuentan como impresas en el pedido, y gastan entonces los insumos de la pieza, una vez por pieza completa. Lo que sobra de una parte sigue esperando; se puede descartar (pérdida). Una parte que falla es pérdida y no suma.
 
 > Caso P4 — 4 partes blancas del mono (15 dic) + la placa negra del caso P2 (4 partes negras) → **4 monos completos a Existencias**, cada uno con el costo de su parte blanca + el de su parte negra. Con 6 blancas y 4 negras: 4 completos y **2 blancas esperando**.
+
+**«Varios colores» en un renglón (ronda 11, `docs/mejoras/ronda-11.md §4`, `core/src/plates.ts › colourRows`).** Si la pieza tiene más de un filamento o se le puede cambiar, el renglón puede llevar **varios colores**: se elige qué filamento cambia y una cantidad por color. Es **igual que varios renglones** de la misma pieza con ese filamento cambiado, y se guarda así: preparación una vez, cada renglón × su tiempo, cada color descuenta de su rollo, Existencias suma por filamento. Los demás filamentos de la pieza quedan igual.
+
+> Caso C1 — Tecla: preparación 6 min, 14 min por tecla, 2 g de PLA Blanco y 0.3 g de letra. Placa con 20 de letra negra, 20 amarilla y 20 roja: **6 + 60 × 14 = 846 min (14 h 6 min)**; PLA Blanco 120 g; 6 g de cada color de letra; Existencias de la Tecla: +20 en cada filamento. Mismo resultado que tres renglones.
 
 ---
 

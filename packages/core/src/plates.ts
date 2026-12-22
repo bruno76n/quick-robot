@@ -3,6 +3,7 @@
 // parts, one per filament slot; the parts of one destination join into complete pieces. A plate's time is computed like the slicer does:
 // preparation once (the largest) + Σ quantity × time per piece; the slicer's real total, when written, spreads in proportion.
 // Every piece that exists has preparation 0 and no colour times, and with that every number is the one of before.
+import { effectiveFilaments, normalizeOverrides, type FilamentOverride, type PieceFilament } from './fil-swap';
 import { round2 } from './money';
 
 /** Minutes of one piece printed alone: preparation + time per piece (its list cost uses this time; case P1). */
@@ -211,4 +212,31 @@ export function remainingLots(moves: readonly { slot: number; filamentId: string
     }
   }
   return ins.filter((l) => l.qty > 0).map((l) => ({ slot: l.slot, filamentId: l.filamentId, qty: l.qty, unitCost: l.unitCost, on: l.on, ...(l.ref !== undefined ? { ref: l.ref } : {}) }));
+}
+
+// ---------- «Varios colores» in a row of the plate (mejoras/ronda-11.md §4, case C1) ----------
+
+/** One colour of a row of «Varios colores»: the filament of the changing slot and how many pieces. */
+export interface ColourQty { filamentId: string; qty: number; grams?: number }
+
+/**
+ * A row of «Varios colores» is the same as several rows of the same piece, one per colour, each with the changing slot in that colour (case
+ * C1): the other slots stay as they are (the row's own changes, if any). A colour that is the piece's own filament is the piece itself (no
+ * change); `gramsOf` gives the grams per piece of the slot in another filament (ronda 10: by density). Colours with 0 pieces are dropped.
+ */
+export function colourRows<T extends { qty: number; filamentOverrides?: readonly FilamentOverride[] | null }>(
+  row: T, own: readonly PieceFilament[], slot: number, colours: readonly ColourQty[], gramsOf: (filamentId: string) => number,
+): (T & { filamentOverrides: FilamentOverride[] | null })[] {
+  const others = (row.filamentOverrides ?? []).filter((o) => o.slot !== slot);
+  return colours.filter((c) => c.qty > 0).map((c) => {
+    const grams = c.filamentId === own[slot]?.filamentId ? own[slot]!.grams : c.grams ?? gramsOf(c.filamentId);
+    return { ...row, qty: c.qty, filamentOverrides: normalizeOverrides(own, [...others, { slot, filamentId: c.filamentId, grams }]) };
+  });
+}
+
+/** Grams of one piece per filament of a row (the piece's, with the row's changes): what `splitPlate` takes for the row. */
+export function rowGrams(own: readonly PieceFilament[], overrides?: readonly FilamentOverride[] | null): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const f of effectiveFilaments(own, overrides)) out[f.filamentId] = (out[f.filamentId] ?? 0) + f.grams;
+  return out;
 }
