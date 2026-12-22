@@ -68,7 +68,12 @@ export async function replaceProductParts(ex: Executor, ctx: Ctx, productId: str
   if (supplies.length) await ex.insert(productSupply).values(supplies.map((s, i) => ({ ...s, productId, position: i, workspaceId: ctx.workspaceId })));
 }
 
-export interface NewOptionGroup { id: string; name: string; required: boolean; options: readonly { id: string; name: string; hex: string | null; supplyId: string | null; costCents: number | null; priceDeltaCents: number }[] }
+export interface NewOption {
+  id: string; name: string; hex: string | null; supplyId: string | null; costCents: number | null; priceDeltaCents: number;
+  /** Ronda 11 §2 (absent = what ronda 10 saved: a supply with one, nothing otherwise). */
+  kind?: 'supply' | 'product' | 'none'; productId?: string | null; filKey?: string; units?: number;
+}
+export interface NewOptionGroup { id: string; name: string; required: boolean; pickCount?: number; allowRepeat?: boolean; options: readonly NewOption[] }
 
 /** Replace the option groups of a piece (part of the piece, not a ledger; items keep a frozen copy of what was chosen). */
 export async function replaceOptionGroups(ex: Executor, ctx: Ctx, productId: string, groups: readonly NewOptionGroup[]) {
@@ -76,8 +81,11 @@ export async function replaceOptionGroups(ex: Executor, ctx: Ctx, productId: str
   if (old.length) await ex.delete(productOption).where(and(inWorkspace(productOption.workspaceId, ctx), inArray(productOption.groupId, old.map((g) => g.id))));
   await ex.delete(productOptionGroup).where(and(inWorkspace(productOptionGroup.workspaceId, ctx), eq(productOptionGroup.productId, productId)));
   if (!groups.length) return;
-  await ex.insert(productOptionGroup).values(groups.map((g, i) => ({ id: g.id, name: g.name, required: g.required, productId, position: i, workspaceId: ctx.workspaceId })));
-  const opts = groups.flatMap((g) => g.options.map((o, i) => ({ ...o, groupId: g.id, position: i, workspaceId: ctx.workspaceId })));
+  await ex.insert(productOptionGroup).values(groups.map((g, i) => ({ id: g.id, name: g.name, required: g.required, pickCount: g.pickCount ?? 1, allowRepeat: g.allowRepeat ?? false, productId, position: i, workspaceId: ctx.workspaceId })));
+  const opts = groups.flatMap((g) => g.options.map((o, i) => ({
+    ...o, kind: o.kind ?? (o.productId ? 'product' : o.supplyId ? 'supply' : 'none'), productId: o.productId ?? null, filKey: o.filKey ?? '', units: o.units ?? 1,
+    groupId: g.id, position: i, workspaceId: ctx.workspaceId,
+  })));
   if (opts.length) await ex.insert(productOption).values(opts);
 }
 
@@ -119,4 +127,13 @@ export async function replaceCollectionParts(ex: Executor, ctx: Ctx, collectionI
 export async function setCollectionDeleted(ex: Executor, ctx: Ctx, id: string, deletedAt: Date | null) {
   const [r] = await ex.update(collection).set({ deletedAt, updatedAt: new Date() }).where(and(inWorkspace(collection.workspaceId, ctx), eq(collection.id, id), deletedAt ? isNull(collection.deletedAt) : isNotNull(collection.deletedAt))).returning();
   return r;
+}
+
+/** The pieces that use a product as an option, by name of the piece (ronda 11 §2: deleting it is refused with PRODUCT_USED_AS_OPTION). */
+export async function piecesUsingAsOption(ex: Executor, ctx: Ctx, productId: string): Promise<{ id: string; name: string }[]> {
+  return ex.selectDistinct({ id: product.id, name: product.name }).from(productOption)
+    .innerJoin(productOptionGroup, and(eq(productOptionGroup.workspaceId, productOption.workspaceId), eq(productOptionGroup.id, productOption.groupId)))
+    .innerJoin(product, and(eq(product.workspaceId, productOptionGroup.workspaceId), eq(product.id, productOptionGroup.productId)))
+    .where(and(inWorkspace(productOption.workspaceId, ctx), eq(productOption.productId, productId), isNull(product.deletedAt)))
+    .orderBy(asc(product.name));
 }

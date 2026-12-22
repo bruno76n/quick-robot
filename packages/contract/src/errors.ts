@@ -74,6 +74,9 @@ export const ERRORS = {
   OPTION_REQUIRED: 422,
   OPTION_OUT_OF_STOCK: 422,
   PARTS_NOT_WAITING: 409,
+  OPTION_PICK_COUNT: 422,
+  OPTION_NO_REPEAT: 422,
+  PRODUCT_USED_AS_OPTION: 409,
 } as const;
 
 /** Reserved for phase 5 (docs/12 §2); defined in 16. */
@@ -105,6 +108,7 @@ export const ERROR_DETAILS: Record<ErrorCode, readonly string[]> = {
   CORRECTION_NOT_LAST: ['blockedBy'], CORRECTION_ALREADY_UNDONE: [],
   IMPORT_UNSUPPORTED_VERSION: ['found', 'supported'],
   OPTION_REQUIRED: ['productId', 'group'], OPTION_OUT_OF_STOCK: ['optionId', 'option', 'available'], PARTS_NOT_WAITING: ['waiting'],
+  OPTION_PICK_COUNT: ['productId', 'group', 'pickCount', 'picked'], OPTION_NO_REPEAT: ['productId', 'group', 'option'], PRODUCT_USED_AS_OPTION: ['name', 'usedIn'],
 };
 
 export const WARNING_DETAILS: Record<WarningCode, readonly string[]> = {

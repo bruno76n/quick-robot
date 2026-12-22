@@ -26,7 +26,7 @@ export const stockMovement = pgTable('stock_movement', {
   foreignKey({ name: 'stock_movement_product_fk', columns: [t.workspaceId, t.productId], foreignColumns: [product.workspaceId, product.id] }),
   index('stock_movement_ws_product_on').on(t.workspaceId, t.productId, t.on),
   index('stock_movement_ws_ref').on(t.workspaceId, t.refId),
-  check('stock_movement_kind', sql`${t.kind} in ('initial', 'print', 'order_print', 'sale', 'return', 'delivery', 'adjustment')`),
+  check('stock_movement_kind', sql`${t.kind} in ('initial', 'print', 'order_print', 'sale', 'return', 'delivery', 'adjustment', 'option')`),
 ]);
 
 export const customer = pgTable('customer', {
@@ -115,8 +115,14 @@ export interface FrozenPart { productId: string; name: string; qty: number; list
 /** A slot of the piece printed in another filament, with its grams per piece (ronda 10 §2.2). */
 export interface FilamentOverrideRow { slot: number; filamentId: string; grams: number }
 
-/** An option chosen for a piece item, as it was that day (ronda 10 §3.2): its cost and extra price are frozen. */
-export interface FrozenOption { groupId: string; group: string; optionId: string; name: string; hex: string | null; supplyId: string | null; costCents: number; priceDeltaCents: number }
+/**
+ * An option chosen for a piece item, as it was that day (ronda 10 §3.2): its cost and extra price are frozen, per pick. Ronda 11: `count`
+ * picks (absent = 1, everything before), and what it used (a product of Existencias: `units` pieces of its `filKey` shelf per pick).
+ */
+export interface FrozenOption {
+  groupId: string; group: string; optionId: string; name: string; hex: string | null; supplyId: string | null; costCents: number; priceDeltaCents: number;
+  count?: number; kind?: 'supply' | 'product' | 'none'; productId?: string | null; filKey?: string; units?: number;
+}
 
 export const lineItem = pgTable('line_item', {
   id: idCol(),
@@ -143,6 +149,11 @@ export const lineItem = pgTable('line_item', {
   filamentOverrides: jsonb('filament_overrides').$type<FilamentOverrideRow[] | null>(),
   /** Options chosen when selling (ronda 10 §3.2); null = none. Their cost is inside cost_cents and their extra inside list/price. */
   options: jsonb('options').$type<FrozenOption[] | null>(),
+  /**
+   * Orders only (ronda 11 §2): the item whose option uses this product. The server writes it with price, list and cost 0 (the option's cost is
+   * in that item) so the pieces are reserved from Existencias and what is missing is printed, like any item. Null = an item of its own.
+   */
+  optionOf: uuid('option_of'),
   ...timestamps,
 }, (t) => [
   unique('line_item_ws_id').on(t.workspaceId, t.id),

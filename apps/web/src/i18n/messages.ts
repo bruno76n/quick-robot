@@ -75,7 +75,10 @@ export const errors = {
   "IMPORT_UNSUPPORTED_VERSION": "Esta copia es de una versión que esta aplicación no entiende ({found}). Actualizar la aplicación e intentar de nuevo.",
   "OPTION_REQUIRED": "Falta elegir {group}.",
   "OPTION_OUT_OF_STOCK": "Solo hay {available} de «{option}».",
-  "PARTS_NOT_WAITING": "Solo hay {waiting} esperando."
+  "PARTS_NOT_WAITING": "Solo hay {waiting} esperando.",
+  "OPTION_PICK_COUNT": "En {group} se eligen {pickCount}; van {picked}.",
+  "OPTION_NO_REPEAT": "«{option}» no se puede repetir en {group}.",
+  "PRODUCT_USED_AS_OPTION": "{name} va como opción en {usedIn}. Primero hay que quitarla de ahí."
 } as const;
 
 /** Texts that depend on where the app runs (docs/13 §3). */

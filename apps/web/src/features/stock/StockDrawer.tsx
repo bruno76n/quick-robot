@@ -14,7 +14,7 @@ import { shelfHexes, shelfName } from './shelf';
 
 const L = es.screens.stock;
 export const STOCK_TONE: Record<StockStatus, Tone> = { out: 'bad', all_reserved: 'info', few: 'warn', ok: 'good' };
-const MOVE_TONE: Record<StockMovementKind, Tone> = { initial: 'plain', print: 'info', order_print: 'info', sale: 'good', return: 'info', delivery: 'good', adjustment: 'warn' };
+const MOVE_TONE: Record<StockMovementKind, Tone> = { initial: 'plain', print: 'info', order_print: 'info', sale: 'good', return: 'info', delivery: 'good', adjustment: 'warn', option: 'good' };
 const ORDER_TONE: Record<string, Tone> = { quoted: '', accepted: 'info', in_production: 'warn', ready: 'good', delivered: '', cancelled: 'bad' };
 export type Dlg = { kind: 'print'; productId?: string } | { kind: 'adjust'; detail: StockDetail } | { kind: 'enable' } | null;
 

@@ -34,8 +34,11 @@ const printBatches = z.array(printBatchInput).max(LIMITS.itemsPerDocument);
 export const lineItemInput = z.object({
   kind: z.enum(['piece', 'set']), productId: id.optional(), collectionId: id.optional(), qty,
   priceCents: cents(LIMITS.unitPriceCents), fromStock: fromStock.optional(), printBatches: printBatches.optional(), filamentOverrides: filamentOverrides.optional(),
-  /** The options chosen for a piece item (ronda 10 §3.2), one per group: their ids. Absent = none. */
-  options: z.array(id).max(10).optional(),
+  /**
+   * The options chosen for a piece item (ronda 10 §3.2): their ids, one per group. Ronda 11 §3: a pick may say how many times
+   * (`{ optionId, count }`, for groups of «Varias»); a bare id is one. Absent = none.
+   */
+  options: z.array(z.union([id, z.object({ optionId: id, count: z.number().int().min(1).max(20) }).strict()])).max(200).optional(),
 }).refine((x) => (x.kind === 'piece' ? !!x.productId : !!x.collectionId), { path: ['productId'], message: 'required' })
   .refine((x) => x.kind === 'piece' || !x.filamentOverrides?.length, { path: ['filamentOverrides'], message: 'invalid' })
   .refine((x) => x.kind === 'piece' || !x.options?.length, { path: ['options'], message: 'invalid' });

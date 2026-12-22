@@ -35,7 +35,8 @@ export async function runCorrection<T>(deps: Deps, dryRun: boolean, body: (tx: E
 }
 
 /** Items of an order that a correction can touch: a piece of a product (sets are not correctable yet, §10). */
-export const isCorrectable = (i: LineItemRow) => i.kind === 'piece' && !!i.productId;
+/** Items whose cost a correction may revise: pieces of their own (an option's pieces cost 0, their cost is in the item that chose them). */
+export const isCorrectable = (i: LineItemRow) => i.kind === 'piece' && !!i.productId && !i.optionOf;
 
 export const toPrintOf = (i: LineItemRow) => (i.productId ? itemToPrint(lineItemData(i))[i.productId] ?? 0 : 0);
 export const piecesOf = (i: LineItemRow) => itemPieces(lineItemData(i));
