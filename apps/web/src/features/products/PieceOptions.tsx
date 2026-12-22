@@ -92,8 +92,10 @@ function GroupDialog({ initial, isNew, c, piece, selfId, onClose, onSave }: { in
   const setOpt = (k: number, patch: Partial<DraftOption>) => setG({ ...g, options: g.options.map((o, j) => (j === k ? { ...o, ...patch } : o)) });
   const submit = () => {
     if (!g.name.trim()) { toast(L.groupNeedsName); return; }
-    if (!g.options.some((o) => o.name.trim())) { toast(L.groupNeedsOption); return; }
-    onSave({ ...g, options: g.options.filter((o) => o.name.trim()) });
+    const named = g.options.filter((o) => o.name.trim());
+    if (!named.length) { toast(L.groupNeedsOption); return; }
+    if (g.required && !g.allowRepeat && n > named.length) { toast(t('screens.calculator.groupNeedsMore', { n })); return; }
+    onSave({ ...g, options: named });
   };
   return (
     <Dialog open wide title={isNew ? L.groupNew : t('screens.calculator.groupTitle', { name: initial.name })} submitLabel={L.saveGroup} onClose={onClose} onSubmit={submit}>

@@ -367,3 +367,18 @@ pantallas de siempre mandan el mismo cuerpo. Sin rediseño: Productos queda idé
 migración solo agrega, con valores por omisión (copia antes y prueba con reference/mockup-backup-v7.json). Datos reales intocables.
 Lo de §11 se decide con lo más simple y se anota en decisiones.md.
 ```
+
+## 14. Ronda 11 · Opciones que son productos
+
+La ronda 11 (una opción que usa un producto de Existencias, grupos de «elige N» con repetidas, «Varios colores» en la placa) se trabaja en siete fases, 0 y A–F, con el mismo ciclo medir → construir → medir (`mejoras/ronda-11.md §8`, herramientas en `mejoras/medidas-ronda11/`). Las maquetas están en `reference/ronda-11/`. El prompt:
+
+```
+Sigue la ronda 11, opciones que son productos (docs/mejoras/ronda-11.md). Lee completos CLAUDE.md, docs/mejoras/ronda-11.md, docs/04,
+docs/05, docs/06, docs/12, docs/13 y el informe de la última fase. Haz las fases 0, A, B, C, D, E y F de corrido, midiendo antes y después
+de cada una (pnpm measure:r11 <fase> <antes|despues>), sin pedir aprobación entre una y otra. Regla de oro: ningún número cambia; lo de
+siempre manda el mismo cuerpo y guarda lo mismo. El producto de una opción sale de Existencias una vez, del filamento correcto, y no es
+una venta de ese producto; en un pedido se aparta y lo que falte se imprime. «Varios colores» se guarda como varios renglones de la misma
+pieza (logPlate no cambia). Sin rediseño: Productos queda idéntico. Una transacción por operación. Datos reales intocables. Lo de §11 se
+decide con lo más simple y se anota en decisiones.md.
+```
+

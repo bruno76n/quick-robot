@@ -466,7 +466,7 @@ export const es = {
       optionName: 'Nombre de la opción', optionNamePlaceholder: 'Negra', optionSupply: 'Insumo de {name}', optionCost: 'Costo de {name}', optionDelta: 'Precio extra de {name}', optionNth: 'opción {n}',
       optionSupplyHint: 'Con insumo, su costo es el del insumo y se descuenta uno por pieza al vender; sin insumo, se escribe el costo.',
       addOption: 'Agregar opción', removeOption: 'Quitar opción', removeGroup: 'Quitar grupo', saveGroup: 'Listo',
-      groupNeedsName: 'Escribir el nombre del grupo.', groupNeedsOption: 'Agregar al menos una opción con nombre.', groupSaveNote: 'Se guarda con la pieza.',
+      groupNeedsName: 'Escribir el nombre del grupo.', groupNeedsOption: 'Agregar al menos una opción con nombre.', groupNeedsMore: 'Para elegir {n} sin repetir hacen falta al menos {n} opciones.', groupSaveNote: 'Se guarda con la pieza.',
       optionsMore: 'Más {group}: de {min} a {max}.', optionsCharge: 'Con {option} se cobra {price}.', gainRange: 'a {amount} según {group}', theOptions: 'las opciones',
       // Ronda 11 (reference/ronda-11/pieza-*.html): several groups or picks, «Más el llavero ($3.00 a $5.00) y 3 teclas ($3.60).»; one optional choice, «Con base: costo $24.00 y se cobra $100.00.»
       optionsMoreParts: 'Más {parts}.', partRange: '{what} ({min} a {max})', partOne: '{what} ({amount})', partCount: '{n} {name}', and: 'y',

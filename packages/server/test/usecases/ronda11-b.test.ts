@@ -157,6 +157,8 @@ describe('selling (cases M1, M2, L1, L2)', () => {
     const two = await sale([{ kind: 'piece', productId: ids.llavero, qty: 1, priceCents: 7900, options: [color, { optionId: negra, count: 1 }, { optionId: amarilla, count: 1 }] }]);
     expect([two.status, two.code, two.details]).toEqual([422, 'OPTION_PICK_COUNT', { productId: ids.llavero, group: 'Teclas', pickCount: 3, picked: 2 }]);
     const groups = l.optionGroups.map((g: J) => ({ id: g.id, name: g.name, required: g.required, ...(g.pickCount ? { pickCount: g.pickCount } : {}), allowRepeat: false, options: g.options.map((o: J) => ({ id: o.id, name: o.name, priceDeltaCents: o.priceDeltaCents, ...(o.kind === 'product' ? { kind: 'product', productId: o.productId, filKey: o.filKey } : { supplyId: o.supplyId }) })) }));
+    // Without repeats «elige 3» needs three options (phase F): a third tecla.
+    groups[1].options.push({ name: 'Letra roja', priceDeltaCents: 0 });
     expect((await call('PUT', `/products/${ids.llavero}`, piece('Llavero de teclas', { priceCents: 7900, filaments: [{ filamentId: fil.white, grams: 10 }], optionGroups: groups }))).status).toBe(200);
     const twice = await sale([{ kind: 'piece', productId: ids.llavero, qty: 1, priceCents: 7900, options: [color, { optionId: negra, count: 2 }, amarilla] }]);
     expect([twice.status, twice.code, twice.details]).toEqual([422, 'OPTION_NO_REPEAT', { productId: ids.llavero, group: 'Teclas', option: 'Letra negra' }]);

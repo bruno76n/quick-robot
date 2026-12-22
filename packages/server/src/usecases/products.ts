@@ -6,7 +6,7 @@ import {
 import { allColoursTimed, effectiveFilaments, perPieceFromColours, sameFilaments, slotsOfKey, TECHNICAL_MATERIALS, tidyName, variantDisplayName } from '@app/core';
 import {
   countLiveVariants, getCollection, getFile, getFilament, getPrinter, getProduct, getSupply, insertCollection, insertProduct, listCollections, listPrinters, listProductFamilies, listProducts,
-  piecesUsingAsOption, replaceCollectionParts, replaceOptionGroups, replaceProductParts, supplyStocks, setCollectionDeleted, setProductDeleted, transaction, updateCollection, updateProduct,
+  optionGroupsOf, piecesUsingAsOption, replaceCollectionParts, replaceOptionGroups, replaceProductParts, supplyStocks, setCollectionDeleted, setProductDeleted, transaction, updateCollection, updateProduct,
   type Ctx, type Executor, type ProductFull,
 } from '@app/db';
 import type { Deps } from '../deps';
@@ -231,7 +231,11 @@ export function variantInputOf(p: ProductFull, filaments: readonly { filamentId:
     ...(p.optionGroups.length ? {
       optionGroups: p.optionGroups.map((g) => ({
         name: g.name, required: g.required,
-        options: g.options.map((o) => ({ name: o.name, hex: o.hex, supplyId: o.supplyId, costCents: o.costCents, priceDeltaCents: o.priceDeltaCents })),
+        // Ronda 11: a group of several picks and an option that uses a product keep what they are.
+        ...(g.pickCount > 1 ? { pickCount: g.pickCount } : {}), ...(g.allowRepeat ? { allowRepeat: true } : {}),
+        options: g.options.map((o) => (o.kind === 'product' && o.productId
+          ? { name: o.name, hex: o.hex, kind: 'product' as const, productId: o.productId, ...(o.filKey ? { filKey: o.filKey } : {}), ...(o.units > 1 ? { units: o.units } : {}), priceDeltaCents: o.priceDeltaCents }
+          : { name: o.name, hex: o.hex, supplyId: o.supplyId, costCents: o.costCents, priceDeltaCents: o.priceDeltaCents })),
       })),
     } : {}),
   };
@@ -280,6 +284,10 @@ export async function restoreProduct(deps: Deps, ctx: Ctx, id: string): Promise<
   return transaction(deps.db, async (tx) => {
     if (!(await getProduct(tx, ctx, id, { deleted: true }))) throw notFound('product');
     await setProductDeleted(tx, ctx, id, null);
+    // Ronda 11 §2: a product used as an option could only be deleted after this piece; it comes back with it, so no option points to a
+    // deleted product (it would cost nothing and move no stock).
+    const used = new Set((await optionGroupsOf(tx, ctx, [id])).flatMap((g) => g.options.flatMap((o) => (o.kind === 'product' && o.productId ? [o.productId] : []))));
+    for (const pid of used) if ((await getProduct(tx, ctx, pid, { deleted: true }))?.deletedAt) await setProductDeleted(tx, ctx, pid, null);
     return productDetail(deps, tx, ctx, id);
   });
 }

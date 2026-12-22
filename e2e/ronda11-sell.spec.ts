@@ -138,4 +138,14 @@ test('caso M2 en pedido: 100 with base reserves the 3 bases and prints 97; the o
   expect(order.items.map((it) => [it.productId, it.qty, it.toPrint, Boolean(it.optionOf)])).toEqual([[ids.muneco, 100, 100, false], [ids.base, 100, 97, true]]);
   await page.goto(`${server.url}/pedidos/pedido?id=${order.id}`);
   await expect(page.getByTestId('option-of')).toHaveText('Para las opciones de Muñeco');
+  // «Poner en producción»: the bases print, but with no slicer numbers of their own (the server would refuse them); production starts.
+  await page.getByTestId('next-step').filter({ hasText: 'Poner en producción' }).first().click();
+  const dlg = page.getByRole('dialog');
+  await expect(dlg.locator('.jobrow')).toHaveCount(2);
+  await expect(dlg.locator('.jobrow').nth(0).getByTestId('batch-box')).toHaveCount(1);
+  await expect(dlg.locator('.jobrow').nth(1).getByTestId('batch-box')).toHaveCount(0);
+  await dlg.locator('.jobrow').nth(0).getByTestId('batch-put').click();
+  await dlg.getByRole('button', { name: 'Poner en producción' }).click();
+  await expect(dlg).toHaveCount(0);
+  expect((await api<{ status: string }>(request, server.url, 'GET', `/orders/${order.id}`)).status).toBe('in_production');
 });
