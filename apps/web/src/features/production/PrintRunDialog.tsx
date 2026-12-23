@@ -9,6 +9,7 @@ import { useFilaments } from '../filament/api';
 import { PrintRunOther } from './PrintRunOther';
 import { PrintRunPiece } from './PrintRunPiece';
 import { PlateDialog } from './PlateDialog';
+import { colour } from './PlateColours';
 import { RunPhoto } from './RunPhoto';
 import type { PlateSeed } from './usePlateForm';
 import { usePrintRunForm, type Filaments, type Printers, type Products } from './usePrintRunForm';
@@ -34,6 +35,12 @@ export function PrintRunDialog(props: Props) {
 function PrintRunForm({ filaments, products, printers, onPlate, ...props }: Props & { filaments: Filaments; products: Products; printers: Printers; onPlate: (seed: PlateSeed) => void }) {
   const f = usePrintRunForm({ ...props, filaments, products, printers });
   const toPlate = () => onPlate({ printerId: f.printerId, rows: [{ productId: f.pieceId, qty: String(f.n) }, {}] });
+  // Ronda 11 §4 with one piece: the last filament changes (as in the plate), its first colour is the one chosen here with the amount typed.
+  const toColours = () => {
+    const slot = f.slots.length - 1;
+    const over = f.slots.filter((s) => s.changed && s.slot !== slot).map((s) => ({ slot: s.slot, filamentId: s.filamentId, grams: s.perPiece }));
+    onPlate({ printerId: f.printerId, rows: [{ productId: f.pieceId, qty: String(f.n), ...(over.length ? { over } : {}), colours: { slot, list: [colour(f.slots[slot]!.filamentId, String(f.n)), colour('', '')] } }] });
+  };
   return (
     <Dialog open wide className="sheet r4w" title={L.register} submitLabel={L.register} onClose={props.onClose} onSubmit={f.submit} busy={f.save.isPending}>
       <div className="fld">
@@ -43,7 +50,7 @@ function PrintRunForm({ filaments, products, printers, onPlate, ...props }: Prop
           <label className="rad"><input type="radio" name="que" value="sin-pieza" checked={f.other} onChange={() => f.setOther(true)} /><span>{L.noPiece}</span></label>
         </div>
       </div>
-      {f.other ? <PrintRunOther f={f} /> : <PrintRunPiece f={f} onPlate={f.test || f.noPieces ? undefined : toPlate} />}
+      {f.other ? <PrintRunOther f={f} /> : <PrintRunPiece f={f} onPlate={f.test || f.noPieces ? undefined : toPlate} onColours={toColours} />}
       <RunPhoto f={f} />
     </Dialog>
   );

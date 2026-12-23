@@ -12,7 +12,7 @@ import type { PlateForm } from './usePlateForm';
 
 const L = es.screens.plate;
 let seq = 0;
-const colour = (filamentId: string, qty: string): ColourDraft => ({ key: `c${++seq}`, filamentId, qty, failed: '' });
+export const colour = (filamentId: string, qty: string): ColourDraft => ({ key: `c${++seq}`, filamentId, qty, failed: '' });
 
 /** «Un color · Varios colores»: going to several keeps the row's amount in the colour it had; back to one, the sum in the first colour. */
 export function ColoursSwitch({ f, r, p, name }: { f: PlateForm; r: RowDraft; p: PieceInfo; name: string }) {
@@ -28,10 +28,15 @@ export function ColoursSwitch({ f, r, p, name }: { f: PlateForm; r: RowDraft; p:
     f.setRow(r.key, { colours: undefined, qty: String(total || 1) });
     if (r.colours && list[0]) f.setSwap({ ...r, colours: undefined }, r.colours.slot, list[0].filamentId);
   };
+  return <ColoursSeg name={name} many={many} onOne={() => (many ? toOne() : undefined)} onMany={() => (many ? undefined : toMany())} />;
+}
+
+/** The «Un color · Varios colores» buttons; also in «Registrar placa» with one piece, where «Varios colores» opens the rows (ronda 11 §4). */
+export function ColoursSeg({ name, many, onOne, onMany }: { name: string; many: boolean; onOne: () => void; onMany: () => void }) {
   return (
     <div className="seg" role="group" aria-label={t('screens.plate.coloursOf', { name })} data-testid="plate-colours-switch">
-      <button type="button" className={many ? '' : 'on'} aria-pressed={!many} onClick={() => (many ? toOne() : undefined)}>{L.oneColour}</button>
-      <button type="button" className={many ? 'on' : ''} aria-pressed={many} onClick={() => (many ? undefined : toMany())}>{L.manyColours}</button>
+      <button type="button" className={many ? '' : 'on'} aria-pressed={!many} onClick={onOne}>{L.oneColour}</button>
+      <button type="button" className={many ? 'on' : ''} aria-pressed={many} onClick={onMany}>{L.manyColours}</button>
     </div>
   );
 }
