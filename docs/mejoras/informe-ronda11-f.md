@@ -64,3 +64,10 @@ Cierre de la ronda 11, «Opciones que son productos» (fases 0 y A–F, `mejoras
   - **Placa:** registra una placa de teclas con «Varios colores».
 - **Para correrlo con tus datos hace falta una versión nueva de la app de escritorio.** En esta ronda no se generó ningún `.dmg`.
 - **`pnpm audit`** sigue en rojo por dependencias de herramientas de desarrollo (cross-spawn, Vite, ws, tar, plist, parse5). Para agregar excepciones o actualizar hace falta tu visto bueno.
+
+## Después del cierre: recorrido de §11 con los datos de la persona (copia)
+
+Con la 0.11.0 y una copia de los datos reales (no los reales): «dummy 13» con el grupo «Base» (opción «Con base» = producto «base dummy 13», +$20) muestra «Con base: costo $20.88 y se cobra $100.00.» ($17.24 + $3.65, ±0.01); la venta con base saca 1 dummy y 1 base (movimiento `option`) y Reportes dice «Usadas en opciones (no cuentan como venta suya): 1 base dummy 13.»; el pedido con una con base y otra sin ella aparta 1 base. En «molde clicker 3 espacios» el grupo «Teclas» elige 3 con repetidas avisa «Falta 1 de Teclas» con 2 y el pedido guarda argolla, 2 Negra y 1 Blanca. La placa en «Varios colores» (10 Amarillo, 10 Negro, 10 Blanco) se guarda como 3 corridas de 10 con 7 + 30 × 33 min repartidos.
+
+Hueco encontrado: con una sola pieza «Registrar placa» no mostraba «Varios colores». Corregido (rama `fix-r11-single-colours`, decisión en `decisiones.md`); la venta del clicker sin existencias se negó, como siempre (una venta solo saca piezas impresas).
+

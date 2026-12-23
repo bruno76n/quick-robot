@@ -12,11 +12,12 @@ import { SpoolUse } from '../filament/SpoolUse';
 import { SwapControl } from '../filament/swap';
 import { HasVariant } from '../filament/sameVariant';
 import { LossBlock } from './LossBlock';
+import { ColoursSeg } from './PlateColours';
 import type { PrintRunForm } from './usePrintRunForm';
 
 const L = es.screens.production;
 
-export function PrintRunPiece({ f, onPlate }: { f: PrintRunForm; onPlate?: (() => void) | undefined }) {
+export function PrintRunPiece({ f, onPlate, onColours }: { f: PrintRunForm; onPlate?: (() => void) | undefined; onColours?: (() => void) | undefined }) {
   const { why, test, forOrder, ready, fil } = f;
   const notice = effectLine(f);
   return (
@@ -47,7 +48,7 @@ export function PrintRunPiece({ f, onPlate }: { f: PrintRunForm; onPlate?: (() =
         {f.printers.length ? <Field label={L.printer} hint={L.printerHint}><select name="imp" value={f.printerId} onChange={(e) => f.setPrinter(e.target.value)}>{f.printers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field> : null}
         <Field label={L.realTime}><HoursMinutes name="horas" value={f.hours} onChange={f.setHours} /></Field>
       </div>
-      {onPlate ? <div className="btnrow"><Button size="sm" icon="plus" onClick={onPlate}>{es.screens.plate.addAnother}</Button></div> : null}
+      {onPlate ? <PlateButtons f={f} onPlate={onPlate} onColours={onColours} /> : null}
       <div className="fld">
         <span>{L.result}</span>
         <div className="seg wide">
@@ -75,6 +76,16 @@ export function PrintRunPiece({ f, onPlate }: { f: PrintRunForm; onPlate?: (() =
       {notice ? <p className="note ok" data-testid="print-effect">{notice}</p> : null}
       {f.loss ? <LossBlock cost={f.loss} orders={f.openOrders} orderId={f.orderId} onPick={f.setPickedOrder} /> : null}
     </>
+  );
+}
+
+/** Toward «Registrar placa»: «Un color · Varios colores» (ronda 11 §4) and «Agregar otra pieza a la placa» (ronda 10 §2.3). */
+function PlateButtons({ f, onPlate, onColours }: { f: PrintRunForm; onPlate: () => void; onColours?: (() => void) | undefined }) {
+  return (
+    <div className="btnrow">
+      {onColours && f.ready && f.slots.length ? <ColoursSeg name={f.ready.displayName} many={false} onOne={() => undefined} onMany={onColours} /> : null}
+      <Button size="sm" icon="plus" onClick={onPlate}>{es.screens.plate.addAnother}</Button>
+    </div>
   );
 }
 

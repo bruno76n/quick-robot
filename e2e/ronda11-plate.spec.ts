@@ -72,3 +72,28 @@ test('caso C1: 20 of each letter colour in one row: 14 h 6 min, three rows of Te
   const shelf = async (filKey: string) => (await api<{ physical: number }>(request, server.url, 'GET', `/stock/${tecla}${filKey ? `?filKey=${encodeURIComponent(filKey)}` : ''}`)).physical;
   expect([await shelf(''), await shelf(`1:${second!.id}`), await shelf(`1:${third!.id}`)]).toEqual([20, 20, 20]);
 });
+
+test('with one piece: «Varios colores» is there too and opens the rows with the piece in its own colour and the amount typed', async ({ page }) => {
+  const [, letter, second] = fils;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${server.url}/produccion`);
+  await page.getByRole('button', { name: 'Registrar placa' }).first().click();
+  const dlg = page.getByRole('dialog');
+  await dlg.locator('select[name=prod]').selectOption({ label: 'Tecla' });
+  await dlg.locator('input[name=cant]').fill('12');
+  const one = dlg.getByRole('group', { name: 'Colores de Tecla' });
+  await expect(one.getByRole('button', { name: 'Un color' })).toHaveAttribute('aria-pressed', 'true');
+  await one.getByRole('button', { name: 'Varios colores' }).click();
+  const row = dlg.getByTestId('plate-row');
+  await expect(row).toHaveCount(1);
+  await expect(row.getByRole('button', { name: 'Varios colores' })).toHaveAttribute('aria-pressed', 'true');
+  const colours = row.getByTestId('plate-colour');
+  await expect(colours).toHaveCount(2);
+  await expect(colours.first()).toContainText('el de la pieza');
+  await expect(colours.first().getByRole('textbox', { name: `Piezas en ${name(letter!)}` })).toHaveValue('12');
+  await pick(page, colours.nth(1).locator('.pkr-b'), name(second!));
+  await colours.nth(1).getByRole('textbox', { name: `Piezas en ${name(second!)}` }).fill('8');
+  await expect(row.getByTestId('plate-colours-total')).toHaveText('20 pza');
+  await expect(dlg).toContainText(`+12 × Tecla en ${name(letter!)} a Existencias.`);
+  await expect(dlg).toContainText(`+8 × Tecla en ${name(second!)} a Existencias.`);
+});
