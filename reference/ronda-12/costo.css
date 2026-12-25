@@ -1,0 +1,15 @@
+/* Ronda 12 · costo real de existencias. Sobre filamento.css (ronda 10). */
+.rc { display: grid; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--u-line); }
+.rc-h { display: flex; align-items: baseline; gap: 8px; }
+.rc-l { margin: 0; display: grid; gap: 6px; }
+.rc-l > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rc-l dt { display: grid; gap: 1px; }
+.rc-l dd { margin: 0; font-weight: 600; }
+.rc-l > div:first-child dd { font-size: 17px; }
+.mv { margin-bottom: 16px; }
+.sg { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--u-line); border-radius: 10px; }
+.sg > div { display: grid; gap: 2px; min-width: 0; }
+.sg .ui-btn { margin-left: auto; flex: none; }
+.lt tr.tot td { border-top: 1px solid var(--u-line); }
+.ui-switch.on i { background: var(--ink); }
+.ui-switch.on i::after { left: 17px; }

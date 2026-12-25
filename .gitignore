@@ -20,3 +20,6 @@ docs/mejoras/medidas-ronda10/capturas/*
 docs/mejoras/medidas-ronda10pv/capturas/*
 !docs/mejoras/medidas-ronda10pv/capturas/0-antes/
 !docs/mejoras/medidas-ronda10pv/capturas/g-despues/
+docs/mejoras/medidas-ronda12/capturas/*
+!docs/mejoras/medidas-ronda12/capturas/0-antes/
+!docs/mejoras/medidas-ronda12/capturas/f-despues/

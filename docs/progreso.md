@@ -180,8 +180,17 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Vender, pedir y Reportes | D | terminada | [`mejoras/informe-ronda11-d.md`](mejoras/informe-ronda11-d.md): producto como opción (Hay, agotada, se aparta o se imprime en pedidos), − / + con «Elige N · llevas M», «Para las opciones de …» en el pedido, opciones en ticket y documentos, Reportes «usada en opciones»; números, cuerpos y capturas iguales; 1423 unidades, 362 e2e |
 | Varios colores en la placa | E | terminada | [`mejoras/informe-ronda11-e.md`](mejoras/informe-ronda11-e.md): switch «Un color · Varios colores» en el renglón de la placa, «Cambia», una línea por color y «Otro color»; se guarda como un renglón por color (`logPlate` igual); caso C1 846 min; números, cuerpos y capturas iguales; 1425 unidades, 363 e2e |
 | Cierre | F | terminada | [`mejoras/informe-ronda11-f.md`](mejoras/informe-ronda11-f.md): documentos de §10, revisión del código (4 defectos y un hueco corregidos con prueba), tabla línea base → resultado: 1377 → 1430 unidades, 354 → 363 e2e, números, cuerpos y capturas iguales, JS 283.2 → 289.7 KB |
-| Vender, pedir y Reportes | D | pendiente | |
-| Placa con varios colores | E | pendiente | |
+
+## Ronda 12 · Costo real de existencias (`mejoras/ronda-12.md`)
+
+| Parte | Fase | Estado | Notas |
+|---|---|---|---|
+| Línea base y herramientas de medida | 0 | terminada | [`mejoras/informe-ronda12-0.md`](mejoras/informe-ronda12-0.md): valor de Existencias y costo de cada venta en JSON (semilla, v7 y copia con placas), escenario «placa nueva», 126 capturas; `pnpm measure:r12`; 1431 unidades, 376 e2e |
+| Reglas | A | pendiente | |
+| Datos y operaciones | B | pendiente | |
+| Existencias y ventas | C | pendiente | |
+| La pieza, Productos e Inicio | D | pendiente | |
+| Pedido | E | pendiente | |
 | Cierre | F | pendiente | |
 
 ## Correcciones tras el uso real
