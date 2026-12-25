@@ -37,7 +37,9 @@ const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigi
 const stockOf = async (request: Parameters<typeof api>[0], id: string) => (await api<{ stock: number }>(request, server.url, 'GET', `/supplies/${id}`)).stock;
 
 test('the piece page: the strap adds $4.00 to $12.00 and the profit is a range «según la correa»', async ({ page, request }) => {
-  const detail = await api<{ optionRange: { minProfitCents: number; maxProfitCents: number } }>(request, server.url, 'GET', `/products/${ids.llavero}`);
+  const detail = await api<{ optionRange: { minProfitCents: number; maxProfitCents: number }; costCents: number; refCostCents?: number }>(request, server.url, 'GET', `/products/${ids.llavero}`);
+  // Ronda 12 §3: the page profits with the reference cost (its llaveros entered from prints with their real cost); the server's range is one alone's.
+  const shift = detail.costCents - (detail.refCostCents ?? detail.costCents);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${server.url}/productos/pieza?id=${ids.llavero}`);
   const group = page.getByTestId('option-group');
@@ -46,12 +48,12 @@ test('the piece page: the strap adds $4.00 to $12.00 and the profit is a range �
   await expect(group.locator('tbody tr')).toHaveCount(3);
   await expect(group).toContainText('+$20.00');
   await expect(page.getByTestId('option-range')).toHaveText('Más la correa: de $4.00 a $12.00. Con correa de piel se cobra $140.00.');
-  // Profit at the ends, as the server says (±0.01: the page rounds its own preview).
+  // Profit at the ends, as the server says with the reference cost (±0.01: the page rounds its own preview).
   const gain = page.locator('.pz-k .g dd');
   await expect(gain).toContainText(/^\$[\d.,]+a \$[\d.,]+ según la correa$/);
   const [lo, hi] = ((await gain.textContent()) ?? '').match(/[\d,]+\.\d\d/g)!.map((x) => Number(x.replace(/,/g, '')));
-  expect(Math.abs(Math.round(lo! * 100) - detail.optionRange.minProfitCents)).toBeLessThanOrEqual(1);
-  expect(Math.abs(Math.round(hi! * 100) - detail.optionRange.maxProfitCents)).toBeLessThanOrEqual(1);
+  expect(Math.abs(Math.round(lo! * 100) - (detail.optionRange.minProfitCents + shift))).toBeLessThanOrEqual(1);
+  expect(Math.abs(Math.round(hi! * 100) - (detail.optionRange.maxProfitCents + shift))).toBeLessThanOrEqual(1);
   await shot(page, 'pieza-opciones-1440');
   for (const width of [820, 390]) { await page.setViewportSize({ width, height: 900 }); await shot(page, `pieza-opciones-${width}`); }
   if (process.env.PLATE_SHOTS) await group.screenshot({ path: join(process.env.PLATE_SHOTS, 'pieza-grupo-390.png') });

@@ -1,5 +1,5 @@
 // Calculadora (docs/06 §3.1): the piece form and its live breakdown. Save sends the inputs; the server costs it.
-import type { ChannelView, CorrectionEffect, SaveProductInput } from '@app/contract';
+import type { ChannelView, RealCostView, CorrectionEffect, SaveProductInput } from '@app/contract';
 import { PRICE_TAGS } from '@app/core';
 import { useQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
@@ -80,10 +80,10 @@ export function ProductEditor() {
     if (original) { root = { id: original.id, name: original.name }; parent = fromDetail(original); }
     initial = fromId ? { ...base, name: root!.name, variantLabel: '', parentId: root!.id, photoFileId: null, photoUrl: null } : base;
   }
-  return <PieceForm key={`${loadId ?? 'new'}-${fromId ?? ''}`} initial={initial} parent={parent} root={root} c={c} channels={settings!.channels} editId={editId} fromId={fromId} />;
+  return <PieceForm key={`${loadId ?? 'new'}-${fromId ?? ''}`} initial={initial} parent={parent} root={root} c={c} channels={settings!.channels} editId={editId} fromId={fromId} real={editId ? detail.data?.realCost : undefined} />;
 }
 
-function PieceForm({ initial, parent, root, c, channels, editId, fromId }: { initial: Draft; parent: Draft | null; root: Root | null; c: Catalog; channels: ChannelView[]; editId: string | undefined; fromId: string | undefined }) {
+function PieceForm({ initial, parent, root, c, channels, editId, fromId, real }: { initial: Draft; parent: Draft | null; root: Root | null; c: Catalog; channels: ChannelView[]; editId: string | undefined; fromId: string | undefined; real?: RealCostView | undefined }) {
   const [d, setD] = useState<Draft>(initial);
   const [spoolFor, setSpoolFor] = useState<number | null>(null);
   const [quote, setQuote] = useState(false);
@@ -219,7 +219,7 @@ function PieceForm({ initial, parent, root, c, channels, editId, fromId }: { ini
             <PieceThumb photoUrl={d.photoUrl} hexes={hexes} size={44} />
             <div><b>{heading}</b><small>{resultMeta(d, c)}</small></div>
           </div>
-          <PieceResult d={d} c={c} parent={parent} channels={channels} onPrice={(v) => set({ price: String(v) })} onFormula={() => set({ mode: 'formula' })}
+          <PieceResult d={d} c={c} parent={parent} channels={channels} real={real} onPrice={(v) => set({ price: String(v) })} onFormula={() => set({ mode: 'formula' })}
             method={<div className="seg wide" role="group" aria-label={L.priceMethod}>
               <button type="button" className={d.mode === 'value' ? 'on' : ''} onClick={() => set({ mode: 'value' })}>{es.status.priceMode.value}</button>
               <button type="button" className={d.mode === 'formula' ? 'on' : ''} onClick={() => set({ mode: 'formula' })}>{es.status.priceMode.formula}</button>

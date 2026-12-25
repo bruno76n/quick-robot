@@ -12,6 +12,7 @@ import type { Deps } from '../../deps';
 import { notFound } from '../../http';
 import { asPrinted, costOf, displayNames, loadCostingContext, type CostingContext, setPartsOf, shelfOverrides, supplyIdsOf } from '../../views/costing';
 import { loadStockCosts } from '../../views/stock-cost';
+import { realCostsOf } from '../../views/real-cost';
 import { expenseWithData, loadExpenses, type ExpenseWithData } from './expense-data';
 import { cents, childrenOf, commissionOf, factSale, itemsText, lineItemData, orderData, saleData } from './common';
 import { queueViews } from './queue';
@@ -343,10 +344,13 @@ export async function home(deps: Deps, ex: Executor, ctx: Ctx) {
   for (const { f, owed } of [...owing].sort((x, y) => x.f.on.localeCompare(y.f.on))) push('sale_owed', { type: 'sale', id: f.id }, { customer: f.customerId ? customers.get(f.customerId) ?? '' : '', owedCents: cents(owed), on: f.on });
   const c = await loadCostingContext(ex, ctx, supplyIdsOf(products));
   const pn = displayNames(products);
-  for (const p of products) {
-    if (p.mode !== 'value' || !p.priceCents) continue;
-    const floor = floorPrice(costOf(p, c).total, c.settings.minMarginPct);
-    if (p.priceCents / 100 < floor - 0.005) push('price_below_floor', { type: 'product', id: p.id }, { name: pn.get(p.id) ?? p.name, priceCents: p.priceCents, floorCents: cents(floor), costCents: cents(costOf(p, c).total) });
+  // Ronda 12 §3: against the reference cost (Existencias at their average, else the last plate, else one alone).
+  const priced = products.filter((p) => p.mode === 'value' && p.priceCents);
+  const real = await realCostsOf(ex, ctx, priced, c);
+  for (const p of priced) {
+    const cost = real.get(p.id)?.reference.cost ?? costOf(p, c).total;
+    const floor = floorPrice(cost, c.settings.minMarginPct);
+    if (p.priceCents / 100 < floor - 0.005) push('price_below_floor', { type: 'product', id: p.id }, { name: pn.get(p.id) ?? p.name, priceCents: p.priceCents, floorCents: cents(floor), costCents: cents(cost) });
   }
   for (const col of await listCollections(ex, ctx)) {
     if (!col.priceCents) continue;

@@ -15,6 +15,7 @@ import { notFound } from '../http';
 import { collectionDetailView, collectionListView, loadCostingContext, materialOf, productDetailView, productListView, supplyIdsOf, type CostingContext, type ProductExtras } from '../views/costing';
 import { checkOptionProducts, costingFor, optionShelvesOf } from './product-options';
 import { loadStockCosts } from '../views/stock-cost';
+import { realCostsOf, type RealCost } from '../views/real-cost';
 
 /** Stock and order checks live in phase 3; they plug in here (decision 2.3). */
 export interface ProductHooks {
@@ -43,19 +44,20 @@ async function parentNamesOf(ex: Executor, ctx: Ctx, products: readonly ProductF
   return names;
 }
 
-async function extrasFor(deps: Deps, ex: Executor, ctx: Ctx, products: readonly ProductFull[]) {
+async function extrasFor(deps: Deps, ex: Executor, ctx: Ctx, products: readonly ProductFull[], c?: CostingContext) {
   const names = await parentNamesOf(ex, ctx, products);
   const printers = new Map((await listPrinters(ex, ctx)).map((p) => [p.id, p.name]));
   const cols = await listCollections(ex, ctx);
   const stock = await productHooks.stock(ex, ctx, products.map((p) => p.id));
   // Only the pieces asked for (a page of families, or one piece): never a scan of every sale for nothing (R13).
   const sold = await productHooks.sold(ex, ctx, products.map((p) => p.id));
+  const real = c ? await realCostsOf(ex, ctx, products, c) : new Map<string, RealCost>(); // ronda 12 §3: the reference cost
   return async (p: ProductFull): Promise<ProductExtras> => {
     const st = stock.get(p.id) ?? NO_STOCK;
     return {
       photoUrl: await photoUrl(deps, ctx, p.photoFileId), free: st.free, physical: st.physical, reserved: st.reserved, sold: sold.products.get(p.id) ?? 0,
       printerName: p.printerId ? printers.get(p.printerId) ?? null : null, parentName: p.parentId ? names.get(p.parentId) ?? null : null,
-      collections: cols.filter((c) => c.parts.some((x) => x.productId === p.id)).map((c) => ({ id: c.id, name: c.name })),
+      collections: cols.filter((c) => c.parts.some((x) => x.productId === p.id)).map((c) => ({ id: c.id, name: c.name })), ...(real.has(p.id) ? { real: real.get(p.id)! } : {}),
     };
   };
 }
@@ -88,7 +90,7 @@ export async function productFamilies(deps: Deps, ex: Executor, ctx: Ctx, opts: 
   const pg = await listProductFamilies(ex, ctx, { ...opts, technicalPrefixes: TECHNICAL_MATERIALS });
   const members = [...pg.roots, ...pg.variants];
   const c = await costingFor(ex, ctx, members);
-  const extras = await extrasFor(deps, ex, ctx, members);
+  const extras = await extrasFor(deps, ex, ctx, members, c);
   const needle = opts.q?.trim().toLocaleLowerCase('es') ?? '';
   const items = await Promise.all(pg.roots.map(async (r) => {
     const own = pg.variants.filter((v) => v.parentId === r.id);
@@ -107,7 +109,7 @@ function variantItem(v: ProductFull, l: ProductListItem, c: CostingContext): Pro
     id: l.id, name: l.name, label: v.variantLabel ?? l.name, displayName: l.displayName, tags: l.tags, photoUrl: l.photoUrl, costCents: l.costCents, listCents: l.listCents,
     floorCents: l.floorCents, tracksStock: l.tracksStock, free: l.free, physical: l.physical, reserved: l.reserved, soldCount: l.sold, material: materialOf(v, c),
     hexes: l.hexes, technical: l.technical, printerId: l.printerId, printerName: l.printerName, mode: l.mode, hours: l.hours,
-  };
+    ...(l.refCostCents !== undefined ? { refCostCents: l.refCostCents, refSource: l.refSource! } : {}) };
 }
 
 export async function productDetail(deps: Deps, ex: Executor, ctx: Ctx, id: string): Promise<ProductDetail> {
@@ -115,7 +117,7 @@ export async function productDetail(deps: Deps, ex: Executor, ctx: Ctx, id: stri
   if (!p) throw notFound('product');
   const c = await costingFor(ex, ctx, [p]);
   const optionSupplies = p.optionGroups.length ? await supplyStocks(ex, ctx, p.optionGroups.flatMap((g) => g.options.flatMap((o) => (o.supplyId ? [o.supplyId] : [])))) : new Map();
-  return productDetailView(p, c, await (await extrasFor(deps, ex, ctx, [p]))(p), optionSupplies, await optionShelvesOf(ex, ctx, p, c, productHooks.shelfFree));
+  return productDetailView(p, c, await (await extrasFor(deps, ex, ctx, [p], c))(p), optionSupplies, await optionShelvesOf(ex, ctx, p, c, productHooks.shelfFree));
 }
 
 async function checkRefs(tx: Executor, ctx: Ctx, input: SaveProductInput, id?: string) {

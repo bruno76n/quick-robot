@@ -1,16 +1,16 @@
 // Right side of the calculator (ronda-3 pieza.html): cost breakdown with bar and %, the price block (method, list
 // price, profit, margin, times the cost, status against the minimum price), price shortcuts, profit by channel,
 // by quantity and on another printer.
-import type { ChannelView } from '@app/contract';
+import type { ChannelView, RealCostView } from '@app/contract';
 import { floorPrice, groupRange, nicePrice, optionRange, profitAt, suggestedPrice } from '@app/core';
 import type { ReactNode } from 'react';
 import { Icon } from '../../components/Icon';
 import { Meter } from '../../components/Meter';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
-import { grams, hours as fmtHours, money, money2d, moneyTotal, number1, pct } from '../../lib/format';
+import { date, grams, hours as fmtHours, minutesText, money, money2d, moneyTotal, number1, pct } from '../../lib/format';
 import { costSourceLong } from '../filament/spools';
-import { draftGroups, draftHours, draftPrep, groupWithArticle, isTechnical, optionEnds, marginOf, num, previewCost, priceOf, type Catalog, type Draft } from './costing';
+import { draftGroups, draftHours, draftPrep, groupWithArticle, isTechnical, optionEnds, marginOf, num, pieceReference, previewCost, priceOf, type Catalog, type Draft } from './costing';
 
 const L = es.screens.calculator;
 
@@ -18,25 +18,28 @@ const L = es.screens.calculator;
  * - method: the Por valor | Por fórmula switch (owned by the form), full width above the breakdown and the price block.
  * - price: the list price field and the margin (owned by the form), shown in the price block.
  * - channels: the business's sales channels; profit per channel is core's profitAt at the list price.
+ * - real: what the saved piece's printed pieces really cost (ronda 12 §3); profit, margin, times and the floor warning use the reference cost.
  */
-export function PieceResult({ d, c, parent, channels, method, price, onPrice, onFormula }: { d: Draft; c: Catalog; parent: Draft | null; channels: ChannelView[]; method: ReactNode; price: ReactNode; onPrice: (v: number) => void; onFormula: () => void }) {
+export function PieceResult({ d, c, parent, channels, real, method, price, onPrice, onFormula }: { d: Draft; c: Catalog; parent: Draft | null; channels: ChannelView[]; real?: RealCostView | undefined; method: ReactNode; price: ReactNode; onPrice: (v: number) => void; onFormula: () => void }) {
   const k = previewCost(d, c);
   const pr = priceOf(d, c, k.total);
   const tot = k.total;
-  const gain = pr - tot;
+  // Ronda 12 §3: the first of Existencias' average, the last plate and one alone (the breakdown, the shortcuts and the quantities stay one alone).
+  const { cost: ref, real: useReal, floor: refFloor } = pieceReference(real, tot, c.settings.minMarginPct);
+  const gain = pr - ref;
   const rows: [string, number][] = [[L.material, k.M], [L.machine, k.Q], [L.failures, k.F], [L.power, k.L], [L.extras, k.E]];
   rows.sort((a, b) => b[1] - a[1]);
-  const loss = pr < tot;
+  const loss = pr < ref;
   const floor = floorPrice(tot, c.settings.minMarginPct);
   const status: ['info' | 'bad' | 'warn' | 'good', string] = pr <= 0 ? ['info', L.needPrice]
-    : loss ? ['bad', t('screens.calculator.loss', { amount: money(tot - pr) })]
-    : pr < floor ? ['warn', t('screens.calculator.belowFloor', { floor: moneyTotal(floor) })]
-    : ['good', t('screens.calculator.aboveFloor', { floor: money(floor), minPct: c.settings.minMarginPct })];
+    : loss ? ['bad', t('screens.calculator.loss', { amount: money(ref - pr) })]
+    : pr < refFloor ? ['warn', t('screens.calculator.belowFloor', { floor: moneyTotal(refFloor) })]
+    : ['good', t(useReal ? 'screens.calculator.aboveFloorReal' : 'screens.calculator.aboveFloor', { floor: money(refFloor), minPct: c.settings.minMarginPct })];
   const mg = Math.min(95, marginOf(d, c));
   const refs: [string, number, string][] = [[L.floor, Math.ceil(floor), t('screens.calculator.costPlus', { pct: c.settings.minMarginPct })], [L.formula, Math.ceil(suggestedPrice(tot, mg)), t('screens.calculator.marginOf', { pct: mg })], ['×3', nicePrice(tot * 3), ''], ['×5', nicePrice(tot * 5), ''], ['×10', nicePrice(tot * 10), '']];
   // Ronda 10 §3.1: the cost stays without options; below it, what they add, and profit, margin and times as a range.
   const groups = draftGroups(d, c);
-  const ends = pr > 0 ? optionEnds(groups, pr, tot) : null;
+  const ends = pr > 0 ? optionEnds(groups, pr, ref) : null;
   // The group the profit depends on (ronda 11: the one whose choice changes it, «según el llavero»), else «las opciones».
   const varying = groups.filter((g) => { const r = groupRange(g); return Math.abs(r.maxGain - r.minGain) >= 0.005; });
   const ofGroup = varying.length === 1 ? groupWithArticle(varying[0]!.name) : groups.length === 1 ? groupWithArticle(groups[0]!.name) : L.theOptions;
@@ -76,15 +79,16 @@ export function PieceResult({ d, c, parent, channels, method, price, onPrice, on
           </ul>
           <div className="pz-cost"><span>{L.cost}</span><b className="big num">{money(tot)}</b></div>
           {range ? <p className="hint op-r" data-testid="option-range">{rangeText}</p> : null}
+          {real && (real.stock || real.lastPlate) ? <RealCost real={real} single={tot} /> : null}
         </section>
         <div className="pz-price">
           {price}
           <dl className="pz-k">
             <div className="g"><dt>{L.gain}</dt>{ends
               ? <dd className={`num ${ends[0].gain >= 0 ? 'pos' : 'neg'}`}>{money(ends[0].gain)}{Math.abs(ends[1].gain - ends[0].gain) >= 0.005 ? <small className="rng">{lone ? t('screens.calculator.gainWith', { option: lone.name.toLowerCase(), amount: money(ends[1].gain) }) : t('screens.calculator.gainRange', { amount: money(ends[1].gain), group: ofGroup })}</small> : null}</dd>
-              : <dd className={`num ${gain >= 0 ? 'pos' : 'neg'}`}>{pr > 0 ? money(gain) : '—'}</dd>}</div>
+              : <dd className={`num ${gain >= 0 ? 'pos' : 'neg'}`}>{pr > 0 ? money(gain) : '—'}{pr > 0 && useReal ? <small className="rng" data-testid="with-real">{t('screens.calculator.withReal', { cost: money2d(ref) })}</small> : null}</dd>}</div>
             <div><dt>{L.margin}</dt><dd className="num">{ends ? span((e) => (e.gain / e.price) * 100, (n) => String(Math.round(n)), '%') : pr > 0 ? pct((gain / pr) * 100) : '—'}</dd></div>
-            <div><dt>{L.timesCost}</dt><dd className="num">{ends && tot > 0 ? span((e) => e.price / e.cost, number1, '×') : pr > 0 && tot > 0 ? `${number1(pr / tot)}×` : '—'}</dd></div>
+            <div><dt>{L.timesCost}</dt><dd className="num">{ends && ref > 0 ? span((e) => e.price / e.cost, number1, '×') : pr > 0 && ref > 0 ? `${number1(pr / ref)}×` : '—'}</dd></div>
           </dl>
           <p className={`pz-st ${status[0]}`}><Icon name={status[0] === 'good' ? 'check' : 'warn'} size={14} /><span>{status[1]}</span></p>
         </div>
@@ -100,7 +104,7 @@ export function PieceResult({ d, c, parent, channels, method, price, onPrice, on
         <section className="pz-sec" aria-label={L.byChannel}>
           <span className="k">{L.byChannel}</span>
           <table className="tbl sm fit"><thead><tr><th>{L.colChannel}</th><th className="r">{L.colCommission}</th><th className="r">{L.gain}</th></tr></thead><tbody>
-            {channels.map((ch) => { const g = profitAt(pr, tot, ch.commissionPct).profit; return <tr key={ch.id}><td>{ch.name}</td><td className="r num">{pct(ch.commissionPct)}</td><td className={`r num pz-g ${g >= 0 ? 'pos' : 'neg'}`}>{pr > 0 ? money(g) : '—'}</td></tr>; })}
+            {channels.map((ch) => { const g = profitAt(pr, ref, ch.commissionPct).profit; return <tr key={ch.id}><td>{ch.name}</td><td className="r num">{pct(ch.commissionPct)}</td><td className={`r num pz-g ${g >= 0 ? 'pos' : 'neg'}`}>{pr > 0 ? money(g) : '—'}</td></tr>; })}
           </tbody></table>
         </section>
       ) : null}
@@ -126,3 +130,20 @@ export function PieceResult({ d, c, parent, channels, method, price, onPrice, on
 
 /** «el llavero ($3.00 a $5.00) y 3 teclas ($3.60)»: the parts joined with commas and «y». */
 const joinParts = (xs: readonly string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${es.screens.calculator.and} ${xs[xs.length - 1]}`);
+
+/** «Costo real · de lo que ya imprimiste» (ronda 12 §3, pieza.html): Existencias' average, the last plate and one alone. */
+function RealCost({ real, single }: { real: RealCostView; single: number }) {
+  const lp = real.lastPlate;
+  const rows: [string, string, number][] = [
+    ...(real.stock ? [[L.realStock, t('screens.calculator.realStockSub', { count: real.stock.pieces }), real.stock.avgCents / 100] as [string, string, number]] : []),
+    ...(lp ? [[L.realPlate, t('screens.calculator.realPlateSub', { date: date(lp.on), count: lp.qty, grams: grams(Math.round(lp.grams * 10) / 10), time: minutesText(lp.minutes) }), lp.costCents / 100] as [string, string, number]] : []),
+    [L.realSingle, L.realSingleSub, single],
+  ];
+  return (
+    <div className="rc" data-testid="real-cost">
+      <div className="rc-h"><b>{L.realCost}</b><span className="mut">{L.realCostSub}</span></div>
+      <dl className="rc-l">{rows.map(([label, sub, v]) => <div key={label}><dt>{label} <small className="mut">{sub}</small></dt><dd className="num">{money2d(v)}</dd></div>)}</dl>
+      <p className="hint">{L.realHint}</p>
+    </div>
+  );
+}

@@ -60,6 +60,14 @@ export const saveProductAsVariantInput = saveProductInput.extend({ variantLabel 
 export const variantByFilamentsQuery = z.object({ filKey: filKey.min(1) });
 
 export const breakdown = z.object({ materialCents: z.number().int(), powerCents: z.number().int(), machineCents: z.number().int(), extrasCents: z.number().int(), failureReserveCents: z.number().int(), costCents: z.number().int() });
+/** Ronda 12 §3: the reference cost when it is another than the piece's own (pieces in Existencias at their average, or the last plate). */
+const refCost = { refCostCents: z.number().int().optional(), refSource: z.enum(['stock', 'lastPlate']).optional() };
+/** Ronda 12 §3: «Costo real · de lo que ya imprimiste»; present when the piece has pieces in Existencias or a costed plate. */
+export const realCostView = z.object({
+  stock: z.object({ pieces: z.number(), avgCents: z.number().int() }).nullable(),
+  lastPlate: z.object({ on: z.string(), qty: z.number().int(), minutes: z.number(), grams: z.number(), costCents: z.number().int() }).nullable(),
+  singleCents: z.number().int(), refCostCents: z.number().int(), source: z.enum(['stock', 'lastPlate', 'single']),
+});
 export const productListItem = z.object({
   id, name: z.string(), tags: z.array(z.string()), parentId: id.nullable(), photoUrl: z.string().nullable(), costCents: z.number().int(),
   listCents: z.number().int(), floorCents: z.number().int(), tracksStock: z.boolean(), free: z.number(), technical: z.boolean(), mode: z.enum(['value', 'formula']),
@@ -74,6 +82,7 @@ export const productListItem = z.object({
   hasOptions: z.boolean().optional(),
   /** "<original> · <label>" for a variant, the name otherwise (what pickers, documents and reports show). */
   displayName: z.string(), variantLabel: z.string().nullable(),
+  ...refCost,
 });
 export const saleOptionView = z.object({
   id, name: z.string(), hex: z.string().nullable(), supplyId: id.nullable(), supplyName: z.string().nullable(),
@@ -100,6 +109,7 @@ export const productDetail = productListItem.extend({
   stock: z.object({ physical: z.number(), reserved: z.number(), free: z.number() }),
   /** Only in the answer of saving a piece whose supplies changed (ronda 7 §2.5). */
   recipeImpact: recipeImpact.optional(),
+  realCost: realCostView.optional(),
 });
 
 // Families (docs/12 §5): a page counts families; each family is its original plus its live variants.
@@ -109,6 +119,7 @@ export const productVariantItem = z.object({
   costCents: z.number().int(), listCents: z.number().int(), floorCents: z.number().int(), tracksStock: z.boolean(),
   free: z.number(), physical: z.number(), reserved: z.number(), soldCount: z.number(), material: z.string().nullable(), hexes: z.array(z.string()), technical: z.boolean(),
   printerId: id.nullable(), printerName: z.string().nullable(), mode: z.enum(['value', 'formula']), hours: z.number(),
+  ...refCost,
 });
 export const productFamily = productListItem.extend({
   /** Material and color of the original's filaments (its row in the variants panel). */
@@ -148,6 +159,7 @@ export type ProductFamily = z.infer<typeof productFamily>;
 export type ProductFamilyPage = z.infer<typeof productFamilyPage>;
 export type ProductOptions = z.infer<typeof productOptions>;
 export type ProductDetail = z.infer<typeof productDetail>;
+export type RealCostView = z.infer<typeof realCostView>;
 export type Breakdown = z.infer<typeof breakdown>;
 export type SaveCollectionInput = z.infer<typeof saveCollectionInput>;
 export type CollectionListItem = z.infer<typeof collectionListItem>;

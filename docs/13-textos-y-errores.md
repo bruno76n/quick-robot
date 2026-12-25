@@ -1113,3 +1113,18 @@ En `es.ts › screens.stock` y `screens.builder`:
 | `stock.colUnitCost` · `stock.colAfter` · `stock.colAvg` | Costo c/u · Hay · Promedio | Columnas de Movimientos del cajón |
 | `stock.costHint` | Cada pieza que entra suma su costo real; el promedio es como el costo por gramo de un filamento. Las que salen (ventas, opciones, pérdidas) salen al promedio y no lo cambian. | Bajo los movimientos |
 | `builder.costFromStock` | promedio de {count\|la\|las} {count} en existencias | Bajo Costo al vender un renglón de Existencias a otro costo que el de la pieza |
+
+## 9.24 Textos de la ronda 12 · La pieza y Productos con el costo real (`mejoras/ronda-12.md §3 y §7`, fase D)
+
+En `es.ts › screens.calculator` y `screens.products`:
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `calculator.realCost` · `calculator.realCostSub` | Costo real · de lo que ya imprimiste | Título del bloque bajo el desglose de la pieza |
+| `calculator.realStock` · `calculator.realStockSub` | En existencias · {count} {count\|pieza\|piezas} · promedio | Renglón del bloque (solo con piezas) |
+| `calculator.realPlate` · `calculator.realPlateSub` | Última placa · {date} · {count} {count\|pieza\|piezas} · {grams} y {time} c/u | Renglón del bloque (con una impresión con costo real) |
+| `calculator.realSingle` · `calculator.realSingleSub` | Una sola · lo de arriba, si se imprime sola | Renglón del bloque (el maquetado decía «si la imprimes sola»: va impersonal, `§1`) |
+| `calculator.realHint` | La ganancia y los avisos usan el costo de existencias. Si no hay, el de la última placa; si nunca se ha impreso, el de una sola. | Bajo los renglones |
+| `calculator.withReal` | con el costo real ({cost}) | Bajo la ganancia de la pieza cuando usa el costo real |
+| `calculator.aboveFloorReal` | Arriba del precio mínimo: {floor} (margen {minPct} sobre el costo real) | El aviso del precio con el costo real |
+| `products.withReal` · `products.realCostLabel` | con el costo real · Costo real | Bajo el costo en la lista de Productos y en el panel de variantes · etiqueta del costo en la ficha |
