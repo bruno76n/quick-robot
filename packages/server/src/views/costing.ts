@@ -11,8 +11,13 @@ import {
 } from '@app/db';
 import { getSuppliesByIds } from '@app/db';
 import { filamentCostMap } from './filament-view';
+import { realCostView, usesRealCost, type RealCost } from './real-cost-view';
 
-export interface ProductExtras { photoUrl: string | null; free: number; physical: number; reserved: number; sold: number; printerName: string | null; parentName: string | null; collections: { id: string; name: string }[] }
+export interface ProductExtras {
+  photoUrl: string | null; free: number; physical: number; reserved: number; sold: number; printerName: string | null; parentName: string | null; collections: { id: string; name: string }[];
+  /** Ronda 12 §3: what the piece's printed pieces really cost (`views/real-cost.ts`); absent where it is not loaded. */
+  real?: RealCost;
+}
 
 export interface CostingContext {
   settings: CostSettings & { minMarginPct: number; formulaMarginPct: number };
@@ -183,6 +188,8 @@ export function productListView(p: ProductFull, c: CostingContext, opts: Product
     printerName: opts.printerName, parentName: opts.parentName, collections: opts.collections, sold: opts.sold, physical: opts.physical, reserved: opts.reserved,
     displayName: variantDisplayName(p.name, p.parentId ? opts.parentName : null, p.variantLabel), variantLabel: p.parentId ? p.variantLabel : null,
     ...(groups.length ? { hasOptions: true } : {}),
+    // Ronda 12 §3: Productos shows the reference cost when it is another than the piece's own, «con el costo real».
+    ...(usesRealCost(opts.real) ? { refCostCents: toCents(opts.real.reference.cost + cheapestOptionsCost(groups)), refSource: opts.real.reference.source as 'stock' | 'lastPlate' } : {}),
   };
 }
 
@@ -207,6 +214,9 @@ export function productDetailView(p: ProductFull, c: CostingContext, opts: Produ
     ...productListView(p, c, opts),
     // The piece page shows the cost without options and, below, what the options add (ronda 10 §3.1).
     costCents: toCents(cost.total), floorCents: toCents(floorPrice(cost.total, c.settings.minMarginPct)),
+    ...(usesRealCost(opts.real) ? { refCostCents: toCents(opts.real.reference.cost), refSource: opts.real.reference.source as 'stock' | 'lastPlate' } : {}),
+    // Only when it says something new: a costed print, or pieces worth another than the piece's cost (data from before look the same).
+    ...(opts.real && (opts.real.lastPlate || usesRealCost(opts.real)) ? { realCost: realCostView(opts.real) } : {}),
     marginPct: p.marginPct, priceCents: p.priceCents, batchSize: p.batchSize, extrasCents: p.extrasCents, note: p.note, spec: p.spec ?? null, photoFileId: p.photoFileId,
     filaments: p.filaments.map((f) => ({ filamentId: f.filamentId, grams: f.grams, ...(f.minutes !== null && f.minutes !== undefined ? { minutes: f.minutes } : {}) })),
     supplies: p.supplies.map((s) => ({ supplyId: s.supplyId, qty: s.qty })),

@@ -1,7 +1,7 @@
 // Live preview of a piece in the browser with the same core functions the server uses (docs/06 §3.1).
 // The server recalculates when saving; this is only the preview.
-import type { FilamentListItem, PrinterView, ProductListItem, SettingsView, SupplyListItem } from '@app/contract';
-import { allColoursTimed, costHours, costProduct, type OptionGroup, effectiveMargin, floorPrice, isTechnicalMaterial, listPrice, type PrinterCost } from '@app/core';
+import type { FilamentListItem, PrinterView, ProductListItem, RealCostView, SettingsView, SupplyListItem } from '@app/contract';
+import { allColoursTimed, costHours, costProduct, type OptionGroup, effectiveMargin, floorPrice, isTechnicalMaterial, listPrice, referenceCost, type PrinterCost } from '@app/core';
 
 export interface Draft {
   name: string; tags: string[]; mode: 'value' | 'formula'; price: string; margin: string; printerId: string; hours: string; minutes: string;
@@ -99,3 +99,14 @@ export function optionEnds(groups: readonly OptionGroup[], price: number, cost: 
 export interface OptionEnd { price: number; cost: number; gain: number }
 /** «la correa», «el grabado»: the article of a group's name, for the sentences of the range (simple rule: -a, -ión → la). */
 export const groupWithArticle = (name: string) => { const n = name.trim().toLowerCase(); return `${/(a|ión)$/.test(n) ? 'la' : 'el'} ${n}`; };
+
+/**
+ * The cost the piece's profit, margin, times and floor warning use (ronda 12 §3, case R6): Existencias' average, else the last plate, else
+ * one alone (`single`, the live breakdown). `real` is false when it is one alone's (or a real cost equal to it): the page then says nothing.
+ */
+export function pieceReference(real: RealCostView | undefined, single: number, minMarginPct: number): { cost: number; real: boolean; floor: number } {
+  const rc = real ? referenceCost({ stock: real.stock && { physical: real.stock.pieces, avg: real.stock.avgCents / 100 }, lastPlate: real.lastPlate ? real.lastPlate.costCents / 100 : null, single }) : null;
+  const isReal = Boolean(rc && rc.source !== 'single' && Math.abs(rc.cost - single) >= 0.005);
+  const cost = isReal ? rc!.cost : single;
+  return { cost, real: isReal, floor: floorPrice(cost, minMarginPct) };
+}

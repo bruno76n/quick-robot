@@ -372,6 +372,19 @@ export async function failureReserveInRange(ex: Executor, ctx: Ctx, from: string
   return Number(r?.n ?? 0);
 }
 
+/** A good print of a piece (or one of its parts) that knows its real cost per piece (ronda 10 plates, every print since ronda 12). */
+export interface CostedPrintRunRow { id: string; productId: string; on: string; qty: number; hours: number; partSlot: number | null; filamentOverrides: PrintRunRow['filamentOverrides']; unitCostCents: number }
+
+/** The costed good prints of some pieces, the newest first (by date, then by registration): «Última placa» (ronda 12 §3, §4). */
+export async function costedPrintRuns(ex: Executor, ctx: Ctx, productIds: readonly string[]): Promise<CostedPrintRunRow[]> {
+  if (!productIds.length) return [];
+  const rows = await ex.select({ id: printRun.id, productId: printRun.productId, on: printRun.on, qty: printRun.qty, hours: printRun.hours, partSlot: printRun.partSlot, filamentOverrides: printRun.filamentOverrides, unitCostCents: printRun.unitCostCents })
+    .from(printRun)
+    .where(and(inWorkspace(printRun.workspaceId, ctx), inArray(printRun.productId, [...productIds]), eq(printRun.result, 'ok'), isNull(printRun.kind), isNotNull(printRun.unitCostCents), sql`${printRun.qty} > 0`))
+    .orderBy(desc(printRun.on), desc(printRun.createdAt), desc(printRun.id));
+  return rows.map((r) => ({ ...r, productId: r.productId!, unitCostCents: r.unitCostCents! }));
+}
+
 export async function listPrintRunFilaments(ex: Executor, ctx: Ctx, runIds: readonly string[]): Promise<PrintRunFilamentRow[]> {
   if (!runIds.length) return [];
   return ex.select().from(printRunFilament).where(and(inWorkspace(printRunFilament.workspaceId, ctx), inArray(printRunFilament.printRunId, [...runIds])));

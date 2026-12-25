@@ -1,0 +1,5587 @@
+{
+  "clock": "2026-11-01",
+  "seed": {
+    "pieces": {
+      "Doctor Doom · busto": {
+        "id": "pieza:Doctor Doom · busto",
+        "name": "Doctor Doom · busto",
+        "tags": [
+          "Coleccionable"
+        ],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 4164,
+        "listCents": 25000,
+        "floorCents": 5949,
+        "tracksStock": true,
+        "free": 1,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#f1f1ee"
+        ],
+        "hours": 5,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": null,
+        "collections": [
+          {
+            "id": "<id>",
+            "name": "Colección Doomsday blanca"
+          }
+        ],
+        "sold": 6,
+        "physical": 3,
+        "reserved": 2,
+        "displayName": "Doctor Doom · busto",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 25000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "grams": 42
+          }
+        ],
+        "supplies": [
+          {
+            "supplyId": "insumo:Caja de regalo",
+            "qty": 1
+          },
+          {
+            "supplyId": "insumo:Imán de base",
+            "qty": 1
+          }
+        ],
+        "breakdown": {
+          "materialCents": 1676,
+          "powerCents": 180,
+          "machineCents": 1500,
+          "extrasCents": 600,
+          "failureReserveCents": 208,
+          "costCents": 4164
+        },
+        "suggestedCents": 8328,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 8328,
+            "profitCents": 20836
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 8328,
+            "profitCents": 20836
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 8328,
+            "profitCents": 20836
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 12618,
+            "profitCents": 16586
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 8974,
+            "profitCents": 19936
+          }
+        ],
+        "stock": {
+          "physical": 3,
+          "reserved": 2,
+          "free": 1
+        }
+      },
+      "Hulk · puño": {
+        "id": "pieza:Hulk · puño",
+        "name": "Hulk · puño",
+        "tags": [
+          "Coleccionable"
+        ],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 3797,
+        "listCents": 25000,
+        "floorCents": 5424,
+        "tracksStock": true,
+        "free": 2,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#f1f1ee"
+        ],
+        "hours": 4.2,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": null,
+        "collections": [
+          {
+            "id": "<id>",
+            "name": "Colección Doomsday blanca"
+          }
+        ],
+        "sold": 7,
+        "physical": 3,
+        "reserved": 1,
+        "displayName": "Hulk · puño",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 25000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "grams": 40
+          }
+        ],
+        "supplies": [
+          {
+            "supplyId": "insumo:Caja de regalo",
+            "qty": 1
+          },
+          {
+            "supplyId": "insumo:Imán de base",
+            "qty": 1
+          }
+        ],
+        "breakdown": {
+          "materialCents": 1596,
+          "powerCents": 151,
+          "machineCents": 1260,
+          "extrasCents": 600,
+          "failureReserveCents": 190,
+          "costCents": 3797
+        },
+        "suggestedCents": 7594,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 7594,
+            "profitCents": 21203
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 7594,
+            "profitCents": 21203
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 7594,
+            "profitCents": 21203
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 11506,
+            "profitCents": 16953
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 8183,
+            "profitCents": 20303
+          }
+        ],
+        "stock": {
+          "physical": 3,
+          "reserved": 1,
+          "free": 2
+        }
+      },
+      "Letrero de taquería": {
+        "id": "pieza:Letrero de taquería",
+        "name": "Letrero de taquería",
+        "tags": [
+          "Personalizado",
+          "Negocio"
+        ],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 6894,
+        "listCents": 45000,
+        "floorCents": 9849,
+        "tracksStock": false,
+        "free": 0,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#d8283f",
+          "#f1f1ee"
+        ],
+        "hours": 6,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": null,
+        "collections": [],
+        "sold": 2,
+        "physical": 0,
+        "reserved": 0,
+        "displayName": "Letrero de taquería",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 45000,
+        "batchSize": 1,
+        "extrasCents": 1200,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Rojo",
+            "grams": 55
+          },
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "grams": 30
+          }
+        ],
+        "supplies": [],
+        "breakdown": {
+          "materialCents": 3334,
+          "powerCents": 216,
+          "machineCents": 1800,
+          "extrasCents": 1200,
+          "failureReserveCents": 345,
+          "costCents": 6894
+        },
+        "suggestedCents": 13789,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 13789,
+            "profitCents": 38106
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 13789,
+            "profitCents": 38106
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 13789,
+            "profitCents": 38106
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 20892,
+            "profitCents": 30456
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 14859,
+            "profitCents": 36486
+          }
+        ],
+        "stock": {
+          "physical": 0,
+          "reserved": 0,
+          "free": 0
+        }
+      },
+      "Llavero con nombre": {
+        "id": "pieza:Llavero con nombre",
+        "name": "Llavero con nombre",
+        "tags": [
+          "Regalo"
+        ],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 367,
+        "listCents": 5000,
+        "floorCents": 525,
+        "tracksStock": true,
+        "free": 6,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#d8283f"
+        ],
+        "hours": 0.3,
+        "printerId": "impresora:Ender 3 V3 SE",
+        "printerName": "Ender 3 V3 SE",
+        "parentName": null,
+        "collections": [],
+        "sold": 33,
+        "physical": 9,
+        "reserved": 3,
+        "displayName": "Llavero con nombre",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 5000,
+        "batchSize": 10,
+        "extrasCents": 0,
+        "note": "Un llavero suelto se vende como detalle: $50 es un billete.",
+        "spec": {
+          "bed": "60",
+          "file": "~/Modelos/llavero-nombre.3mf",
+          "note": "Entran 10 por placa. El nombre va en la cara de arriba.",
+          "layer": "0.20",
+          "walls": "3",
+          "infill": "15",
+          "nozzle": "215",
+          "supports": "No"
+        },
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Rojo",
+            "grams": 6
+          }
+        ],
+        "supplies": [
+          {
+            "supplyId": "insumo:Argolla de llavero",
+            "qty": 1
+          }
+        ],
+        "breakdown": {
+          "materialCents": 233,
+          "powerCents": 14,
+          "machineCents": 53,
+          "extrasCents": 50,
+          "failureReserveCents": 18,
+          "costCents": 367
+        },
+        "suggestedCents": 735,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 735,
+            "profitCents": 4633
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 735,
+            "profitCents": 4633
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 735,
+            "profitCents": 4633
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 1114,
+            "profitCents": 3783
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 792,
+            "profitCents": 4453
+          }
+        ],
+        "stock": {
+          "physical": 9,
+          "reserved": 3,
+          "free": 6
+        }
+      },
+      "Servilletero con logo": {
+        "id": "pieza:Servilletero con logo",
+        "name": "Servilletero con logo",
+        "tags": [
+          "Negocio",
+          "Personalizado"
+        ],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 2675,
+        "listCents": 12000,
+        "floorCents": 3821,
+        "tracksStock": false,
+        "free": 0,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#26242b"
+        ],
+        "hours": 2.5,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": null,
+        "collections": [],
+        "sold": 24,
+        "physical": 0,
+        "reserved": 0,
+        "displayName": "Servilletero con logo",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 12000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Negro",
+            "grams": 45
+          }
+        ],
+        "supplies": [],
+        "breakdown": {
+          "materialCents": 1701,
+          "powerCents": 90,
+          "machineCents": 750,
+          "extrasCents": 0,
+          "failureReserveCents": 134,
+          "costCents": 2675
+        },
+        "suggestedCents": 5349,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 5349,
+            "profitCents": 9325
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 5349,
+            "profitCents": 9325
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 5349,
+            "profitCents": 9325
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 8105,
+            "profitCents": 7285
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 5765,
+            "profitCents": 8893
+          }
+        ],
+        "stock": {
+          "physical": 0,
+          "reserved": 0,
+          "free": 0
+        }
+      },
+      "Soporte de celular PETG": {
+        "id": "pieza:Soporte de celular PETG",
+        "name": "Soporte de celular PETG",
+        "tags": [],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 3928,
+        "listCents": 7900,
+        "floorCents": 5612,
+        "tracksStock": true,
+        "free": 2,
+        "technical": true,
+        "mode": "formula",
+        "hexes": [
+          "#26242b"
+        ],
+        "hours": 3.2,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": null,
+        "collections": [],
+        "sold": 3,
+        "physical": 2,
+        "reserved": 0,
+        "displayName": "Soporte de celular PETG",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 0,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "Material técnico: aquí sí cobro costo + margen.",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PETG Negro",
+            "grams": 55
+          }
+        ],
+        "supplies": [],
+        "breakdown": {
+          "materialCents": 2657,
+          "powerCents": 115,
+          "machineCents": 960,
+          "extrasCents": 0,
+          "failureReserveCents": 196,
+          "costCents": 3928
+        },
+        "suggestedCents": 7856,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 7856,
+            "profitCents": 3972
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 7856,
+            "profitCents": 3972
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 7856,
+            "profitCents": 3972
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 11903,
+            "profitCents": 2629
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 8466,
+            "profitCents": 3687
+          }
+        ],
+        "stock": {
+          "physical": 2,
+          "reserved": 0,
+          "free": 2
+        }
+      },
+      "Spider-Man · salto": {
+        "id": "pieza:Spider-Man · salto",
+        "name": "Spider-Man · salto",
+        "tags": [
+          "Coleccionable"
+        ],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 3903,
+        "listCents": 25000,
+        "floorCents": 5576,
+        "tracksStock": true,
+        "free": 1,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#f1f1ee"
+        ],
+        "hours": 4.5,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": null,
+        "collections": [
+          {
+            "id": "<id>",
+            "name": "Colección Doomsday blanca"
+          },
+          {
+            "id": "<id>",
+            "name": "Spider-Man · 2 poses"
+          }
+        ],
+        "sold": 10,
+        "physical": 3,
+        "reserved": 2,
+        "displayName": "Spider-Man · salto",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 25000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "Blanco minimalista para escritorio.",
+        "spec": {
+          "bed": "55",
+          "file": "~/Modelos/spiderman-salto.3mf",
+          "note": "Imprimir de pie. Quitar los soportes con cuidado en las manos.",
+          "layer": "0.16",
+          "walls": "2",
+          "infill": "10",
+          "nozzle": "220",
+          "supports": "Árbol"
+        },
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "grams": 40
+          }
+        ],
+        "supplies": [
+          {
+            "supplyId": "insumo:Caja de regalo",
+            "qty": 1
+          },
+          {
+            "supplyId": "insumo:Imán de base",
+            "qty": 1
+          }
+        ],
+        "breakdown": {
+          "materialCents": 1596,
+          "powerCents": 162,
+          "machineCents": 1350,
+          "extrasCents": 600,
+          "failureReserveCents": 195,
+          "costCents": 3903
+        },
+        "suggestedCents": 7806,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 7806,
+            "profitCents": 21097
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 7806,
+            "profitCents": 21097
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 7806,
+            "profitCents": 21097
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 11828,
+            "profitCents": 16847
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 8412,
+            "profitCents": 20197
+          }
+        ],
+        "stock": {
+          "physical": 3,
+          "reserved": 2,
+          "free": 1
+        }
+      },
+      "Spider-Man · salto · silk morado": {
+        "id": "pieza:Spider-Man · salto · silk morado",
+        "name": "Spider-Man · salto (silk morado)",
+        "tags": [
+          "Coleccionable"
+        ],
+        "parentId": "pieza:Spider-Man · salto",
+        "photoUrl": null,
+        "costCents": 4301,
+        "listCents": 25000,
+        "floorCents": 6144,
+        "tracksStock": true,
+        "free": 1,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#7b4bd0"
+        ],
+        "hours": 4.5,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": "Spider-Man · salto",
+        "collections": [],
+        "sold": 0,
+        "physical": 1,
+        "reserved": 0,
+        "displayName": "Spider-Man · salto · silk morado",
+        "variantLabel": "silk morado",
+        "marginPct": null,
+        "priceCents": 25000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Silk Morado",
+            "grams": 40
+          }
+        ],
+        "supplies": [
+          {
+            "supplyId": "insumo:Caja de regalo",
+            "qty": 1
+          },
+          {
+            "supplyId": "insumo:Imán de base",
+            "qty": 1
+          }
+        ],
+        "breakdown": {
+          "materialCents": 1974,
+          "powerCents": 162,
+          "machineCents": 1350,
+          "extrasCents": 600,
+          "failureReserveCents": 215,
+          "costCents": 4301
+        },
+        "suggestedCents": 8602,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 8602,
+            "profitCents": 20699
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 8602,
+            "profitCents": 20699
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 8602,
+            "profitCents": 20699
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 13033,
+            "profitCents": 16449
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 9270,
+            "profitCents": 19799
+          }
+        ],
+        "stock": {
+          "physical": 1,
+          "reserved": 0,
+          "free": 1
+        }
+      },
+      "Spider-Man · trepando": {
+        "id": "pieza:Spider-Man · trepando",
+        "name": "Spider-Man · trepando",
+        "tags": [
+          "Coleccionable"
+        ],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 3642,
+        "listCents": 25000,
+        "floorCents": 5203,
+        "tracksStock": true,
+        "free": 0,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#f1f1ee"
+        ],
+        "hours": 4,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": null,
+        "collections": [
+          {
+            "id": "<id>",
+            "name": "Colección Doomsday blanca"
+          },
+          {
+            "id": "<id>",
+            "name": "Spider-Man · 2 poses"
+          }
+        ],
+        "sold": 9,
+        "physical": 1,
+        "reserved": 1,
+        "displayName": "Spider-Man · trepando",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 25000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "grams": 38
+          }
+        ],
+        "supplies": [
+          {
+            "supplyId": "insumo:Caja de regalo",
+            "qty": 1
+          },
+          {
+            "supplyId": "insumo:Imán de base",
+            "qty": 1
+          }
+        ],
+        "breakdown": {
+          "materialCents": 1516,
+          "powerCents": 144,
+          "machineCents": 1200,
+          "extrasCents": 600,
+          "failureReserveCents": 182,
+          "costCents": 3642
+        },
+        "suggestedCents": 7285,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 7285,
+            "profitCents": 21358
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 7285,
+            "profitCents": 21358
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 7285,
+            "profitCents": 21358
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 11037,
+            "profitCents": 17108
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 7850,
+            "profitCents": 20458
+          }
+        ],
+        "stock": {
+          "physical": 1,
+          "reserved": 1,
+          "free": 0
+        }
+      }
+    },
+    "printers": {
+      "items": [
+        {
+          "id": "impresora:Bambu Lab P1S",
+          "name": "Bambu Lab P1S",
+          "costCents": 1200000,
+          "lifeHours": 5000,
+          "maintenanceCentsPerHour": 60,
+          "kw": 0.12,
+          "hours": 312,
+          "purchasedOn": "2026-07-04",
+          "status": "printing",
+          "queue": [
+            {
+              "id": "<id>",
+              "orderId": "pedido:#3",
+              "orderNumber": 3,
+              "text": "3 × Letrero de taquería",
+              "minutes": 1080,
+              "startedAt": "2026-11-01T16:30:46.423Z",
+              "remainingMinutes": 991,
+              "progress": 8,
+              "hexes": [
+                "#d8283f",
+                "#f1f1ee"
+              ]
+            }
+          ],
+          "maintenance": [
+            {
+              "id": "<id>",
+              "task": "Cambiar la boquilla",
+              "everyHours": 300,
+              "lastHours": 120,
+              "lastOn": "2026-09-12",
+              "remaining": 108,
+              "usage": 0.64,
+              "status": "ok"
+            },
+            {
+              "id": "<id>",
+              "task": "Lubricar ejes",
+              "everyHours": 200,
+              "lastHours": 100,
+              "lastOn": "2026-08-23",
+              "remaining": -12,
+              "usage": 1.06,
+              "status": "due"
+            },
+            {
+              "id": "<id>",
+              "task": "Limpiar la cama",
+              "everyHours": 100,
+              "lastHours": 260,
+              "lastOn": "2026-10-23",
+              "remaining": 48,
+              "usage": 0.52,
+              "status": "ok"
+            }
+          ],
+          "roi": {
+            "recoveredCents": 386466,
+            "pct": 32.2
+          }
+        },
+        {
+          "id": "impresora:Ender 3 V3 SE",
+          "name": "Ender 3 V3 SE",
+          "costCents": 380000,
+          "lifeHours": 4000,
+          "maintenanceCentsPerHour": 80,
+          "kw": 0.15,
+          "hours": 128,
+          "purchasedOn": "2026-07-24",
+          "status": "printing",
+          "queue": [
+            {
+              "id": "<id>",
+              "orderId": "pedido:#3",
+              "orderNumber": 3,
+              "text": "10 × Servilletero con logo",
+              "minutes": 1500,
+              "startedAt": "2026-11-01T20:10:46.423Z",
+              "remainingMinutes": 1631,
+              "progress": 0,
+              "hexes": [
+                "#26242b"
+              ]
+            },
+            {
+              "id": "<id>",
+              "orderId": "pedido:#4",
+              "orderNumber": 4,
+              "text": "50 × Llavero con nombre",
+              "minutes": 900,
+              "startedAt": null,
+              "remainingMinutes": 900,
+              "progress": 0,
+              "hexes": [
+                "#d8283f"
+              ]
+            }
+          ],
+          "maintenance": [
+            {
+              "id": "<id>",
+              "task": "Cambiar la boquilla",
+              "everyHours": 250,
+              "lastHours": 0,
+              "lastOn": null,
+              "remaining": 122,
+              "usage": 0.512,
+              "status": "ok"
+            },
+            {
+              "id": "<id>",
+              "task": "Nivelar la cama",
+              "everyHours": 80,
+              "lastHours": 40,
+              "lastOn": "2026-10-07",
+              "remaining": -8,
+              "usage": 1.1,
+              "status": "due"
+            },
+            {
+              "id": "<id>",
+              "task": "Revisar las correas",
+              "everyHours": 300,
+              "lastHours": 0,
+              "lastOn": null,
+              "remaining": 172,
+              "usage": 0.4266666666666667,
+              "status": "ok"
+            }
+          ],
+          "roi": {
+            "recoveredCents": 158550,
+            "pct": 41.7
+          }
+        }
+      ],
+      "investment": {
+        "equipmentCents": 1580000,
+        "hours": 440,
+        "netCents": 545016,
+        "recoveredPct": 34.5
+      }
+    },
+    "filaments": {
+      "PETG Negro": {
+        "id": "filamento:PETG Negro",
+        "material": "PETG",
+        "color": "Negro",
+        "hex": "#26242b",
+        "remainingGrams": 800,
+        "spools": [
+          {
+            "id": "<id>",
+            "number": 5,
+            "filamentId": "filamento:PETG Negro",
+            "brand": "Sunlu",
+            "costCents": 42000,
+            "shippingCents": 4000,
+            "grams": 1000,
+            "purchasedOn": "2026-10-02",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 800,
+            "costPerGram": 0.46,
+            "status": "in_use"
+          }
+        ],
+        "spoolCount": 1,
+        "costPerGram": 0.46,
+        "costSource": "purchases",
+        "costSpoolNumbers": [
+          5
+        ],
+        "referenceCentsPerKg": null,
+        "status": "ok",
+        "activeSpools": 1,
+        "noCostSpools": 0,
+        "brands": [
+          "Sunlu"
+        ],
+        "capacityGrams": 1000,
+        "valueCents": 36800,
+        "movements": [
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-29",
+            "kind": "consumption",
+            "grams": -36,
+            "note": "Piezas del catálogo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-22",
+            "kind": "waste",
+            "grams": -8,
+            "note": "Purga al cambiar de color",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-15",
+            "kind": "failure",
+            "grams": -20,
+            "note": "Fallo: se despegó de la cama",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-08",
+            "kind": "consumption",
+            "grams": -56,
+            "note": "Pedido a un cliente",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-02",
+            "kind": "purchase",
+            "grams": 1000,
+            "note": "",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-01",
+            "kind": "consumption",
+            "grams": -80,
+            "note": "Lote de llaveros",
+            "refId": null
+          }
+        ]
+      },
+      "PLA Blanco": {
+        "id": "filamento:PLA Blanco",
+        "material": "PLA",
+        "color": "Blanco",
+        "hex": "#f1f1ee",
+        "remainingGrams": 1720,
+        "spools": [
+          {
+            "id": "<id>",
+            "number": 1,
+            "filamentId": "filamento:PLA Blanco",
+            "brand": "Bambu Lab",
+            "costCents": 35000,
+            "shippingCents": 4000,
+            "grams": 1000,
+            "purchasedOn": "2026-09-22",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 720,
+            "costPerGram": 0.39,
+            "status": "in_use"
+          },
+          {
+            "id": "<id>",
+            "number": 8,
+            "filamentId": "filamento:PLA Blanco",
+            "brand": "Sunlu",
+            "costCents": 33000,
+            "shippingCents": 4000,
+            "grams": 1000,
+            "purchasedOn": "2026-10-26",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 1000,
+            "costPerGram": 0.37,
+            "status": "new"
+          }
+        ],
+        "spoolCount": 2,
+        "costPerGram": 0.38,
+        "costSource": "purchases",
+        "costSpoolNumbers": [
+          8,
+          1
+        ],
+        "referenceCentsPerKg": null,
+        "status": "ok",
+        "activeSpools": 2,
+        "noCostSpools": 0,
+        "brands": [
+          "Bambu Lab",
+          "Sunlu"
+        ],
+        "capacityGrams": 2000,
+        "valueCents": 65080,
+        "movements": [
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-31",
+            "kind": "failure",
+            "grams": -14,
+            "note": "Fallo: Doctor Doom · busto",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-26",
+            "kind": "purchase",
+            "grams": 1000,
+            "note": "",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-24",
+            "kind": "consumption",
+            "grams": -48,
+            "note": "Piezas del catálogo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-17",
+            "kind": "waste",
+            "grams": -11,
+            "note": "Purga al cambiar de color",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-10",
+            "kind": "failure",
+            "grams": -27,
+            "note": "Fallo: se despegó de la cama",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-03",
+            "kind": "consumption",
+            "grams": -74,
+            "note": "Pedido a un cliente",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-26",
+            "kind": "consumption",
+            "grams": -106,
+            "note": "Lote de llaveros",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-22",
+            "kind": "purchase",
+            "grams": 1000,
+            "note": "",
+            "refId": null
+          }
+        ]
+      },
+      "PLA Gris claro": {
+        "id": "filamento:PLA Gris claro",
+        "material": "PLA",
+        "color": "Gris claro",
+        "hex": "#b9b7bf",
+        "remainingGrams": 940,
+        "spools": [
+          {
+            "id": "<id>",
+            "number": 7,
+            "filamentId": "filamento:PLA Gris claro",
+            "brand": "Bambu Lab",
+            "costCents": 38000,
+            "shippingCents": 0,
+            "grams": 1000,
+            "purchasedOn": "2026-10-20",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 940,
+            "costPerGram": 0.38,
+            "status": "in_use"
+          }
+        ],
+        "spoolCount": 1,
+        "costPerGram": 0.38,
+        "costSource": "purchases",
+        "costSpoolNumbers": [
+          7
+        ],
+        "referenceCentsPerKg": null,
+        "status": "ok",
+        "activeSpools": 1,
+        "noCostSpools": 0,
+        "brands": [
+          "Bambu Lab"
+        ],
+        "capacityGrams": 1000,
+        "valueCents": 35720,
+        "movements": [
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-26",
+            "kind": "consumption",
+            "grams": -11,
+            "note": "Piezas del catálogo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-20",
+            "kind": "purchase",
+            "grams": 1000,
+            "note": "",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-19",
+            "kind": "waste",
+            "grams": -2,
+            "note": "Purga al cambiar de color",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-12",
+            "kind": "failure",
+            "grams": -6,
+            "note": "Fallo: se despegó de la cama",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-05",
+            "kind": "consumption",
+            "grams": -17,
+            "note": "Pedido a un cliente",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-28",
+            "kind": "consumption",
+            "grams": -24,
+            "note": "Lote de llaveros",
+            "refId": null
+          }
+        ]
+      },
+      "PLA Negro": {
+        "id": "filamento:PLA Negro",
+        "material": "PLA",
+        "color": "Negro",
+        "hex": "#26242b",
+        "remainingGrams": 410,
+        "spools": [
+          {
+            "id": "<id>",
+            "number": 2,
+            "filamentId": "filamento:PLA Negro",
+            "brand": "eSUN",
+            "costCents": 32000,
+            "shippingCents": 4000,
+            "grams": 1000,
+            "purchasedOn": "2026-09-22",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 410,
+            "costPerGram": 0.36,
+            "status": "in_use"
+          }
+        ],
+        "spoolCount": 1,
+        "costPerGram": 0.36,
+        "costSource": "purchases",
+        "costSpoolNumbers": [
+          2
+        ],
+        "referenceCentsPerKg": null,
+        "status": "ok",
+        "activeSpools": 1,
+        "noCostSpools": 0,
+        "brands": [
+          "eSUN"
+        ],
+        "capacityGrams": 1000,
+        "valueCents": 14760,
+        "movements": [
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-25",
+            "kind": "consumption",
+            "grams": -104,
+            "note": "Piezas del catálogo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-18",
+            "kind": "waste",
+            "grams": -23,
+            "note": "Purga al cambiar de color",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-14",
+            "kind": "failure",
+            "grams": -17,
+            "note": "Fallo: Servilletero con logo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-11",
+            "kind": "failure",
+            "grams": -57,
+            "note": "Fallo: se despegó de la cama",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-04",
+            "kind": "consumption",
+            "grams": -160,
+            "note": "Pedido a un cliente",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-27",
+            "kind": "consumption",
+            "grams": -229,
+            "note": "Lote de llaveros",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-22",
+            "kind": "purchase",
+            "grams": 1000,
+            "note": "",
+            "refId": null
+          }
+        ]
+      },
+      "PLA Rojo": {
+        "id": "filamento:PLA Rojo",
+        "material": "PLA",
+        "color": "Rojo",
+        "hex": "#d8283f",
+        "remainingGrams": 600,
+        "spools": [
+          {
+            "id": "<id>",
+            "number": 4,
+            "filamentId": "filamento:PLA Rojo",
+            "brand": "eSUN",
+            "costCents": 33000,
+            "shippingCents": 4000,
+            "grams": 1000,
+            "purchasedOn": "2026-09-28",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 600,
+            "costPerGram": 0.37,
+            "status": "in_use"
+          }
+        ],
+        "spoolCount": 1,
+        "costPerGram": 0.37,
+        "costSource": "purchases",
+        "costSpoolNumbers": [
+          4
+        ],
+        "referenceCentsPerKg": null,
+        "status": "ok",
+        "activeSpools": 1,
+        "noCostSpools": 0,
+        "brands": [
+          "eSUN"
+        ],
+        "capacityGrams": 1000,
+        "valueCents": 22200,
+        "movements": [
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-28",
+            "kind": "consumption",
+            "grams": -72,
+            "note": "Piezas del catálogo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-21",
+            "kind": "waste",
+            "grams": -16,
+            "note": "Purga al cambiar de color",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-14",
+            "kind": "failure",
+            "grams": -40,
+            "note": "Fallo: se despegó de la cama",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-07",
+            "kind": "consumption",
+            "grams": -112,
+            "note": "Pedido a un cliente",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-30",
+            "kind": "consumption",
+            "grams": -160,
+            "note": "Lote de llaveros",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-28",
+            "kind": "purchase",
+            "grams": 1000,
+            "note": "",
+            "refId": null
+          }
+        ]
+      },
+      "PLA Silk Morado": {
+        "id": "filamento:PLA Silk Morado",
+        "material": "PLA Silk",
+        "color": "Morado",
+        "hex": "#7b4bd0",
+        "remainingGrams": 85,
+        "spools": [
+          {
+            "id": "<id>",
+            "number": 3,
+            "filamentId": "filamento:PLA Silk Morado",
+            "brand": "Sunlu",
+            "costCents": 43000,
+            "shippingCents": 4000,
+            "grams": 1000,
+            "purchasedOn": "2026-09-24",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 85,
+            "costPerGram": 0.47,
+            "status": "in_use"
+          }
+        ],
+        "spoolCount": 1,
+        "costPerGram": 0.47,
+        "costSource": "purchases",
+        "costSpoolNumbers": [
+          3
+        ],
+        "referenceCentsPerKg": null,
+        "status": "ending",
+        "activeSpools": 1,
+        "noCostSpools": 0,
+        "brands": [
+          "Sunlu"
+        ],
+        "capacityGrams": 1000,
+        "valueCents": 3995,
+        "movements": [
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-27",
+            "kind": "consumption",
+            "grams": -164,
+            "note": "Piezas del catálogo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-20",
+            "kind": "waste",
+            "grams": -37,
+            "note": "Purga al cambiar de color",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-13",
+            "kind": "failure",
+            "grams": -92,
+            "note": "Fallo: se despegó de la cama",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-06",
+            "kind": "consumption",
+            "grams": -256,
+            "note": "Pedido a un cliente",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-29",
+            "kind": "consumption",
+            "grams": -366,
+            "note": "Lote de llaveros",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-24",
+            "kind": "purchase",
+            "grams": 1000,
+            "note": "",
+            "refId": null
+          }
+        ]
+      },
+      "TPU 95A Azul": {
+        "id": "filamento:TPU 95A Azul",
+        "material": "TPU 95A",
+        "color": "Azul",
+        "hex": "#2f6fd0",
+        "remainingGrams": 300,
+        "spools": [
+          {
+            "id": "<id>",
+            "number": 6,
+            "filamentId": "filamento:TPU 95A Azul",
+            "brand": "Sunlu",
+            "costCents": 39000,
+            "shippingCents": 4000,
+            "grams": 500,
+            "purchasedOn": "2026-10-10",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 300,
+            "costPerGram": 0.86,
+            "status": "in_use"
+          }
+        ],
+        "spoolCount": 1,
+        "costPerGram": 0.86,
+        "costSource": "purchases",
+        "costSpoolNumbers": [
+          6
+        ],
+        "referenceCentsPerKg": null,
+        "status": "low",
+        "activeSpools": 1,
+        "noCostSpools": 0,
+        "brands": [
+          "Sunlu"
+        ],
+        "capacityGrams": 500,
+        "valueCents": 25800,
+        "movements": [
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-30",
+            "kind": "consumption",
+            "grams": -36,
+            "note": "Piezas del catálogo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-23",
+            "kind": "waste",
+            "grams": -8,
+            "note": "Purga al cambiar de color",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-16",
+            "kind": "failure",
+            "grams": -20,
+            "note": "Fallo: se despegó de la cama",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-10",
+            "kind": "purchase",
+            "grams": 500,
+            "note": "",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-09",
+            "kind": "consumption",
+            "grams": -56,
+            "note": "Pedido a un cliente",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-02",
+            "kind": "consumption",
+            "grams": -80,
+            "note": "Lote de llaveros",
+            "refId": null
+          }
+        ]
+      }
+    },
+    "supplies": {
+      "Argolla de llavero": {
+        "id": "insumo:Argolla de llavero",
+        "name": "Argolla de llavero",
+        "unit": "pza",
+        "costCents": 50,
+        "stock": 190,
+        "minimum": 30,
+        "status": "ok",
+        "note": "Paquete de 200",
+        "usedIn": "piece",
+        "supplier": {
+          "id": "<id>",
+          "name": "Tornillería y mercería Centro"
+        },
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-10-26",
+            "kind": "use",
+            "qty": -10,
+            "note": "Llavero con nombre × 10",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-09-17",
+            "kind": "purchase",
+            "qty": 200,
+            "note": "Compra de 200 piezas",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          }
+        ],
+        "products": [
+          {
+            "id": "pieza:Llavero con nombre",
+            "name": "Llavero con nombre",
+            "qty": 1
+          }
+        ]
+      },
+      "Caja de regalo": {
+        "id": "insumo:Caja de regalo",
+        "name": "Caja de regalo",
+        "unit": "pza",
+        "costCents": 450,
+        "stock": 3,
+        "minimum": 5,
+        "status": "low",
+        "note": "",
+        "usedIn": "piece",
+        "supplier": {
+          "id": "<id>",
+          "name": "Empaques Guadalajara"
+        },
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-10-29",
+            "kind": "use",
+            "qty": -1,
+            "note": "Doctor Doom · busto",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-10-27",
+            "kind": "use",
+            "qty": -1,
+            "note": "Hulk · puño",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-10-24",
+            "kind": "use",
+            "qty": -2,
+            "note": "Regalo de cumpleaños",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-10-17",
+            "kind": "use",
+            "qty": -1,
+            "note": "Spider-Man · salto",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-09-17",
+            "kind": "purchase",
+            "qty": 8,
+            "note": "Compra de 8 cajas",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          }
+        ],
+        "products": [
+          {
+            "id": "pieza:Doctor Doom · busto",
+            "name": "Doctor Doom · busto",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Hulk · puño",
+            "name": "Hulk · puño",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Spider-Man · salto",
+            "name": "Spider-Man · salto",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Spider-Man · salto · silk morado",
+            "name": "Spider-Man · salto (silk morado)",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Spider-Man · trepando",
+            "name": "Spider-Man · trepando",
+            "qty": 1
+          }
+        ]
+      },
+      "Imán de base": {
+        "id": "insumo:Imán de base",
+        "name": "Imán de base",
+        "unit": "pza",
+        "costCents": 150,
+        "stock": 57,
+        "minimum": 10,
+        "status": "ok",
+        "note": "",
+        "usedIn": "piece",
+        "supplier": {
+          "id": "<id>",
+          "name": "Tornillería y mercería Centro"
+        },
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-10-29",
+            "kind": "use",
+            "qty": -1,
+            "note": "Doctor Doom · busto",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-10-27",
+            "kind": "use",
+            "qty": -1,
+            "note": "Hulk · puño",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-10-17",
+            "kind": "use",
+            "qty": -1,
+            "note": "Spider-Man · salto",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-09-17",
+            "kind": "purchase",
+            "qty": 60,
+            "note": "Compra de 60 imanes",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          }
+        ],
+        "products": [
+          {
+            "id": "pieza:Doctor Doom · busto",
+            "name": "Doctor Doom · busto",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Hulk · puño",
+            "name": "Hulk · puño",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Spider-Man · salto",
+            "name": "Spider-Man · salto",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Spider-Man · salto · silk morado",
+            "name": "Spider-Man · salto (silk morado)",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Spider-Man · trepando",
+            "name": "Spider-Man · trepando",
+            "qty": 1
+          }
+        ]
+      },
+      "Bolsa de empaque": {
+        "id": "insumo:Bolsa de empaque",
+        "name": "Bolsa de empaque",
+        "unit": "pza",
+        "costCents": 80,
+        "stock": 78,
+        "minimum": 20,
+        "status": "ok",
+        "note": "Para envíos y entregas",
+        "usedIn": "piece",
+        "supplier": {
+          "id": "<id>",
+          "name": "Empaques Guadalajara"
+        },
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-10-22",
+            "kind": "use",
+            "qty": -22,
+            "note": "Entregas del mes",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-09-22",
+            "kind": "purchase",
+            "qty": 100,
+            "note": "Compra de 100 bolsas",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          }
+        ],
+        "products": []
+      }
+    },
+    "printRuns": {
+      "total": 11,
+      "totals": {
+        "pieces": 25,
+        "hours": 38.6,
+        "grams": 570,
+        "failed": 2
+      },
+      "items": [
+        {
+          "on": "2026-10-31",
+          "productId": "pieza:Doctor Doom · busto",
+          "name": "Doctor Doom · busto",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "fail",
+          "hours": 1.8,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 14,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Blanco",
+              "name": "PLA Blanco",
+              "hex": "#f1f1ee",
+              "grams": 14
+            }
+          ]
+        },
+        {
+          "on": "2026-10-29",
+          "productId": "pieza:Doctor Doom · busto",
+          "name": "Doctor Doom · busto",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "ok",
+          "hours": 5,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 42,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Blanco",
+              "name": "PLA Blanco",
+              "hex": "#f1f1ee",
+              "grams": 42
+            }
+          ]
+        },
+        {
+          "on": "2026-10-27",
+          "productId": "pieza:Hulk · puño",
+          "name": "Hulk · puño",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "ok",
+          "hours": 4.2,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 40,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Blanco",
+              "name": "PLA Blanco",
+              "hex": "#f1f1ee",
+              "grams": 40
+            }
+          ]
+        },
+        {
+          "on": "2026-10-26",
+          "productId": "pieza:Llavero con nombre",
+          "name": "Llavero con nombre",
+          "text": "",
+          "qty": 10,
+          "printerId": "impresora:Ender 3 V3 SE",
+          "printerName": "Ender 3 V3 SE",
+          "result": "ok",
+          "hours": 3,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 60,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Rojo",
+              "name": "PLA Rojo",
+              "hex": "#d8283f",
+              "grams": 60
+            }
+          ]
+        },
+        {
+          "on": "2026-10-24",
+          "productId": null,
+          "name": "Prueba del PLA Silk morado: temperatura y velocidad",
+          "text": "Prueba del PLA Silk morado: temperatura y velocidad",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "ok",
+          "hours": 1.1,
+          "reason": "test",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 22,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Silk Morado",
+              "name": "PLA Silk Morado",
+              "hex": "#7b4bd0",
+              "grams": 22
+            }
+          ]
+        },
+        {
+          "on": "2026-10-23",
+          "productId": "pieza:Letrero de taquería",
+          "name": "Letrero de taquería",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "ok",
+          "hours": 6,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 85,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Rojo",
+              "name": "PLA Rojo",
+              "hex": "#d8283f",
+              "grams": 55
+            },
+            {
+              "filamentId": "filamento:PLA Blanco",
+              "name": "PLA Blanco",
+              "hex": "#f1f1ee",
+              "grams": 30
+            }
+          ]
+        },
+        {
+          "on": "2026-10-20",
+          "productId": "pieza:Soporte de celular PETG",
+          "name": "Soporte de celular PETG",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "ok",
+          "hours": 3.2,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 55,
+          "filaments": [
+            {
+              "filamentId": "filamento:PETG Negro",
+              "name": "PETG Negro",
+              "hex": "#26242b",
+              "grams": 55
+            }
+          ]
+        },
+        {
+          "on": "2026-10-17",
+          "productId": "pieza:Spider-Man · salto",
+          "name": "Spider-Man · salto",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "ok",
+          "hours": 4.5,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 40,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Blanco",
+              "name": "PLA Blanco",
+              "hex": "#f1f1ee",
+              "grams": 40
+            }
+          ]
+        },
+        {
+          "on": "2026-10-14",
+          "productId": "pieza:Servilletero con logo",
+          "name": "Servilletero con logo",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "ok",
+          "hours": 2.5,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 45,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Negro",
+              "name": "PLA Negro",
+              "hex": "#26242b",
+              "grams": 45
+            }
+          ]
+        },
+        {
+          "on": "2026-10-14",
+          "productId": "pieza:Servilletero con logo",
+          "name": "Servilletero con logo",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "fail",
+          "hours": 0.9,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 17,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Negro",
+              "name": "PLA Negro",
+              "hex": "#26242b",
+              "grams": 17
+            }
+          ]
+        },
+        {
+          "on": "2026-10-06",
+          "productId": "pieza:Servilletero con logo",
+          "name": "Servilletero con logo",
+          "text": "",
+          "qty": 8,
+          "printerId": "impresora:Ender 3 V3 SE",
+          "printerName": "Ender 3 V3 SE",
+          "result": "ok",
+          "hours": 6.4,
+          "reason": "order",
+          "kind": null,
+          "orderId": "pedido:#1",
+          "orderNumber": 1,
+          "lossCents": null,
+          "grams": 150,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Negro",
+              "name": "PLA Negro",
+              "hex": "#26242b",
+              "grams": 150
+            }
+          ]
+        }
+      ]
+    },
+    "reports": {
+      "range": {
+        "from": "2026-10-03",
+        "to": "2026-11-01",
+        "days": 30,
+        "unit": "week",
+        "period": "30"
+      },
+      "totals": {
+        "incomeCents": 627000,
+        "commissionCents": 8500,
+        "costCents": 110776,
+        "profitCents": 507724,
+        "pieces": 46,
+        "marginPct": 81,
+        "count": 13,
+        "listCents": 646800,
+        "discountCents": 28000
+      },
+      "previous": {
+        "incomeCents": 547000,
+        "commissionCents": 12920,
+        "costCents": 102324,
+        "profitCents": 431756,
+        "pieces": 38,
+        "marginPct": 78.9,
+        "count": 10,
+        "listCents": 564900,
+        "discountCents": 23000
+      },
+      "byChannel": [
+        {
+          "channelId": "<id>",
+          "name": "Facebook",
+          "commissionPct": 0,
+          "incomeCents": 268000,
+          "commissionCents": 0,
+          "costCents": 43930,
+          "profitCents": 224070,
+          "pieces": 15,
+          "marginPct": 83.6,
+          "count": 7,
+          "listCents": 270000,
+          "discountCents": 2000
+        },
+        {
+          "channelId": "<id>",
+          "name": "WhatsApp",
+          "commissionPct": 0,
+          "incomeCents": 285000,
+          "commissionCents": 0,
+          "costCents": 51409,
+          "profitCents": 233591,
+          "pieces": 27,
+          "marginPct": 82,
+          "count": 4,
+          "listCents": 311000,
+          "discountCents": 26000
+        },
+        {
+          "channelId": "<id>",
+          "name": "Efectivo",
+          "commissionPct": 0,
+          "incomeCents": 24000,
+          "commissionCents": 0,
+          "costCents": 7856,
+          "profitCents": 16144,
+          "pieces": 2,
+          "marginPct": 67.3,
+          "count": 1,
+          "listCents": 15800,
+          "discountCents": 0
+        },
+        {
+          "channelId": "<id>",
+          "name": "Mercado Libre",
+          "commissionPct": 17,
+          "incomeCents": 50000,
+          "commissionCents": 8500,
+          "costCents": 7580,
+          "profitCents": 33920,
+          "pieces": 2,
+          "marginPct": 67.8,
+          "count": 1,
+          "listCents": 50000,
+          "discountCents": 0
+        }
+      ],
+      "topProducts": [
+        {
+          "productId": "pieza:Spider-Man · salto",
+          "name": "Spider-Man · salto",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 5,
+          "incomeCents": 122500,
+          "costCents": 21230,
+          "profitCents": 101270,
+          "times": 5.8
+        },
+        {
+          "productId": "pieza:Spider-Man · trepando",
+          "name": "Spider-Man · trepando",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 4,
+          "incomeCents": 95500,
+          "costCents": 16292,
+          "profitCents": 79208,
+          "times": 5.9
+        },
+        {
+          "productId": "pieza:Hulk · puño",
+          "name": "Hulk · puño",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 4,
+          "incomeCents": 100000,
+          "costCents": 16409,
+          "profitCents": 75091,
+          "times": 6.1
+        },
+        {
+          "productId": "pieza:Llavero con nombre",
+          "name": "Llavero con nombre",
+          "hexes": [
+            "#d8283f"
+          ],
+          "qty": 19,
+          "incomeCents": 77000,
+          "costCents": 6982,
+          "profitCents": 70018,
+          "times": 11
+        },
+        {
+          "productId": "pieza:Servilletero con logo",
+          "name": "Servilletero con logo",
+          "hexes": [
+            "#26242b"
+          ],
+          "qty": 8,
+          "incomeCents": 88000,
+          "costCents": 21398,
+          "profitCents": 66602,
+          "times": 4.1
+        },
+        {
+          "productId": "pieza:Doctor Doom · busto",
+          "name": "Doctor Doom · busto",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 3,
+          "incomeCents": 75000,
+          "costCents": 13719,
+          "profitCents": 61281,
+          "times": 5.5
+        },
+        {
+          "productId": "pieza:Letrero de taquería",
+          "name": "Letrero de taquería",
+          "hexes": [
+            "#d8283f",
+            "#f1f1ee"
+          ],
+          "qty": 1,
+          "incomeCents": 45000,
+          "costCents": 6889,
+          "profitCents": 38111,
+          "times": 6.5
+        },
+        {
+          "productId": "pieza:Soporte de celular PETG",
+          "name": "Soporte de celular PETG",
+          "hexes": [
+            "#26242b"
+          ],
+          "qty": 2,
+          "incomeCents": 24000,
+          "costCents": 7856,
+          "profitCents": 16144,
+          "times": 3.1
+        }
+      ],
+      "byCollection": [
+        {
+          "id": "<id>",
+          "name": "Colección Doomsday blanca",
+          "qty": 2,
+          "incomeCents": 200000,
+          "costCents": 35955,
+          "profitCents": 164045
+        },
+        {
+          "id": "<id>",
+          "name": "Spider-Man · 2 poses",
+          "qty": 1,
+          "incomeCents": 45000,
+          "costCents": 8531,
+          "profitCents": 36469
+        }
+      ],
+      "byCustomer": [
+        {
+          "id": null,
+          "name": "",
+          "count": 10,
+          "incomeCents": 384000,
+          "profitCents": 311724,
+          "owedCents": 0
+        },
+        {
+          "id": "<id>",
+          "name": "Mariana R.",
+          "count": 1,
+          "incomeCents": 110000,
+          "profitCents": 91287,
+          "owedCents": 100000
+        },
+        {
+          "id": "<id>",
+          "name": "Tacos El Güero",
+          "count": 1,
+          "incomeCents": 88000,
+          "profitCents": 66602,
+          "owedCents": 330000
+        },
+        {
+          "id": "<id>",
+          "name": "Taquería Los Compadres",
+          "count": 1,
+          "incomeCents": 45000,
+          "profitCents": 38111,
+          "owedCents": 135000
+        }
+      ],
+      "costConcepts": {
+        "materialCents": 54562,
+        "powerCents": 4194,
+        "machineCents": 33814,
+        "extrasCents": 12666,
+        "failureReserveCents": 5539
+      },
+      "operatingExpensesCents": 270700,
+      "materialPurchasesCents": 0,
+      "outflowsCents": 270700,
+      "collectedCents": 789000,
+      "cashDiffCents": 518300,
+      "buckets": [
+        {
+          "from": "2026-10-03",
+          "to": "2026-10-04",
+          "partial": false,
+          "incomeCents": 5000,
+          "costCents": 367,
+          "commissionCents": 0,
+          "profitCents": 4633,
+          "count": 1,
+          "pieces": 1
+        },
+        {
+          "from": "2026-10-05",
+          "to": "2026-10-11",
+          "partial": false,
+          "incomeCents": 130000,
+          "costCents": 25808,
+          "commissionCents": 0,
+          "profitCents": 104192,
+          "count": 2,
+          "pieces": 20
+        },
+        {
+          "from": "2026-10-12",
+          "to": "2026-10-18",
+          "partial": false,
+          "incomeCents": 125000,
+          "costCents": 21874,
+          "commissionCents": 0,
+          "profitCents": 103126,
+          "count": 2,
+          "pieces": 5
+        },
+        {
+          "from": "2026-10-19",
+          "to": "2026-10-25",
+          "partial": false,
+          "incomeCents": 217000,
+          "costCents": 38755,
+          "commissionCents": 8500,
+          "profitCents": 169745,
+          "count": 5,
+          "pieces": 10
+        },
+        {
+          "from": "2026-10-26",
+          "to": "2026-11-01",
+          "partial": false,
+          "incomeCents": 150000,
+          "costCents": 23971,
+          "commissionCents": 0,
+          "profitCents": 126029,
+          "count": 3,
+          "pieces": 10
+        }
+      ],
+      "expensesCents": 270700,
+      "grossProfitCents": 507724,
+      "netProfitCents": 237024,
+      "netMarginPct": 37.8,
+      "retained": {
+        "cents": 0,
+        "count": 0
+      },
+      "failures": {
+        "realCents": 0,
+        "reserveChargedCents": 0,
+        "withoutOrderCents": 0,
+        "inOrdersCents": 0,
+        "openOrdersCents": 0,
+        "cancelledOrdersCents": 0
+      },
+      "investmentRecovered": {
+        "equipmentCents": 1580000,
+        "hours": 440,
+        "netCents": 545016,
+        "recoveredPct": 34.5
+      },
+      "periodSales": 13,
+      "corrected": {
+        "sales": 0,
+        "profitDeltaCents": 0
+      },
+      "hasExpenses": true,
+      "previousExpensesCents": 157700,
+      "workshop": {
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Silk Morado",
+            "name": "PLA Silk Morado",
+            "hex": "#7b4bd0",
+            "grams": 549
+          },
+          {
+            "filamentId": "filamento:PLA Negro",
+            "name": "PLA Negro",
+            "hex": "#26242b",
+            "grams": 361
+          },
+          {
+            "filamentId": "filamento:PLA Rojo",
+            "name": "PLA Rojo",
+            "hex": "#d8283f",
+            "grams": 240
+          },
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "name": "PLA Blanco",
+            "hex": "#f1f1ee",
+            "grams": 174
+          },
+          {
+            "filamentId": "filamento:PETG Negro",
+            "name": "PETG Negro",
+            "hex": "#26242b",
+            "grams": 120
+          },
+          {
+            "filamentId": "filamento:TPU 95A Azul",
+            "name": "TPU 95A Azul",
+            "hex": "#2f6fd0",
+            "grams": 120
+          },
+          {
+            "filamentId": "filamento:PLA Gris claro",
+            "name": "PLA Gris claro",
+            "hex": "#b9b7bf",
+            "grams": 36
+          }
+        ],
+        "usedGrams": 1600,
+        "lostGrams": 398,
+        "runs": 11,
+        "failures": 2,
+        "failurePct": 5,
+        "printers": [
+          {
+            "id": "impresora:Bambu Lab P1S",
+            "name": "Bambu Lab P1S",
+            "runs": 9,
+            "hours": 29.2,
+            "failures": 2,
+            "costPerHourCents": 336
+          },
+          {
+            "id": "impresora:Ender 3 V3 SE",
+            "name": "Ender 3 V3 SE",
+            "runs": 2,
+            "hours": 9.4,
+            "failures": 0,
+            "costPerHourCents": 220
+          }
+        ]
+      },
+      "inventory": {
+        "pieces": 22,
+        "free": 13,
+        "reserved": 9,
+        "atCostCents": 54699,
+        "atListCents": 335800,
+        "grams": 4855,
+        "valueCents": 204355,
+        "spools": 8
+      },
+      "ordersNow": {
+        "active": 5,
+        "inProduction": 2,
+        "ready": 1,
+        "totalCents": 815000,
+        "paidCents": 300000,
+        "owedCents": 515000,
+        "profitCents": 664949,
+        "quotes": 1,
+        "quotesCents": 246000
+      }
+    }
+  },
+  "mockupV7": {
+    "pieces": {
+      "Doctor Doom · busto": {
+        "id": "pieza:Doctor Doom · busto",
+        "name": "Doctor Doom · busto",
+        "tags": [
+          "Coleccionable"
+        ],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 4164,
+        "listCents": 25000,
+        "floorCents": 5949,
+        "tracksStock": true,
+        "free": 1,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#f1f1ee"
+        ],
+        "hours": 5,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": null,
+        "collections": [
+          {
+            "id": "<id>",
+            "name": "Colección Doomsday blanca"
+          }
+        ],
+        "sold": 6,
+        "physical": 3,
+        "reserved": 2,
+        "displayName": "Doctor Doom · busto",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 25000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "grams": 42
+          }
+        ],
+        "supplies": [
+          {
+            "supplyId": "insumo:Caja de regalo",
+            "qty": 1
+          },
+          {
+            "supplyId": "insumo:Imán de base",
+            "qty": 1
+          }
+        ],
+        "breakdown": {
+          "materialCents": 1676,
+          "powerCents": 180,
+          "machineCents": 1500,
+          "extrasCents": 600,
+          "failureReserveCents": 208,
+          "costCents": 4164
+        },
+        "suggestedCents": 8328,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 8328,
+            "profitCents": 20836
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 8328,
+            "profitCents": 20836
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 8328,
+            "profitCents": 20836
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 12618,
+            "profitCents": 16586
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 8974,
+            "profitCents": 19936
+          }
+        ],
+        "stock": {
+          "physical": 3,
+          "reserved": 2,
+          "free": 1
+        }
+      },
+      "Hulk · puño": {
+        "id": "pieza:Hulk · puño",
+        "name": "Hulk · puño",
+        "tags": [
+          "Coleccionable"
+        ],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 3797,
+        "listCents": 25000,
+        "floorCents": 5424,
+        "tracksStock": true,
+        "free": 2,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#f1f1ee"
+        ],
+        "hours": 4.2,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": null,
+        "collections": [
+          {
+            "id": "<id>",
+            "name": "Colección Doomsday blanca"
+          }
+        ],
+        "sold": 7,
+        "physical": 3,
+        "reserved": 1,
+        "displayName": "Hulk · puño",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 25000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "grams": 40
+          }
+        ],
+        "supplies": [
+          {
+            "supplyId": "insumo:Caja de regalo",
+            "qty": 1
+          },
+          {
+            "supplyId": "insumo:Imán de base",
+            "qty": 1
+          }
+        ],
+        "breakdown": {
+          "materialCents": 1596,
+          "powerCents": 151,
+          "machineCents": 1260,
+          "extrasCents": 600,
+          "failureReserveCents": 190,
+          "costCents": 3797
+        },
+        "suggestedCents": 7594,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 7594,
+            "profitCents": 21203
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 7594,
+            "profitCents": 21203
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 7594,
+            "profitCents": 21203
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 11506,
+            "profitCents": 16953
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 8183,
+            "profitCents": 20303
+          }
+        ],
+        "stock": {
+          "physical": 3,
+          "reserved": 1,
+          "free": 2
+        }
+      },
+      "Letrero de taquería": {
+        "id": "pieza:Letrero de taquería",
+        "name": "Letrero de taquería",
+        "tags": [
+          "Personalizado",
+          "Negocio"
+        ],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 6894,
+        "listCents": 45000,
+        "floorCents": 9849,
+        "tracksStock": false,
+        "free": 0,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#d8283f",
+          "#f1f1ee"
+        ],
+        "hours": 6,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": null,
+        "collections": [],
+        "sold": 2,
+        "physical": 0,
+        "reserved": 0,
+        "displayName": "Letrero de taquería",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 45000,
+        "batchSize": 1,
+        "extrasCents": 1200,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Rojo",
+            "grams": 55
+          },
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "grams": 30
+          }
+        ],
+        "supplies": [],
+        "breakdown": {
+          "materialCents": 3334,
+          "powerCents": 216,
+          "machineCents": 1800,
+          "extrasCents": 1200,
+          "failureReserveCents": 345,
+          "costCents": 6894
+        },
+        "suggestedCents": 13789,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 13789,
+            "profitCents": 38106
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 13789,
+            "profitCents": 38106
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 13789,
+            "profitCents": 38106
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 20892,
+            "profitCents": 30456
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 14859,
+            "profitCents": 36486
+          }
+        ],
+        "stock": {
+          "physical": 0,
+          "reserved": 0,
+          "free": 0
+        }
+      },
+      "Llavero con nombre": {
+        "id": "pieza:Llavero con nombre",
+        "name": "Llavero con nombre",
+        "tags": [
+          "Regalo"
+        ],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 367,
+        "listCents": 5000,
+        "floorCents": 525,
+        "tracksStock": true,
+        "free": 6,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#d8283f"
+        ],
+        "hours": 0.3,
+        "printerId": "impresora:Ender 3 V3 SE",
+        "printerName": "Ender 3 V3 SE",
+        "parentName": null,
+        "collections": [],
+        "sold": 33,
+        "physical": 9,
+        "reserved": 3,
+        "displayName": "Llavero con nombre",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 5000,
+        "batchSize": 10,
+        "extrasCents": 0,
+        "note": "Un llavero suelto se vende como detalle: $50 es un billete.",
+        "spec": {
+          "bed": "60",
+          "file": "~/Modelos/llavero-nombre.3mf",
+          "note": "Entran 10 por placa. El nombre va en la cara de arriba.",
+          "layer": "0.20",
+          "walls": "3",
+          "infill": "15",
+          "nozzle": "215",
+          "supports": "No"
+        },
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Rojo",
+            "grams": 6
+          }
+        ],
+        "supplies": [
+          {
+            "supplyId": "insumo:Argolla de llavero",
+            "qty": 1
+          }
+        ],
+        "breakdown": {
+          "materialCents": 233,
+          "powerCents": 14,
+          "machineCents": 53,
+          "extrasCents": 50,
+          "failureReserveCents": 18,
+          "costCents": 367
+        },
+        "suggestedCents": 735,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 735,
+            "profitCents": 4633
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 735,
+            "profitCents": 4633
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 735,
+            "profitCents": 4633
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 1114,
+            "profitCents": 3783
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 792,
+            "profitCents": 4453
+          }
+        ],
+        "stock": {
+          "physical": 9,
+          "reserved": 3,
+          "free": 6
+        }
+      },
+      "Servilletero con logo": {
+        "id": "pieza:Servilletero con logo",
+        "name": "Servilletero con logo",
+        "tags": [
+          "Negocio",
+          "Personalizado"
+        ],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 2675,
+        "listCents": 12000,
+        "floorCents": 3821,
+        "tracksStock": false,
+        "free": 0,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#26242b"
+        ],
+        "hours": 2.5,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": null,
+        "collections": [],
+        "sold": 24,
+        "physical": 0,
+        "reserved": 0,
+        "displayName": "Servilletero con logo",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 12000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Negro",
+            "grams": 45
+          }
+        ],
+        "supplies": [],
+        "breakdown": {
+          "materialCents": 1701,
+          "powerCents": 90,
+          "machineCents": 750,
+          "extrasCents": 0,
+          "failureReserveCents": 134,
+          "costCents": 2675
+        },
+        "suggestedCents": 5349,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 5349,
+            "profitCents": 9325
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 5349,
+            "profitCents": 9325
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 5349,
+            "profitCents": 9325
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 8105,
+            "profitCents": 7285
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 5765,
+            "profitCents": 8893
+          }
+        ],
+        "stock": {
+          "physical": 0,
+          "reserved": 0,
+          "free": 0
+        }
+      },
+      "Soporte de celular PETG": {
+        "id": "pieza:Soporte de celular PETG",
+        "name": "Soporte de celular PETG",
+        "tags": [],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 3928,
+        "listCents": 7900,
+        "floorCents": 5612,
+        "tracksStock": true,
+        "free": 2,
+        "technical": true,
+        "mode": "formula",
+        "hexes": [
+          "#26242b"
+        ],
+        "hours": 3.2,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": null,
+        "collections": [],
+        "sold": 3,
+        "physical": 2,
+        "reserved": 0,
+        "displayName": "Soporte de celular PETG",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 0,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "Material técnico: aquí sí cobro costo + margen.",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PETG Negro",
+            "grams": 55
+          }
+        ],
+        "supplies": [],
+        "breakdown": {
+          "materialCents": 2657,
+          "powerCents": 115,
+          "machineCents": 960,
+          "extrasCents": 0,
+          "failureReserveCents": 196,
+          "costCents": 3928
+        },
+        "suggestedCents": 7856,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 7856,
+            "profitCents": 3972
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 7856,
+            "profitCents": 3972
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 7856,
+            "profitCents": 3972
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 11903,
+            "profitCents": 2629
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 8466,
+            "profitCents": 3687
+          }
+        ],
+        "stock": {
+          "physical": 2,
+          "reserved": 0,
+          "free": 2
+        }
+      },
+      "Spider-Man · salto": {
+        "id": "pieza:Spider-Man · salto",
+        "name": "Spider-Man · salto",
+        "tags": [
+          "Coleccionable"
+        ],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 3903,
+        "listCents": 25000,
+        "floorCents": 5576,
+        "tracksStock": true,
+        "free": 1,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#f1f1ee"
+        ],
+        "hours": 4.5,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": null,
+        "collections": [
+          {
+            "id": "<id>",
+            "name": "Colección Doomsday blanca"
+          },
+          {
+            "id": "<id>",
+            "name": "Spider-Man · 2 poses"
+          }
+        ],
+        "sold": 10,
+        "physical": 3,
+        "reserved": 2,
+        "displayName": "Spider-Man · salto",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 25000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "Blanco minimalista para escritorio.",
+        "spec": {
+          "bed": "55",
+          "file": "~/Modelos/spiderman-salto.3mf",
+          "note": "Imprimir de pie. Quitar los soportes con cuidado en las manos.",
+          "layer": "0.16",
+          "walls": "2",
+          "infill": "10",
+          "nozzle": "220",
+          "supports": "Árbol"
+        },
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "grams": 40
+          }
+        ],
+        "supplies": [
+          {
+            "supplyId": "insumo:Caja de regalo",
+            "qty": 1
+          },
+          {
+            "supplyId": "insumo:Imán de base",
+            "qty": 1
+          }
+        ],
+        "breakdown": {
+          "materialCents": 1596,
+          "powerCents": 162,
+          "machineCents": 1350,
+          "extrasCents": 600,
+          "failureReserveCents": 195,
+          "costCents": 3903
+        },
+        "suggestedCents": 7806,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 7806,
+            "profitCents": 21097
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 7806,
+            "profitCents": 21097
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 7806,
+            "profitCents": 21097
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 11828,
+            "profitCents": 16847
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 8412,
+            "profitCents": 20197
+          }
+        ],
+        "stock": {
+          "physical": 3,
+          "reserved": 2,
+          "free": 1
+        }
+      },
+      "Spider-Man · salto · silk morado": {
+        "id": "pieza:Spider-Man · salto · silk morado",
+        "name": "Spider-Man · salto (silk morado)",
+        "tags": [
+          "Coleccionable"
+        ],
+        "parentId": "pieza:Spider-Man · salto",
+        "photoUrl": null,
+        "costCents": 4301,
+        "listCents": 25000,
+        "floorCents": 6144,
+        "tracksStock": true,
+        "free": 1,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#7b4bd0"
+        ],
+        "hours": 4.5,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": "Spider-Man · salto",
+        "collections": [],
+        "sold": 0,
+        "physical": 1,
+        "reserved": 0,
+        "displayName": "Spider-Man · salto · silk morado",
+        "variantLabel": "silk morado",
+        "marginPct": null,
+        "priceCents": 25000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Silk Morado",
+            "grams": 40
+          }
+        ],
+        "supplies": [
+          {
+            "supplyId": "insumo:Caja de regalo",
+            "qty": 1
+          },
+          {
+            "supplyId": "insumo:Imán de base",
+            "qty": 1
+          }
+        ],
+        "breakdown": {
+          "materialCents": 1974,
+          "powerCents": 162,
+          "machineCents": 1350,
+          "extrasCents": 600,
+          "failureReserveCents": 215,
+          "costCents": 4301
+        },
+        "suggestedCents": 8602,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 8602,
+            "profitCents": 20699
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 8602,
+            "profitCents": 20699
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 8602,
+            "profitCents": 20699
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 13033,
+            "profitCents": 16449
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 9270,
+            "profitCents": 19799
+          }
+        ],
+        "stock": {
+          "physical": 1,
+          "reserved": 0,
+          "free": 1
+        }
+      },
+      "Spider-Man · trepando": {
+        "id": "pieza:Spider-Man · trepando",
+        "name": "Spider-Man · trepando",
+        "tags": [
+          "Coleccionable"
+        ],
+        "parentId": null,
+        "photoUrl": null,
+        "costCents": 3642,
+        "listCents": 25000,
+        "floorCents": 5203,
+        "tracksStock": true,
+        "free": 0,
+        "technical": false,
+        "mode": "value",
+        "hexes": [
+          "#f1f1ee"
+        ],
+        "hours": 4,
+        "printerId": "impresora:Bambu Lab P1S",
+        "printerName": "Bambu Lab P1S",
+        "parentName": null,
+        "collections": [
+          {
+            "id": "<id>",
+            "name": "Colección Doomsday blanca"
+          },
+          {
+            "id": "<id>",
+            "name": "Spider-Man · 2 poses"
+          }
+        ],
+        "sold": 9,
+        "physical": 1,
+        "reserved": 1,
+        "displayName": "Spider-Man · trepando",
+        "variantLabel": null,
+        "marginPct": null,
+        "priceCents": 25000,
+        "batchSize": 1,
+        "extrasCents": 0,
+        "note": "",
+        "spec": null,
+        "photoFileId": null,
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "grams": 38
+          }
+        ],
+        "supplies": [
+          {
+            "supplyId": "insumo:Caja de regalo",
+            "qty": 1
+          },
+          {
+            "supplyId": "insumo:Imán de base",
+            "qty": 1
+          }
+        ],
+        "breakdown": {
+          "materialCents": 1516,
+          "powerCents": 144,
+          "machineCents": 1200,
+          "extrasCents": 600,
+          "failureReserveCents": 182,
+          "costCents": 3642
+        },
+        "suggestedCents": 7285,
+        "profitByChannel": [
+          {
+            "channelId": "<id>",
+            "name": "Facebook",
+            "commissionPct": 0,
+            "suggestedCents": 7285,
+            "profitCents": 21358
+          },
+          {
+            "channelId": "<id>",
+            "name": "WhatsApp",
+            "commissionPct": 0,
+            "suggestedCents": 7285,
+            "profitCents": 21358
+          },
+          {
+            "channelId": "<id>",
+            "name": "Efectivo",
+            "commissionPct": 0,
+            "suggestedCents": 7285,
+            "profitCents": 21358
+          },
+          {
+            "channelId": "<id>",
+            "name": "Mercado Libre",
+            "commissionPct": 17,
+            "suggestedCents": 11037,
+            "profitCents": 17108
+          },
+          {
+            "channelId": "<id>",
+            "name": "Terminal",
+            "commissionPct": 3.6,
+            "suggestedCents": 7850,
+            "profitCents": 20458
+          }
+        ],
+        "stock": {
+          "physical": 1,
+          "reserved": 1,
+          "free": 0
+        }
+      }
+    },
+    "printers": {
+      "items": [
+        {
+          "id": "impresora:Bambu Lab P1S",
+          "name": "Bambu Lab P1S",
+          "costCents": 1200000,
+          "lifeHours": 5000,
+          "maintenanceCentsPerHour": 60,
+          "kw": 0.12,
+          "hours": 312,
+          "purchasedOn": "2026-07-04",
+          "status": "printing",
+          "queue": [
+            {
+              "id": "<id>",
+              "orderId": "pedido:#3",
+              "orderNumber": 3,
+              "text": "3 × Letrero de taquería",
+              "minutes": 1080,
+              "startedAt": "2026-11-01T16:30:46.423Z",
+              "remainingMinutes": 991,
+              "progress": 8,
+              "hexes": [
+                "#d8283f",
+                "#f1f1ee"
+              ]
+            }
+          ],
+          "maintenance": [
+            {
+              "id": "<id>",
+              "task": "Cambiar la boquilla",
+              "everyHours": 300,
+              "lastHours": 120,
+              "lastOn": "2026-09-12",
+              "remaining": 108,
+              "usage": 0.64,
+              "status": "ok"
+            },
+            {
+              "id": "<id>",
+              "task": "Lubricar ejes",
+              "everyHours": 200,
+              "lastHours": 100,
+              "lastOn": "2026-08-23",
+              "remaining": -12,
+              "usage": 1.06,
+              "status": "due"
+            },
+            {
+              "id": "<id>",
+              "task": "Limpiar la cama",
+              "everyHours": 100,
+              "lastHours": 260,
+              "lastOn": "2026-10-23",
+              "remaining": 48,
+              "usage": 0.52,
+              "status": "ok"
+            }
+          ],
+          "roi": {
+            "recoveredCents": 386466,
+            "pct": 32.2
+          }
+        },
+        {
+          "id": "impresora:Ender 3 V3 SE",
+          "name": "Ender 3 V3 SE",
+          "costCents": 380000,
+          "lifeHours": 4000,
+          "maintenanceCentsPerHour": 80,
+          "kw": 0.15,
+          "hours": 128,
+          "purchasedOn": "2026-07-24",
+          "status": "printing",
+          "queue": [
+            {
+              "id": "<id>",
+              "orderId": "pedido:#3",
+              "orderNumber": 3,
+              "text": "10 × Servilletero con logo",
+              "minutes": 1500,
+              "startedAt": "2026-11-01T20:10:46.423Z",
+              "remainingMinutes": 1631,
+              "progress": 0,
+              "hexes": [
+                "#26242b"
+              ]
+            },
+            {
+              "id": "<id>",
+              "orderId": "pedido:#4",
+              "orderNumber": 4,
+              "text": "50 × Llavero con nombre",
+              "minutes": 900,
+              "startedAt": null,
+              "remainingMinutes": 900,
+              "progress": 0,
+              "hexes": [
+                "#d8283f"
+              ]
+            }
+          ],
+          "maintenance": [
+            {
+              "id": "<id>",
+              "task": "Cambiar la boquilla",
+              "everyHours": 250,
+              "lastHours": 0,
+              "lastOn": null,
+              "remaining": 122,
+              "usage": 0.512,
+              "status": "ok"
+            },
+            {
+              "id": "<id>",
+              "task": "Nivelar la cama",
+              "everyHours": 80,
+              "lastHours": 40,
+              "lastOn": "2026-10-07",
+              "remaining": -8,
+              "usage": 1.1,
+              "status": "due"
+            },
+            {
+              "id": "<id>",
+              "task": "Revisar las correas",
+              "everyHours": 300,
+              "lastHours": 0,
+              "lastOn": null,
+              "remaining": 172,
+              "usage": 0.4266666666666667,
+              "status": "ok"
+            }
+          ],
+          "roi": {
+            "recoveredCents": 158550,
+            "pct": 41.7
+          }
+        }
+      ],
+      "investment": {
+        "equipmentCents": 1580000,
+        "hours": 440,
+        "netCents": 545016,
+        "recoveredPct": 34.5
+      }
+    },
+    "filaments": {
+      "PETG Negro": {
+        "id": "filamento:PETG Negro",
+        "material": "PETG",
+        "color": "Negro",
+        "hex": "#26242b",
+        "remainingGrams": 800,
+        "spools": [
+          {
+            "id": "<id>",
+            "number": 5,
+            "filamentId": "filamento:PETG Negro",
+            "brand": "Sunlu",
+            "costCents": 42000,
+            "shippingCents": 4000,
+            "grams": 1000,
+            "purchasedOn": "2026-10-02",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 800,
+            "costPerGram": 0.46,
+            "status": "in_use"
+          }
+        ],
+        "spoolCount": 1,
+        "costPerGram": 0.46,
+        "costSource": "purchases",
+        "costSpoolNumbers": [
+          5
+        ],
+        "referenceCentsPerKg": null,
+        "status": "ok",
+        "activeSpools": 1,
+        "noCostSpools": 0,
+        "brands": [
+          "Sunlu"
+        ],
+        "capacityGrams": 1000,
+        "valueCents": 36800,
+        "movements": [
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-29",
+            "kind": "consumption",
+            "grams": -36,
+            "note": "Piezas del catálogo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-22",
+            "kind": "waste",
+            "grams": -8,
+            "note": "Purga al cambiar de color",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-15",
+            "kind": "failure",
+            "grams": -20,
+            "note": "Fallo: se despegó de la cama",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-08",
+            "kind": "consumption",
+            "grams": -56,
+            "note": "Pedido a un cliente",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-02",
+            "kind": "purchase",
+            "grams": 1000,
+            "note": "",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-01",
+            "kind": "consumption",
+            "grams": -80,
+            "note": "Lote de llaveros",
+            "refId": null
+          }
+        ]
+      },
+      "PLA Blanco": {
+        "id": "filamento:PLA Blanco",
+        "material": "PLA",
+        "color": "Blanco",
+        "hex": "#f1f1ee",
+        "remainingGrams": 1720,
+        "spools": [
+          {
+            "id": "<id>",
+            "number": 1,
+            "filamentId": "filamento:PLA Blanco",
+            "brand": "Bambu Lab",
+            "costCents": 35000,
+            "shippingCents": 4000,
+            "grams": 1000,
+            "purchasedOn": "2026-09-22",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 720,
+            "costPerGram": 0.39,
+            "status": "in_use"
+          },
+          {
+            "id": "<id>",
+            "number": 8,
+            "filamentId": "filamento:PLA Blanco",
+            "brand": "Sunlu",
+            "costCents": 33000,
+            "shippingCents": 4000,
+            "grams": 1000,
+            "purchasedOn": "2026-10-26",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 1000,
+            "costPerGram": 0.37,
+            "status": "new"
+          }
+        ],
+        "spoolCount": 2,
+        "costPerGram": 0.38,
+        "costSource": "purchases",
+        "costSpoolNumbers": [
+          8,
+          1
+        ],
+        "referenceCentsPerKg": null,
+        "status": "ok",
+        "activeSpools": 2,
+        "noCostSpools": 0,
+        "brands": [
+          "Bambu Lab",
+          "Sunlu"
+        ],
+        "capacityGrams": 2000,
+        "valueCents": 65080,
+        "movements": [
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-31",
+            "kind": "failure",
+            "grams": -14,
+            "note": "Fallo: Doctor Doom · busto",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-26",
+            "kind": "purchase",
+            "grams": 1000,
+            "note": "",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-24",
+            "kind": "consumption",
+            "grams": -48,
+            "note": "Piezas del catálogo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-17",
+            "kind": "waste",
+            "grams": -11,
+            "note": "Purga al cambiar de color",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-10",
+            "kind": "failure",
+            "grams": -27,
+            "note": "Fallo: se despegó de la cama",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-03",
+            "kind": "consumption",
+            "grams": -74,
+            "note": "Pedido a un cliente",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-26",
+            "kind": "consumption",
+            "grams": -106,
+            "note": "Lote de llaveros",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-22",
+            "kind": "purchase",
+            "grams": 1000,
+            "note": "",
+            "refId": null
+          }
+        ]
+      },
+      "PLA Gris claro": {
+        "id": "filamento:PLA Gris claro",
+        "material": "PLA",
+        "color": "Gris claro",
+        "hex": "#b9b7bf",
+        "remainingGrams": 940,
+        "spools": [
+          {
+            "id": "<id>",
+            "number": 7,
+            "filamentId": "filamento:PLA Gris claro",
+            "brand": "Bambu Lab",
+            "costCents": 38000,
+            "shippingCents": 0,
+            "grams": 1000,
+            "purchasedOn": "2026-10-20",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 940,
+            "costPerGram": 0.38,
+            "status": "in_use"
+          }
+        ],
+        "spoolCount": 1,
+        "costPerGram": 0.38,
+        "costSource": "purchases",
+        "costSpoolNumbers": [
+          7
+        ],
+        "referenceCentsPerKg": null,
+        "status": "ok",
+        "activeSpools": 1,
+        "noCostSpools": 0,
+        "brands": [
+          "Bambu Lab"
+        ],
+        "capacityGrams": 1000,
+        "valueCents": 35720,
+        "movements": [
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-26",
+            "kind": "consumption",
+            "grams": -11,
+            "note": "Piezas del catálogo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-20",
+            "kind": "purchase",
+            "grams": 1000,
+            "note": "",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-19",
+            "kind": "waste",
+            "grams": -2,
+            "note": "Purga al cambiar de color",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-12",
+            "kind": "failure",
+            "grams": -6,
+            "note": "Fallo: se despegó de la cama",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-05",
+            "kind": "consumption",
+            "grams": -17,
+            "note": "Pedido a un cliente",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-28",
+            "kind": "consumption",
+            "grams": -24,
+            "note": "Lote de llaveros",
+            "refId": null
+          }
+        ]
+      },
+      "PLA Negro": {
+        "id": "filamento:PLA Negro",
+        "material": "PLA",
+        "color": "Negro",
+        "hex": "#26242b",
+        "remainingGrams": 410,
+        "spools": [
+          {
+            "id": "<id>",
+            "number": 2,
+            "filamentId": "filamento:PLA Negro",
+            "brand": "eSUN",
+            "costCents": 32000,
+            "shippingCents": 4000,
+            "grams": 1000,
+            "purchasedOn": "2026-09-22",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 410,
+            "costPerGram": 0.36,
+            "status": "in_use"
+          }
+        ],
+        "spoolCount": 1,
+        "costPerGram": 0.36,
+        "costSource": "purchases",
+        "costSpoolNumbers": [
+          2
+        ],
+        "referenceCentsPerKg": null,
+        "status": "ok",
+        "activeSpools": 1,
+        "noCostSpools": 0,
+        "brands": [
+          "eSUN"
+        ],
+        "capacityGrams": 1000,
+        "valueCents": 14760,
+        "movements": [
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-25",
+            "kind": "consumption",
+            "grams": -104,
+            "note": "Piezas del catálogo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-18",
+            "kind": "waste",
+            "grams": -23,
+            "note": "Purga al cambiar de color",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-14",
+            "kind": "failure",
+            "grams": -17,
+            "note": "Fallo: Servilletero con logo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-11",
+            "kind": "failure",
+            "grams": -57,
+            "note": "Fallo: se despegó de la cama",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-04",
+            "kind": "consumption",
+            "grams": -160,
+            "note": "Pedido a un cliente",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-27",
+            "kind": "consumption",
+            "grams": -229,
+            "note": "Lote de llaveros",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-22",
+            "kind": "purchase",
+            "grams": 1000,
+            "note": "",
+            "refId": null
+          }
+        ]
+      },
+      "PLA Rojo": {
+        "id": "filamento:PLA Rojo",
+        "material": "PLA",
+        "color": "Rojo",
+        "hex": "#d8283f",
+        "remainingGrams": 600,
+        "spools": [
+          {
+            "id": "<id>",
+            "number": 4,
+            "filamentId": "filamento:PLA Rojo",
+            "brand": "eSUN",
+            "costCents": 33000,
+            "shippingCents": 4000,
+            "grams": 1000,
+            "purchasedOn": "2026-09-28",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 600,
+            "costPerGram": 0.37,
+            "status": "in_use"
+          }
+        ],
+        "spoolCount": 1,
+        "costPerGram": 0.37,
+        "costSource": "purchases",
+        "costSpoolNumbers": [
+          4
+        ],
+        "referenceCentsPerKg": null,
+        "status": "ok",
+        "activeSpools": 1,
+        "noCostSpools": 0,
+        "brands": [
+          "eSUN"
+        ],
+        "capacityGrams": 1000,
+        "valueCents": 22200,
+        "movements": [
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-28",
+            "kind": "consumption",
+            "grams": -72,
+            "note": "Piezas del catálogo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-21",
+            "kind": "waste",
+            "grams": -16,
+            "note": "Purga al cambiar de color",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-14",
+            "kind": "failure",
+            "grams": -40,
+            "note": "Fallo: se despegó de la cama",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-07",
+            "kind": "consumption",
+            "grams": -112,
+            "note": "Pedido a un cliente",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-30",
+            "kind": "consumption",
+            "grams": -160,
+            "note": "Lote de llaveros",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-28",
+            "kind": "purchase",
+            "grams": 1000,
+            "note": "",
+            "refId": null
+          }
+        ]
+      },
+      "PLA Silk Morado": {
+        "id": "filamento:PLA Silk Morado",
+        "material": "PLA Silk",
+        "color": "Morado",
+        "hex": "#7b4bd0",
+        "remainingGrams": 85,
+        "spools": [
+          {
+            "id": "<id>",
+            "number": 3,
+            "filamentId": "filamento:PLA Silk Morado",
+            "brand": "Sunlu",
+            "costCents": 43000,
+            "shippingCents": 4000,
+            "grams": 1000,
+            "purchasedOn": "2026-09-24",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 85,
+            "costPerGram": 0.47,
+            "status": "in_use"
+          }
+        ],
+        "spoolCount": 1,
+        "costPerGram": 0.47,
+        "costSource": "purchases",
+        "costSpoolNumbers": [
+          3
+        ],
+        "referenceCentsPerKg": null,
+        "status": "ending",
+        "activeSpools": 1,
+        "noCostSpools": 0,
+        "brands": [
+          "Sunlu"
+        ],
+        "capacityGrams": 1000,
+        "valueCents": 3995,
+        "movements": [
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-27",
+            "kind": "consumption",
+            "grams": -164,
+            "note": "Piezas del catálogo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-20",
+            "kind": "waste",
+            "grams": -37,
+            "note": "Purga al cambiar de color",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-13",
+            "kind": "failure",
+            "grams": -92,
+            "note": "Fallo: se despegó de la cama",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-06",
+            "kind": "consumption",
+            "grams": -256,
+            "note": "Pedido a un cliente",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-29",
+            "kind": "consumption",
+            "grams": -366,
+            "note": "Lote de llaveros",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-09-24",
+            "kind": "purchase",
+            "grams": 1000,
+            "note": "",
+            "refId": null
+          }
+        ]
+      },
+      "TPU 95A Azul": {
+        "id": "filamento:TPU 95A Azul",
+        "material": "TPU 95A",
+        "color": "Azul",
+        "hex": "#2f6fd0",
+        "remainingGrams": 300,
+        "spools": [
+          {
+            "id": "<id>",
+            "number": 6,
+            "filamentId": "filamento:TPU 95A Azul",
+            "brand": "Sunlu",
+            "costCents": 39000,
+            "shippingCents": 4000,
+            "grams": 500,
+            "purchasedOn": "2026-10-10",
+            "supplierId": null,
+            "noCost": false,
+            "remainingGrams": 300,
+            "costPerGram": 0.86,
+            "status": "in_use"
+          }
+        ],
+        "spoolCount": 1,
+        "costPerGram": 0.86,
+        "costSource": "purchases",
+        "costSpoolNumbers": [
+          6
+        ],
+        "referenceCentsPerKg": null,
+        "status": "low",
+        "activeSpools": 1,
+        "noCostSpools": 0,
+        "brands": [
+          "Sunlu"
+        ],
+        "capacityGrams": 500,
+        "valueCents": 25800,
+        "movements": [
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-30",
+            "kind": "consumption",
+            "grams": -36,
+            "note": "Piezas del catálogo",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-23",
+            "kind": "waste",
+            "grams": -8,
+            "note": "Purga al cambiar de color",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-16",
+            "kind": "failure",
+            "grams": -20,
+            "note": "Fallo: se despegó de la cama",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-10",
+            "kind": "purchase",
+            "grams": 500,
+            "note": "",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-09",
+            "kind": "consumption",
+            "grams": -56,
+            "note": "Pedido a un cliente",
+            "refId": null
+          },
+          {
+            "id": "<id>",
+            "spoolId": "<id>",
+            "on": "2026-10-02",
+            "kind": "consumption",
+            "grams": -80,
+            "note": "Lote de llaveros",
+            "refId": null
+          }
+        ]
+      }
+    },
+    "supplies": {
+      "Argolla de llavero": {
+        "id": "insumo:Argolla de llavero",
+        "name": "Argolla de llavero",
+        "unit": "pza",
+        "costCents": 50,
+        "stock": 190,
+        "minimum": 30,
+        "status": "ok",
+        "note": "Paquete de 200",
+        "usedIn": "piece",
+        "supplier": {
+          "id": "<id>",
+          "name": "Tornillería y mercería Centro"
+        },
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-10-26",
+            "kind": "use",
+            "qty": -10,
+            "note": "Llavero con nombre × 10",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-09-17",
+            "kind": "purchase",
+            "qty": 200,
+            "note": "Compra de 200 piezas",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          }
+        ],
+        "products": [
+          {
+            "id": "pieza:Llavero con nombre",
+            "name": "Llavero con nombre",
+            "qty": 1
+          }
+        ]
+      },
+      "Caja de regalo": {
+        "id": "insumo:Caja de regalo",
+        "name": "Caja de regalo",
+        "unit": "pza",
+        "costCents": 450,
+        "stock": 3,
+        "minimum": 5,
+        "status": "low",
+        "note": "",
+        "usedIn": "piece",
+        "supplier": {
+          "id": "<id>",
+          "name": "Empaques Guadalajara"
+        },
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-10-29",
+            "kind": "use",
+            "qty": -1,
+            "note": "Doctor Doom · busto",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-10-27",
+            "kind": "use",
+            "qty": -1,
+            "note": "Hulk · puño",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-10-24",
+            "kind": "use",
+            "qty": -2,
+            "note": "Regalo de cumpleaños",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-10-17",
+            "kind": "use",
+            "qty": -1,
+            "note": "Spider-Man · salto",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-09-17",
+            "kind": "purchase",
+            "qty": 8,
+            "note": "Compra de 8 cajas",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          }
+        ],
+        "products": [
+          {
+            "id": "pieza:Doctor Doom · busto",
+            "name": "Doctor Doom · busto",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Hulk · puño",
+            "name": "Hulk · puño",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Spider-Man · salto",
+            "name": "Spider-Man · salto",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Spider-Man · salto · silk morado",
+            "name": "Spider-Man · salto (silk morado)",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Spider-Man · trepando",
+            "name": "Spider-Man · trepando",
+            "qty": 1
+          }
+        ]
+      },
+      "Imán de base": {
+        "id": "insumo:Imán de base",
+        "name": "Imán de base",
+        "unit": "pza",
+        "costCents": 150,
+        "stock": 57,
+        "minimum": 10,
+        "status": "ok",
+        "note": "",
+        "usedIn": "piece",
+        "supplier": {
+          "id": "<id>",
+          "name": "Tornillería y mercería Centro"
+        },
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-10-29",
+            "kind": "use",
+            "qty": -1,
+            "note": "Doctor Doom · busto",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-10-27",
+            "kind": "use",
+            "qty": -1,
+            "note": "Hulk · puño",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-10-17",
+            "kind": "use",
+            "qty": -1,
+            "note": "Spider-Man · salto",
+            "refId": "<id>",
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-09-17",
+            "kind": "purchase",
+            "qty": 60,
+            "note": "Compra de 60 imanes",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          }
+        ],
+        "products": [
+          {
+            "id": "pieza:Doctor Doom · busto",
+            "name": "Doctor Doom · busto",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Hulk · puño",
+            "name": "Hulk · puño",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Spider-Man · salto",
+            "name": "Spider-Man · salto",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Spider-Man · salto · silk morado",
+            "name": "Spider-Man · salto (silk morado)",
+            "qty": 1
+          },
+          {
+            "id": "pieza:Spider-Man · trepando",
+            "name": "Spider-Man · trepando",
+            "qty": 1
+          }
+        ]
+      },
+      "Bolsa de empaque": {
+        "id": "insumo:Bolsa de empaque",
+        "name": "Bolsa de empaque",
+        "unit": "pza",
+        "costCents": 80,
+        "stock": 78,
+        "minimum": 20,
+        "status": "ok",
+        "note": "Para envíos y entregas",
+        "usedIn": "piece",
+        "supplier": {
+          "id": "<id>",
+          "name": "Empaques Guadalajara"
+        },
+        "movements": [
+          {
+            "id": "<id>",
+            "on": "2026-10-22",
+            "kind": "use",
+            "qty": -22,
+            "note": "Entregas del mes",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          },
+          {
+            "id": "<id>",
+            "on": "2026-09-22",
+            "kind": "purchase",
+            "qty": 100,
+            "note": "Compra de 100 bolsas",
+            "refId": null,
+            "reason": null,
+            "replaced": false
+          }
+        ],
+        "products": []
+      }
+    },
+    "printRuns": {
+      "total": 11,
+      "totals": {
+        "pieces": 25,
+        "hours": 38.6,
+        "grams": 570,
+        "failed": 2
+      },
+      "items": [
+        {
+          "on": "2026-10-31",
+          "productId": "pieza:Doctor Doom · busto",
+          "name": "Doctor Doom · busto",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "fail",
+          "hours": 1.8,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 14,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Blanco",
+              "name": "PLA Blanco",
+              "hex": "#f1f1ee",
+              "grams": 14
+            }
+          ]
+        },
+        {
+          "on": "2026-10-29",
+          "productId": "pieza:Doctor Doom · busto",
+          "name": "Doctor Doom · busto",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "ok",
+          "hours": 5,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 42,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Blanco",
+              "name": "PLA Blanco",
+              "hex": "#f1f1ee",
+              "grams": 42
+            }
+          ]
+        },
+        {
+          "on": "2026-10-27",
+          "productId": "pieza:Hulk · puño",
+          "name": "Hulk · puño",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "ok",
+          "hours": 4.2,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 40,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Blanco",
+              "name": "PLA Blanco",
+              "hex": "#f1f1ee",
+              "grams": 40
+            }
+          ]
+        },
+        {
+          "on": "2026-10-26",
+          "productId": "pieza:Llavero con nombre",
+          "name": "Llavero con nombre",
+          "text": "",
+          "qty": 10,
+          "printerId": "impresora:Ender 3 V3 SE",
+          "printerName": "Ender 3 V3 SE",
+          "result": "ok",
+          "hours": 3,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 60,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Rojo",
+              "name": "PLA Rojo",
+              "hex": "#d8283f",
+              "grams": 60
+            }
+          ]
+        },
+        {
+          "on": "2026-10-24",
+          "productId": null,
+          "name": "Prueba del PLA Silk morado: temperatura y velocidad",
+          "text": "Prueba del PLA Silk morado: temperatura y velocidad",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "ok",
+          "hours": 1.1,
+          "reason": "test",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 22,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Silk Morado",
+              "name": "PLA Silk Morado",
+              "hex": "#7b4bd0",
+              "grams": 22
+            }
+          ]
+        },
+        {
+          "on": "2026-10-23",
+          "productId": "pieza:Letrero de taquería",
+          "name": "Letrero de taquería",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "ok",
+          "hours": 6,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 85,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Rojo",
+              "name": "PLA Rojo",
+              "hex": "#d8283f",
+              "grams": 55
+            },
+            {
+              "filamentId": "filamento:PLA Blanco",
+              "name": "PLA Blanco",
+              "hex": "#f1f1ee",
+              "grams": 30
+            }
+          ]
+        },
+        {
+          "on": "2026-10-20",
+          "productId": "pieza:Soporte de celular PETG",
+          "name": "Soporte de celular PETG",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "ok",
+          "hours": 3.2,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 55,
+          "filaments": [
+            {
+              "filamentId": "filamento:PETG Negro",
+              "name": "PETG Negro",
+              "hex": "#26242b",
+              "grams": 55
+            }
+          ]
+        },
+        {
+          "on": "2026-10-17",
+          "productId": "pieza:Spider-Man · salto",
+          "name": "Spider-Man · salto",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "ok",
+          "hours": 4.5,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 40,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Blanco",
+              "name": "PLA Blanco",
+              "hex": "#f1f1ee",
+              "grams": 40
+            }
+          ]
+        },
+        {
+          "on": "2026-10-14",
+          "productId": "pieza:Servilletero con logo",
+          "name": "Servilletero con logo",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "ok",
+          "hours": 2.5,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 45,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Negro",
+              "name": "PLA Negro",
+              "hex": "#26242b",
+              "grams": 45
+            }
+          ]
+        },
+        {
+          "on": "2026-10-14",
+          "productId": "pieza:Servilletero con logo",
+          "name": "Servilletero con logo",
+          "text": "",
+          "qty": 1,
+          "printerId": "impresora:Bambu Lab P1S",
+          "printerName": "Bambu Lab P1S",
+          "result": "fail",
+          "hours": 0.9,
+          "reason": "stock",
+          "kind": null,
+          "orderId": null,
+          "orderNumber": null,
+          "lossCents": null,
+          "grams": 17,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Negro",
+              "name": "PLA Negro",
+              "hex": "#26242b",
+              "grams": 17
+            }
+          ]
+        },
+        {
+          "on": "2026-10-06",
+          "productId": "pieza:Servilletero con logo",
+          "name": "Servilletero con logo",
+          "text": "",
+          "qty": 8,
+          "printerId": "impresora:Ender 3 V3 SE",
+          "printerName": "Ender 3 V3 SE",
+          "result": "ok",
+          "hours": 6.4,
+          "reason": "order",
+          "kind": null,
+          "orderId": "pedido:#1",
+          "orderNumber": 1,
+          "lossCents": null,
+          "grams": 150,
+          "filaments": [
+            {
+              "filamentId": "filamento:PLA Negro",
+              "name": "PLA Negro",
+              "hex": "#26242b",
+              "grams": 150
+            }
+          ]
+        }
+      ]
+    },
+    "reports": {
+      "range": {
+        "from": "2026-10-03",
+        "to": "2026-11-01",
+        "days": 30,
+        "unit": "week",
+        "period": "30"
+      },
+      "totals": {
+        "incomeCents": 627000,
+        "commissionCents": 8500,
+        "costCents": 110776,
+        "profitCents": 507724,
+        "pieces": 46,
+        "marginPct": 81,
+        "count": 13,
+        "listCents": 646800,
+        "discountCents": 28000
+      },
+      "previous": {
+        "incomeCents": 547000,
+        "commissionCents": 12920,
+        "costCents": 102324,
+        "profitCents": 431756,
+        "pieces": 38,
+        "marginPct": 78.9,
+        "count": 10,
+        "listCents": 564900,
+        "discountCents": 23000
+      },
+      "byChannel": [
+        {
+          "channelId": "<id>",
+          "name": "Facebook",
+          "commissionPct": 0,
+          "incomeCents": 268000,
+          "commissionCents": 0,
+          "costCents": 43930,
+          "profitCents": 224070,
+          "pieces": 15,
+          "marginPct": 83.6,
+          "count": 7,
+          "listCents": 270000,
+          "discountCents": 2000
+        },
+        {
+          "channelId": "<id>",
+          "name": "WhatsApp",
+          "commissionPct": 0,
+          "incomeCents": 285000,
+          "commissionCents": 0,
+          "costCents": 51409,
+          "profitCents": 233591,
+          "pieces": 27,
+          "marginPct": 82,
+          "count": 4,
+          "listCents": 311000,
+          "discountCents": 26000
+        },
+        {
+          "channelId": "<id>",
+          "name": "Efectivo",
+          "commissionPct": 0,
+          "incomeCents": 24000,
+          "commissionCents": 0,
+          "costCents": 7856,
+          "profitCents": 16144,
+          "pieces": 2,
+          "marginPct": 67.3,
+          "count": 1,
+          "listCents": 15800,
+          "discountCents": 0
+        },
+        {
+          "channelId": "<id>",
+          "name": "Mercado Libre",
+          "commissionPct": 17,
+          "incomeCents": 50000,
+          "commissionCents": 8500,
+          "costCents": 7580,
+          "profitCents": 33920,
+          "pieces": 2,
+          "marginPct": 67.8,
+          "count": 1,
+          "listCents": 50000,
+          "discountCents": 0
+        }
+      ],
+      "topProducts": [
+        {
+          "productId": "pieza:Spider-Man · salto",
+          "name": "Spider-Man · salto",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 5,
+          "incomeCents": 122500,
+          "costCents": 21230,
+          "profitCents": 101270,
+          "times": 5.8
+        },
+        {
+          "productId": "pieza:Spider-Man · trepando",
+          "name": "Spider-Man · trepando",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 4,
+          "incomeCents": 95500,
+          "costCents": 16292,
+          "profitCents": 79208,
+          "times": 5.9
+        },
+        {
+          "productId": "pieza:Hulk · puño",
+          "name": "Hulk · puño",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 4,
+          "incomeCents": 100000,
+          "costCents": 16409,
+          "profitCents": 75091,
+          "times": 6.1
+        },
+        {
+          "productId": "pieza:Llavero con nombre",
+          "name": "Llavero con nombre",
+          "hexes": [
+            "#d8283f"
+          ],
+          "qty": 19,
+          "incomeCents": 77000,
+          "costCents": 6982,
+          "profitCents": 70018,
+          "times": 11
+        },
+        {
+          "productId": "pieza:Servilletero con logo",
+          "name": "Servilletero con logo",
+          "hexes": [
+            "#26242b"
+          ],
+          "qty": 8,
+          "incomeCents": 88000,
+          "costCents": 21398,
+          "profitCents": 66602,
+          "times": 4.1
+        },
+        {
+          "productId": "pieza:Doctor Doom · busto",
+          "name": "Doctor Doom · busto",
+          "hexes": [
+            "#f1f1ee"
+          ],
+          "qty": 3,
+          "incomeCents": 75000,
+          "costCents": 13719,
+          "profitCents": 61281,
+          "times": 5.5
+        },
+        {
+          "productId": "pieza:Letrero de taquería",
+          "name": "Letrero de taquería",
+          "hexes": [
+            "#d8283f",
+            "#f1f1ee"
+          ],
+          "qty": 1,
+          "incomeCents": 45000,
+          "costCents": 6889,
+          "profitCents": 38111,
+          "times": 6.5
+        },
+        {
+          "productId": "pieza:Soporte de celular PETG",
+          "name": "Soporte de celular PETG",
+          "hexes": [
+            "#26242b"
+          ],
+          "qty": 2,
+          "incomeCents": 24000,
+          "costCents": 7856,
+          "profitCents": 16144,
+          "times": 3.1
+        }
+      ],
+      "byCollection": [
+        {
+          "id": "<id>",
+          "name": "Colección Doomsday blanca",
+          "qty": 2,
+          "incomeCents": 200000,
+          "costCents": 35955,
+          "profitCents": 164045
+        },
+        {
+          "id": "<id>",
+          "name": "Spider-Man · 2 poses",
+          "qty": 1,
+          "incomeCents": 45000,
+          "costCents": 8531,
+          "profitCents": 36469
+        }
+      ],
+      "byCustomer": [
+        {
+          "id": null,
+          "name": "",
+          "count": 10,
+          "incomeCents": 384000,
+          "profitCents": 311724,
+          "owedCents": 0
+        },
+        {
+          "id": "<id>",
+          "name": "Mariana R.",
+          "count": 1,
+          "incomeCents": 110000,
+          "profitCents": 91287,
+          "owedCents": 100000
+        },
+        {
+          "id": "<id>",
+          "name": "Tacos El Güero",
+          "count": 1,
+          "incomeCents": 88000,
+          "profitCents": 66602,
+          "owedCents": 330000
+        },
+        {
+          "id": "<id>",
+          "name": "Taquería Los Compadres",
+          "count": 1,
+          "incomeCents": 45000,
+          "profitCents": 38111,
+          "owedCents": 135000
+        }
+      ],
+      "costConcepts": {
+        "materialCents": 54562,
+        "powerCents": 4194,
+        "machineCents": 33814,
+        "extrasCents": 12666,
+        "failureReserveCents": 5539
+      },
+      "operatingExpensesCents": 270700,
+      "materialPurchasesCents": 0,
+      "outflowsCents": 270700,
+      "collectedCents": 789000,
+      "cashDiffCents": 518300,
+      "buckets": [
+        {
+          "from": "2026-10-03",
+          "to": "2026-10-04",
+          "partial": false,
+          "incomeCents": 5000,
+          "costCents": 367,
+          "commissionCents": 0,
+          "profitCents": 4633,
+          "count": 1,
+          "pieces": 1
+        },
+        {
+          "from": "2026-10-05",
+          "to": "2026-10-11",
+          "partial": false,
+          "incomeCents": 130000,
+          "costCents": 25808,
+          "commissionCents": 0,
+          "profitCents": 104192,
+          "count": 2,
+          "pieces": 20
+        },
+        {
+          "from": "2026-10-12",
+          "to": "2026-10-18",
+          "partial": false,
+          "incomeCents": 125000,
+          "costCents": 21874,
+          "commissionCents": 0,
+          "profitCents": 103126,
+          "count": 2,
+          "pieces": 5
+        },
+        {
+          "from": "2026-10-19",
+          "to": "2026-10-25",
+          "partial": false,
+          "incomeCents": 217000,
+          "costCents": 38755,
+          "commissionCents": 8500,
+          "profitCents": 169745,
+          "count": 5,
+          "pieces": 10
+        },
+        {
+          "from": "2026-10-26",
+          "to": "2026-11-01",
+          "partial": false,
+          "incomeCents": 150000,
+          "costCents": 23971,
+          "commissionCents": 0,
+          "profitCents": 126029,
+          "count": 3,
+          "pieces": 10
+        }
+      ],
+      "expensesCents": 270700,
+      "grossProfitCents": 507724,
+      "netProfitCents": 237024,
+      "netMarginPct": 37.8,
+      "retained": {
+        "cents": 0,
+        "count": 0
+      },
+      "failures": {
+        "realCents": 0,
+        "reserveChargedCents": 0,
+        "withoutOrderCents": 0,
+        "inOrdersCents": 0,
+        "openOrdersCents": 0,
+        "cancelledOrdersCents": 0
+      },
+      "investmentRecovered": {
+        "equipmentCents": 1580000,
+        "hours": 440,
+        "netCents": 545016,
+        "recoveredPct": 34.5
+      },
+      "periodSales": 13,
+      "corrected": {
+        "sales": 0,
+        "profitDeltaCents": 0
+      },
+      "hasExpenses": true,
+      "previousExpensesCents": 157700,
+      "workshop": {
+        "filaments": [
+          {
+            "filamentId": "filamento:PLA Silk Morado",
+            "name": "PLA Silk Morado",
+            "hex": "#7b4bd0",
+            "grams": 549
+          },
+          {
+            "filamentId": "filamento:PLA Negro",
+            "name": "PLA Negro",
+            "hex": "#26242b",
+            "grams": 361
+          },
+          {
+            "filamentId": "filamento:PLA Rojo",
+            "name": "PLA Rojo",
+            "hex": "#d8283f",
+            "grams": 240
+          },
+          {
+            "filamentId": "filamento:PLA Blanco",
+            "name": "PLA Blanco",
+            "hex": "#f1f1ee",
+            "grams": 174
+          },
+          {
+            "filamentId": "filamento:PETG Negro",
+            "name": "PETG Negro",
+            "hex": "#26242b",
+            "grams": 120
+          },
+          {
+            "filamentId": "filamento:TPU 95A Azul",
+            "name": "TPU 95A Azul",
+            "hex": "#2f6fd0",
+            "grams": 120
+          },
+          {
+            "filamentId": "filamento:PLA Gris claro",
+            "name": "PLA Gris claro",
+            "hex": "#b9b7bf",
+            "grams": 36
+          }
+        ],
+        "usedGrams": 1600,
+        "lostGrams": 398,
+        "runs": 11,
+        "failures": 2,
+        "failurePct": 5,
+        "printers": [
+          {
+            "id": "impresora:Bambu Lab P1S",
+            "name": "Bambu Lab P1S",
+            "runs": 9,
+            "hours": 29.2,
+            "failures": 2,
+            "costPerHourCents": 336
+          },
+          {
+            "id": "impresora:Ender 3 V3 SE",
+            "name": "Ender 3 V3 SE",
+            "runs": 2,
+            "hours": 9.4,
+            "failures": 0,
+            "costPerHourCents": 220
+          }
+        ]
+      },
+      "inventory": {
+        "pieces": 22,
+        "free": 13,
+        "reserved": 9,
+        "atCostCents": 54699,
+        "atListCents": 335800,
+        "grams": 4855,
+        "valueCents": 204355,
+        "spools": 8
+      },
+      "ordersNow": {
+        "active": 5,
+        "inProduction": 2,
+        "ready": 1,
+        "totalCents": 815000,
+        "paidCents": 300000,
+        "owedCents": 515000,
+        "profitCents": 664949,
+        "quotes": 1,
+        "quotesCents": 246000
+      }
+    }
+  }
+}

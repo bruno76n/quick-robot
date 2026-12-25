@@ -277,3 +277,13 @@
 @media (max-width: 640px) {
   .op-ed li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
 }
+
+/* Ronda 12 §3: «Costo real · de lo que ya imprimiste» under the breakdown (reference/ronda-12/costo.css). */
+.pz-bd .rc { display: grid; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.rc-h { display: flex; align-items: baseline; gap: 8px; }
+.rc-h .mut, .rc-l small { font-size: 12px; }
+.rc-l { margin: 0; display: grid; gap: 6px; }
+.rc-l > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rc-l dt { display: grid; gap: 1px; }
+.rc-l dd { margin: 0; font-weight: 600; }
+.rc-l > div:first-child dd { font-size: 17px; }
