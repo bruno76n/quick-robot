@@ -3,7 +3,7 @@ import {
   BusinessError, type CollectionDetail, type CollectionListItem, type ProductDetail, type ProductFamilyFilter, type ProductFamilyPage, type ProductListItem,
   type ProductVariantItem, type SaveCollectionInput, type SaveProductAsVariantInput, type SaveProductInput, type StockShelf,
 } from '@app/contract';
-import { allColoursTimed, effectiveFilaments, perPieceFromColours, sameFilaments, slotsOfKey, TECHNICAL_MATERIALS, tidyName, variantDisplayName } from '@app/core';
+import { allColoursTimed, effectiveFilaments, perPieceFromColours, sameFilaments, slotsOfKey, stockKey, TECHNICAL_MATERIALS, tidyName, variantDisplayName } from '@app/core';
 import {
   countLiveVariants, getCollection, getFile, getFilament, getPrinter, getProduct, getSupply, insertCollection, insertProduct, listCollections, listPrinters, listProductFamilies, listProducts,
   optionGroupsOf, piecesUsingAsOption, replaceCollectionParts, replaceOptionGroups, replaceProductParts, supplyStocks, setCollectionDeleted, setProductDeleted, transaction, updateCollection, updateProduct,
@@ -14,6 +14,7 @@ import { previewDone, recostOpenOrders, sameRecipe, type Recipe } from './correc
 import { notFound } from '../http';
 import { collectionDetailView, collectionListView, loadCostingContext, materialOf, productDetailView, productListView, supplyIdsOf, type CostingContext, type ProductExtras } from '../views/costing';
 import { checkOptionProducts, costingFor, optionShelvesOf } from './product-options';
+import { loadStockCosts } from '../views/stock-cost';
 
 /** Stock and order checks live in phase 3; they plug in here (decision 2.3). */
 export interface ProductHooks {
@@ -69,8 +70,15 @@ export async function productOptions(deps: Deps, ex: Executor, ctx: Ctx): Promis
   const order = new Map(products.filter((p) => rootOf(p) === p.id).map((p, i) => [p.id, i]));
   const sorted = products.map((p, i) => ({ p, i })).sort((a, b) => order.get(rootOf(a.p))! - order.get(rootOf(b.p))! || Number(rootOf(a.p) !== a.p.id) - Number(rootOf(b.p) !== b.p.id) || a.i - b.i);
   // Ronda 10: selling or reserving asks «¿Cuál?» when a piece has pieces in more than one filament.
-  const shelves = await productHooks.shelves(ex, ctx, products.filter((p) => p.tracksStock).map((p) => p.id), deps.clock.today());
-  return Promise.all(sorted.map(async ({ p }) => ({ ...productListView(p, c, await extras(p)), ...(shelves.has(p.id) ? { shelves: shelves.get(p.id)! } : {}) })));
+  const tracked = products.filter((p) => p.tracksStock);
+  const shelves = await productHooks.shelves(ex, ctx, tracked.map((p) => p.id), deps.clock.today());
+  // Ronda 12 §2: selling takes from the shelf at its average; the builder shows it.
+  const costs = await loadStockCosts(ex, ctx, { products: tracked, c });
+  const avg = (key: string) => { const k = costs.get(key); return k ? { avgCostCents: Math.round(k.avg * 100) } : {}; };
+  return Promise.all(sorted.map(async ({ p }) => ({
+    ...productListView(p, c, await extras(p)), ...(p.tracksStock ? avg(p.id) : {}),
+    ...(shelves.has(p.id) ? { shelves: shelves.get(p.id)!.map((sh) => ({ ...sh, ...avg(stockKey(p.id, sh.filKey)) })) } : {}),
+  })));
 }
 
 const matches = (p: ProductFull, needle: string) => [p.name, p.variantLabel ?? '', ...p.tags].some((x) => x.toLocaleLowerCase('es').includes(needle));

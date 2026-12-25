@@ -193,7 +193,7 @@ export function Summary({ C, order, accepted, channelName, deposit, names, filam
     <>
       <dl className="kv">
         {Math.abs(dl) > 0.5 ? <div><dt>{L.listPrice}</dt><dd>{money2d(C.list)}<small>{dl > 0 ? t('screens.builder.listDiscount', { amount: moneyTotal(dl), pct: (dl / C.list) * 100 }) : t('screens.builder.listSurcharge', { amount: moneyTotal(-dl) })}</small></dd></div> : null}
-        <div><dt>{L.cost}</dt><dd>{money2d(C.cost)}<small>{t('screens.builder.costSub', { pieces: C.pieces, lines: C.rows.length })}</small>{C.suppliesCost > 0 ? <small data-testid="summary-supplies">{t('screens.builder.supplies.includes', { amount: money2d(C.suppliesCost) })}</small> : null}</dd></div>
+        <div><dt>{L.cost}</dt><dd>{money2d(C.cost)}<small>{!order && C.rows.length === 1 && C.rows[0]!.shelf ? t('screens.builder.costFromStock', { count: C.rows[0]!.shelf.physical }) : t('screens.builder.costSub', { pieces: C.pieces, lines: C.rows.length })}</small>{C.suppliesCost > 0 ? <small data-testid="summary-supplies">{t('screens.builder.supplies.includes', { amount: money2d(C.suppliesCost) })}</small> : null}</dd></div>
         {C.commission > 0 ? <div><dt>{t('screens.builder.commission', { channel: channelName })}</dt><dd>{money2d(C.commission)}</dd></div> : null}
         {deposit > 0 ? <div><dt>{L.toCollect}</dt><dd>{money2d(C.total - deposit)}</dd></div> : null}
         <div className={`gan${C.profit < 0 ? ' neg' : ''}`}><dt>{L.profit}</dt><dd>{money2d(C.profit)}<small>{C.total > 0 ? t('screens.builder.profitSub', { pct: (C.profit / C.total) * 100 }) : ''}</small></dd></div>

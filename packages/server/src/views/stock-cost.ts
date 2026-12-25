@@ -111,6 +111,7 @@ export async function returnCostsOf(tx: Executor, ctx: Ctx, refIds: readonly str
 }
 
 /** A costing context with the averages of Existencias (ronda 12): what an order takes from a shelf is costed at it when the item is recosted. */
-export async function withAverages(ex: Executor, ctx: Ctx, c: CostingContext, products?: readonly ProductFull[]): Promise<CostingContext> {
-  return withStockAvg(c, averagesOf(await loadStockCosts(ex, ctx, { ...(products ? { products } : {}), c })));
+export async function withAverages(ex: Executor, ctx: Ctx, c: CostingContext, products?: readonly ProductFull[], productIds?: readonly string[]): Promise<CostingContext> {
+  if (productIds && !productIds.length) return c;
+  return withStockAvg(c, averagesOf(await loadStockCosts(ex, ctx, { ...(products ? { products } : {}), ...(productIds ? { productIds } : {}), c })));
 }

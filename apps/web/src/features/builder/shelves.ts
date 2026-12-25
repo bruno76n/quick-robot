@@ -11,3 +11,13 @@ export function firstShelfWith(shelves: readonly StockShelf[] | undefined): stri
   if ((shelves.find((s) => s.filKey === '')?.free ?? 0) > 0) return null;
   return shelves.find((s) => s.filKey !== '' && s.free > 0)?.filKey ?? null;
 }
+
+/**
+ * Ronda 12 §2: by shelf, the average cost of one piece in Existencias (pesos) and how many there are, when it is not the piece's own cost
+ * (only shelves whose pieces entered with a real cost differ; the others cost the same and keep the builder as it was). Null = none.
+ */
+export function shelfCosts(p: { costCents: number; physical: number; avgCostCents?: number | undefined; shelves?: readonly StockShelf[] | undefined }): Record<string, { avg: number; physical: number }> | null {
+  const list = p.shelves?.length ? p.shelves.map((s) => ({ filKey: s.filKey, avg: s.avgCostCents, physical: s.physical })) : [{ filKey: '', avg: p.avgCostCents, physical: p.physical }];
+  const out = Object.fromEntries(list.filter((s) => s.avg !== undefined && (s.filKey !== '' || s.avg !== p.costCents)).map((s) => [s.filKey, { avg: s.avg! / 100, physical: s.physical }]));
+  return Object.keys(out).length ? out : null;
+}

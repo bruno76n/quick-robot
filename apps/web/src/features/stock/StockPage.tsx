@@ -9,7 +9,7 @@ import { Mascot } from '../../components/Mascot';
 import { toast } from '../../components/Toast';
 import { es } from '../../i18n/es';
 import { fill, formatParam, t, type Params } from '../../i18n/t';
-import { centsTotal } from '../../lib/format';
+import { centsTotal, money2d } from '../../lib/format';
 import { go } from '../../lib/nav';
 import { useCollections } from '../../lib/queries';
 import { PrintRunDialog } from '../production/PrintRunDialog';
@@ -64,6 +64,15 @@ const memberName = (m: StockMember) => (m.isOriginal ? m.name : m.label ?? m.dis
 const drawerIdOf = (r: StockRow) => r.members[0]?.productId ?? r.productId;
 type Open = (id: string, fil?: string) => void;
 interface Sel { p: string | null; fil: string }
+
+/**
+ * Ronda 12 §2: «Costo promedio $6.38 c/u · valor $134.00» under a piece whose pieces in Existencias are worth other than the piece's cost
+ * (they entered with their real cost); the others cost the same and keep the row as it was.
+ */
+function AvgLine({ x }: { x: { avgCostCents?: number | undefined; valueCents?: number | undefined; costCents: number } }) {
+  if (x.avgCostCents === undefined || x.avgCostCents === x.costCents) return null;
+  return <small data-testid="stock-avg">{t('screens.stock.avgLine', { cost: money2d(x.avgCostCents / 100), value: money2d((x.valueCents ?? 0) / 100) })}</small>;
+}
 
 export function StockPage() {
   const search = useSearch({ strict: false }) as { p?: string; fil?: string; vista?: string };
@@ -174,7 +183,7 @@ function StockList({ rows, sel, needle, sort, onSort, onOpen, foot }: {
                   ? <button type="button" className="sk-chev" aria-expanded={open} aria-label={shelved ? (open ? L.hideFilaments : L.showFilaments) : open ? L.hideVariants : L.showVariants} onClick={(e) => { e.stopPropagation(); flip(r.productId); }}><Chevron /></button>
                   : <span className="sk-gap" />}
                 <Thumb p={r} />
-                <div className="sk-name"><b>{r.name}</b>{sub ? <small>{sub}</small> : null}</div>
+                <div className="sk-name"><b>{r.name}</b>{sub ? <small>{sub}</small> : null}{family ? null : <AvgLine x={r} />}</div>
               </div>
               <Cells x={r} />
               <span className="sk-act">{family ? null : <>{r.free > 0 ? <SellBtn id={r.productId} name={r.name} /> : null}<OpenBtn name={r.name} onClick={() => onOpen(r.productId)} /></>}</span>
@@ -188,7 +197,7 @@ function StockList({ rows, sel, needle, sort, onSort, onOpen, foot }: {
                     <div className={`sk-row sk ${m.status}${m.shelves ? '' : ' click'}${!m.shelves && selected === m.productId ? ' sel' : ''}`} data-testid="stock-member" onClick={m.shelves ? undefined : () => onOpen(m.productId)}>
                       <div className="sk-cell-piece">
                         <Dot hex={m.hexes[0]} />
-                        <div className="sk-name"><b>{memberName(m)}</b>{m.isOriginal ? <> <span className="sk-orig">{L.original}</span></> : null}{m.shelves ? <small>{t('screens.stock.filamentsSub', { count: m.shelves.length })}</small> : null}</div>
+                        <div className="sk-name"><b>{memberName(m)}</b>{m.isOriginal ? <> <span className="sk-orig">{L.original}</span></> : null}{m.shelves ? <small>{t('screens.stock.filamentsSub', { count: m.shelves.length })}</small> : <AvgLine x={m} />}</div>
                       </div>
                       <Cells x={m} />
                       <span className="sk-act">{m.shelves ? null : <>{m.free > 0 ? <SellBtn id={m.productId} name={m.displayName} /> : null}<OpenBtn name={m.displayName} onClick={() => onOpen(m.productId)} /></>}</span>
@@ -262,7 +271,7 @@ function StockCards({ rows, sel, onOpen }: { rows: StockRow[]; sel: Sel; onOpen:
             aria-label={r.name} onClick={() => onOpen(target)} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onOpen(target); }}>
             <div className="sk-card-h">
               <Thumb p={r} />
-              <div className="sk-name"><b>{r.name}</b>{r.printerName ? <small>{r.printerName}</small> : null}</div>
+              <div className="sk-name"><b>{r.name}</b>{r.printerName ? <small>{r.printerName}</small> : null}{r.members.length || r.shelves ? null : <AvgLine x={r} />}</div>
               <StatePill status={r.status} />
             </div>
             <div className="sk-big">

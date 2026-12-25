@@ -2,7 +2,7 @@
 // card), Existencias with the piece's drawer, selling it from Existencias, and a new order of 20 with its slicer box («lote»). The example is
 // the round's: a piece of 4 colours printed alone and then in a plate of 20 whose slicer total makes each one cheaper.
 // With R10_PHASE and R10_WHEN they are saved in <MEASURE_DIR>/capturas/<phase>-<when>/r12-<name>-<width>.png.
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { startServer, type LocalServer } from './support/server';
@@ -10,7 +10,7 @@ import { api, seed, type Seed } from './support/order-helpers';
 import { fitToContent, settle } from './support/ronda9';
 import { openNewOrder, openSellFromStock } from './support/ronda10-doors';
 
-const DIR = join(process.cwd(), process.env.MEASURE_DIR ?? 'docs/mejoras/medidas-ronda12');
+const DIR = resolve(process.cwd(), process.env.MEASURE_DIR ?? 'docs/mejoras/medidas-ronda12');
 const RUN = process.env.R10_PHASE && process.env.R10_WHEN ? `${process.env.R10_PHASE}-${process.env.R10_WHEN}` : null;
 const SIZES = [{ width: 1440, height: 900 }, { width: 820, height: 1180 }, { width: 390, height: 844 }];
 const PIECE = 'Llavero de 4 colores';

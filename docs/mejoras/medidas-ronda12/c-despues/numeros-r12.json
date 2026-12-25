@@ -1,0 +1,4852 @@
+{
+  "clock": "2026-11-01",
+  "seed": {
+    "stock": {
+      "valueCents": 54694,
+      "reportAtCostCents": 54699,
+      "reportAtListCents": 335800,
+      "totals": {
+        "units": 22,
+        "pieces": 6,
+        "free": 13,
+        "reserved": 9,
+        "physical": 22,
+        "valueCents": 54698
+      },
+      "shelves": {
+        "Spider-Man · trepando": {
+          "physical": 1,
+          "reserved": 1,
+          "free": 0,
+          "costCents": 3642,
+          "valueCents": 3642,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-30",
+              "kind": "order_print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-23",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-20",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-16",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-01",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-24",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 9
+            },
+            {
+              "on": "2026-08-30",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-08-15",
+              "kind": "sale",
+              "qty": -2
+            }
+          ],
+          "avgCostCents": 3642,
+          "stockValueCents": 3642
+        },
+        "Doctor Doom · busto": {
+          "physical": 3,
+          "reserved": 2,
+          "free": 1,
+          "costCents": 4164,
+          "valueCents": 12492,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-30",
+              "kind": "order_print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-29",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-29",
+              "kind": "print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-16",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-24",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-21",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-18",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 7
+            }
+          ],
+          "avgCostCents": 4164,
+          "stockValueCents": 12492
+        },
+        "Hulk · puño": {
+          "physical": 3,
+          "reserved": 1,
+          "free": 2,
+          "costCents": 3797,
+          "valueCents": 11391,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-27",
+              "kind": "print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-22",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-10-16",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-24",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-18",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 9
+            },
+            {
+              "on": "2026-08-15",
+              "kind": "sale",
+              "qty": -1
+            }
+          ],
+          "avgCostCents": 3797,
+          "stockValueCents": 11391
+        },
+        "Soporte de celular PETG": {
+          "physical": 2,
+          "reserved": 0,
+          "free": 2,
+          "costCents": 3928,
+          "valueCents": 7856,
+          "movements": [
+            {
+              "on": "2026-10-20",
+              "kind": "print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-19",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 4
+            },
+            {
+              "on": "2026-09-07",
+              "kind": "sale",
+              "qty": -1
+            }
+          ],
+          "avgCostCents": 3928,
+          "stockValueCents": 7856
+        },
+        "Spider-Man · salto": {
+          "physical": 3,
+          "reserved": 2,
+          "free": 1,
+          "costCents": 3903,
+          "valueCents": 11709,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-30",
+              "kind": "order_print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-23",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-20",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-17",
+              "kind": "print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-16",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-13",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-28",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-24",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 11
+            },
+            {
+              "on": "2026-09-13",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-08-30",
+              "kind": "sale",
+              "qty": -1
+            }
+          ],
+          "avgCostCents": 3903,
+          "stockValueCents": 11709
+        },
+        "Spider-Man · salto · silk morado": {
+          "physical": 1,
+          "reserved": 0,
+          "free": 1,
+          "costCents": 4301,
+          "valueCents": 4301,
+          "movements": [
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 1
+            }
+          ],
+          "avgCostCents": 4301,
+          "stockValueCents": 4301
+        },
+        "Llavero con nombre": {
+          "physical": 9,
+          "reserved": 3,
+          "free": 6,
+          "costCents": 367,
+          "valueCents": 3303,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-10-30",
+              "kind": "order_print",
+              "qty": 3
+            },
+            {
+              "on": "2026-10-27",
+              "kind": "sale",
+              "qty": -3
+            },
+            {
+              "on": "2026-10-26",
+              "kind": "print",
+              "qty": 10
+            },
+            {
+              "on": "2026-10-23",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-07",
+              "kind": "sale",
+              "qty": -12
+            },
+            {
+              "on": "2026-10-04",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-01",
+              "kind": "sale",
+              "qty": -3
+            },
+            {
+              "on": "2026-09-28",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 29
+            },
+            {
+              "on": "2026-09-07",
+              "kind": "sale",
+              "qty": -4
+            },
+            {
+              "on": "2026-08-15",
+              "kind": "sale",
+              "qty": -5
+            }
+          ],
+          "avgCostCents": 367,
+          "stockValueCents": 3307
+        }
+      }
+    },
+    "sales": [
+      {
+        "on": "2026-10-31",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 110000,
+          "incomeCents": 110000,
+          "commissionCents": 0,
+          "costCents": 18713,
+          "profitCents": 91287,
+          "paidCents": 60000,
+          "owedCents": 50000
+        },
+        "items": [
+          {
+            "name": "Colección Doomsday blanca",
+            "qty": 1,
+            "priceCents": 100000,
+            "costCents": 17978,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              },
+              {
+                "name": "Doctor Doom · busto",
+                "qty": 1,
+                "costCents": 4156
+              },
+              {
+                "name": "Hulk · puño",
+                "qty": 1,
+                "costCents": 3790
+              }
+            ]
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 2,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-29",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 25000,
+          "incomeCents": 25000,
+          "commissionCents": 0,
+          "costCents": 4156,
+          "profitCents": 20844,
+          "paidCents": 25000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Doctor Doom · busto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 4156,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-27",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 15000,
+          "incomeCents": 15000,
+          "commissionCents": 0,
+          "costCents": 1102,
+          "profitCents": 13898,
+          "paidCents": 15000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 3,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-25",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 45000,
+          "incomeCents": 45000,
+          "commissionCents": 0,
+          "costCents": 6889,
+          "profitCents": 38111,
+          "paidCents": 45000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Letrero de taquería",
+            "qty": 1,
+            "priceCents": 45000,
+            "costCents": 6889,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-23",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 53000,
+          "incomeCents": 53000,
+          "commissionCents": 0,
+          "costCents": 7899,
+          "profitCents": 45101,
+          "paidCents": 53000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3896,
+            "parts": []
+          },
+          {
+            "name": "Spider-Man · trepando",
+            "qty": 1,
+            "priceCents": 23000,
+            "costCents": 3635,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 1,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-22",
+        "channel": "Mercado Libre",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 50000,
+          "incomeCents": 50000,
+          "commissionCents": 8500,
+          "costCents": 7580,
+          "profitCents": 33920,
+          "paidCents": 50000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Hulk · puño",
+            "qty": 2,
+            "priceCents": 25000,
+            "costCents": 3790,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-20",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 45000,
+          "incomeCents": 45000,
+          "commissionCents": 0,
+          "costCents": 8531,
+          "profitCents": 36469,
+          "paidCents": 45000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · 2 poses",
+            "qty": 1,
+            "priceCents": 45000,
+            "costCents": 8531,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "2026-10-19",
+        "channel": "Efectivo",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 24000,
+          "incomeCents": 24000,
+          "commissionCents": 0,
+          "costCents": 7856,
+          "profitCents": 16144,
+          "paidCents": 24000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Soporte de celular PETG",
+            "qty": 2,
+            "priceCents": 12000,
+            "costCents": 3928,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-16",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 100000,
+          "incomeCents": 100000,
+          "commissionCents": 0,
+          "costCents": 17978,
+          "profitCents": 82022,
+          "paidCents": 100000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Colección Doomsday blanca",
+            "qty": 1,
+            "priceCents": 100000,
+            "costCents": 17978,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              },
+              {
+                "name": "Doctor Doom · busto",
+                "qty": 1,
+                "costCents": 4156
+              },
+              {
+                "name": "Hulk · puño",
+                "qty": 1,
+                "costCents": 3790
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "2026-10-13",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 25000,
+          "incomeCents": 25000,
+          "commissionCents": 0,
+          "costCents": 3896,
+          "profitCents": 21104,
+          "paidCents": 25000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3896,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-10",
+        "channel": "WhatsApp",
+        "orderNumber": 1,
+        "returned": false,
+        "totals": {
+          "grossCents": 88000,
+          "incomeCents": 88000,
+          "commissionCents": 0,
+          "costCents": 21398,
+          "profitCents": 66602,
+          "paidCents": 88000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 8,
+            "priceCents": 11000,
+            "costCents": 2675,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-07",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 42000,
+          "incomeCents": 42000,
+          "commissionCents": 0,
+          "costCents": 4410,
+          "profitCents": 37590,
+          "paidCents": 42000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 12,
+            "priceCents": 3500,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-04",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 5000,
+          "incomeCents": 5000,
+          "commissionCents": 0,
+          "costCents": 367,
+          "profitCents": 4633,
+          "paidCents": 5000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 1,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-01",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 40000,
+          "incomeCents": 40000,
+          "commissionCents": 0,
+          "costCents": 4738,
+          "profitCents": 35262,
+          "paidCents": 40000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · trepando",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3635,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 3,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-28",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 35000,
+          "incomeCents": 35000,
+          "commissionCents": 0,
+          "costCents": 4631,
+          "profitCents": 30369,
+          "paidCents": 35000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3896,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 2,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-26",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 45000,
+          "incomeCents": 45000,
+          "commissionCents": 0,
+          "costCents": 6889,
+          "profitCents": 38111,
+          "paidCents": 45000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Letrero de taquería",
+            "qty": 1,
+            "priceCents": 45000,
+            "costCents": 6889,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-24",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 100000,
+          "incomeCents": 100000,
+          "commissionCents": 0,
+          "costCents": 17978,
+          "profitCents": 82022,
+          "paidCents": 100000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Colección Doomsday blanca",
+            "qty": 1,
+            "priceCents": 100000,
+            "costCents": 17978,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              },
+              {
+                "name": "Doctor Doom · busto",
+                "qty": 1,
+                "costCents": 4156
+              },
+              {
+                "name": "Hulk · puño",
+                "qty": 1,
+                "costCents": 3790
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "2026-09-21",
+        "channel": "Mercado Libre",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 26000,
+          "incomeCents": 26000,
+          "commissionCents": 4420,
+          "costCents": 4156,
+          "profitCents": 17424,
+          "paidCents": 26000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Doctor Doom · busto",
+            "qty": 1,
+            "priceCents": 26000,
+            "costCents": 4156,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-18",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 50000,
+          "incomeCents": 50000,
+          "commissionCents": 0,
+          "costCents": 7946,
+          "profitCents": 42054,
+          "paidCents": 50000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Hulk · puño",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3790,
+            "parts": []
+          },
+          {
+            "name": "Doctor Doom · busto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 4156,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-15",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 66000,
+          "incomeCents": 66000,
+          "commissionCents": 0,
+          "costCents": 16048,
+          "profitCents": 49952,
+          "paidCents": 66000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 6,
+            "priceCents": 11000,
+            "costCents": 2675,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-13",
+        "channel": "Mercado Libre",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 50000,
+          "incomeCents": 50000,
+          "commissionCents": 8500,
+          "costCents": 7792,
+          "profitCents": 33708,
+          "paidCents": 50000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 2,
+            "priceCents": 25000,
+            "costCents": 3896,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-10",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 105000,
+          "incomeCents": 105000,
+          "commissionCents": 0,
+          "costCents": 26747,
+          "profitCents": 78253,
+          "paidCents": 105000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 10,
+            "priceCents": 10500,
+            "costCents": 2675,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-07",
+        "channel": "Efectivo",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 30000,
+          "incomeCents": 30000,
+          "commissionCents": 0,
+          "costCents": 5398,
+          "profitCents": 24602,
+          "paidCents": 30000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Soporte de celular PETG",
+            "qty": 1,
+            "priceCents": 12000,
+            "costCents": 3928,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 4,
+            "priceCents": 4500,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-08-30",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 45000,
+          "incomeCents": 45000,
+          "commissionCents": 0,
+          "costCents": 8531,
+          "profitCents": 36469,
+          "paidCents": 45000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · 2 poses",
+            "qty": 1,
+            "priceCents": 45000,
+            "costCents": 8531,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "2026-08-15",
+        "channel": "Terminal",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 98000,
+          "incomeCents": 98000,
+          "commissionCents": 3528,
+          "costCents": 12898,
+          "profitCents": 81574,
+          "paidCents": 98000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · trepando",
+            "qty": 2,
+            "priceCents": 24000,
+            "costCents": 3635,
+            "parts": []
+          },
+          {
+            "name": "Hulk · puño",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3790,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 5,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      }
+    ],
+    "salesTotals": {
+      "count": 25,
+      "incomeCents": 1317000,
+      "profitCents": 1057523,
+      "costCents": 234529,
+      "owedCents": 50000
+    },
+    "orders": {
+      "#1": {
+        "status": "delivered",
+        "totals": {
+          "totalCents": 88000,
+          "commissionCents": 0,
+          "costCents": 21398,
+          "profitCents": 66602,
+          "paidCents": 88000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 8,
+            "costCents": 2675,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#2": {
+        "status": "ready",
+        "totals": {
+          "totalCents": 90000,
+          "commissionCents": 0,
+          "costCents": 12790,
+          "profitCents": 77210,
+          "paidCents": 40000,
+          "owedCents": 50000
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 1,
+            "costCents": 3896,
+            "fromStock": {}
+          },
+          {
+            "name": "Spider-Man · trepando",
+            "qty": 1,
+            "costCents": 3635,
+            "fromStock": {}
+          },
+          {
+            "name": "Doctor Doom · busto",
+            "qty": 1,
+            "costCents": 4156,
+            "fromStock": {}
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 3,
+            "costCents": 367,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#3": {
+        "status": "in_production",
+        "totals": {
+          "totalCents": 235000,
+          "commissionCents": 0,
+          "costCents": 47415,
+          "profitCents": 187585,
+          "paidCents": 100000,
+          "owedCents": 135000
+        },
+        "items": [
+          {
+            "name": "Letrero de taquería",
+            "qty": 3,
+            "costCents": 6889,
+            "fromStock": {}
+          },
+          {
+            "name": "Servilletero con logo",
+            "qty": 10,
+            "costCents": 2675,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#4": {
+        "status": "in_production",
+        "totals": {
+          "totalCents": 175000,
+          "commissionCents": 0,
+          "costCents": 18374,
+          "profitCents": 156626,
+          "paidCents": 0,
+          "owedCents": 175000
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 50,
+            "costCents": 367,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#5": {
+        "status": "accepted",
+        "totals": {
+          "totalCents": 220000,
+          "commissionCents": 0,
+          "costCents": 53495,
+          "profitCents": 166505,
+          "paidCents": 110000,
+          "owedCents": 110000
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 20,
+            "costCents": 2675,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#6": {
+        "status": "quoted",
+        "totals": {
+          "totalCents": 246000,
+          "commissionCents": 0,
+          "costCents": 43121,
+          "profitCents": 202879,
+          "paidCents": 0,
+          "owedCents": 246000
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 30,
+            "costCents": 367,
+            "fromStock": {}
+          },
+          {
+            "name": "Servilletero con logo",
+            "qty": 12,
+            "costCents": 2675,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#7": {
+        "status": "accepted",
+        "totals": {
+          "totalCents": 95000,
+          "commissionCents": 0,
+          "costCents": 17978,
+          "profitCents": 77022,
+          "paidCents": 50000,
+          "owedCents": 45000
+        },
+        "items": [
+          {
+            "name": "Colección Doomsday blanca",
+            "qty": 1,
+            "costCents": 17978,
+            "fromStock": {
+              "pieza:Spider-Man · salto": 1,
+              "pieza:Doctor Doom · busto": 1,
+              "pieza:Hulk · puño": 1
+            }
+          }
+        ]
+      }
+    },
+    "products": {
+      "Llavero con nombre": {
+        "costCents": 367,
+        "listCents": 5000,
+        "variants": []
+      },
+      "Servilletero con logo": {
+        "costCents": 2675,
+        "listCents": 12000,
+        "variants": []
+      },
+      "Spider-Man · salto": {
+        "costCents": 3903,
+        "listCents": 25000,
+        "variants": [
+          {
+            "name": "Spider-Man · salto · silk morado",
+            "costCents": 4301
+          }
+        ]
+      },
+      "Spider-Man · trepando": {
+        "costCents": 3642,
+        "listCents": 25000,
+        "variants": []
+      },
+      "Doctor Doom · busto": {
+        "costCents": 4164,
+        "listCents": 25000,
+        "variants": []
+      },
+      "Hulk · puño": {
+        "costCents": 3797,
+        "listCents": 25000,
+        "variants": []
+      },
+      "Soporte de celular PETG": {
+        "costCents": 3928,
+        "listCents": 7900,
+        "variants": []
+      },
+      "Letrero de taquería": {
+        "costCents": 6894,
+        "listCents": 45000,
+        "variants": []
+      }
+    },
+    "reports": {
+      "totals": {
+        "incomeCents": 1317000,
+        "commissionCents": 24948,
+        "costCents": 234529,
+        "profitCents": 1057523,
+        "pieces": 94,
+        "marginPct": 80.3,
+        "count": 25,
+        "listCents": 1356700,
+        "discountCents": 53000
+      },
+      "grossProfitCents": 1057523,
+      "netProfitCents": 545016
+    },
+    "attentions": [
+      {
+        "kind": "order_filament_short",
+        "severity": "urgent",
+        "target": {
+          "type": "order",
+          "id": "pedido:#5"
+        },
+        "params": {
+          "number": 5,
+          "filament": "PLA Negro",
+          "filamentId": "filamento:PLA Negro",
+          "missingGrams": 535,
+          "availableGrams": 410,
+          "customer": "Tacos El Güero"
+        }
+      },
+      {
+        "kind": "filament_low",
+        "severity": "soon",
+        "target": {
+          "type": "filament",
+          "id": "filamento:PLA Silk Morado"
+        },
+        "params": {
+          "name": "PLA Silk Morado",
+          "grams": 85
+        }
+      },
+      {
+        "kind": "order_due",
+        "severity": "urgent",
+        "target": {
+          "type": "order",
+          "id": "pedido:#2"
+        },
+        "params": {
+          "number": 2,
+          "customer": "Mariana R.",
+          "days": 1,
+          "dueOn": "2026-11-02",
+          "status": "ready"
+        }
+      },
+      {
+        "kind": "order_due",
+        "severity": "soon",
+        "target": {
+          "type": "order",
+          "id": "pedido:#3"
+        },
+        "params": {
+          "number": 3,
+          "customer": "Taquería Los Compadres",
+          "days": 2,
+          "dueOn": "2026-11-03",
+          "status": "in_production"
+        }
+      },
+      {
+        "kind": "sale_owed",
+        "severity": "soon",
+        "target": {
+          "type": "sale",
+          "id": "<id>"
+        },
+        "params": {
+          "customer": "Mariana R.",
+          "owedCents": 50000,
+          "on": "2026-10-31"
+        }
+      },
+      {
+        "kind": "maintenance",
+        "severity": "review",
+        "target": {
+          "type": "printer",
+          "id": "<id>"
+        },
+        "params": {
+          "printer": "Bambu Lab P1S",
+          "task": "Lubricar ejes",
+          "status": "due",
+          "remainingHours": -12
+        }
+      },
+      {
+        "kind": "maintenance",
+        "severity": "review",
+        "target": {
+          "type": "printer",
+          "id": "<id>"
+        },
+        "params": {
+          "printer": "Ender 3 V3 SE",
+          "task": "Nivelar la cama",
+          "status": "due",
+          "remainingHours": -8
+        }
+      },
+      {
+        "kind": "supply_low",
+        "severity": "soon",
+        "target": {
+          "type": "supply",
+          "id": "<id>"
+        },
+        "params": {
+          "name": "Caja de regalo",
+          "stock": 3,
+          "minimum": 5,
+          "unit": "pza"
+        }
+      },
+      {
+        "kind": "supply_mismatch",
+        "severity": "review",
+        "target": {
+          "type": "supplies",
+          "id": null
+        },
+        "params": {
+          "count": 3,
+          "names": [
+            "Argolla de llavero",
+            "Caja de regalo",
+            "Imán de base"
+          ]
+        }
+      },
+      {
+        "kind": "backup",
+        "severity": "review",
+        "target": {
+          "type": "settings",
+          "id": null
+        },
+        "params": {
+          "lastOn": null,
+          "days": null
+        }
+      }
+    ]
+  },
+  "mockupV7": {
+    "stock": {
+      "valueCents": 54694,
+      "reportAtCostCents": 54699,
+      "reportAtListCents": 335800,
+      "totals": {
+        "units": 22,
+        "pieces": 6,
+        "free": 13,
+        "reserved": 9,
+        "physical": 22,
+        "valueCents": 54698
+      },
+      "shelves": {
+        "Spider-Man · trepando": {
+          "physical": 1,
+          "reserved": 1,
+          "free": 0,
+          "costCents": 3642,
+          "valueCents": 3642,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-30",
+              "kind": "order_print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-23",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-20",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-16",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-01",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-24",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 9
+            },
+            {
+              "on": "2026-08-30",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-08-15",
+              "kind": "sale",
+              "qty": -2
+            }
+          ],
+          "avgCostCents": 3642,
+          "stockValueCents": 3642
+        },
+        "Doctor Doom · busto": {
+          "physical": 3,
+          "reserved": 2,
+          "free": 1,
+          "costCents": 4164,
+          "valueCents": 12492,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-30",
+              "kind": "order_print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-29",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-29",
+              "kind": "print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-16",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-24",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-21",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-18",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 7
+            }
+          ],
+          "avgCostCents": 4164,
+          "stockValueCents": 12492
+        },
+        "Hulk · puño": {
+          "physical": 3,
+          "reserved": 1,
+          "free": 2,
+          "costCents": 3797,
+          "valueCents": 11391,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-27",
+              "kind": "print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-22",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-10-16",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-24",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-18",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 9
+            },
+            {
+              "on": "2026-08-15",
+              "kind": "sale",
+              "qty": -1
+            }
+          ],
+          "avgCostCents": 3797,
+          "stockValueCents": 11391
+        },
+        "Soporte de celular PETG": {
+          "physical": 2,
+          "reserved": 0,
+          "free": 2,
+          "costCents": 3928,
+          "valueCents": 7856,
+          "movements": [
+            {
+              "on": "2026-10-20",
+              "kind": "print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-19",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 4
+            },
+            {
+              "on": "2026-09-07",
+              "kind": "sale",
+              "qty": -1
+            }
+          ],
+          "avgCostCents": 3928,
+          "stockValueCents": 7856
+        },
+        "Spider-Man · salto": {
+          "physical": 3,
+          "reserved": 2,
+          "free": 1,
+          "costCents": 3903,
+          "valueCents": 11709,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-30",
+              "kind": "order_print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-23",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-20",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-17",
+              "kind": "print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-16",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-13",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-28",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-24",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 11
+            },
+            {
+              "on": "2026-09-13",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-08-30",
+              "kind": "sale",
+              "qty": -1
+            }
+          ],
+          "avgCostCents": 3903,
+          "stockValueCents": 11709
+        },
+        "Spider-Man · salto · silk morado": {
+          "physical": 1,
+          "reserved": 0,
+          "free": 1,
+          "costCents": 4301,
+          "valueCents": 4301,
+          "movements": [
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 1
+            }
+          ],
+          "avgCostCents": 4301,
+          "stockValueCents": 4301
+        },
+        "Llavero con nombre": {
+          "physical": 9,
+          "reserved": 3,
+          "free": 6,
+          "costCents": 367,
+          "valueCents": 3303,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-10-30",
+              "kind": "order_print",
+              "qty": 3
+            },
+            {
+              "on": "2026-10-27",
+              "kind": "sale",
+              "qty": -3
+            },
+            {
+              "on": "2026-10-26",
+              "kind": "print",
+              "qty": 10
+            },
+            {
+              "on": "2026-10-23",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-07",
+              "kind": "sale",
+              "qty": -12
+            },
+            {
+              "on": "2026-10-04",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-01",
+              "kind": "sale",
+              "qty": -3
+            },
+            {
+              "on": "2026-09-28",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 29
+            },
+            {
+              "on": "2026-09-07",
+              "kind": "sale",
+              "qty": -4
+            },
+            {
+              "on": "2026-08-15",
+              "kind": "sale",
+              "qty": -5
+            }
+          ],
+          "avgCostCents": 367,
+          "stockValueCents": 3307
+        }
+      }
+    },
+    "sales": [
+      {
+        "on": "2026-10-31",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 110000,
+          "incomeCents": 110000,
+          "commissionCents": 0,
+          "costCents": 18713,
+          "profitCents": 91287,
+          "paidCents": 60000,
+          "owedCents": 50000
+        },
+        "items": [
+          {
+            "name": "Colección Doomsday blanca",
+            "qty": 1,
+            "priceCents": 100000,
+            "costCents": 17978,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              },
+              {
+                "name": "Doctor Doom · busto",
+                "qty": 1,
+                "costCents": 4156
+              },
+              {
+                "name": "Hulk · puño",
+                "qty": 1,
+                "costCents": 3790
+              }
+            ]
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 2,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-29",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 25000,
+          "incomeCents": 25000,
+          "commissionCents": 0,
+          "costCents": 4156,
+          "profitCents": 20844,
+          "paidCents": 25000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Doctor Doom · busto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 4156,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-27",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 15000,
+          "incomeCents": 15000,
+          "commissionCents": 0,
+          "costCents": 1102,
+          "profitCents": 13898,
+          "paidCents": 15000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 3,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-25",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 45000,
+          "incomeCents": 45000,
+          "commissionCents": 0,
+          "costCents": 6889,
+          "profitCents": 38111,
+          "paidCents": 45000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Letrero de taquería",
+            "qty": 1,
+            "priceCents": 45000,
+            "costCents": 6889,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-23",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 53000,
+          "incomeCents": 53000,
+          "commissionCents": 0,
+          "costCents": 7899,
+          "profitCents": 45101,
+          "paidCents": 53000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3896,
+            "parts": []
+          },
+          {
+            "name": "Spider-Man · trepando",
+            "qty": 1,
+            "priceCents": 23000,
+            "costCents": 3635,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 1,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-22",
+        "channel": "Mercado Libre",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 50000,
+          "incomeCents": 50000,
+          "commissionCents": 8500,
+          "costCents": 7580,
+          "profitCents": 33920,
+          "paidCents": 50000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Hulk · puño",
+            "qty": 2,
+            "priceCents": 25000,
+            "costCents": 3790,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-20",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 45000,
+          "incomeCents": 45000,
+          "commissionCents": 0,
+          "costCents": 8531,
+          "profitCents": 36469,
+          "paidCents": 45000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · 2 poses",
+            "qty": 1,
+            "priceCents": 45000,
+            "costCents": 8531,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "2026-10-19",
+        "channel": "Efectivo",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 24000,
+          "incomeCents": 24000,
+          "commissionCents": 0,
+          "costCents": 7856,
+          "profitCents": 16144,
+          "paidCents": 24000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Soporte de celular PETG",
+            "qty": 2,
+            "priceCents": 12000,
+            "costCents": 3928,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-16",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 100000,
+          "incomeCents": 100000,
+          "commissionCents": 0,
+          "costCents": 17978,
+          "profitCents": 82022,
+          "paidCents": 100000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Colección Doomsday blanca",
+            "qty": 1,
+            "priceCents": 100000,
+            "costCents": 17978,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              },
+              {
+                "name": "Doctor Doom · busto",
+                "qty": 1,
+                "costCents": 4156
+              },
+              {
+                "name": "Hulk · puño",
+                "qty": 1,
+                "costCents": 3790
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "2026-10-13",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 25000,
+          "incomeCents": 25000,
+          "commissionCents": 0,
+          "costCents": 3896,
+          "profitCents": 21104,
+          "paidCents": 25000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3896,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-10",
+        "channel": "WhatsApp",
+        "orderNumber": 1,
+        "returned": false,
+        "totals": {
+          "grossCents": 88000,
+          "incomeCents": 88000,
+          "commissionCents": 0,
+          "costCents": 21398,
+          "profitCents": 66602,
+          "paidCents": 88000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 8,
+            "priceCents": 11000,
+            "costCents": 2675,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-07",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 42000,
+          "incomeCents": 42000,
+          "commissionCents": 0,
+          "costCents": 4410,
+          "profitCents": 37590,
+          "paidCents": 42000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 12,
+            "priceCents": 3500,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-04",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 5000,
+          "incomeCents": 5000,
+          "commissionCents": 0,
+          "costCents": 367,
+          "profitCents": 4633,
+          "paidCents": 5000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 1,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-01",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 40000,
+          "incomeCents": 40000,
+          "commissionCents": 0,
+          "costCents": 4738,
+          "profitCents": 35262,
+          "paidCents": 40000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · trepando",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3635,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 3,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-28",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 35000,
+          "incomeCents": 35000,
+          "commissionCents": 0,
+          "costCents": 4631,
+          "profitCents": 30369,
+          "paidCents": 35000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3896,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 2,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-26",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 45000,
+          "incomeCents": 45000,
+          "commissionCents": 0,
+          "costCents": 6889,
+          "profitCents": 38111,
+          "paidCents": 45000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Letrero de taquería",
+            "qty": 1,
+            "priceCents": 45000,
+            "costCents": 6889,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-24",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 100000,
+          "incomeCents": 100000,
+          "commissionCents": 0,
+          "costCents": 17978,
+          "profitCents": 82022,
+          "paidCents": 100000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Colección Doomsday blanca",
+            "qty": 1,
+            "priceCents": 100000,
+            "costCents": 17978,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              },
+              {
+                "name": "Doctor Doom · busto",
+                "qty": 1,
+                "costCents": 4156
+              },
+              {
+                "name": "Hulk · puño",
+                "qty": 1,
+                "costCents": 3790
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "2026-09-21",
+        "channel": "Mercado Libre",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 26000,
+          "incomeCents": 26000,
+          "commissionCents": 4420,
+          "costCents": 4156,
+          "profitCents": 17424,
+          "paidCents": 26000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Doctor Doom · busto",
+            "qty": 1,
+            "priceCents": 26000,
+            "costCents": 4156,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-18",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 50000,
+          "incomeCents": 50000,
+          "commissionCents": 0,
+          "costCents": 7946,
+          "profitCents": 42054,
+          "paidCents": 50000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Hulk · puño",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3790,
+            "parts": []
+          },
+          {
+            "name": "Doctor Doom · busto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 4156,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-15",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 66000,
+          "incomeCents": 66000,
+          "commissionCents": 0,
+          "costCents": 16048,
+          "profitCents": 49952,
+          "paidCents": 66000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 6,
+            "priceCents": 11000,
+            "costCents": 2675,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-13",
+        "channel": "Mercado Libre",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 50000,
+          "incomeCents": 50000,
+          "commissionCents": 8500,
+          "costCents": 7792,
+          "profitCents": 33708,
+          "paidCents": 50000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 2,
+            "priceCents": 25000,
+            "costCents": 3896,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-10",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 105000,
+          "incomeCents": 105000,
+          "commissionCents": 0,
+          "costCents": 26747,
+          "profitCents": 78253,
+          "paidCents": 105000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 10,
+            "priceCents": 10500,
+            "costCents": 2675,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-07",
+        "channel": "Efectivo",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 30000,
+          "incomeCents": 30000,
+          "commissionCents": 0,
+          "costCents": 5398,
+          "profitCents": 24602,
+          "paidCents": 30000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Soporte de celular PETG",
+            "qty": 1,
+            "priceCents": 12000,
+            "costCents": 3928,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 4,
+            "priceCents": 4500,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-08-30",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 45000,
+          "incomeCents": 45000,
+          "commissionCents": 0,
+          "costCents": 8531,
+          "profitCents": 36469,
+          "paidCents": 45000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · 2 poses",
+            "qty": 1,
+            "priceCents": 45000,
+            "costCents": 8531,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "2026-08-15",
+        "channel": "Terminal",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 98000,
+          "incomeCents": 98000,
+          "commissionCents": 3528,
+          "costCents": 12898,
+          "profitCents": 81574,
+          "paidCents": 98000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · trepando",
+            "qty": 2,
+            "priceCents": 24000,
+            "costCents": 3635,
+            "parts": []
+          },
+          {
+            "name": "Hulk · puño",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3790,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 5,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      }
+    ],
+    "salesTotals": {
+      "count": 25,
+      "incomeCents": 1317000,
+      "profitCents": 1057523,
+      "costCents": 234529,
+      "owedCents": 50000
+    },
+    "orders": {
+      "#1": {
+        "status": "delivered",
+        "totals": {
+          "totalCents": 88000,
+          "commissionCents": 0,
+          "costCents": 21398,
+          "profitCents": 66602,
+          "paidCents": 88000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 8,
+            "costCents": 2675,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#2": {
+        "status": "ready",
+        "totals": {
+          "totalCents": 90000,
+          "commissionCents": 0,
+          "costCents": 12790,
+          "profitCents": 77210,
+          "paidCents": 40000,
+          "owedCents": 50000
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 1,
+            "costCents": 3896,
+            "fromStock": {}
+          },
+          {
+            "name": "Spider-Man · trepando",
+            "qty": 1,
+            "costCents": 3635,
+            "fromStock": {}
+          },
+          {
+            "name": "Doctor Doom · busto",
+            "qty": 1,
+            "costCents": 4156,
+            "fromStock": {}
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 3,
+            "costCents": 367,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#3": {
+        "status": "in_production",
+        "totals": {
+          "totalCents": 235000,
+          "commissionCents": 0,
+          "costCents": 47415,
+          "profitCents": 187585,
+          "paidCents": 100000,
+          "owedCents": 135000
+        },
+        "items": [
+          {
+            "name": "Letrero de taquería",
+            "qty": 3,
+            "costCents": 6889,
+            "fromStock": {}
+          },
+          {
+            "name": "Servilletero con logo",
+            "qty": 10,
+            "costCents": 2675,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#4": {
+        "status": "in_production",
+        "totals": {
+          "totalCents": 175000,
+          "commissionCents": 0,
+          "costCents": 18374,
+          "profitCents": 156626,
+          "paidCents": 0,
+          "owedCents": 175000
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 50,
+            "costCents": 367,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#5": {
+        "status": "accepted",
+        "totals": {
+          "totalCents": 220000,
+          "commissionCents": 0,
+          "costCents": 53495,
+          "profitCents": 166505,
+          "paidCents": 110000,
+          "owedCents": 110000
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 20,
+            "costCents": 2675,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#6": {
+        "status": "quoted",
+        "totals": {
+          "totalCents": 246000,
+          "commissionCents": 0,
+          "costCents": 43121,
+          "profitCents": 202879,
+          "paidCents": 0,
+          "owedCents": 246000
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 30,
+            "costCents": 367,
+            "fromStock": {}
+          },
+          {
+            "name": "Servilletero con logo",
+            "qty": 12,
+            "costCents": 2675,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#7": {
+        "status": "accepted",
+        "totals": {
+          "totalCents": 95000,
+          "commissionCents": 0,
+          "costCents": 17978,
+          "profitCents": 77022,
+          "paidCents": 50000,
+          "owedCents": 45000
+        },
+        "items": [
+          {
+            "name": "Colección Doomsday blanca",
+            "qty": 1,
+            "costCents": 17978,
+            "fromStock": {
+              "pieza:Spider-Man · salto": 1,
+              "pieza:Doctor Doom · busto": 1,
+              "pieza:Hulk · puño": 1
+            }
+          }
+        ]
+      }
+    },
+    "products": {
+      "Llavero con nombre": {
+        "costCents": 367,
+        "listCents": 5000,
+        "variants": []
+      },
+      "Servilletero con logo": {
+        "costCents": 2675,
+        "listCents": 12000,
+        "variants": []
+      },
+      "Spider-Man · salto": {
+        "costCents": 3903,
+        "listCents": 25000,
+        "variants": [
+          {
+            "name": "Spider-Man · salto · silk morado",
+            "costCents": 4301
+          }
+        ]
+      },
+      "Spider-Man · trepando": {
+        "costCents": 3642,
+        "listCents": 25000,
+        "variants": []
+      },
+      "Doctor Doom · busto": {
+        "costCents": 4164,
+        "listCents": 25000,
+        "variants": []
+      },
+      "Hulk · puño": {
+        "costCents": 3797,
+        "listCents": 25000,
+        "variants": []
+      },
+      "Soporte de celular PETG": {
+        "costCents": 3928,
+        "listCents": 7900,
+        "variants": []
+      },
+      "Letrero de taquería": {
+        "costCents": 6894,
+        "listCents": 45000,
+        "variants": []
+      }
+    },
+    "reports": {
+      "totals": {
+        "incomeCents": 1317000,
+        "commissionCents": 24948,
+        "costCents": 234529,
+        "profitCents": 1057523,
+        "pieces": 94,
+        "marginPct": 80.3,
+        "count": 25,
+        "listCents": 1356700,
+        "discountCents": 53000
+      },
+      "grossProfitCents": 1057523,
+      "netProfitCents": 545016
+    },
+    "attentions": [
+      {
+        "kind": "order_filament_short",
+        "severity": "urgent",
+        "target": {
+          "type": "order",
+          "id": "pedido:#5"
+        },
+        "params": {
+          "number": 5,
+          "filament": "PLA Negro",
+          "filamentId": "filamento:PLA Negro",
+          "missingGrams": 535,
+          "availableGrams": 410,
+          "customer": "Tacos El Güero"
+        }
+      },
+      {
+        "kind": "filament_low",
+        "severity": "soon",
+        "target": {
+          "type": "filament",
+          "id": "filamento:PLA Silk Morado"
+        },
+        "params": {
+          "name": "PLA Silk Morado",
+          "grams": 85
+        }
+      },
+      {
+        "kind": "order_due",
+        "severity": "urgent",
+        "target": {
+          "type": "order",
+          "id": "pedido:#2"
+        },
+        "params": {
+          "number": 2,
+          "customer": "Mariana R.",
+          "days": 1,
+          "dueOn": "2026-11-02",
+          "status": "ready"
+        }
+      },
+      {
+        "kind": "order_due",
+        "severity": "soon",
+        "target": {
+          "type": "order",
+          "id": "pedido:#3"
+        },
+        "params": {
+          "number": 3,
+          "customer": "Taquería Los Compadres",
+          "days": 2,
+          "dueOn": "2026-11-03",
+          "status": "in_production"
+        }
+      },
+      {
+        "kind": "sale_owed",
+        "severity": "soon",
+        "target": {
+          "type": "sale",
+          "id": "<id>"
+        },
+        "params": {
+          "customer": "Mariana R.",
+          "owedCents": 50000,
+          "on": "2026-10-31"
+        }
+      },
+      {
+        "kind": "maintenance",
+        "severity": "review",
+        "target": {
+          "type": "printer",
+          "id": "<id>"
+        },
+        "params": {
+          "printer": "Bambu Lab P1S",
+          "task": "Lubricar ejes",
+          "status": "due",
+          "remainingHours": -12
+        }
+      },
+      {
+        "kind": "maintenance",
+        "severity": "review",
+        "target": {
+          "type": "printer",
+          "id": "<id>"
+        },
+        "params": {
+          "printer": "Ender 3 V3 SE",
+          "task": "Nivelar la cama",
+          "status": "due",
+          "remainingHours": -8
+        }
+      },
+      {
+        "kind": "supply_low",
+        "severity": "soon",
+        "target": {
+          "type": "supply",
+          "id": "<id>"
+        },
+        "params": {
+          "name": "Caja de regalo",
+          "stock": 3,
+          "minimum": 5,
+          "unit": "pza"
+        }
+      },
+      {
+        "kind": "supply_mismatch",
+        "severity": "review",
+        "target": {
+          "type": "supplies",
+          "id": null
+        },
+        "params": {
+          "count": 3,
+          "names": [
+            "Argolla de llavero",
+            "Caja de regalo",
+            "Imán de base"
+          ]
+        }
+      },
+      {
+        "kind": "backup",
+        "severity": "review",
+        "target": {
+          "type": "settings",
+          "id": null
+        },
+        "params": {
+          "lastOn": null,
+          "days": null
+        }
+      }
+    ]
+  },
+  "r10Plates": {
+    "stock": {
+      "valueCents": 61625,
+      "reportAtCostCents": 61627,
+      "reportAtListCents": 491200,
+      "totals": {
+        "units": 35,
+        "pieces": 8,
+        "free": 23,
+        "reserved": 12,
+        "physical": 35,
+        "valueCents": 61626
+      },
+      "shelves": {
+        "Spider-Man · trepando": {
+          "physical": 1,
+          "reserved": 1,
+          "free": 0,
+          "costCents": 3566,
+          "valueCents": 3566,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-30",
+              "kind": "order_print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-23",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-20",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-16",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-01",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-24",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 9
+            },
+            {
+              "on": "2026-08-30",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-08-15",
+              "kind": "sale",
+              "qty": -2
+            }
+          ],
+          "avgCostCents": 3566,
+          "stockValueCents": 3566
+        },
+        "Doctor Doom · busto": {
+          "physical": 3,
+          "reserved": 2,
+          "free": 1,
+          "costCents": 4080,
+          "valueCents": 12240,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-30",
+              "kind": "order_print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-29",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-29",
+              "kind": "print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-16",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-24",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-21",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-18",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 7
+            }
+          ],
+          "avgCostCents": 4080,
+          "stockValueCents": 12240
+        },
+        "Hulk · puño": {
+          "physical": 3,
+          "reserved": 1,
+          "free": 2,
+          "costCents": 3717,
+          "valueCents": 11151,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-27",
+              "kind": "print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-22",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-10-16",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-24",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-18",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 9
+            },
+            {
+              "on": "2026-08-15",
+              "kind": "sale",
+              "qty": -1
+            }
+          ],
+          "avgCostCents": 3717,
+          "stockValueCents": 11151
+        },
+        "Soporte de celular PETG": {
+          "physical": 2,
+          "reserved": 0,
+          "free": 2,
+          "costCents": 3795,
+          "valueCents": 7590,
+          "movements": [
+            {
+              "on": "2026-10-20",
+              "kind": "print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-19",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 4
+            },
+            {
+              "on": "2026-09-07",
+              "kind": "sale",
+              "qty": -1
+            }
+          ],
+          "avgCostCents": 3795,
+          "stockValueCents": 7590
+        },
+        "Spider-Man · salto": {
+          "physical": 3,
+          "reserved": 2,
+          "free": 1,
+          "costCents": 3823,
+          "valueCents": 11469,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-30",
+              "kind": "order_print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-23",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-20",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-17",
+              "kind": "print",
+              "qty": 1
+            },
+            {
+              "on": "2026-10-16",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-13",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-28",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-24",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 11
+            },
+            {
+              "on": "2026-09-13",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-08-30",
+              "kind": "sale",
+              "qty": -1
+            }
+          ],
+          "avgCostCents": 3823,
+          "stockValueCents": 11469
+        },
+        "Spider-Man · salto · silk morado": {
+          "physical": 1,
+          "reserved": 0,
+          "free": 1,
+          "costCents": 4202,
+          "valueCents": 4202,
+          "movements": [
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 1
+            }
+          ],
+          "avgCostCents": 4202,
+          "stockValueCents": 4202
+        },
+        "Llavero con correa (r10)": {
+          "physical": 6,
+          "reserved": 3,
+          "free": 3,
+          "costCents": 512,
+          "valueCents": 3072,
+          "movements": [
+            {
+              "on": "2026-11-01",
+              "kind": "delivery",
+              "qty": -5
+            },
+            {
+              "on": "2026-11-01",
+              "kind": "order_print",
+              "qty": 3
+            },
+            {
+              "on": "2026-11-01",
+              "kind": "return",
+              "qty": 1
+            },
+            {
+              "on": "2026-11-01",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-11-01",
+              "kind": "return",
+              "qty": 2
+            },
+            {
+              "on": "2026-11-01",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-11-01",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-11-01",
+              "kind": "sale",
+              "qty": -10
+            },
+            {
+              "on": "2026-11-01",
+              "kind": "print",
+              "qty": 20
+            }
+          ],
+          "avgCostCents": 512,
+          "stockValueCents": 3073
+        },
+        "Llavero con nombre": {
+          "physical": 9,
+          "reserved": 3,
+          "free": 6,
+          "costCents": 356,
+          "valueCents": 3204,
+          "movements": [
+            {
+              "on": "2026-10-31",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-10-30",
+              "kind": "order_print",
+              "qty": 3
+            },
+            {
+              "on": "2026-10-27",
+              "kind": "sale",
+              "qty": -3
+            },
+            {
+              "on": "2026-10-26",
+              "kind": "print",
+              "qty": 10
+            },
+            {
+              "on": "2026-10-23",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-07",
+              "kind": "sale",
+              "qty": -12
+            },
+            {
+              "on": "2026-10-04",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-10-01",
+              "kind": "sale",
+              "qty": -3
+            },
+            {
+              "on": "2026-09-28",
+              "kind": "sale",
+              "qty": -2
+            },
+            {
+              "on": "2026-09-17",
+              "kind": "initial",
+              "qty": 29
+            },
+            {
+              "on": "2026-09-07",
+              "kind": "sale",
+              "qty": -4
+            },
+            {
+              "on": "2026-08-15",
+              "kind": "sale",
+              "qty": -5
+            }
+          ],
+          "avgCostCents": 356,
+          "stockValueCents": 3202
+        },
+        "Llavero sin opciones (r10)": {
+          "physical": 7,
+          "reserved": 0,
+          "free": 7,
+          "costCents": 733,
+          "valueCents": 5131,
+          "movements": [
+            {
+              "on": "2026-11-01",
+              "kind": "delivery",
+              "qty": -2
+            },
+            {
+              "on": "2026-11-01",
+              "kind": "sale",
+              "qty": -1
+            },
+            {
+              "on": "2026-11-01",
+              "kind": "print",
+              "qty": 10
+            }
+          ],
+          "avgCostCents": 733,
+          "stockValueCents": 5133
+        }
+      }
+    },
+    "sales": [
+      {
+        "on": "2026-11-01",
+        "channel": "Facebook",
+        "orderNumber": 8,
+        "returned": false,
+        "totals": {
+          "grossCents": 88000,
+          "incomeCents": 88000,
+          "commissionCents": 0,
+          "costCents": 9969,
+          "profitCents": 78031,
+          "paidCents": 88000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Llavero con correa (r10)",
+            "qty": 5,
+            "priceCents": 14000,
+            "costCents": 1700,
+            "parts": []
+          },
+          {
+            "name": "Llavero sin opciones (r10)",
+            "qty": 2,
+            "priceCents": 9000,
+            "costCents": 733,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-11-01",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": true,
+        "totals": {
+          "grossCents": 24000,
+          "incomeCents": 0,
+          "commissionCents": 0,
+          "costCents": 0,
+          "profitCents": 0,
+          "paidCents": 24000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Llavero con correa (r10)",
+            "qty": 2,
+            "priceCents": 12000,
+            "costCents": 912,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-11-01",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 39000,
+          "incomeCents": 39000,
+          "commissionCents": 0,
+          "costCents": 2858,
+          "profitCents": 36142,
+          "paidCents": 10000,
+          "owedCents": 29000
+        },
+        "items": [
+          {
+            "name": "Llavero con correa (r10)",
+            "qty": 2,
+            "priceCents": 15000,
+            "costCents": 1062,
+            "parts": []
+          },
+          {
+            "name": "Llavero sin opciones (r10)",
+            "qty": 1,
+            "priceCents": 9000,
+            "costCents": 733,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-11-01",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 128000,
+          "incomeCents": 128000,
+          "commissionCents": 0,
+          "costCents": 12322,
+          "profitCents": 115678,
+          "paidCents": 128000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Llavero con correa (r10)",
+            "qty": 6,
+            "priceCents": 12000,
+            "costCents": 912,
+            "parts": []
+          },
+          {
+            "name": "Llavero con correa (r10)",
+            "qty": 4,
+            "priceCents": 14000,
+            "costCents": 1712,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-31",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 110000,
+          "incomeCents": 110000,
+          "commissionCents": 0,
+          "costCents": 18713,
+          "profitCents": 91287,
+          "paidCents": 60000,
+          "owedCents": 50000
+        },
+        "items": [
+          {
+            "name": "Colección Doomsday blanca",
+            "qty": 1,
+            "priceCents": 100000,
+            "costCents": 17978,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              },
+              {
+                "name": "Doctor Doom · busto",
+                "qty": 1,
+                "costCents": 4156
+              },
+              {
+                "name": "Hulk · puño",
+                "qty": 1,
+                "costCents": 3790
+              }
+            ]
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 2,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-29",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 25000,
+          "incomeCents": 25000,
+          "commissionCents": 0,
+          "costCents": 4156,
+          "profitCents": 20844,
+          "paidCents": 25000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Doctor Doom · busto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 4156,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-27",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 15000,
+          "incomeCents": 15000,
+          "commissionCents": 0,
+          "costCents": 1102,
+          "profitCents": 13898,
+          "paidCents": 15000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 3,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-25",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 45000,
+          "incomeCents": 45000,
+          "commissionCents": 0,
+          "costCents": 6889,
+          "profitCents": 38111,
+          "paidCents": 45000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Letrero de taquería",
+            "qty": 1,
+            "priceCents": 45000,
+            "costCents": 6889,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-23",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 53000,
+          "incomeCents": 53000,
+          "commissionCents": 0,
+          "costCents": 7899,
+          "profitCents": 45101,
+          "paidCents": 53000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3896,
+            "parts": []
+          },
+          {
+            "name": "Spider-Man · trepando",
+            "qty": 1,
+            "priceCents": 23000,
+            "costCents": 3635,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 1,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-22",
+        "channel": "Mercado Libre",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 50000,
+          "incomeCents": 50000,
+          "commissionCents": 8500,
+          "costCents": 7580,
+          "profitCents": 33920,
+          "paidCents": 50000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Hulk · puño",
+            "qty": 2,
+            "priceCents": 25000,
+            "costCents": 3790,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-20",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 45000,
+          "incomeCents": 45000,
+          "commissionCents": 0,
+          "costCents": 8531,
+          "profitCents": 36469,
+          "paidCents": 45000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · 2 poses",
+            "qty": 1,
+            "priceCents": 45000,
+            "costCents": 8531,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "2026-10-19",
+        "channel": "Efectivo",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 24000,
+          "incomeCents": 24000,
+          "commissionCents": 0,
+          "costCents": 7856,
+          "profitCents": 16144,
+          "paidCents": 24000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Soporte de celular PETG",
+            "qty": 2,
+            "priceCents": 12000,
+            "costCents": 3928,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-16",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 100000,
+          "incomeCents": 100000,
+          "commissionCents": 0,
+          "costCents": 17978,
+          "profitCents": 82022,
+          "paidCents": 100000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Colección Doomsday blanca",
+            "qty": 1,
+            "priceCents": 100000,
+            "costCents": 17978,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              },
+              {
+                "name": "Doctor Doom · busto",
+                "qty": 1,
+                "costCents": 4156
+              },
+              {
+                "name": "Hulk · puño",
+                "qty": 1,
+                "costCents": 3790
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "2026-10-13",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 25000,
+          "incomeCents": 25000,
+          "commissionCents": 0,
+          "costCents": 3896,
+          "profitCents": 21104,
+          "paidCents": 25000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3896,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-10",
+        "channel": "WhatsApp",
+        "orderNumber": 1,
+        "returned": false,
+        "totals": {
+          "grossCents": 88000,
+          "incomeCents": 88000,
+          "commissionCents": 0,
+          "costCents": 21398,
+          "profitCents": 66602,
+          "paidCents": 88000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 8,
+            "priceCents": 11000,
+            "costCents": 2675,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-07",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 42000,
+          "incomeCents": 42000,
+          "commissionCents": 0,
+          "costCents": 4410,
+          "profitCents": 37590,
+          "paidCents": 42000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 12,
+            "priceCents": 3500,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-04",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 5000,
+          "incomeCents": 5000,
+          "commissionCents": 0,
+          "costCents": 367,
+          "profitCents": 4633,
+          "paidCents": 5000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 1,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-10-01",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 40000,
+          "incomeCents": 40000,
+          "commissionCents": 0,
+          "costCents": 4738,
+          "profitCents": 35262,
+          "paidCents": 40000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · trepando",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3635,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 3,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-28",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 35000,
+          "incomeCents": 35000,
+          "commissionCents": 0,
+          "costCents": 4631,
+          "profitCents": 30369,
+          "paidCents": 35000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3896,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 2,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-26",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 45000,
+          "incomeCents": 45000,
+          "commissionCents": 0,
+          "costCents": 6889,
+          "profitCents": 38111,
+          "paidCents": 45000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Letrero de taquería",
+            "qty": 1,
+            "priceCents": 45000,
+            "costCents": 6889,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-24",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 100000,
+          "incomeCents": 100000,
+          "commissionCents": 0,
+          "costCents": 17978,
+          "profitCents": 82022,
+          "paidCents": 100000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Colección Doomsday blanca",
+            "qty": 1,
+            "priceCents": 100000,
+            "costCents": 17978,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              },
+              {
+                "name": "Doctor Doom · busto",
+                "qty": 1,
+                "costCents": 4156
+              },
+              {
+                "name": "Hulk · puño",
+                "qty": 1,
+                "costCents": 3790
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "2026-09-21",
+        "channel": "Mercado Libre",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 26000,
+          "incomeCents": 26000,
+          "commissionCents": 4420,
+          "costCents": 4156,
+          "profitCents": 17424,
+          "paidCents": 26000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Doctor Doom · busto",
+            "qty": 1,
+            "priceCents": 26000,
+            "costCents": 4156,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-18",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 50000,
+          "incomeCents": 50000,
+          "commissionCents": 0,
+          "costCents": 7946,
+          "profitCents": 42054,
+          "paidCents": 50000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Hulk · puño",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3790,
+            "parts": []
+          },
+          {
+            "name": "Doctor Doom · busto",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 4156,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-15",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 66000,
+          "incomeCents": 66000,
+          "commissionCents": 0,
+          "costCents": 16048,
+          "profitCents": 49952,
+          "paidCents": 66000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 6,
+            "priceCents": 11000,
+            "costCents": 2675,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-13",
+        "channel": "Mercado Libre",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 50000,
+          "incomeCents": 50000,
+          "commissionCents": 8500,
+          "costCents": 7792,
+          "profitCents": 33708,
+          "paidCents": 50000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 2,
+            "priceCents": 25000,
+            "costCents": 3896,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-10",
+        "channel": "WhatsApp",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 105000,
+          "incomeCents": 105000,
+          "commissionCents": 0,
+          "costCents": 26747,
+          "profitCents": 78253,
+          "paidCents": 105000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 10,
+            "priceCents": 10500,
+            "costCents": 2675,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-09-07",
+        "channel": "Efectivo",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 30000,
+          "incomeCents": 30000,
+          "commissionCents": 0,
+          "costCents": 5398,
+          "profitCents": 24602,
+          "paidCents": 30000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Soporte de celular PETG",
+            "qty": 1,
+            "priceCents": 12000,
+            "costCents": 3928,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 4,
+            "priceCents": 4500,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      },
+      {
+        "on": "2026-08-30",
+        "channel": "Facebook",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 45000,
+          "incomeCents": 45000,
+          "commissionCents": 0,
+          "costCents": 8531,
+          "profitCents": 36469,
+          "paidCents": 45000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · 2 poses",
+            "qty": 1,
+            "priceCents": 45000,
+            "costCents": 8531,
+            "parts": [
+              {
+                "name": "Spider-Man · salto",
+                "qty": 1,
+                "costCents": 3896
+              },
+              {
+                "name": "Spider-Man · trepando",
+                "qty": 1,
+                "costCents": 3635
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "on": "2026-08-15",
+        "channel": "Terminal",
+        "orderNumber": null,
+        "returned": false,
+        "totals": {
+          "grossCents": 98000,
+          "incomeCents": 98000,
+          "commissionCents": 3528,
+          "costCents": 12898,
+          "profitCents": 81574,
+          "paidCents": 98000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Spider-Man · trepando",
+            "qty": 2,
+            "priceCents": 24000,
+            "costCents": 3635,
+            "parts": []
+          },
+          {
+            "name": "Hulk · puño",
+            "qty": 1,
+            "priceCents": 25000,
+            "costCents": 3790,
+            "parts": []
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 5,
+            "priceCents": 5000,
+            "costCents": 367,
+            "parts": []
+          }
+        ]
+      }
+    ],
+    "salesTotals": {
+      "count": 29,
+      "incomeCents": 1572000,
+      "profitCents": 1287375,
+      "costCents": 259677,
+      "owedCents": 79000
+    },
+    "orders": {
+      "#1": {
+        "status": "delivered",
+        "totals": {
+          "totalCents": 88000,
+          "commissionCents": 0,
+          "costCents": 21398,
+          "profitCents": 66602,
+          "paidCents": 88000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 8,
+            "costCents": 2675,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#2": {
+        "status": "ready",
+        "totals": {
+          "totalCents": 90000,
+          "commissionCents": 0,
+          "costCents": 12790,
+          "profitCents": 77210,
+          "paidCents": 40000,
+          "owedCents": 50000
+        },
+        "items": [
+          {
+            "name": "Spider-Man · salto",
+            "qty": 1,
+            "costCents": 3896,
+            "fromStock": {}
+          },
+          {
+            "name": "Spider-Man · trepando",
+            "qty": 1,
+            "costCents": 3635,
+            "fromStock": {}
+          },
+          {
+            "name": "Doctor Doom · busto",
+            "qty": 1,
+            "costCents": 4156,
+            "fromStock": {}
+          },
+          {
+            "name": "Llavero con nombre",
+            "qty": 3,
+            "costCents": 367,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#3": {
+        "status": "in_production",
+        "totals": {
+          "totalCents": 235000,
+          "commissionCents": 0,
+          "costCents": 47415,
+          "profitCents": 187585,
+          "paidCents": 100000,
+          "owedCents": 135000
+        },
+        "items": [
+          {
+            "name": "Letrero de taquería",
+            "qty": 3,
+            "costCents": 6889,
+            "fromStock": {}
+          },
+          {
+            "name": "Servilletero con logo",
+            "qty": 10,
+            "costCents": 2675,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#4": {
+        "status": "in_production",
+        "totals": {
+          "totalCents": 175000,
+          "commissionCents": 0,
+          "costCents": 18374,
+          "profitCents": 156626,
+          "paidCents": 0,
+          "owedCents": 175000
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 50,
+            "costCents": 367,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#5": {
+        "status": "accepted",
+        "totals": {
+          "totalCents": 220000,
+          "commissionCents": 0,
+          "costCents": 53495,
+          "profitCents": 166505,
+          "paidCents": 110000,
+          "owedCents": 110000
+        },
+        "items": [
+          {
+            "name": "Servilletero con logo",
+            "qty": 20,
+            "costCents": 2675,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#6": {
+        "status": "quoted",
+        "totals": {
+          "totalCents": 246000,
+          "commissionCents": 0,
+          "costCents": 43121,
+          "profitCents": 202879,
+          "paidCents": 0,
+          "owedCents": 246000
+        },
+        "items": [
+          {
+            "name": "Llavero con nombre",
+            "qty": 30,
+            "costCents": 367,
+            "fromStock": {}
+          },
+          {
+            "name": "Servilletero con logo",
+            "qty": 12,
+            "costCents": 2675,
+            "fromStock": {}
+          }
+        ]
+      },
+      "#7": {
+        "status": "accepted",
+        "totals": {
+          "totalCents": 95000,
+          "commissionCents": 0,
+          "costCents": 17978,
+          "profitCents": 77022,
+          "paidCents": 50000,
+          "owedCents": 45000
+        },
+        "items": [
+          {
+            "name": "Colección Doomsday blanca",
+            "qty": 1,
+            "costCents": 17978,
+            "fromStock": {
+              "pieza:Spider-Man · salto": 1,
+              "pieza:Doctor Doom · busto": 1,
+              "pieza:Hulk · puño": 1
+            }
+          }
+        ]
+      },
+      "#8": {
+        "status": "delivered",
+        "totals": {
+          "totalCents": 88000,
+          "commissionCents": 0,
+          "costCents": 9969,
+          "profitCents": 78031,
+          "paidCents": 88000,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Llavero con correa (r10)",
+            "qty": 5,
+            "costCents": 1700,
+            "fromStock": {
+              "pieza:Llavero con correa (r10)": 2
+            }
+          },
+          {
+            "name": "Llavero sin opciones (r10)",
+            "qty": 2,
+            "costCents": 733,
+            "fromStock": {
+              "pieza:Llavero sin opciones (r10)": 2
+            }
+          }
+        ]
+      },
+      "#9": {
+        "status": "accepted",
+        "totals": {
+          "totalCents": 45000,
+          "commissionCents": 0,
+          "costCents": 3187,
+          "profitCents": 41813,
+          "paidCents": 0,
+          "owedCents": 45000
+        },
+        "items": [
+          {
+            "name": "Llavero con correa (r10)",
+            "qty": 3,
+            "costCents": 1062,
+            "fromStock": {
+              "pieza:Llavero con correa (r10)": 3
+            }
+          }
+        ]
+      },
+      "#10": {
+        "status": "cancelled",
+        "totals": {
+          "totalCents": 24000,
+          "commissionCents": 0,
+          "costCents": 1795,
+          "profitCents": 22205,
+          "paidCents": 0,
+          "owedCents": 0
+        },
+        "items": [
+          {
+            "name": "Llavero con correa (r10)",
+            "qty": 2,
+            "costCents": 898,
+            "fromStock": {}
+          }
+        ]
+      }
+    },
+    "products": {
+      "Llavero con nombre": {
+        "costCents": 356,
+        "listCents": 5000,
+        "variants": []
+      },
+      "Servilletero con logo": {
+        "costCents": 2589,
+        "listCents": 12000,
+        "variants": []
+      },
+      "Spider-Man · salto": {
+        "costCents": 3823,
+        "listCents": 25000,
+        "variants": [
+          {
+            "name": "Spider-Man · salto · silk morado",
+            "costCents": 4202
+          }
+        ]
+      },
+      "Spider-Man · trepando": {
+        "costCents": 3566,
+        "listCents": 25000,
+        "variants": []
+      },
+      "Doctor Doom · busto": {
+        "costCents": 4080,
+        "listCents": 25000,
+        "variants": []
+      },
+      "Hulk · puño": {
+        "costCents": 3717,
+        "listCents": 25000,
+        "variants": []
+      },
+      "Soporte de celular PETG": {
+        "costCents": 3795,
+        "listCents": 7600,
+        "variants": []
+      },
+      "Letrero de taquería": {
+        "costCents": 6727,
+        "listCents": 45000,
+        "variants": []
+      },
+      "Llavero con correa (r10)": {
+        "costCents": 912,
+        "listCents": 12000,
+        "variants": []
+      },
+      "Llavero sin opciones (r10)": {
+        "costCents": 733,
+        "listCents": 12000,
+        "variants": []
+      }
+    },
+    "reports": {
+      "totals": {
+        "incomeCents": 1572000,
+        "commissionCents": 24948,
+        "costCents": 259677,
+        "profitCents": 1287375,
+        "pieces": 114,
+        "marginPct": 81.9,
+        "count": 29,
+        "listCents": 1620700,
+        "discountCents": 62000
+      },
+      "grossProfitCents": 1287375,
+      "netProfitCents": 774868
+    },
+    "attentions": [
+      {
+        "kind": "order_filament_short",
+        "severity": "urgent",
+        "target": {
+          "type": "order",
+          "id": "pedido:#5"
+        },
+        "params": {
+          "number": 5,
+          "filament": "PLA Negro",
+          "filamentId": "filamento:PLA Negro",
+          "missingGrams": 490,
+          "availableGrams": 410,
+          "customer": "Tacos El Güero"
+        }
+      },
+      {
+        "kind": "filament_low",
+        "severity": "soon",
+        "target": {
+          "type": "filament",
+          "id": "filamento:PLA Silk Morado"
+        },
+        "params": {
+          "name": "PLA Silk Morado",
+          "grams": 85
+        }
+      },
+      {
+        "kind": "order_due",
+        "severity": "urgent",
+        "target": {
+          "type": "order",
+          "id": "pedido:#2"
+        },
+        "params": {
+          "number": 2,
+          "customer": "Mariana R.",
+          "days": 1,
+          "dueOn": "2026-11-02",
+          "status": "ready"
+        }
+      },
+      {
+        "kind": "order_due",
+        "severity": "soon",
+        "target": {
+          "type": "order",
+          "id": "pedido:#3"
+        },
+        "params": {
+          "number": 3,
+          "customer": "Taquería Los Compadres",
+          "days": 2,
+          "dueOn": "2026-11-03",
+          "status": "in_production"
+        }
+      },
+      {
+        "kind": "sale_owed",
+        "severity": "soon",
+        "target": {
+          "type": "sale",
+          "id": "<id>"
+        },
+        "params": {
+          "customer": "Mariana R.",
+          "owedCents": 50000,
+          "on": "2026-10-31"
+        }
+      },
+      {
+        "kind": "sale_owed",
+        "severity": "soon",
+        "target": {
+          "type": "sale",
+          "id": "<id>"
+        },
+        "params": {
+          "customer": "Tacos El Güero",
+          "owedCents": 29000,
+          "on": "2026-11-01"
+        }
+      },
+      {
+        "kind": "maintenance",
+        "severity": "review",
+        "target": {
+          "type": "printer",
+          "id": "<id>"
+        },
+        "params": {
+          "printer": "Bambu Lab P1S",
+          "task": "Lubricar ejes",
+          "status": "due",
+          "remainingHours": -27
+        }
+      },
+      {
+        "kind": "maintenance",
+        "severity": "review",
+        "target": {
+          "type": "printer",
+          "id": "<id>"
+        },
+        "params": {
+          "printer": "Ender 3 V3 SE",
+          "task": "Nivelar la cama",
+          "status": "due",
+          "remainingHours": -8
+        }
+      },
+      {
+        "kind": "supply_low",
+        "severity": "soon",
+        "target": {
+          "type": "supply",
+          "id": "<id>"
+        },
+        "params": {
+          "name": "Caja de regalo",
+          "stock": 3,
+          "minimum": 5,
+          "unit": "pza"
+        }
+      },
+      {
+        "kind": "supply_mismatch",
+        "severity": "review",
+        "target": {
+          "type": "supplies",
+          "id": null
+        },
+        "params": {
+          "count": 3,
+          "names": [
+            "Argolla de llavero",
+            "Caja de regalo",
+            "Imán de base"
+          ]
+        }
+      },
+      {
+        "kind": "backup",
+        "severity": "review",
+        "target": {
+          "type": "settings",
+          "id": null
+        },
+        "params": {
+          "lastOn": null,
+          "days": null
+        }
+      }
+    ]
+  },
+  "newPlate": {
+    "pieceCostCents": 733,
+    "before": {
+      "physical": 7,
+      "costCents": 733,
+      "valueCents": 5131,
+      "avgCostCents": 733,
+      "stockValueCents": 5133
+    },
+    "afterPlate": {
+      "physical": 27,
+      "costCents": 733,
+      "valueCents": 19791,
+      "avgCostCents": 588,
+      "stockValueCents": 15878
+    },
+    "afterSale": {
+      "physical": 26,
+      "costCents": 733,
+      "valueCents": 19058,
+      "avgCostCents": 588,
+      "stockValueCents": 15290
+    },
+    "sale": {
+      "items": [
+        {
+          "name": "Llavero sin opciones (r10)",
+          "qty": 1,
+          "priceCents": 9000,
+          "costCents": 588
+        }
+      ],
+      "totals": {
+        "grossCents": 9000,
+        "incomeCents": 9000,
+        "commissionCents": 0,
+        "costCents": 588,
+        "profitCents": 8412,
+        "paidCents": 9000,
+        "owedCents": 0
+      }
+    }
+  }
+}

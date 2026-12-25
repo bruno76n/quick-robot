@@ -1102,3 +1102,14 @@ En `es.ts › screens.plate`:
 | `changes` · `changesOf` · `changesSlot` | Cambia · Qué filamento cambia en {name} · {name} | Qué filamento cambia |
 | `colour` · `chooseColour` · `ownColour` · `colourQty` · `colourFailed` · `otherColour` · `removeColour` | Color {n} · Elegir color… · el de la pieza · Piezas en {name} · Fallaron en {name} · Otro color · Quitar {name} | Una línea por color |
 | `inColour` | {name} en {colour} | «Lo que va a pasar»: «+20 × Tecla en PLA Amarillo a Existencias.» |
+
+## 9.23 Textos de la ronda 12 · Existencias y vender al promedio (`mejoras/ronda-12.md §2 y §7`, fase C)
+
+En `es.ts › screens.stock` y `screens.builder`:
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `stock.avgLine` | Costo promedio {cost} c/u · valor {value} | Bajo el nombre de la pieza en la lista (si el promedio no es el costo de la pieza) y en su cajón |
+| `stock.colUnitCost` · `stock.colAfter` · `stock.colAvg` | Costo c/u · Hay · Promedio | Columnas de Movimientos del cajón |
+| `stock.costHint` | Cada pieza que entra suma su costo real; el promedio es como el costo por gramo de un filamento. Las que salen (ventas, opciones, pérdidas) salen al promedio y no lo cambian. | Bajo los movimientos |
+| `builder.costFromStock` | promedio de {count\|la\|las} {count} en existencias | Bajo Costo al vender un renglón de Existencias a otro costo que el de la pieza |
