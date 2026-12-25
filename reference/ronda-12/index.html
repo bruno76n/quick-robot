@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Costo real de existencias · Eje Z</title>
+<!-- MAQUETA · Quick Cerebro · ronda 12 (costo real de existencias). Datos de ejemplo. Plan: docs/mejoras/ronda-12.md -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ronda-3/ui.css">
+<link rel="stylesheet" href="../ronda-3/app.css">
+<link rel="stylesheet" href="../ronda-4/rollos.css">
+<link rel="stylesheet" href="../ronda-7/correc.css">
+<link rel="stylesheet" href="../ronda-9/simplificar.css">
+<link rel="stylesheet" href="../ronda-10/filamento.css">
+<link rel="stylesheet" href="costo.css">
+</head>
+<body class="ui">
+<div class="app" data-app>
+<div class="ui-side"><div class="ui-biz"><span class="ui-av">EZ</span><span><b>Eje Z</b><small>Impresión 3D</small></span></div><div class="ui-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><span>Buscar</span><kbd>⌘K</kbd></div><nav class="ui-nav"><a class="ui-ni" href="../ronda-3/inicio.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a><span class="ui-ng">Vender</span><a class="ui-ni" href="../ronda-10/productos.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>Productos</a><a class="ui-ni" href="../ronda-3/ventas.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Ventas</a><a class="ui-ni" href="../ronda-3/pedidos.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M9 11h6M9 15h4"/></svg>Pedidos<em>6</em></a><span class="ui-ng">Taller</span><a class="ui-ni" href="../ronda-9/materiales.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>Materiales<em>4</em></a><a class="ui-ni" href="../ronda-9/impresoras.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-9h16v9h-2M7 14h10v7H7z"/></svg>Impresoras</a><a class="ui-ni" href="../ronda-9/produccion.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5zM2 13l10 5 10-5"/></svg>Producción</a><a class="ui-ni" href="existencias.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></svg>Existencias</a><span class="ui-ng">Negocio</span><a class="ui-ni" href="../ronda-3/clientes.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Clientes</a><a class="ui-ni" href="../ronda-9/gastos.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h16v14H3zM3 6l12-3v3M15 13h2"/></svg>Gastos</a><a class="ui-ni" href="../ronda-9/reportes.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M3 20h18"/></svg>Reportes</a><a class="ui-ni" href="../ronda-3/ajustes.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Ajustes</a></nav></div>
+<main class="ui-main"><div class="ui-top"><div><b class="ui-h">Costo real de existencias</b><span class="ui-meta">Ronda 12 · el ejemplo: un llavero de 4 colores que solo cuesta $34 si se imprime solo; en placa de 20 sale en $5</span></div></div>
+<section class="ui-panel"><div class="ui-ph"><b>Antes y ahora</b></div>
+<div class="tw"><table class="ui-tbl ant"><thead><tr><th>Antes</th><th>Ahora</th></tr></thead><tbody>
+<tr><td>Lo que estaba en Existencias se vendía con el costo de una pieza sola ($34), aunque se hubiera impreso en placa de 20</td><td>Cada pieza entra con <strong>su costo real</strong> (el de su placa) y se vende al <strong>costo promedio</strong>, como el costo por gramo de un filamento</td></tr>
+<tr><td>Vender el llavero de $30 marcaba −$4.00</td><td>Marca <strong>$23.62</strong> (o $25.00 si todas salieron de placas de 20)</td></tr>
+<tr><td>La pieza solo mostraba el costo de una sola</td><td>Muestra también <strong>«Costo real»</strong>: en existencias y en la última placa</td></tr>
+<tr><td>En un pedido de 20 había que escribir otra vez lo del laminador</td><td><strong>«Usar lo de la última placa»</strong></td></tr>
+</tbody></table></div></section>
+<p class="msg ok"><span><b>Ningún paso nuevo.</b> El costo real ya se captura al registrar la placa; solo se usa. Lo que se imprime para un pedido sigue con su propio costo.</span></p>
+<ul class="idx lst"><li><a href="pieza.html"><b>1 · La pieza</b><span class="ui-meta">El costo de una sola ($34) y el costo real: en existencias $6.38 y última placa $5.00. La ganancia usa el real.</span><code>pieza.html</code></a></li><li><a href="existencias.html"><b>2 · Existencias</b><span class="ui-meta">Cada pieza con su costo promedio y su valor; los movimientos muestran cómo cambia el promedio.</span><code>existencias.html</code></a></li><li><a href="vender.html"><b>3 · Vender de existencias</b><span class="ui-meta">El llavero de $30 sale con costo $6.38 y ganancia $23.62.</span><code>vender.html</code></a></li><li><a href="pedido-lote.html"><b>4 · Pedido de 20</b><span class="ui-meta">«Usar lo de la última placa» llena el tiempo y el material del artículo en un toque.</span><code>pedido-lote.html</code></a></li></ul></main>
+<div class="app-scrim" data-scrim hidden></div>
+</div>
+<script src="../ronda-10/filamento.js"></script>
+<script src="../ronda-3/app.js"></script>
+</body>
+</html>
