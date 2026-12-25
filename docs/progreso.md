@@ -186,7 +186,7 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Parte | Fase | Estado | Notas |
 |---|---|---|---|
 | Línea base y herramientas de medida | 0 | terminada | [`mejoras/informe-ronda12-0.md`](mejoras/informe-ronda12-0.md): valor de Existencias y costo de cada venta en JSON (semilla, v7 y copia con placas), escenario «placa nueva», 126 capturas; `pnpm measure:r12`; 1431 unidades, 376 e2e |
-| Reglas | A | pendiente | |
+| Reglas | A | terminada | [`mejoras/informe-ronda12-a.md`](mejoras/informe-ronda12-a.md): `core/src/stock-cost.ts` (promedio sumando el libro, costo de regreso, costo de referencia, lote de la última placa, piezas de partes); casos R1–R7; números, cuerpos y capturas iguales; 1452 unidades |
 | Datos y operaciones | B | pendiente | |
 | Existencias y ventas | C | pendiente | |
 | La pieza, Productos e Inicio | D | pendiente | |

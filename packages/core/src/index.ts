@@ -26,3 +26,4 @@ export * from './corrections';
 export * from './cancellation';
 export * from './quotes';
 export * from './recalc';
+export * from './stock-cost';

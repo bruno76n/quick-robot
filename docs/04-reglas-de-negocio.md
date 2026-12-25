@@ -188,7 +188,7 @@ Un artículo es una **pieza** (`k:'p'`) o un **set** (`k:'c'`). Al crearse guard
 
 **Artículo en otro filamento (ronda 10).** Un artículo de **pieza** puede llevar `cambios` (arriba, §2): su costo es el de la pieza en esos filamentos, su material por imprimir usa esos filamentos y gramos, y sus piezas salen de —o entran a— las existencias **de ese filamento** (§5). Un **set** usa siempre los filamentos de sus piezas.
 
-**Costo del artículo con lote (ronda 5).** Pieza suelta de cantidad `q` con `s` de Existencias y `n = q − s` por imprimir: `costo c/u = (s × costo_pieza + n × costo_con_lote) / q`. En un set, cada pieza aporta lo mismo con sus cantidades y el costo del set es esa suma más los extras del set. El artículo guarda ese costo (foto del momento). **Tiempo y material** de lo que se imprime (cola, horas de impresora, registros de producción, descuento de filamento, plan): si la pieza tiene lote válido, `minutos` y `gramos` del lote reemplazan a `horas × n` y `gramos × n`; la purga se suma donde se suma hoy. **Cuándo se quita un lote:** si las piezas por imprimir cambian (cantidad, Existencias, `STOCK_SHORT`) se borra con aviso `BATCH_DISCARDED`; si ya no se imprime nada, sin aviso; editar la pieza no toca lotes guardados; en producción o después queda como historial.
+**Costo del artículo con lote (ronda 5).** Pieza suelta de cantidad `q` con `s` de Existencias y `n = q − s` por imprimir: `costo c/u = (s × costo_pieza + n × costo_con_lote) / q`. **Ronda 12:** las `s` que salen de Existencias valen el **costo promedio** de su repisa (§5 › Costo de las existencias), no el de la pieza; en los datos de antes de la ronda el promedio es el costo de la pieza, así que el caso 2.3a no cambia. En un set, cada pieza aporta lo mismo con sus cantidades y el costo del set es esa suma más los extras del set. El artículo guarda ese costo (foto del momento). **Tiempo y material** de lo que se imprime (cola, horas de impresora, registros de producción, descuento de filamento, plan): si la pieza tiene lote válido, `minutos` y `gramos` del lote reemplazan a `horas × n` y `gramos × n`; la purga se suma donde se suma hoy. **Cuándo se quita un lote:** si las piezas por imprimir cambian (cantidad, Existencias, `STOCK_SHORT`) se borra con aviso `BATCH_DISCARDED`; si ya no se imprime nada, sin aviso; editar la pieza no toca lotes guardados; en producción o después queda como historial.
 
 > Caso 2.3a — 25 tacitas, 5 de Existencias, 20 por imprimir con lote de 304 min, 165 g blanco, 19 g rojo: costo con lote **5.23961**; c/u = (5·6.77011 + 20·5.23961)/25 = **5.54571**; el artículo **$138.64**.
 > Caso 2.3b — Set «Kit cafetería» (1 tacita + 1 llavero, sin extras), 10 sets; lote de la tacita 10 piezas, 195 min, 84 g blanco, 10 g rojo → **5.47695**; llavero sin lote **3.94**; costo del set **9.41695** (sin lote 10.71011).
@@ -230,13 +230,33 @@ libres    = max(0, físicas − apartadas)
 
 - La pieza se ve como una **familia** de sus repisas: la suma de todas y el **estado de familia** (caso 5.3). Con una sola repisa, como siempre. Una repisa de otro filamento en cero deja de verse cuando pasan **30 días** sin movimientos (los movimientos se conservan); la del filamento de la pieza siempre se ve.
 - **Apartar:** un artículo aparta solo de la repisa de su filamento; uno sin cambio, solo de la del filamento de la pieza. Lo que no alcanza se imprime **en ese filamento**. Al quedar listo, lo impreso entra a esa repisa y al entregar sale de ella.
-- **Vender de existencias:** la venta dice de qué repisa sale (con varias se pregunta «¿Cuál?»); su costo es el de la pieza en ese filamento.
+- **Vender de existencias:** la venta dice de qué repisa sale (con varias se pregunta «¿Cuál?»); su costo es el promedio de esa repisa (ronda 12, abajo), que en una repisa sin entradas con costo es el de la pieza en ese filamento.
 - **Ajustar** dice la repisa. **Sets armables** cuentan la repisa del filamento de la pieza. Las **variantes** siguen con sus propias existencias.
 - Una pieza con existencias en cualquier repisa no se puede eliminar (como siempre).
 
 > Caso R10.3 — Cocodrilo: 3 en PLA Verde (de la pieza) y 2 en PETG Blanco, nada apartado → pieza: **5** existencias, **5** disponibles; PETG Blanco tiene 2 libres → **«Pocas»** por la regla de familia.
 > Caso R10.4 — Vender 1 de PETG Blanco: PETG Blanco 2 → **1**; PLA Verde sigue en **3**; costo de la venta = el del cocodrilo en PETG Blanco.
 > Caso R10.5 — Pedido con «2 × Cocodrilo articulado» en PETG Blanco, aceptado con PETG Blanco 2 libres y PLA Verde 3 libres → aparta **2 de PETG Blanco**; PLA Verde no se toca; nada por imprimir. Con PETG Blanco 1 libre → aparta 1 y **1 por imprimir en PETG Blanco**.
+
+
+**Costo de las existencias (ronda 12, `docs/mejoras/ronda-12.md §2`).** Cada repisa (pieza + `fil_key`) tiene un **costo promedio** y un **valor** = físicas × promedio. No se escriben: salen de sumar el libro de movimientos en el orden en que se registraron, como las piezas.
+
+- **Entradas con costo** (suben las piezas y mueven el promedio): una **placa o impresión para existencias** entra con el costo real de su renglón (el reparto de la ronda 10, con lo del laminador si se escribió; una impresión de un renglón, con su tiempo y gramos); las **piezas completas de partes** entran con la suma de sus partes (material, luz y máquina) más lo que la pieza agrega una vez (extras e insumos), con la reserva por fallos; una **venta cancelada o devuelta** con reingreso regresa **al costo con que salió**.
+- **Entradas al promedio** (no lo mueven): ajuste hacia arriba, el conteo inicial al empezar a llevar existencias, y lo impreso para un pedido al quedar listo (pasa por la repisa y sale al entregar). Si la repisa nunca tuvo promedio, entran al costo de la pieza en ese filamento.
+- **Salidas** (bajan las piezas al promedio, **sin cambiarlo**): ventas, opciones de la ronda 11, ajustes hacia abajo y entregas de pedido. Cada salida guarda el promedio con que salió.
+- `promedio = (valor que había + costo de lo que entra) ÷ (piezas que había + piezas que entran)`. Si las piezas llegan a cero, la siguiente entrada con costo pone el promedio (las que entran al promedio usan el último).
+- **Una venta de Existencias guarda como su costo el promedio del momento** (sus piezas, las de un set y las de sus opciones de producto). Un artículo de pedido con piezas de Existencias usa el promedio para esas piezas (lote, arriba §4). **Lo impreso para un pedido no pasa por aquí:** conserva su propio costo.
+- **Lo de antes de la ronda:** los movimientos sin costo valen el costo con que hoy se vende la pieza en ese filamento; la primera entrada con costo fija ese valor inicial (no se recalcula nada hacia atrás). Mientras no entre una placa nueva, todo da lo mismo que antes.
+- **Costo de referencia de la pieza:** el primero que exista de: el promedio en Existencias (si hay piezas) → el costo por pieza de la **última placa** o impresión en que salió completa → el de **una sola** (§2). Lo usan la ganancia, el margen y el precio mínimo de la pieza, Productos y la atención «precio por debajo del mínimo»; los costos reales se usan al centavo, como se ven. La cotización y el armado de un pedido siguen con la pieza (§2 y §4) salvo que se use el lote.
+- **«Usar lo de la última placa»:** el lote (§2) de un artículo por imprimir se llena con lo que dio por pieza la última placa de esa pieza (o de cada parte, si tiene partes) × las piezas por imprimir: minutos enteros, gramos con un decimal.
+
+> Caso R1 — Llavero de 4 colores: costo de una sola $34.00, precio $30. Sin existencias, entra una placa de 20 a **$5.00** c/u → promedio **$5.00**, valor $100.00. Vender 1: costo **$5.00**, ganancia **$25.00**.
+> Caso R2 — Con esas 20, entra 1 impresa sola a **$34.00** → promedio (100 + 34) ÷ 21 = **$6.38**, valor **$134.00**. Vender 1 a $30: costo $6.38, ganancia **$23.62**; quedan 20 a $6.38.
+> Caso R3 — Había 5 de antes de la ronda de una pieza de $34.00 → promedio inicial **$34.00**; entra una placa de 20 a $5.00 → (170 + 100) ÷ 25 = **$10.80**.
+> Caso R4 — Pedido de 1 llavero impreso solo para ese pedido: su costo es el de esa impresión (**$34.00**); no usa el promedio ni lo cambia.
+> Caso R5 — Vender 1 de existencias y cancelar la venta: regresa al costo con que salió y el promedio queda igual.
+> Caso R6 — Con 21 en existencias a $6.38 y precio $30: ganancia **$23.62**, margen 78.7 %, precio mínimo (30 %) **$9.11**, sin aviso. Sin existencias y con la última placa a $5.00: ganancia **$25.00**. Nunca impresa: como siempre.
+> Caso R7 — Pedido de 20; última placa: 20 piezas, 3 h, 200 g. «Usar» → lote de 20 con **3 h y 200 g**; costo por pieza **$5.00** (fórmula del lote).
 
 ---
 
