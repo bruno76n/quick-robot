@@ -14,7 +14,8 @@ export interface PieceDef { id: string; name: string; list: number; cost: number
   /** Cost of ONE piece with the batch (core `costWithBatch`); only once the piece's details are known. */ batchCost?: (b: ActiveBatch) => number;
   /** Breakdown of one piece with its own data and with a batch, for the «Impresión» box. */ view?: { piece: CostBreakdown; batch: (b: ActiveBatch) => CostBreakdown };
   /** Ronda 10: cost of ONE piece printed with these filaments (core `costProduct`); only once the piece's details are known. */ costWith?: (filaments: readonly { filamentId: string; grams: number }[]) => number;
-  /** Ronda 10 §3.2: its «Opciones al vender» (once its details are known); then `cost` is the piece's WITHOUT options, and each line adds what it chose. */ groups?: OptionGroup[] }
+  /** Ronda 10 §3.2: its «Opciones al vender» (once its details are known); then `cost` is the piece's WITHOUT options, and each line adds what it chose. */ groups?: OptionGroup[];
+  /** Ronda 12 §2: by shelf (`filKey`), the average cost of one piece in Existencias and how many there are; what leaves the shelf costs it. */ shelf?: Readonly<Record<string, { avg: number; physical: number }>> }
 export interface SetDef { id: string; name: string; list: number; cost: number; parts: readonly { productId: string; qty: number }[] }
 /** `free` takes a shelf (core `stockKey`: the piece's id is its own filament). `overridesOf`: the slots a piece line changed, with grams of one piece. */
 export interface Defs { pieces: Map<string, PieceDef>; sets: Map<string, SetDef>; free: (key: string) => number; overridesOf?: (l: Line) => FilamentOverride[] }
@@ -56,6 +57,8 @@ export function allocate(lines: readonly Line[], d: Defs, order: boolean): Recor
 
 export interface Row {
   i: number; line: Line; name: string; set: boolean; n: number; unit: number; c1: number; list: number; total: number; cost: number;
+  /** Ronda 12 §2: the shelf a piece line takes pieces from at its average (only when it is not the piece's own cost). */
+  shelf?: { avg: number; physical: number };
   need: Record<string, number>; use: Record<string, number>; print: Record<string, number>; hours: number; pieces: number; printN: number; useN: number;
   /** Batches that count (their n is what is printed and the time is over zero), and the ones that no longer fit. */
   batch: Record<string, ActiveBatch>; stale: { productId: string; from: number; to: number }[];
@@ -94,27 +97,28 @@ export function calc(lines: readonly Line[], d: Defs, o: { order: boolean; gPct:
       const b = batch[pid];
       for (const fl of filsOf(pid)) material[fl.filamentId] = (material[fl.filamentId] ?? 0) + (b ? (b.grams[fl.filamentId] ?? 0) : fl.grams * k);
     }
-    // Cost of one unit of the line: each piece averages the shelf (its own cost) and the printed ones (batch cost, case 2.3).
-    const avg = (pid: string) => {
-      const p = d.pieces.get(pid)!, b = batch[pid];
-      return blendedPieceCost(need[pid] ?? 0, print[pid] ?? 0, p.cost, b ? p.batchCost!(b) : p.cost);
+    // Cost of one unit of the line: each piece averages what comes from its shelf (the shelf's average, ronda 12 §2; its own cost
+    // without one) and the printed ones (batch cost, case 2.3; its own cost without one). A set's parts come from their own shelf.
+    const shelfOf = line.kind === 'piece' ? filKey : '';
+    const avg = (pid: string, own: number) => {
+      const p = d.pieces.get(pid)!, b = batch[pid], shelf = p.shelf?.[shelfOf]?.avg;
+      return shelf === undefined && !b ? own : blendedPieceCost(need[pid] ?? 0, print[pid] ?? 0, shelf ?? own, b ? p.batchCost!(b) : own);
     };
-    let c1 = def.cost;
     const swapped = overrides.length ? (def as PieceDef).costWith : undefined;
-    if (swapped) c1 = swapped(filsOf(line.id));
-    else if (Object.keys(batch).length) {
-      if (line.kind === 'piece') c1 = avg(line.id);
-      else {
-        const parts = d.sets.get(line.id)!.parts.filter((p) => d.pieces.has(p.productId));
-        const extras = def.cost - parts.reduce((a, p) => a + Math.max(1, p.qty) * d.pieces.get(p.productId)!.cost, 0);
-        c1 = parts.reduce((a, p) => a + Math.max(1, p.qty) * avg(p.productId), 0) + extras;
-      }
+    let c1 = def.cost;
+    if (line.kind === 'piece') c1 = avg(line.id, swapped ? swapped(filsOf(line.id)) : def.cost);
+    else {
+      const parts = d.sets.get(line.id)!.parts.filter((p) => d.pieces.has(p.productId));
+      const partsCost = (f: (pid: string, own: number) => number) => parts.reduce((a, p) => a + Math.max(1, p.qty) * f(p.productId, d.pieces.get(p.productId)!.cost), 0);
+      const own = partsCost((_, c) => c), mixed = partsCost(avg);
+      if (Math.abs(mixed - own) > 1e-9) c1 = mixed + (def.cost - own);
     }
     // Options: one piece costs its own plus what was chosen; the list price adds their extras (case O1).
     const chosen = line.kind === 'piece' ? chosenOptions((def as PieceDef).groups ?? [], line.opts ?? []) : [];
     const optDelta = chosen.reduce((a, o) => a + o.priceDelta * o.count, 0), optCost = chosen.reduce((a, o) => a + o.cost * o.count, 0);
     c1 += optCost;
-    rows.push({ i, line, name: def.name, set: line.kind === 'set', n, unit, c1, list: def.list + optDelta, total: n * unit, cost: n * c1, need, use, print, hours, pieces: sum(need), printN: sum(print), useN: sum(need) - sum(print), batch, stale, material, overrides, filKey, optDelta, optCost });
+    const fromShelf = line.kind === 'piece' && (need[line.id] ?? 0) > (print[line.id] ?? 0) ? (def as PieceDef).shelf?.[filKey] : undefined;
+    rows.push({ i, line, name: def.name, set: line.kind === 'set', n, unit, c1, list: def.list + optDelta, total: n * unit, cost: n * c1, need, use, print, hours, pieces: sum(need), printN: sum(print), useN: sum(need) - sum(print), batch, stale, material, overrides, filKey, optDelta, optCost, ...(fromShelf ? { shelf: fromShelf } : {}) });
   });
   const f = 1 - o.gPct / 100;
   const sup = Math.max(0, o.suppliesCost ?? 0);

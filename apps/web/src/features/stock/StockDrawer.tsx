@@ -6,7 +6,7 @@ import { Pill, type Tone } from '../../components/Pill';
 import { Table } from '../../components/Table';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
-import { cents, centsTotal, date } from '../../lib/format';
+import { cents, centsTotal, date, money2d } from '../../lib/format';
 import { go } from '../../lib/nav';
 import { PieceThumb } from '../../components/PieceThumb';
 import { useStockDetail, type StockDetail, type StockMovementKind, type StockStatus } from './api';
@@ -32,12 +32,12 @@ export function StockDrawer({ id, fil = '', hexes, onClose, open }: { id: string
     <Drawer open={Boolean(id) && !isError} kind={L.drawerKind} onClose={onClose}>
       {s ? (
         <>
-          <div className="det-h"><MiniPiece photoUrl={s.photoUrl} hexes={shelfHexes(hexes, s.filaments)} /><div><h2>{s.name}</h2>{shelf ? <small className="blk" data-testid="drawer-shelf">{shelf}</small> : null}<small>{t('screens.stock.priceLine', { price: centsTotal(s.listCents), cost: cents(s.costCents) })}</small></div></div>
+          <div className="det-h"><MiniPiece photoUrl={s.photoUrl} hexes={shelfHexes(hexes, s.filaments)} /><div><h2>{s.name}</h2>{shelf ? <small className="blk" data-testid="drawer-shelf">{shelf}</small> : null}<small>{t('screens.stock.priceLine', { price: centsTotal(s.listCents), cost: cents(s.costCents) })}</small>{s.avgCostCents !== undefined ? <small className="blk" data-testid="drawer-avg">{t('screens.stock.avgLine', { cost: money2d(s.avgCostCents / 100), value: money2d((s.valueCents ?? 0) / 100) })}</small> : null}</div></div>
           <dl className="dl">
             <div><dt>{L.total}</dt><dd className="num">{s.physical}<small><Pill tone={STOCK_TONE[s.status]}>{es.status.stock[s.status]}</Pill></small></dd></div>
             <div><dt>{L.free}</dt><dd className="num">{s.free}</dd></div>
             <div><dt>{L.reserved}</dt><dd className="num">{s.reserved}<small>{s.reserved ? L.inOrders : L.noOrders}</small></dd></div>
-            <div><dt>{L.listValue}</dt><dd className="num">{centsTotal(s.physical * s.listCents)}<small>{t('screens.stock.costValue', { amount: centsTotal(s.physical * s.costCents) })}</small></dd></div>
+            <div><dt>{L.listValue}</dt><dd className="num">{centsTotal(s.physical * s.listCents)}<small>{t('screens.stock.costValue', { amount: centsTotal(s.valueCents ?? s.physical * s.costCents) })}</small></dd></div>
           </dl>
           <div className="det-a btnrow">
             <Button size="sm" variant="primary" onClick={() => open({ kind: 'print', productId: s.productId })}>{L.register}</Button>
@@ -65,15 +65,36 @@ export function StockDrawer({ id, fil = '', hexes, onClose, open }: { id: string
           {moves.length ? (
             <>
               <p className="hint">{L.movementsHint}</p>
-              <Table small head={<><th>{L.colDate}</th><th>{L.colMovement}</th><th className="r">{L.colPieces}</th><th>{L.colNote}</th></>}>
-                {moves.map((m) => (
-                  <tr key={m.id}><td>{date(m.on)}</td><td><Pill tone={MOVE_TONE[m.kind] ?? 'warn'}>{L.kind[m.kind] ?? L.kind.adjustment}</Pill></td><td className={`r num${m.qty >= 0 ? ' pos' : ''}`}>{m.qty > 0 ? '+' : ''}{m.qty}</td><td className="nota">{m.note || L.kind[m.kind]}</td></tr>
-                ))}
-              </Table>
+              <Moves moves={moves} physical={s.physical} />
             </>
           ) : <p className="muted">{L.noMovements}</p>}
         </>
       ) : <div className="skel" />}
     </Drawer>
+  );
+}
+
+/**
+ * Ronda 12 §2: each movement with the cost it entered or left with, the pieces after it and the average after it. «Hay» follows the dates
+ * shown (newest first: the top one is what there is now), so pieces registered out of date order never read as a negative count.
+ */
+function Moves({ moves, physical }: { moves: StockDetail['movements']; physical: number }) {
+  const after = moves.reduce<number[]>((a, m, i) => [...a, i ? a[i - 1]! - moves[i - 1]!.qty : physical], []);
+  return (
+    <>
+      <Table small head={<><th>{L.colDate}</th><th>{L.colMovement}</th><th className="r">{L.colPieces}</th><th className="r">{L.colUnitCost}</th><th className="r">{L.colAfter}</th><th className="r">{L.colAvg}</th></>}>
+        {moves.map((m, i) => (
+          <tr key={m.id}>
+            <td>{date(m.on)}</td>
+            <td><Pill tone={MOVE_TONE[m.kind] ?? 'warn'}>{L.kind[m.kind] ?? L.kind.adjustment}</Pill>{m.note && m.note !== L.kind[m.kind] ? <small className="blk nota">{m.note}</small> : null}</td>
+            <td className={`r num${m.qty >= 0 ? ' pos' : ''}`}>{m.qty > 0 ? '+' : ''}{m.qty}</td>
+            <td className="r num">{m.unitCostCents !== undefined ? money2d(m.unitCostCents / 100) : '—'}</td>
+            <td className="r num">{Math.max(0, after[i]!)}</td>
+            <td className="r num">{m.avgCents !== undefined ? money2d(m.avgCents / 100) : '—'}</td>
+          </tr>
+        ))}
+      </Table>
+      <p className="hint">{L.costHint}</p>
+    </>
   );
 }

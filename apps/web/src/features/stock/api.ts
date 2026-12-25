@@ -13,7 +13,9 @@ export type StockMovementKind = 'initial' | 'print' | 'order_print' | 'sale' | '
 export interface StockDetail extends StockLevel {
   productId: string; name: string; tracksStock: boolean; photoUrl: string | null; listCents: number; costCents: number;
   reservedBy: { orderId: string; number: number; status: string; customer: string; qty: number }[];
-  movements: { id: string; on: string; kind: StockMovementKind; qty: number; note: string; refId: string | null }[];
+  movements: { id: string; on: string; kind: StockMovementKind; qty: number; note: string; refId: string | null; unitCostCents?: number; after?: number; avgCents?: number }[];
+  /** Ronda 12 §2: the shelf's average cost of one piece and its value (pieces × average). */
+  avgCostCents?: number; valueCents?: number;
   /** Ronda 10: the shelf shown (a piece in another filament) and its changed slots; `shelves` when the piece has more than one. */
   filKey?: string; filaments?: StockShelf['filaments']; shelves?: StockShelf[];
 }

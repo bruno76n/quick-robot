@@ -6,18 +6,24 @@ import { getFilament, listProducts, type Ctx, type Executor, type ProductFull } 
 import { notFound } from '../http';
 import { displayNames, loadCostingContext, supplyIdsOf, withPieces, type CostingContext, type OptionShelves } from '../views/costing';
 import { filamentLabels } from './sell/fil-view';
+import { withAverages } from '../views/stock-cost';
 
 /** Whether some pieces have an option of a product (ronda 11 §2): only then are all the pieces loaded to cost them. */
 const usesProducts = (ps: readonly ProductFull[]) => ps.some((p) => p.optionGroups.some((g) => g.options.some((o) => o.kind === 'product')));
 
 /**
  * The costing context of some pieces. An option of a product costs that product's pieces (ronda 11 §2), so when one has such an option the
- * context also knows every piece and their supplies; otherwise it is exactly the one of before.
+ * context also knows every piece and their supplies, and the average of the shelves those options take (ronda 12); otherwise it is exactly the
+ * one of before.
  */
 export async function costingFor(ex: Executor, ctx: Ctx, ps: readonly ProductFull[], all?: readonly ProductFull[]): Promise<CostingContext> {
   if (!usesProducts(ps)) return loadCostingContext(ex, ctx, supplyIdsOf(ps));
   const every = all ?? await listProducts(ex, ctx);
-  return withPieces(await loadCostingContext(ex, ctx, supplyIdsOf([...every, ...ps])), every);
+  const c = withPieces(await loadCostingContext(ex, ctx, supplyIdsOf([...every, ...ps])), every);
+  // Ronda 12 §2: an option's pieces leave their shelf at its average, so the option costs it (the sale records the same).
+  const used = new Set(ps.flatMap((p) => p.optionGroups.flatMap((g) => g.options.flatMap((o) => (o.kind === 'product' && o.productId ? [o.productId] : [])))));
+  const shelves = every.filter((p) => used.has(p.id) && p.tracksStock);
+  return withAverages(ex, ctx, c, shelves, shelves.map((p) => p.id));
 }
 
 /** The shelves the options of products of a piece use: the product's name, its free pieces and the filaments of the shelf (ronda 11 §2). */

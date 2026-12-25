@@ -31,7 +31,7 @@ import { draftFromServer, toInput } from './batch';
 import { OrderSupplies, suppliesCost, type SupplyRow } from './OrderSupplies';
 import { LineView, Pick, Summary } from './Parts';
 import { swapGrams, useDensityOf } from '../filament/swap';
-import { firstShelfWith, swapOfKey } from './shelves';
+import { firstShelfWith, shelfCosts, swapOfKey } from './shelves';
 import './builder.css';
 
 const L = es.screens.builder;
@@ -117,7 +117,8 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
     const detail = pieceDetails.find((q) => q.data?.id === p.id)?.data;
     const groups = groupsOf.get(p.id);
     // With its options known, the piece's cost is without them (detail) and each line adds what it chose (ronda 10 §3.2).
-    const base = { id: p.id, name: p.displayName, list: p.listCents / 100, cost: (groups && detail ? detail.costCents : p.costCents) / 100, hours: p.hours, tracks: p.tracksStock, ...(filamentsOf.has(p.id) ? { filaments: filamentsOf.get(p.id)! } : {}), ...(groups ? { groups } : {}) };
+    const shelf = shelfCosts(p);
+    const base = { id: p.id, name: p.displayName, list: p.listCents / 100, cost: (groups && detail ? detail.costCents : p.costCents) / 100, hours: p.hours, tracks: p.tracksStock, ...(filamentsOf.has(p.id) ? { filaments: filamentsOf.get(p.id)! } : {}), ...(groups ? { groups } : {}), ...(shelf ? { shelf } : {}) };
     if (!detail || !filaments.length) return base;
     const pr = printers.find((x) => x.id === p.printerId);
     const input: BatchPieceInput = {

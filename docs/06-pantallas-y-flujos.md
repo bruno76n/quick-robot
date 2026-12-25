@@ -145,7 +145,7 @@ Desglose por pieza (con dónde está cada una), cobro (pagos), nota de venta.
 | Cliente / Pedido | Abre la ficha del cliente / el pedido |
 
 ### 4.2 Armar venta o pedido
-**Una sola pantalla para ambos.** Se agregan artículos (piezas y sets) con cantidad y precio; muestra **Total, Costo, Ganancia** y avisos de precio bajo el piso. Campos: canal, fecha, cliente, nota; si es pedido: entrega, aceptado o cotización, anticipo; si es venta: "Cobrado ahora" (si es menos que el total se crea un pago parcial).
+**Una sola pantalla para ambos.** Se agregan artículos (piezas y sets) con cantidad y precio; muestra **Total, Costo, Ganancia** y avisos de precio bajo el piso. **Ronda 12:** lo que sale de Existencias cuesta el promedio de su repisa (en una venta, todo; en un pedido, lo que toma de la repisa; también las partes de un set y una opción que es producto); una venta de un solo renglón con piezas a otro costo que el suyo dice bajo Costo «promedio de las 21 en existencias». Campos: canal, fecha, cliente, nota; si es pedido: entrega, aceptado o cotización, anticipo; si es venta: "Cobrado ahora" (si es menos que el total se crea un pago parcial).
 
 | Botón | Caso de uso | Lleva a |
 |---|---|---|
@@ -308,6 +308,8 @@ Si hay un insumo abierto en el cajón, las preguntas por insumo (la 1.ª y la 3.
 ## 10. Existencias
 
 **Muestra:** piezas con existencias en **Lista** (por defecto) o **Fichas** (selector, se recuerda): Estado, Disponibles, Apartadas, Total y precio de lista, y sets armables; filtros por estado (Todas · Stock bajo · Apartado · Disponible · Agotado) y buscador. Orden: menos disponibles primero. **Ronda 2:** una pieza con variantes es **una fila o ficha** con sus miembros desplegables y la suma de sus existencias; las fichas ya no dibujan un cuadrito por unidad (un número grande de disponibles y una barra de disponibles contra apartadas). El cajón con movimientos se abre desde la pieza o el miembro que tiene movimientos propios. Detalle en `mejoras/ronda-2.md §4`; maquetas `existencias-lista.html` y `existencias-fichas.html`. La vista se recuerda así: `?vista=fichas|lista` en la dirección y, sin ella, la última elegida en este navegador (`view.stock`); si no hay ninguna, Lista. En Lista, “Disponibles” en el encabezado alterna menos/más disponibles primero; la fila de una familia solo despliega sus variantes (la original primero, “Original”), y cada pieza simple o variante abre el cajón con “›” o tocando la fila. En Fichas, tocar la ficha abre la original (o la primera variante con existencias) y cada línea de variante abre la suya.
+
+**Ronda 12 (costo real de existencias, maqueta `reference/ronda-12/existencias.html`):** una pieza (o variante) cuyas piezas en Existencias valen distinto de su costo (entraron con su costo real) dice bajo el nombre «Costo promedio $6.38 c/u · valor $134.00»; las demás se ven como antes. El cajón dice esa línea siempre bajo «Precio de lista · Costo», y «costo» bajo el valor de lista es el valor de la repisa (piezas × promedio). Sus movimientos traen **Costo c/u** (con lo que entró o salió), **Hay** (las piezas después, según las fechas que se ven: la de arriba es lo que hay hoy) y **Promedio** (el promedio después); la nota del movimiento va bajo su nombre; abajo, «Cada pieza que entra suma su costo real; …».
 | Botón | Caso de uso |
 |---|---|
 | Llevar existencias (en una pieza) | `enableStockTracking` (con conteo inicial) |

@@ -1,0 +1,169 @@
+{
+  "print-piece-stock-ok": [
+    {
+      "method": "POST",
+      "path": "/print-runs",
+      "body": {
+        "filaments": [
+          {
+            "filamentId": "<id1>",
+            "grams": 120
+          }
+        ],
+        "hours": 12.6,
+        "on": "2026-11-01",
+        "printerId": "<id2>",
+        "productId": "<id3>",
+        "qty": 3,
+        "reason": "stock",
+        "result": "ok"
+      }
+    }
+  ],
+  "print-piece-stock-fail": [
+    {
+      "method": "POST",
+      "path": "/print-runs",
+      "body": {
+        "filaments": [
+          {
+            "filamentId": "<id1>",
+            "grams": 55
+          },
+          {
+            "filamentId": "<id2>",
+            "grams": 30
+          }
+        ],
+        "hours": 6,
+        "on": "2026-11-01",
+        "printerId": "<id3>",
+        "productId": "<id4>",
+        "qty": 1,
+        "reason": "stock",
+        "result": "fail"
+      }
+    }
+  ],
+  "print-piece-order-fail": [
+    {
+      "method": "POST",
+      "path": "/print-runs",
+      "body": {
+        "filaments": [
+          {
+            "filamentId": "<id1>",
+            "grams": 45
+          }
+        ],
+        "hours": 2.5,
+        "on": "2026-11-01",
+        "orderId": "<id2>",
+        "printerId": "<id3>",
+        "productId": "<id4>",
+        "qty": 1,
+        "reason": "order",
+        "result": "fail"
+      }
+    }
+  ],
+  "order-create": [
+    {
+      "method": "POST",
+      "path": "/orders",
+      "body": {
+        "accepted": false,
+        "channelId": "<id1>",
+        "createdOn": "2026-11-01",
+        "customerId": "<id2>",
+        "depositCents": 0,
+        "dueOn": "2026-11-08",
+        "items": [
+          {
+            "kind": "piece",
+            "priceCents": 12000,
+            "printBatches": [],
+            "productId": "<id3>",
+            "qty": 2
+          },
+          {
+            "fromStock": {
+              "<id4>": 2
+            },
+            "kind": "piece",
+            "priceCents": 25000,
+            "printBatches": [],
+            "productId": "<id4>",
+            "qty": 2
+          }
+        ],
+        "supplies": []
+      }
+    }
+  ],
+  "order-accept": [
+    {
+      "method": "POST",
+      "path": "/orders/<id1>/accept",
+      "body": null
+    }
+  ],
+  "order-start-production": [
+    {
+      "method": "POST",
+      "path": "/orders/<id1>/start-production",
+      "body": {
+        "assignments": [
+          {
+            "lineItemId": "<id2>",
+            "printerId": "<id3>"
+          }
+        ],
+        "deductFilament": true
+      }
+    }
+  ],
+  "sale-from-stock": [
+    {
+      "method": "POST",
+      "path": "/sales",
+      "body": {
+        "channelId": "<id1>",
+        "customerId": null,
+        "items": [
+          {
+            "kind": "piece",
+            "priceCents": 5000,
+            "productId": "<id2>",
+            "qty": 1
+          }
+        ],
+        "note": "Venta de medida",
+        "on": "2026-11-01",
+        "paidNowCents": 5000
+      }
+    }
+  ],
+  "stock-adjust-gift": [
+    {
+      "method": "POST",
+      "path": "/stock/<id1>/adjust",
+      "body": {
+        "mode": "delta",
+        "note": "Regalo o muestra: Regalo de medida",
+        "value": -1
+      }
+    }
+  ],
+  "stock-adjust-count": [
+    {
+      "method": "POST",
+      "path": "/stock/<id1>/adjust",
+      "body": {
+        "mode": "count",
+        "note": "Conteo",
+        "value": 9
+      }
+    }
+  ]
+}
