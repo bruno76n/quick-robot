@@ -3,13 +3,15 @@ import { BusinessError, type LinkPrintRunInput, type PrintRunInput, type Warning
 import { failureCost, filKeyOf, printRunEffects, printRunLock, remainingLots, stockKey } from '@app/core';
 import {
   addPrinterHours, deleteLedgerRowsOfPrintRun, getOrder, listQueue, deletePrintRun as deleteRun, getFile, getPrinter, getProduct, getPrintRun, insertPrintRun, insertPrintRunFilaments,
-  insertStockMovements, listAllFilaments, updatePrintRun, listOrders, listPrinters, listSpoolMovements, listPartMovements, listPrintRunFilaments, listPrintRuns, printRunTotals, listProducts, listSpools, stockMovementsByRef, transaction, updateProduct,
+  listAllFilaments, updatePrintRun, listOrders, listPrinters, listSpoolMovements, listPartMovements, listPrintRunFilaments, listPrintRuns, printRunTotals, listProducts, listSpools, stockMovementsByRef, transaction, updateProduct,
   type Ctx, type Executor,
 } from '@app/db';
 import type { Deps } from '../../deps';
 import { notFound } from '../../http';
 import { ACTIVE, loadStock, overridesOf } from './common';
 import { asPrinted, loadCostingContext } from '../../views/costing';
+import { writeStock } from '../../views/stock-cost';
+import { realUnitCost } from './plates';
 import { saveVariantIn, variantInputOf } from '../products';
 import { filamentLabels, slotsView } from './fil-view';
 import { markReadyIn } from './orders';
@@ -143,10 +145,16 @@ export async function logPrintRun(deps: Deps, ctx: Ctx, input: PrintRunInput) {
         filaments: used.map((fid) => ({ grams: grams[fid]!, costPerGram: c.filamentCost.get(fid) ?? 0 })),
       }, c.allPrinters, c.settings).total * 100);
     }
+    // Real cost of one good piece with this print's time and grams (ronda 12 §2): what it enters Existencias with, and «Última placa».
+    let unitCostCents: number | null = null;
+    if (p && result === 'ok' && qty > 0) {
+      const c = await loadCostingContext(tx, ctx);
+      unitCostCents = Math.round(realUnitCost(p, null, c, input.printerId ?? null, { minutes: input.hours * 60, grams: Object.fromEntries(used.map((fid) => [fid, grams[fid]!])) }, qty) * 1_000_000) / 10_000;
+    }
     await insertPrintRun(tx, ctx, {
       id, on: input.on, productId: p?.id ?? null, qty, printerId: input.printerId ?? null, result, hours: Math.round(input.hours * 100) / 100,
       reason, text: input.text?.trim() ?? '', orderId: input.orderId ?? null, photoFileId: input.photoFileId ?? null, lossCents, kind: withoutPiece ? input.kind! : null,
-      ...(overrides ? { filamentOverrides: overrides } : {}),
+      unitCostCents, ...(overrides ? { filamentOverrides: overrides } : {}),
     });
     await insertPrintRunFilaments(tx, ctx, used.map((filamentId) => ({ id: deps.ids.next(), printRunId: id, filamentId, grams: Math.round(grams[filamentId]! * 10) / 10 })));
     const note = p ? `${qty} × ${p.name}` : input.text?.trim() || 'Prueba';
@@ -156,7 +164,7 @@ export async function logPrintRun(deps: Deps, ctx: Ctx, input: PrintRunInput) {
       const startsTracking = !p.tracksStock && result === 'ok' && reason === 'stock';
       if (startsTracking) await updateProduct(tx, ctx, p.id, { tracksStock: true });
       const fx = printRunEffects({ result, reason, qty, tracksStock: p.tracksStock || startsTracking }, p.supplies.map((s) => ({ supplyId: s.supplyId, qty: s.qty })));
-      if (fx.stockQty) await insertStockMovements(tx, ctx, [{ id: deps.ids.next(), productId: p.id, filKey: filKeyOf(overrides), on: input.on, kind: 'print', qty: fx.stockQty, note: 'Impresión para existencias', refId: id }]);
+      if (fx.stockQty) await writeStock(tx, ctx, [{ id: deps.ids.next(), productId: p.id, filKey: filKeyOf(overrides), on: input.on, kind: 'print', qty: fx.stockQty, note: 'Impresión para existencias', refId: id, unitCost: unitCostCents === null ? null : unitCostCents / 100 }], () => deps.ids.next());
       await useSupplies(tx, ctx, fx.supplyUse, { on: input.on, note, refId: id, nextId: () => deps.ids.next() });
     }
     if (input.printerId && input.hours > 0) await addPrinterHours(tx, ctx, input.printerId, Math.round(input.hours * 100) / 100);

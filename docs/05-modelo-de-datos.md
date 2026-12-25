@@ -116,6 +116,15 @@ Migración `0015_plates_parts_options`: solo agrega (preparación 0, tiempos y o
 
 Migración `0016_option_products`: agrega las columnas con lo de hoy (grupos de una sin repetir; opciones con insumo `supply`, las de costo escrito `none`, una unidad) y pone `count: 1` en las opciones elegidas; ningún número cambia (prueba: `packages/db/test/migration-option-products.test.ts` con `reference/mockup-backup-v7.json` y opciones de la ronda 10). Un respaldo anterior entra igual (`workspace-data-r11.ts`).
 
+## Costo de las existencias (ronda 12, `mejoras/ronda-12.md §5`)
+
+| Dónde | Columna o tabla |
+|---|---|
+| `stock_movement` | + `unit_cost_cents` (numeric(14,4), nulo): el costo de una pieza con que entró o salió. Una impresión o placa con su costo real lo guarda y mueve el promedio; una salida (venta, entrega, opción, ajuste hacia abajo) guarda el promedio con que salió; una devolución, el promedio con que salieron esas piezas. Nulo = entra al promedio (ajuste hacia arriba, conteo inicial, lo que imprime un pedido) o es de antes de la ronda 12 |
+| `stock_opening` | `workspace_id`, `product_id`, `fil_key` (`''`), `cost_cents` (numeric(14,4), ≥ 0), único por repisa: el costo fijo de las piezas de antes de una repisa, que se guarda la primera vez que llega una entrada con costo (hasta entonces valen el costo de la pieza, como hoy) |
+
+No hay tabla de existencias: el promedio y el valor **se suman** del libro (regla 9) con `core › stockCost`, en orden de `created_at` e `id`; una repisa sin entradas con costo vale el costo de la pieza en su filamento, como antes. Migración `0017_stock_cost`: solo agrega la columna y la tabla (vacía); ningún número cambia (prueba: `packages/db/test/migration-stock-cost.test.ts`). Exportar e importar las copian como cualquier columna.
+
 ## Correcciones y cotizaciones (ronda 7)
 
 | Tabla | Columnas principales | Notas |

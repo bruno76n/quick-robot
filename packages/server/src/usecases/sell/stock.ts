@@ -2,13 +2,14 @@
 import { BusinessError, type AdjustStockInput, type EnableStockInput, type StockShelf } from '@app/contract';
 import { familyStockStatus, filamentRowVisible, soldCounts, stockKey, stockStatus, variantDisplayName } from '@app/core';
 import {
-  getProduct, insertStockMovements, listChannels, listCustomers, listOrders, listSales, listStockMovements, transaction, updateProduct,
+  getProduct, listChannels, listCustomers, listOrders, listSales, listStockMovements, transaction, updateProduct,
   type Ctx, type Executor,
 } from '@app/db';
 import type { Deps } from '../../deps';
 import { notFound } from '../../http';
 import { asPrinted, costOf, loadCostingContext, priceOf, shelfOverrides, supplyIdsOf } from '../../views/costing';
 import { photoUrl } from '../products';
+import { loadStockCosts, type ShelfCost, writeStock } from '../../views/stock-cost';
 import { ACTIVE, childrenOf, commissionOf, loadStock, saleData, type Shelf, type StockState } from './common';
 import { filamentLabels, shelfView } from './fil-view';
 
@@ -78,6 +79,8 @@ export async function stockDetail(deps: Deps, ex: Executor, ctx: Ctx, productId:
   const c = await loadCostingContext(ex, ctx, supplyIdsOf([p]));
   const key = stockKey(productId, filKey);
   const total = costOf(asPrinted(p, shelfOverrides(p, filKey, c)), c).total;
+  const shelf = (await loadStockCosts(ex, ctx, { productIds: [productId] })).get(key);
+  const rows = shelfRows(shelf);
   const customers = new Map((await listCustomers(ex, ctx, { withDeleted: true })).map((x) => [x.id, x.name]));
   const orders = await listOrders(ex, ctx, { ids: st.orders.map((o) => o.id) });
   const reservedBy = st.orders.map((o) => ({ o, n: st.reserved(key) - st.reserved(key, o.id) })).filter((x) => x.n > 0)
@@ -87,10 +90,24 @@ export async function stockDetail(deps: Deps, ex: Executor, ctx: Ctx, productId:
   return {
     productId: p.id, name: p.name, tracksStock: p.tracksStock, photoUrl: await photoUrl(deps, ctx, p.photoFileId),
     listCents: Math.round(priceOf(p, c) * 100), costCents: Math.round(total * 100), ...shelfLevel(st, key), reservedBy,
-    movements: (await listStockMovements(ex, ctx, productId, { filKey })).map((m) => ({ id: m.id, on: m.on, kind: m.kind, qty: m.qty, note: m.note, refId: m.refId })),
+    // Ronda 12 §2: the shelf's average and value, and each movement with the cost it entered or left with and the average after it.
+    avgCostCents: Math.round((shelf?.avg ?? total) * 100), valueCents: Math.round((shelf?.value ?? 0) * 100),
+    movements: (await listStockMovements(ex, ctx, productId, { filKey })).map((m) => {
+      const r = rows.get(m.id);
+      return { id: m.id, on: m.on, kind: m.kind, qty: m.qty, note: m.note, refId: m.refId, ...(r ? { unitCostCents: Math.round(r.unitCost * 100), after: r.after, avgCents: Math.round(r.avg * 100) } : {}) };
+    }),
     ...(filKey ? { filKey, filaments: shelfView(filKey, labels) } : {}),
     ...(shelves.length > 1 ? { shelves: shelves.map((s) => ({ filKey: s.filKey, filaments: shelfView(s.filKey, labels), physical: s.physical, reserved: s.reserved, free: s.free, status: s.status })) } : {}),
   };
+}
+
+/** Each movement of a shelf (by id) with what the fold of its cost says of it (ronda 12 §2). */
+export function shelfRows(shelf: ShelfCost | undefined) {
+  const out = new Map<string, ShelfCost['rows'][number]>();
+  if (!shelf) return out;
+  let i = 0;
+  for (const m of shelf.moves) { if (m.qty === 0) continue; out.set(m.id, shelf.rows[i]!); i += 1; }
+  return out;
 }
 
 /** A shelf named by the interface must be one the piece can have: its slots and filaments of this business (VALIDATION_ERROR / 404). */
@@ -113,7 +130,8 @@ export async function enableStockTracking(deps: Deps, ctx: Ctx, productId: strin
     if (!p) throw notFound('product');
     await assertShelf(tx, ctx, p, filKey);
     if (!p.tracksStock) await updateProduct(tx, ctx, productId, { tracksStock: true });
-    if (input.initialCount > 0) await insertStockMovements(tx, ctx, [{ id: deps.ids.next(), productId, filKey, on: deps.clock.today(), kind: 'initial', qty: input.initialCount, note: '' }]);
+    // The initial count enters at the shelf's average, or at the piece's cost when it has none (ronda 12 §2).
+    if (input.initialCount > 0) await writeStock(tx, ctx, [{ id: deps.ids.next(), productId, filKey, on: deps.clock.today(), kind: 'initial', qty: input.initialCount, note: '' }], () => deps.ids.next());
   });
   return stockDetail(deps, deps.db, ctx, productId, filKey);
 }
@@ -135,7 +153,8 @@ export async function adjustStock(deps: Deps, ctx: Ctx, productId: string, input
       const name = variantDisplayName(p.name, parent?.name, p.variantLabel);
       throw new BusinessError('INSUFFICIENT_STOCK', { items: [{ productId, name, requested: -delta, free }], productId, name, requested: -delta, free });
     }
-    await insertStockMovements(tx, ctx, [{ id: deps.ids.next(), productId, filKey, on: deps.clock.today(), kind: 'adjustment', qty: delta, note: input.note?.trim() ?? '' }]);
+    // Up: at the average (it does not move it); down: they leave at the average (ronda 12 §2).
+    await writeStock(tx, ctx, [{ id: deps.ids.next(), productId, filKey, on: deps.clock.today(), kind: 'adjustment', qty: delta, note: input.note?.trim() ?? '' }], () => deps.ids.next());
   });
   return stockDetail(deps, deps.db, ctx, productId, filKey);
 }

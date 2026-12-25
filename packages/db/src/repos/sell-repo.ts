@@ -3,11 +3,12 @@ import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lte,
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import type { Ctx } from '../ctx';
 import type { Executor } from '../db';
-import { customer, expense, lineItem, order, orderSupply, partMovement, payment, printPlate, printQueueEntry, printRun, printRunFilament, sale, salesChannel, spool, spoolMovement, stockLevels, stockMovement, supplyMovement, workspace, type FrozenOption } from '../schema';
+import { customer, expense, lineItem, order, orderSupply, partMovement, payment, printPlate, printQueueEntry, printRun, printRunFilament, sale, salesChannel, spool, spoolMovement, stockLevels, stockMovement, stockOpening, supplyMovement, workspace, type FrozenOption } from '../schema';
 import { inWorkspace, likePattern } from './scope';
 
 type NewRow<T extends { $inferInsert: object }> = Omit<T['$inferInsert'], 'workspaceId' | 'createdAt' | 'updatedAt' | 'deletedAt'>;
 export type StockMovementRow = typeof stockMovement.$inferSelect;
+export type StockOpeningRow = typeof stockOpening.$inferSelect;
 export type CustomerRow = typeof customer.$inferSelect;
 export type OrderRow = typeof order.$inferSelect;
 export type SaleRow = typeof sale.$inferSelect;
@@ -55,6 +56,25 @@ export async function physicalStock(ex: Executor, ctx: Ctx, productIds?: readonl
   for (const r of await stockShelves(ex, ctx, productIds)) out.set(r.productId, (out.get(r.productId) ?? 0) + r.physical);
   return out;
 }
+
+/** A movement as the cost of its shelf is folded from (ronda 12 §2). */
+export interface StockCostMoveRow { id: string; productId: string; filKey: string; on: string; kind: string; qty: number; note: string; refId: string | null; unitCostCents: number | null }
+
+/** Every movement of some pieces (or of all), in the order they were written: the order the average of a shelf is folded in (ronda 12). */
+export async function stockCostMoves(ex: Executor, ctx: Ctx, productIds?: readonly string[]): Promise<StockCostMoveRow[]> {
+  if (productIds && !productIds.length) return [];
+  return ex.select({ id: stockMovement.id, productId: stockMovement.productId, filKey: stockMovement.filKey, on: stockMovement.on, kind: stockMovement.kind, qty: stockMovement.qty, note: stockMovement.note, refId: stockMovement.refId, unitCostCents: stockMovement.unitCostCents })
+    .from(stockMovement).where(and(inWorkspace(stockMovement.workspaceId, ctx), productIds ? inArray(stockMovement.productId, [...productIds]) : undefined))
+    .orderBy(asc(stockMovement.createdAt), asc(stockMovement.id));
+}
+
+/** The cost the pieces from before ronda 12 of each shelf are worth, once fixed (ronda 12 §2). */
+export async function listStockOpenings(ex: Executor, ctx: Ctx, productIds?: readonly string[]): Promise<StockOpeningRow[]> {
+  if (productIds && !productIds.length) return [];
+  return ex.select().from(stockOpening).where(and(inWorkspace(stockOpening.workspaceId, ctx), productIds ? inArray(stockOpening.productId, [...productIds]) : undefined));
+}
+
+export const insertStockOpenings = (ex: Executor, ctx: Ctx, rows: readonly Omit<typeof stockOpening.$inferInsert, 'workspaceId' | 'createdAt'>[]) => insertMany(ex, ctx, stockOpening, rows);
 
 export async function stockMovementsByRef(ex: Executor, ctx: Ctx, refId: string) {
   return ex.select().from(stockMovement).where(and(inWorkspace(stockMovement.workspaceId, ctx), eq(stockMovement.refId, refId)));

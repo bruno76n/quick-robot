@@ -11,6 +11,7 @@ import {
 import type { Deps } from '../../deps';
 import { notFound } from '../../http';
 import { asPrinted, costOf, displayNames, loadCostingContext, type CostingContext, setPartsOf, shelfOverrides, supplyIdsOf } from '../../views/costing';
+import { loadStockCosts } from '../../views/stock-cost';
 import { expenseWithData, loadExpenses, type ExpenseWithData } from './expense-data';
 import { cents, childrenOf, commissionOf, factSale, itemsText, lineItemData, orderData, saleData } from './common';
 import { queueViews } from './queue';
@@ -100,14 +101,16 @@ async function reportWorkshopAndState(ex: Executor, ctx: Ctx, from: string, to: 
   const st = await loadStock(ex, ctx, products);
   const { c } = given;
   let pieces = 0; let free = 0; let reserved = 0; let atCost = 0; let atList = 0;
+  // Ronda 12 §2: each shelf at its value (pieces × the average folded from its ledger); a shelf whose movements are all from before
+  // reads at the piece's cost in its filament, as before (ronda 10 §2.4). At the piece's price for the list value.
+  const costs = await loadStockCosts(ex, ctx, { products, c });
   for (const p of products.filter((x) => x.tracksStock)) {
     const own = costOf(p, c).total;
     const list = priceOf(p, c, own);
-    // Every shelf of the piece; pieces in another filament are valued at the piece's cost in it (ronda 10 §2.4), at the piece's price.
     for (const sh of st.shelves(p.id)) {
       const physical = st.physical.get(sh.key) ?? 0;
-      const total = sh.filKey ? costOf(asPrinted(p, shelfOverrides(p, sh.filKey, c)), c).total : own;
-      pieces += physical; reserved += Math.min(physical, st.reserved(sh.key)); free += st.free(sh.key); atCost += physical * total; atList += physical * list;
+      const value = costs.get(sh.key)?.value ?? physical * (sh.filKey ? costOf(asPrinted(p, shelfOverrides(p, sh.filKey, c)), c).total : own);
+      pieces += physical; reserved += Math.min(physical, st.reserved(sh.key)); free += st.free(sh.key); atCost += value; atList += physical * list;
     }
   }
   let grams = 0; let value = 0; let spoolCount = 0;

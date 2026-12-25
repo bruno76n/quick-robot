@@ -125,7 +125,9 @@ test('caso O1: 6 with the black strap and 4 in leather: $1,280.00, and 10 llaver
   const sale = await api<{ items: { qty: number; priceCents: number; options?: { name: string }[] }[]; totals: { grossCents: number; costCents: number } }>(request, server.url, 'GET', `/sales/${sales.items[0]!.id}`);
   expect(sale.items.map((it) => [it.qty, it.priceCents, it.options?.map((o) => o.name)])).toEqual([[6, 12000, ['Negra']], [4, 14000, ['De piel']]]);
   expect(sale.totals.grossCents).toBe(128000);
-  expect(sale.totals.costCents).toBe(Math.round((10 * cost + 72) * 100));
+  // Ronda 12: the 10 leave Existencias at the shelf's average (they entered from print runs with their real cost).
+  const avg = (await api<{ avgCostCents: number }>(request, server.url, 'GET', `/stock/${ids.llavero}`)).avgCostCents / 100;
+  expect(Math.abs(sale.totals.costCents - Math.round((10 * avg + 72) * 100))).toBeLessThanOrEqual(5);
   expect((await api<{ free: number }>(request, server.url, 'GET', `/stock/${ids.llavero}`)).free).toBe(0);
   expect(await stockOf(request, ids.negra)).toBe(2);
   expect(await stockOf(request, ids.piel)).toBe(1);

@@ -2,14 +2,15 @@
 // and conversions from rows to the shapes core computes with.
 import { BusinessError, type LineItemInput, type Warning } from '@app/contract';
 import {
-  activeBatch, blendedPieceCost, effectiveFilaments, free as freeOf, itemNeed, itemStockNeed, itemToPrint, normalizeOverrides, overrideProblem, partQty, physical, pruneBatches, reserved,
+  activeBatch, blendedPieceCost, effectiveFilaments, filKeyOf, free as freeOf, itemNeed, itemStockNeed, itemToPrint, normalizeOverrides, overrideProblem, partQty, physical, pruneBatches, reserved,
   optionProductUse, roundBatchGrams, setCost, setPrice, slotsOfKey, splitStockKey, stockKey, validateBatch, type FilamentOverride, type LineItemData, type OrderStatus, type OrderStockView, type SaleData, type SetPart,
 } from '@app/core';
 import {
   failureRunsOfOrders, getCollection, getFilament, getSettings, listCollections, listLineItems, listOrderSupplies, listOrders, listPayments, listProducts, stockShelves,
   type Ctx, type Executor, type FailureRunRow, type FrozenOption, type LineItemRow, type OrderRow, type OrderSupplyRow, type PaymentRow, type PrintBatchRow, type ProductFull, type SaleFact, type SaleRow,
 } from '@app/db';
-import { asPrinted, batchCostOf, type CostingContext, costOf, costOfN, displayNames, loadCostingContext, priceOf, setPartsOf, supplyIdsOf, withGrams, withPieces } from '../../views/costing';
+import { asPrinted, batchCostOf, type CostingContext, costOf, costOfN, displayNames, loadCostingContext, priceOf, setPartsOf, stockUnitCost, supplyIdsOf, withGrams, withPieces } from '../../views/costing';
+import { withAverages } from '../../views/stock-cost';
 import { notFound } from '../../http';
 import { assertOptions, frozenOptions, optionsCostCents, optionsDeltaCents } from './options';
 
@@ -115,7 +116,8 @@ type CostedPart = SetPart & { name: string };
 
 /**
  * Unit cost of an item and of each of its parts, with the batches that still cover what is printed (docs/04 §2, §4):
- * pieces taken from the shelf keep the piece's own cost, printed ones the cost with the batch. Without a batch it is the piece's cost.
+ * pieces taken from the shelf cost the shelf's average (ronda 12 §2; the piece's own cost when the context has no averages or the piece
+ * does not track stock), printed ones the cost with the batch. Without a batch the printed ones cost the piece's cost.
  */
 export function costItem(
   byId: ReadonlyMap<string, ProductFull>, c: CostingContext,
@@ -136,14 +138,17 @@ export function costItem(
   const toPrint = itemToPrint(data);
   // A piece item in another filament is costed as printed in it (ronda 10 §2.4), from the shelf or printed.
   const pieceOf = (productId: string) => { const p = byId.get(productId); return p && it.kind === 'piece' ? asPrinted(p, it.filamentOverrides) : p; };
+  // A set's parts come from the piece's own shelf; a piece item from the shelf of its filament (ronda 10 §2.5).
+  const shelfOf = it.kind === 'piece' ? filKeyOf(it.filamentOverrides ?? null) : '';
   const average = (productId: string, base: number) => {
     const b = activeBatch(data, productId);
     const p = pieceOf(productId);
-    if (b && p) return blendedPieceCost(need[productId] ?? 0, toPrint[productId] ?? 0, base, batchCostOf(p, c, b).total);
-    // Without the slicer's batch, the printed ones of an order take the preparation once (case P1); preparation 0 changes nothing.
     const n = toPrint[productId] ?? 0;
-    if (it.plate && p?.prepMinutes && n > 1) return blendedPieceCost(need[productId] ?? 0, n, base, costOfN(p, c, n).total);
-    return base;
+    const fromShelf = (need[productId] ?? 0) - n > 0 ? stockUnitCost(c, byId.get(productId), shelfOf) ?? base : base;
+    if (b && p) return blendedPieceCost(need[productId] ?? 0, n, fromShelf, batchCostOf(p, c, b).total);
+    // Without the slicer's batch, the printed ones of an order take the preparation once (case P1); preparation 0 changes nothing.
+    if (it.plate && p?.prepMinutes && n > 1) return blendedPieceCost(need[productId] ?? 0, n, fromShelf, costOfN(p, c, n).total);
+    return blendedPieceCost(need[productId] ?? 0, n, fromShelf, base);
   };
   if (it.kind === 'piece') {
     const p = pieceOf(it.productId!);
@@ -184,12 +189,16 @@ export function batchRows(input: NonNullable<LineItemInput['printBatches']>, toP
 export interface BatchSource { previous?: readonly LineItemRow[]; warnings?: Warning[] }
 
 /** Builds the frozen line items from what the interface sent; costs and list prices come from the server (docs/12 §3). */
+/** A sale takes the piece from its shelf: the shelf's average (ronda 12 §2); an order is costed by costItem with what it prints. */
+const saleUnitCost = (c: CostingContext, p: ProductFull, overrides: FilamentOverride[] | null, order: boolean) =>
+  (order ? undefined : stockUnitCost(c, p, filKeyOf(overrides))) ?? costOf(asPrinted(p, overrides), c).total;
+
 export async function buildItems(ex: Executor, ctx: Ctx, inputs: readonly LineItemInput[], nextId: () => string, opts: { keepFromStock: boolean } & BatchSource): Promise<NewItem[]> {
   if (!inputs.length) throw new BusinessError('LINE_ITEMS_REQUIRED');
   await assertOwnFilaments(ex, ctx, inputs.map((i) => i.printBatches ?? []));
   const products = await listProducts(ex, ctx);
   const [byId, names] = [new Map(products.map((p) => [p.id, p])), displayNames(products)] as const;
-  const c = withPieces(await loadCostingContext(ex, ctx, supplyIdsOf(products)), products);
+  const c = await withAverages(ex, ctx, withPieces(await loadCostingContext(ex, ctx, supplyIdsOf(products)), products), products); // ronda 12 §2
   const cols = new Map((await listCollections(ex, ctx)).map((x) => [x.id, x]));
   // Options: a sale takes their supplies and products now, so it checks there are enough; an order does not (ronda 10 §3.2, ronda 11 §2).
   await assertOptions(ex, ctx, inputs, byId, c, opts.keepFromStock ? null : await optionFree(ex, ctx, inputs, byId, products));
@@ -227,11 +236,11 @@ export async function buildItems(ex: Executor, ctx: Ctx, inputs: readonly LineIt
       const options = frozenOptions(p, c, it.options);
       const listCents = Math.round(priceOf(p, c) * 100) + optionsDeltaCents({ options });
       const fromStock = opts.keepFromStock && it.fromStock?.[p.id] ? { [p.id]: Math.min(it.qty, it.fromStock[p.id]!) } : null;
-      return withBatches({ ...base, kind: 'piece', productId: p.id, collectionId: null, name: names.get(p.id) ?? p.name, listCents, costCents: costOf(asPrinted(p, filamentOverrides), c).total * 100 + optionsCostCents({ options }), extrasCents: 0, parts: null, fromStock, filamentOverrides, options }, []);
+      return withBatches({ ...base, kind: 'piece', productId: p.id, collectionId: null, name: names.get(p.id) ?? p.name, listCents, costCents: saleUnitCost(c, p, filamentOverrides, opts.keepFromStock) * 100 + optionsCostCents({ options }), extrasCents: 0, parts: null, fromStock, filamentOverrides, options }, []);
     }
     const col = cols.get(it.collectionId!) ?? await getCollection(ex, ctx, it.collectionId!);
     if (!col) throw notFound('collection');
-    const parts = setPartsOf(col, byId, c);
+    const parts = setPartsOf(col, byId, c).map((x) => (opts.keepFromStock ? x : { ...x, cost: stockUnitCost(c, byId.get(x.productId), '') ?? x.cost }));
     let fromStock: Record<string, number> | null = null;
     if (opts.keepFromStock && it.fromStock) {
       const need: Record<string, number> = {};

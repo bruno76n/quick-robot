@@ -9,11 +9,12 @@ import {
 } from '@app/core';
 import {
   addPrinterHours, deleteLineItems, deletePayment, getChannel, getCustomer, getOrder, getPrinter, getSuppliesByIds, insertLineItems, insertOrder, insertPayments,
-  insertPrintRun, insertPrintRunFilaments, insertSale, insertStockMovements, listChannels, listCustomers, countOrders, listDeletedOrders, listOrders, listPrinters, listProducts,
+  insertPrintRun, insertPrintRunFilaments, insertSale, listChannels, listCustomers, countOrders, listDeletedOrders, listOrders, listPrinters, listProducts,
   listQueue, nextOrderNumber, setOrderDeleted, transaction, updateLineItem, updateOrder, type Ctx, type Executor, type LineItemRow, type OrderRow, type OrderSupplyRow,
 } from '@app/db';
 import type { Deps } from '../../deps';
 import { asPrinted, displayNames, loadCostingContext, supplyIdsOf } from '../../views/costing';
+import { withAverages, writeStock } from '../../views/stock-cost';
 import { notFound } from '../../http';
 import { originalCosts, spentByItem } from '../corrections/views';
 import { spentWithoutRuns, suggestedCancelLoss } from './cancellation';
@@ -181,7 +182,7 @@ async function reserve(tx: Executor, ctx: Ctx, orderId: string, items: readonly 
     const products = await listProducts(tx, ctx);
     const byId = new Map(products.map((p) => [p.id, p]));
     const names = displayNames(products);
-    const c = await loadCostingContext(tx, ctx, supplyIdsOf(products));
+    const c = await withAverages(tx, ctx, await loadCostingContext(tx, ctx, supplyIdsOf(products)), products);
     for (const row of rows) {
       const pruned = pruneRow(row, byId, c, names, row.kind === 'set' ? partsOfRow(row, byId, c) : []);
       if (!pruned) continue;
@@ -316,7 +317,7 @@ async function applyStartFilaments(tx: Executor, ctx: Ctx, orderId: string, item
   if (!asked.length) return { items: [...items], warnings: [] as Warning[] };
   const products = await listProducts(tx, ctx);
   const byId = new Map(products.map((p) => [p.id, p]));
-  const c = await loadCostingContext(tx, ctx, supplyIdsOf(products));
+  const c = await withAverages(tx, ctx, await loadCostingContext(tx, ctx, supplyIdsOf(products)), products);
   const out = [...items];
   let moved = false;
   for (const a of asked) {
@@ -382,7 +383,8 @@ export async function markReadyIn(deps: Deps, tx: Executor, ctx: Ctx, id: string
   if (o.filamentDeducted && !o.runsLogged) await logOrderRuns(deps, tx, ctx, o, items);
   const tracks = new Map((await listProducts(tx, ctx)).map((p) => [p.id, p.tracksStock]));
   const plan = planReady(items.map(lineItemData), (pid) => tracks.get(pid) ?? false);
-  await insertStockMovements(tx, ctx, plan.movements.map((m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey ?? '', on: deps.clock.today(), kind: 'order_print', qty: m.qty, note: `Pedido #${o.number}`, refId: o.id })));
+  // What was printed for the order passes through its shelf at the average (ronda 12, case R4): it keeps its own cost in the order.
+  await writeStock(tx, ctx, plan.movements.map((m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey ?? '', on: deps.clock.today(), kind: 'order_print', qty: m.qty, note: `Pedido #${o.number}`, refId: o.id })), () => deps.ids.next());
   await useOrderSupplies(tx, ctx, o, () => deps.ids.next(), deps.clock.today(), items);
   await updateOrder(tx, ctx, id, { status: 'ready', readyOn: deps.clock.today(), stockReserved: plan.reserved, runsLogged: o.runsLogged || o.filamentDeducted });
 }
@@ -412,7 +414,7 @@ export async function deliverOrder(deps: Deps, ctx: Ctx, id: string, input: Deli
       qty: it.qty, priceCents: it.priceCents, listCents: it.listCents, costCents: it.costCents, extrasCents: it.extrasCents, parts: it.parts, printerId: null, fromStock: null, printBatches: null,
       filamentOverrides: it.filamentOverrides ?? null, options: it.options ?? null,
     })));
-    await insertStockMovements(tx, ctx, planDelivery(o.stockReserved ?? {}).map((m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey ?? '', on: input.on, kind: 'delivery', qty: m.qty, note: `Pedido #${o.number}`, refId: o.id })));
+    await writeStock(tx, ctx, planDelivery(o.stockReserved ?? {}).map((m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey ?? '', on: input.on, kind: 'delivery', qty: m.qty, note: `Pedido #${o.number}`, refId: o.id })), () => deps.ids.next());
     return saleId;
   });
   return { order: await orderDetail(deps, deps.db, ctx, id), saleId };

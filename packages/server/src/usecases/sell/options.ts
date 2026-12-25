@@ -2,8 +2,9 @@
 // and their supplies written to the ledger when they leave (a sale) or come back.
 import { BusinessError, type LineItemInput } from '@app/contract';
 import { chosenOptions, optionProductUse, optionsProblem, optionSupplyUse, picksOf, splitStockKey, type PickInput } from '@app/core';
-import { insertStockMovements, insertSupplyMovements, supplyStocks, type Ctx, type Executor, type FrozenOption, type ProductFull } from '@app/db';
+import { insertSupplyMovements, supplyStocks, type Ctx, type Executor, type FrozenOption, type ProductFull } from '@app/db';
 import { type CostingContext, saleOptionsOf } from '../../views/costing';
+import { writeStock } from '../../views/stock-cost';
 
 /** How many times an option was chosen (ronda 11 §3; what ronda 10 froze is once). */
 const countOf = (o: Pick<FrozenOption, 'count'>) => o.count ?? 1;
@@ -32,10 +33,17 @@ export function optionProducts(items: readonly { qty: number; options?: readonly
  * Writes to Existencias what the options of products of a sale take (`use`: «option» movements, ronda 11 §2) or give back (`back`: «return»).
  * Pieces that do not track stock move nothing, as when they are sold.
  */
-export async function moveOptionProducts(tx: Executor, ctx: Ctx, need: Readonly<Record<string, number>>, tracks: ReadonlyMap<string, boolean>, way: 'use' | 'back', opts: { on: string; note: string; refId: string; nextId: () => string }) {
-  const rows = Object.entries(need).map(([key, n]) => ({ ...splitStockKey(key), n })).filter((m) => m.n > 0 && tracks.get(m.productId));
+export async function moveOptionProducts(
+  tx: Executor, ctx: Ctx, need: Readonly<Record<string, number>>, tracks: ReadonlyMap<string, boolean>, way: 'use' | 'back',
+  opts: { on: string; note: string; refId: string; nextId: () => string; returnCosts?: ReadonlyMap<string, number | null> },
+) {
+  const rows = Object.entries(need).map(([key, n]) => ({ key, ...splitStockKey(key), n })).filter((m) => m.n > 0 && tracks.get(m.productId));
   if (!rows.length) return;
-  await insertStockMovements(tx, ctx, rows.map((m) => ({ id: opts.nextId(), productId: m.productId, filKey: m.filKey, on: opts.on, kind: way === 'use' ? 'option' : 'return', qty: way === 'use' ? -m.n : m.n, note: opts.note, refId: opts.refId })));
+  // Ronda 12: they leave at the shelf's average; they come back at the cost they left with (case R5).
+  await writeStock(tx, ctx, rows.map((m) => ({
+    id: opts.nextId(), productId: m.productId, filKey: m.filKey, on: opts.on, kind: way === 'use' ? 'option' : 'return', qty: way === 'use' ? -m.n : m.n, note: opts.note, refId: opts.refId,
+    ...(way === 'back' ? { unitCost: opts.returnCosts?.get(m.key) ?? null } : {}),
+  })), opts.nextId);
 }
 
 /** Writes to the supply ledger what the options of some items use (`use`) or give back (`back`, a positive adjustment). */
