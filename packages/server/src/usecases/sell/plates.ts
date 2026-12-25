@@ -1,17 +1,18 @@
 // Registrar placa (ronda 10 §2.3–2.5): everything printed together in one printer, split with core; parts that wait and their joining.
 import { BusinessError, type DiscardPartsInput, type PlateInput, type Warning } from '@app/contract';
 import {
-  assembleParts, costProduct, failureCost, filKeyOf, partMinutes, perPieceFromColours, printRunEffects, remainingLots, splitFailed, splitPlate,
+  assembledPieceCost, assembleParts, costProduct, failureCost, filKeyOf, partMinutes, perPieceFromColours, printRunEffects, remainingLots, splitFailed, splitPlate,
   type FilamentOverride, type PartLot, type PlateRowInput,
 } from '@app/core';
 import {
   addPrinterHours, getFile, getLineItem, getOrder, getPrinter, getProduct, insertPartMovements, insertPrintPlate, insertPrintRun, insertPrintRunFilaments,
-  insertStockMovements, listOrders, listPartMovements, listProducts, transaction, updateProduct,
+  listOrders, listPartMovements, listProducts, transaction, updateProduct,
   type Ctx, type Executor, type PartMovementRow, type ProductFull,
 } from '@app/db';
 import type { Deps } from '../../deps';
 import { notFound } from '../../http';
 import { asPrinted, type CostingContext, displayNames, loadCostingContext } from '../../views/costing';
+import { writeStock } from '../../views/stock-cost';
 import { saveVariantIn, variantInputOf } from '../products';
 import { ACTIVE, overridesOf } from './common';
 import { deductFilament, shortfall, useSupplies } from './material';
@@ -69,19 +70,23 @@ async function resolveRows(deps: Deps, tx: Executor, ctx: Ctx, input: PlateInput
   return out;
 }
 
-/** Cost of one piece (or one part: material, power and machine only) with the time and grams that fell to it. */
-function unitCost(row: Row, c: CostingContext, printerId: string, share: { minutes: number; grams: Record<string, number> }, qty: number) {
-  const printer = c.printers.get(printerId) ?? null;
+/**
+ * Real cost of one piece (or one part: material, power and machine only) with the time and grams that fell to it. It is the cost a piece
+ * enters Existencias with (ronda 12 §2); a print of one row uses it too (`logPrintRun`). A null printer is the average one.
+ */
+export function realUnitCost(p: Pick<ProductFull, 'extrasCents' | 'supplies'>, slot: number | null, c: CostingContext, printerId: string | null, share: { minutes: number; grams: Record<string, number> }, qty: number) {
+  const printer = printerId ? c.printers.get(printerId) ?? null : null;
   const filaments = Object.entries(share.grams).map(([fid, g]) => ({ grams: g / qty, costPerGram: c.filamentCost.get(fid) ?? 0 }));
   const hours = share.minutes / qty / 60;
-  if (row.slot !== null) {
+  if (slot !== null) {
     const b = costProduct({ hours, extras: 0, printer, filaments, supplies: [] }, c.allPrinters, c.settings);
     return b.M + b.L + b.Q;
   }
   return costProduct({
-    hours, extras: row.p.extrasCents / 100, printer, filaments, supplies: row.p.supplies.map((s) => ({ qty: s.qty, unitCost: c.supplyCost.get(s.supplyId) ?? 0 })),
+    hours, extras: p.extrasCents / 100, printer, filaments, supplies: p.supplies.map((s) => ({ qty: s.qty, unitCost: c.supplyCost.get(s.supplyId) ?? 0 })),
   }, c.allPrinters, c.settings).total;
 }
+const unitCost = (row: Row, c: CostingContext, printerId: string, share: { minutes: number; grams: Record<string, number> }, qty: number) => realUnitCost(row.p, row.slot, c, printerId, share, qty);
 
 const lotsOf = (moves: readonly PartMovementRow[], orderItemId: string | null): PartLot[] => remainingLots(
   moves.filter((m) => (m.orderItemId ?? null) === orderItemId).map((m, seq) => ({ slot: m.slot, filamentId: m.filamentId, qty: m.qty, unitCost: m.unitCostCents / 100, on: m.on, ref: m.refId ?? '', seq })),
@@ -91,7 +96,7 @@ const lotsOf = (moves: readonly PartMovementRow[], orderItemId: string | null): 
  * When every part of a piece waits for the same place, the complete pieces (the minimum) join: oldest parts first, cost = their sum
  * plus what the piece adds once (extras, supplies). In Existencias they go to the shelf of their filaments; for an order they count as printed.
  */
-async function joinParts(deps: Deps, tx: Executor, ctx: Ctx, p: ProductFull, dest: { orderId: string | null; orderItemId: string | null; tracks: boolean }, on: string) {
+async function joinParts(deps: Deps, tx: Executor, ctx: Ctx, c: CostingContext, p: ProductFull, dest: { orderId: string | null; orderItemId: string | null; tracks: boolean }, on: string) {
   const asm = assembleParts(p.filaments.length, lotsOf(await listPartMovements(tx, ctx, { productId: p.id }), dest.orderItemId));
   if (!asm.complete) return 0;
   const ref = deps.ids.next();
@@ -101,12 +106,15 @@ async function joinParts(deps: Deps, tx: Executor, ctx: Ctx, p: ProductFull, des
   })));
   const note = `${asm.complete} × ${p.name}`;
   if (!dest.orderItemId && dest.tracks) {
-    const byKey = new Map<string, number>();
+    // Each complete piece enters with the sum of its parts plus what the piece adds once, with the failures reserve (ronda 12 §2).
+    const once = p.extrasCents / 100 + p.supplies.reduce((a, x) => a + x.qty * (c.supplyCost.get(x.supplyId) ?? 0), 0);
+    const byKey = new Map<string, { n: number; cost: number }>();
     for (const piece of asm.pieces) {
       const key = filKeyOf(piece.filaments.filter((f) => f.filamentId !== p.filaments[f.slot]?.filamentId));
-      byKey.set(key, (byKey.get(key) ?? 0) + 1);
+      const k = byKey.get(key) ?? { n: 0, cost: 0 };
+      byKey.set(key, { n: k.n + 1, cost: k.cost + assembledPieceCost([piece.cost], once, c.settings.failurePct) });
     }
-    await insertStockMovements(tx, ctx, [...byKey].map(([filKey, n]) => ({ id: deps.ids.next(), productId: p.id, filKey, on, kind: 'print', qty: n, note: 'Piezas completas de partes', refId: ref })));
+    await writeStock(tx, ctx, [...byKey].map(([filKey, k]) => ({ id: deps.ids.next(), productId: p.id, filKey, on, kind: 'print', qty: k.n, note: 'Piezas completas de partes', refId: ref, unitCost: k.cost / k.n })), () => deps.ids.next());
   }
   const fx = printRunEffects({ result: 'ok', reason: dest.orderItemId ? 'order' : 'stock', qty: asm.complete, tracksStock: dest.tracks }, p.supplies.map((s) => ({ supplyId: s.supplyId, qty: s.qty })));
   await useSupplies(tx, ctx, fx.supplyUse, { on, note, refId: ref, nextId: () => deps.ids.next() });
@@ -144,7 +152,7 @@ async function writeRun(
     const startsTracking = !row.p.tracksStock && row.reason === 'stock';
     if (startsTracking) await updateProduct(tx, ctx, row.p.id, { tracksStock: true });
     const fx = printRunEffects({ result: 'ok', reason: row.reason, qty: part.qty, tracksStock: row.p.tracksStock || startsTracking }, row.p.supplies.map((s) => ({ supplyId: s.supplyId, qty: s.qty })));
-    if (fx.stockQty) await insertStockMovements(tx, ctx, [{ id: deps.ids.next(), productId: row.p.id, filKey: filKeyOf(row.overrides), on: input.on, kind: 'print', qty: fx.stockQty, note: 'Impresión para existencias', refId: id }]);
+    if (fx.stockQty) await writeStock(tx, ctx, [{ id: deps.ids.next(), productId: row.p.id, filKey: filKeyOf(row.overrides), on: input.on, kind: 'print', qty: fx.stockQty, note: 'Impresión para existencias', refId: id, unitCost: unitCostCents / 100 }], () => deps.ids.next());
     await useSupplies(tx, ctx, fx.supplyUse, { on: input.on, note, refId: id, nextId: () => deps.ids.next() });
   } else if (row.reason !== 'test') {
     await insertPartMovements(tx, ctx, [{
@@ -191,7 +199,7 @@ export async function logPlate(deps: Deps, ctx: Ctx, input: PlateInput) {
     for (const j of joins.values()) {
       const tracks = j.orderItemId ? j.p.tracksStock : true;
       if (!j.orderItemId && !j.p.tracksStock) await updateProduct(tx, ctx, j.p.id, { tracksStock: true });
-      const n = await joinParts(deps, tx, ctx, j.p, { orderId: j.orderId, orderItemId: j.orderItemId, tracks }, input.on);
+      const n = await joinParts(deps, tx, ctx, c, j.p, { orderId: j.orderId, orderItemId: j.orderItemId, tracks }, input.on);
       if (n) joined.push({ productId: j.p.id, orderItemId: j.orderItemId, pieces: n });
     }
     if (hours > 0) await addPrinterHours(tx, ctx, input.printerId, r2(hours));

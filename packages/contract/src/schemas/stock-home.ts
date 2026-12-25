@@ -11,10 +11,12 @@ const level = { physical: z.number(), reserved: z.number(), free: z.number(), st
 /** A changed slot of a shelf, to name it and show its swatch. */
 export const shelfFilament = z.object({ slot: z.number().int(), filamentId: id, name: z.string(), hex: z.string() });
 /** A piece in one combination of filaments (ronda 10 §2.5); `filKey` '' and no filaments = the piece's own. */
-export const stockShelf = z.object({ filKey: z.string(), filaments: z.array(shelfFilament), ...level });
+/** Ronda 12 §2: the average cost of one piece and the value (pieces × average), in cents; absent on a shelf with no movement. */
+const costFields = { avgCostCents: z.number().int().optional(), valueCents: z.number().int().optional() };
+export const stockShelf = z.object({ filKey: z.string(), filaments: z.array(shelfFilament), ...level, ...costFields });
 const pieceFields = {
   productId: id, name: z.string(), displayName: z.string(), photoUrl: z.string().nullable(), hexes: z.array(z.string()),
-  listCents: z.number().int(), costCents: z.number().int(), printerName: z.string().nullable(), ...level,
+  listCents: z.number().int(), costCents: z.number().int(), printerName: z.string().nullable(), ...level, ...costFields,
   /** Only when the piece has more than one shelf to show: one per filament, its own first. */
   shelves: z.array(stockShelf).optional(),
   /** Ronda 11 §2: the pieces that have this one as an option («Va como opción en Muñeco»); absent when none. */
@@ -28,7 +30,7 @@ export const stockCounts = z.object({ all: z.number().int(), few: z.number().int
 export const stockPage = z.object({
   items: z.array(stockRow), page: z.number().int(), pageSize: z.number().int(), total: z.number().int(), counts: stockCounts,
   /** units = physical pieces; pieces = families with stock (a family counts once). `physical` = units (kept for older screens). */
-  totals: z.object({ units: z.number(), pieces: z.number().int(), free: z.number(), reserved: z.number(), physical: z.number() }),
+  totals: z.object({ units: z.number(), pieces: z.number().int(), free: z.number(), reserved: z.number(), physical: z.number(), valueCents: z.number().int().optional() }),
   untracked: z.array(z.object({ id, name: z.string() })),
   sets: z.array(z.object({ id, name: z.string(), buildableSets: z.number().int().nullable() })),
 });

@@ -2,13 +2,14 @@
 import { BusinessError, type PaymentInput, type ReturnSaleInput, type SaleInput, type SalePatch } from '@app/contract';
 import { failureReserve, itemTotal, saleCommission, saleCost, saleGross, saleIncome, saleOwed, salePaid, saleProfit, splitStockKey, stockKey } from '@app/core';
 import {
-  deletePayment, getChannel, getCustomer, getSale, getSettings, insertLineItems, insertPayments, insertSale, insertStockMovements, listChannels, listCustomers,
+  deletePayment, getChannel, getCustomer, getSale, getSettings, insertLineItems, insertPayments, insertSale, listChannels, listCustomers,
   listOrders, listProducts, saleFacts, saleTotals, setSaleDeleted, stockMovementsByRef, transaction, updateSale, type Ctx, type Executor, type LineItemRow, type SaleFilter, type SaleRow,
 } from '@app/db';
 import { originalCosts } from '../corrections/views';
 import type { Deps } from '../../deps';
 import { notFound } from '../../http';
 import { displayNames } from '../../views/costing';
+import { returnCostsOf, writeStock } from '../../views/stock-cost';
 import { filamentLabels, slotsView } from './fil-view';
 import { totalsOf } from './fast';
 import { moveOptionProducts, optionProducts } from './options';
@@ -100,7 +101,7 @@ async function takeFromShelf(deps: Deps, tx: Executor, ctx: Ctx, saleId: string,
       throw new BusinessError('OPTION_OUT_OF_STOCK', { optionId: o.optionId, option: o.name, available: Math.max(0, free) });
     }
   }
-  await insertStockMovements(tx, ctx, shelfMovements(need, st.tracks, (m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey, on, kind: 'sale', qty: -m.n, note: note || 'Venta', refId: saleId })));
+  await writeStock(tx, ctx, shelfMovements(need, st.tracks, (m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey, on, kind: 'sale', qty: -m.n, note: note || 'Venta', refId: saleId })), () => deps.ids.next());
   await moveOptionProducts(tx, ctx, opt, st.tracks, 'use', { on, note: note || 'Venta', refId: saleId, nextId: () => deps.ids.next() });
 }
 
@@ -147,7 +148,9 @@ export async function deleteSale(deps: Deps, ctx: Ctx, id: string) {
     const s = await getSale(tx, ctx, id, { forUpdate: true });
     if (!s) throw notFound('sale');
     const out = await outBySale(tx, ctx, s);
-    await insertStockMovements(tx, ctx, [...out].filter(([, n]) => n < 0).map(([key, n]) => ({ id: deps.ids.next(), ...splitStockKey(key), on: deps.clock.today(), kind: 'return', qty: -n, note: 'Venta eliminada', refId: id })));
+    // The pieces come back at the cost they left with (ronda 12, case R5).
+    const back = await returnCostsOf(tx, ctx, [id]);
+    await writeStock(tx, ctx, [...out].filter(([, n]) => n < 0).map(([key, n]) => ({ id: deps.ids.next(), ...splitStockKey(key), on: deps.clock.today(), kind: 'return', qty: -n, note: 'Venta eliminada', refId: id, unitCost: back.get(key) ?? null })), () => deps.ids.next());
     // The options' supplies come back unless a return with restock already gave them back.
     // A sale of an order: the order spent them when it was ready, and they stay with it.
     if (!s.return?.restock && !s.orderId) await moveOptionSupplies(tx, ctx, (await childrenOf(tx, ctx, 'sale', [id])).items(id), 'back', { on: deps.clock.today(), note: 'Venta eliminada', refId: id, nextId: () => deps.ids.next() });
@@ -209,10 +212,12 @@ export async function returnSale(deps: Deps, ctx: Ctx, id: string, input: Return
       const products = await listProducts(tx, ctx);
       const tracks = new Map(products.map((p) => [p.id, p.tracksStock]));
       const ch = await childrenOf(tx, ctx, 'sale', [id]);
-      await insertStockMovements(tx, ctx, shelfMovements(needOf(ch.items(id).map(lineItemData)), tracks,
-        (m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey, on: input.on, kind: 'return', qty: m.n, note: input.note?.trim() || 'Devolución', refId: id })));
+      // They come back at the cost they left with (ronda 12, case R5): the sale's exits, or the order's delivery for a sale of an order.
+      const back = await returnCostsOf(tx, ctx, s.orderId ? [id, s.orderId] : [id]);
+      await writeStock(tx, ctx, shelfMovements(needOf(ch.items(id).map(lineItemData)), tracks,
+        (m) => ({ id: deps.ids.next(), productId: m.productId, filKey: m.filKey, on: input.on, kind: 'return', qty: m.n, note: input.note?.trim() || 'Devolución', refId: id, unitCost: back.get(stockKey(m.productId, m.filKey)) ?? null })), () => deps.ids.next());
       // The pieces of its options of products come back with it (ronda 11 §2), also those of an order (they left when it was delivered).
-      await moveOptionProducts(tx, ctx, optionProducts(ch.items(id)), tracks, 'back', { on: input.on, note: input.note?.trim() || 'Devolución', refId: id, nextId: () => deps.ids.next() });
+      await moveOptionProducts(tx, ctx, optionProducts(ch.items(id)), tracks, 'back', { on: input.on, note: input.note?.trim() || 'Devolución', refId: id, nextId: () => deps.ids.next(), returnCosts: back });
       // What comes back with the piece also brings its options' supplies (ronda 10 §3.2).
       if (!s.orderId) await moveOptionSupplies(tx, ctx, ch.items(id), 'back', { on: input.on, note: input.note?.trim() || 'Devolución', refId: id, nextId: () => deps.ids.next() });
     }

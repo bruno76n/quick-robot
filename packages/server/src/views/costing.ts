@@ -26,10 +26,28 @@ export interface CostingContext {
   densities: Map<string, number | null>;
   /** The pieces an option may use (ronda 11 §2), to cost an option of a product; set with `withPieces`. Without it such an option costs 0. */
   pieces?: ReadonlyMap<string, ProductFull>;
+  /**
+   * Ronda 12 §2: the average of each shelf of Existencias by its key (`stockKey`), set with `withStockAvg`. With it, a piece that tracks stock
+   * costs its shelf's average where a piece comes out of Existencias (a sale, an option of a product, the pieces an order takes); without it,
+   * the piece's cost, as before.
+   */
+  stockAvg?: ReadonlyMap<string, number> | undefined;
 }
 
 /** The context with the pieces options of products use (their supplies must be in `supplyCost`: load it with `supplyIdsOf` of all of them). */
 export const withPieces = (c: CostingContext, products: readonly ProductFull[]): CostingContext => ({ ...c, pieces: new Map(products.map((p) => [p.id, p])) });
+
+/** The context with the averages of Existencias (ronda 12): pieces that leave a shelf cost its average (`stockUnitCost`). */
+export const withStockAvg = (c: CostingContext, averages: ReadonlyMap<string, number>): CostingContext => ({ ...c, stockAvg: averages });
+
+/**
+ * Cost of ONE piece that comes out of a shelf of Existencias (ronda 12 §2): the shelf's average when the piece tracks stock and the context
+ * carries the averages; otherwise null (the caller uses the piece's cost, as before).
+ */
+export function stockUnitCost(c: CostingContext, p: Pick<ProductFull, 'id' | 'tracksStock'> | undefined, filKey: string): number | null {
+  if (!p?.tracksStock || !c.stockAvg) return null;
+  return c.stockAvg.get(stockKey(p.id, filKey)) ?? null;
+}
 
 export const printerCost = (p: PrinterRow): PrinterCost => ({ costPesos: p.costCents / 100, lifeHours: p.lifeHours, maintenancePerHour: p.maintenanceCentsPerHour / 100, kw: p.kw });
 
@@ -86,12 +104,12 @@ export function asPrinted(p: ProductFull, overrides: readonly FilamentOverride[]
 
 /**
  * Cost of ONE piece of a product in the combination of filaments `filKey` (ronda 11 §2): the same with which Existencias values that shelf
- * (`stockDetail`, Reportes). An option of a product costs this × its units.
+ * (`stockDetail`, Reportes). An option of a product costs this × its units. Ronda 12: with the averages in the context, the shelf's average.
  */
 export function shelfCostOf(c: CostingContext, productId: string, filKey: string): number {
   const p = c.pieces?.get(productId);
   if (!p) return 0;
-  return costOf(filKey ? asPrinted(p, shelfOverrides(p, filKey, c)) : p, c).total;
+  return stockUnitCost(c, p, filKey) ?? costOf(filKey ? asPrinted(p, shelfOverrides(p, filKey, c)) : p, c).total;
 }
 
 /** Supplies used by a set of pieces, and by their options (to load their costs). */

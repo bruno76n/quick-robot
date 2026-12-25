@@ -21,12 +21,35 @@ export const stockMovement = pgTable('stock_movement', {
   refId: uuid('ref_id'),
   /** The combination of filaments of these pieces (ronda 10 §2.5): '' = the piece's own; otherwise «slot:filamentId» of each changed slot, by slot. */
   filKey: text('fil_key').notNull().default(''),
+  /**
+   * Ronda 12 §2: cost of one piece (cents, 4 decimals) it entered or left with. Entries: the real cost (a plate's row, joined parts, a
+   * return at the cost it left with); null = at the shelf's average (adjustments up, the initial count, an order's pieces, everything
+   * before ronda 12). Exits: the average they left at. The average itself is folded from the ledger (core › stockCost), never stored.
+   */
+  unitCostCents: numericNumber('unit_cost_cents', { precision: 14, scale: 4 }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   foreignKey({ name: 'stock_movement_product_fk', columns: [t.workspaceId, t.productId], foreignColumns: [product.workspaceId, product.id] }),
   index('stock_movement_ws_product_on').on(t.workspaceId, t.productId, t.on),
   index('stock_movement_ws_ref').on(t.workspaceId, t.refId),
   check('stock_movement_kind', sql`${t.kind} in ('initial', 'print', 'order_print', 'sale', 'return', 'delivery', 'adjustment', 'option')`),
+]);
+
+/**
+ * Ronda 12 §2: the cost the pieces from before ronda 12 of a shelf (product + fil_key) are worth, fixed the first time a costed entry
+ * arrives (the piece's cost in that filament that day). Until then they read at the piece's cost, as they always did. One per shelf.
+ */
+export const stockOpening = pgTable('stock_opening', {
+  id: idCol(),
+  workspaceId: uuid('workspace_id').notNull().references(() => workspace.id),
+  productId: uuid('product_id').notNull(),
+  filKey: text('fil_key').notNull().default(''),
+  costCents: numericNumber('cost_cents', { precision: 14, scale: 4 }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  foreignKey({ name: 'stock_opening_product_fk', columns: [t.workspaceId, t.productId], foreignColumns: [product.workspaceId, product.id] }),
+  unique('stock_opening_ws_shelf').on(t.workspaceId, t.productId, t.filKey),
+  check('stock_opening_cost', sql`${t.costCents} >= 0`),
 ]);
 
 export const customer = pgTable('customer', {

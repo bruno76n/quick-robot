@@ -211,14 +211,15 @@ describe('options when selling (§3.2)', () => {
     expect(await supplyLeft(sup.roja)).toBe(3);
   });
 
-  it('case O1: 6 black and 4 leather: total $1,280, cost 10 × piece + 6 × 4 + 4 × 12; straps 8 → 2 and 5 → 1; deleting gives them back', async () => {
-    const pieceCost = (await call('GET', `/products/${ids.llavero}`)).data.costCents as number;
+  it('case O1: 6 black and 4 leather: total $1,280, cost 10 × the shelf\'s average + 6 × 4 + 4 × 12; straps 8 → 2 and 5 → 1; deleting gives them back', async () => {
+    // Ronda 12: the 10 leave Existencias at the shelf's average (they came from plates whose real cost may differ from the piece's by a cent).
+    const pieceCost = (await call('GET', `/stock/${ids.llavero}`)).data.avgCostCents as number;
     const list = (await call('GET', `/products/${ids.llavero}`)).data.listCents as number;
     const r = await call('POST', '/sales', { on: '2026-12-18', channelId: first(s.a.channel), items: [line(6, 12000, [await optionId('Negra')]), line(4, 14000, [await optionId('De piel')])] });
     expect(r.status).toBe(201);
     expect(r.data.totals.grossCents).toBe(128000);
     expect(r.data.items.map((x: J) => [x.costCents, x.listCents])).toEqual([[pieceCost + 400, list], [pieceCost + 1200, list + 2000]]);
-    // The piece's cost shown is rounded to the cent; ten of them may differ by a few cents.
+    // The average shown is rounded to the cent; ten of them may differ by a few cents.
     expect(Math.abs(r.data.totals.costCents - (10 * pieceCost + 6 * 400 + 4 * 1200))).toBeLessThanOrEqual(5);
     expect(await onShelf(ids.llavero)).toBe(0);
     expect([await supplyLeft(sup.negra), await supplyLeft(sup.piel)]).toEqual([2, 1]);

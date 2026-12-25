@@ -9,7 +9,7 @@
 // Keys listed in R12_EXPECTED (a phase's report explains each) are the differences that phase asked for.
 //   R12_OUT=<path>     also writes the measure there (the collector uses <set>/<phase>-<when>/numeros-r12.json)
 //   R12_WRITE_BASE=1   writes the baseline and skips the comparison
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -25,7 +25,10 @@ const R10_DATA = readFileSync(resolve(ROOT, 'docs/mejoras/medidas-ronda11/datos-
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 const writeBase = process.env.R12_WRITE_BASE === '1';
 /** Paths (prefixes) whose change is the one this round asks for; each phase report names them. */
-export const R12_EXPECTED: readonly string[] = [];
+export const R12_EXPECTED: readonly string[] = [
+  // Phase B (informe-ronda12-b.md): after a new plate, a piece sold from Existencias costs the shelf's average, not the piece's cost.
+  '$.newPlate.sale',
+];
 
 type J = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 let h: Harness; // seed in A, v7 in B
@@ -72,7 +75,7 @@ async function measure(call: ReturnType<typeof caller>) {
         const label = `${m.displayName ?? m.name}${filKey ? ` · ${name(filKey)}` : ''}`;
         const value = d.physical * d.costCents;
         valueCents += value;
-        shelves[label] = { physical: d.physical, reserved: d.reserved, free: d.free, costCents: d.costCents, valueCents: value, movements: (d.movements as J[]).map((x) => ({ on: x.on, kind: x.kind, qty: x.qty })) };
+        shelves[label] = { physical: d.physical, reserved: d.reserved, free: d.free, costCents: d.costCents, valueCents: value, movements: (d.movements as J[]).map((x) => ({ on: x.on, kind: x.kind, qty: x.qty })), ...(d.avgCostCents !== undefined ? { avgCostCents: d.avgCostCents, stockValueCents: d.valueCents } : {}) };
       }
     }
   }

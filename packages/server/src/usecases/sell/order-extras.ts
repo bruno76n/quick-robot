@@ -7,6 +7,7 @@ import {
   type Ctx, type Executor, type LineItemRow, type OrderRow, type ProductFull,
 } from '@app/db';
 import { displayNames, loadCostingContext, supplyIdsOf } from '../../views/costing';
+import { withAverages } from '../../views/stock-cost';
 import { notFound } from '../../http';
 import { assertOwnFilaments, batchRows, costItem, lineItemData, moveOptionSupplies, optionsCostCents, partsOfRow, pruneRow } from './common';
 
@@ -67,7 +68,7 @@ export async function applyStartBatches(tx: Executor, ctx: Ctx, items: readonly 
   const products: readonly ProductFull[] = await listProducts(tx, ctx);
   const byId = new Map(products.map((p) => [p.id, p]));
   const names = displayNames(products);
-  const c = await loadCostingContext(tx, ctx, supplyIdsOf(products));
+  const c = await withAverages(tx, ctx, await loadCostingContext(tx, ctx, supplyIdsOf(products)), products);
   const warnings: Warning[] = [];
   const asked = new Map<string, NonNullable<StartProductionInput['batches']>[number]['printBatches']>();
   for (const b of input ?? []) {

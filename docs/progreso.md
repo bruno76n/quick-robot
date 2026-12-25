@@ -187,7 +187,7 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 |---|---|---|---|
 | Línea base y herramientas de medida | 0 | terminada | [`mejoras/informe-ronda12-0.md`](mejoras/informe-ronda12-0.md): valor de Existencias y costo de cada venta en JSON (semilla, v7 y copia con placas), escenario «placa nueva», 126 capturas; `pnpm measure:r12`; 1431 unidades, 376 e2e |
 | Reglas | A | terminada | [`mejoras/informe-ronda12-a.md`](mejoras/informe-ronda12-a.md): `core/src/stock-cost.ts` (promedio sumando el libro, costo de regreso, costo de referencia, lote de la última placa, piezas de partes); casos R1–R7; números, cuerpos y capturas iguales; 1452 unidades |
-| Datos y operaciones | B | pendiente | |
+| Datos y operaciones | B | terminada | [`mejoras/informe-ronda12-b.md`](mejoras/informe-ronda12-b.md): migración 0017 (`unit_cost_cents`, `stock_opening`), cada movimiento con su costo en su transacción (`writeStock`), vender de Existencias al promedio, devolver al costo con que salió, promedio y valor en la API y Reportes; con los datos que existen todo igual; «placa nueva» $7.33 → $5.88 (R2); 1466 unidades |
 | Existencias y ventas | C | pendiente | |
 | La pieza, Productos e Inicio | D | pendiente | |
 | Pedido | E | pendiente | |

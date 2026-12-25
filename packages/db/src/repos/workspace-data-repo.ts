@@ -11,7 +11,7 @@ import { inWorkspace } from './scope';
 export const WORKSPACE_TABLES: readonly PgTable[] = [
   s.workspaceSettings, s.salesChannel, s.catalogItem, s.file, s.filament, s.supplier, s.supply, s.spool, s.spoolMovement, s.correction, s.costRevision, s.supplyMovement,
   s.printer, s.maintenanceTask, s.expense, s.product, s.productFilament, s.productSupply, s.productOptionGroup, s.productOption, s.collection, s.collectionPart,
-  s.customer, s.order, s.quote, s.quoteItem, s.orderSupply, s.sale, s.lineItem, s.payment, s.stockMovement, s.printPlate, s.printRun, s.printRunFilament, s.partMovement, s.printQueueEntry,
+  s.customer, s.order, s.quote, s.quoteItem, s.orderSupply, s.sale, s.lineItem, s.payment, s.stockMovement, s.stockOpening, s.printPlate, s.printRun, s.printRunFilament, s.partMovement, s.printQueueEntry,
 ];
 export const tableName = (t: PgTable) => getTableName(t);
 export const tableByName = new Map(WORKSPACE_TABLES.map((t) => [getTableName(t), t]));
@@ -28,7 +28,8 @@ export async function dumpWorkspace(ex: Executor, ctx: Ctx): Promise<Record<stri
   for (const t of WORKSPACE_TABLES) {
     const cols = getTableColumns(t) as Record<string, PgColumn>;
     const order = cols.createdAt ?? cols.id ?? wsColumn(t);
-    const rows = await ex.select().from(t).where(inWorkspace(wsColumn(t), ctx)).orderBy(asc(order));
+    // Rows written together (same created_at) keep their order: the ledger's average is folded in the order it was written (ronda 12).
+    const rows = await ex.select().from(t).where(inWorkspace(wsColumn(t), ctx)).orderBy(...(cols.createdAt && cols.id ? [asc(cols.createdAt), asc(cols.id)] : [asc(order)]));
     out[getTableName(t)] = rows.map((r) => { const { workspaceId: _w, ...rest } = r as Record<string, unknown>; return rest; });
   }
   return out;
