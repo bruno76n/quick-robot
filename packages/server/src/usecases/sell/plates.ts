@@ -11,7 +11,7 @@ import {
 } from '@app/db';
 import type { Deps } from '../../deps';
 import { notFound } from '../../http';
-import { asPrinted, type CostingContext, displayNames, loadCostingContext } from '../../views/costing';
+import { asPrinted, type CostingContext, displayNames, loadCostingContext, supplyIdsOf } from '../../views/costing';
 import { writeStock } from '../../views/stock-cost';
 import { saveVariantIn, variantInputOf } from '../products';
 import { ACTIVE, overridesOf } from './common';
@@ -137,7 +137,7 @@ async function writeRun(
   await insertPrintRun(tx, ctx, {
     id, on: input.on, productId: row.p.id, qty: part.qty, printerId: input.printerId, result, hours, reason: row.reason, text: '',
     orderId: result === 'fail' ? row.orderId : null, photoFileId: input.photoFileId ?? null, lossCents, kind: null, plateId,
-    partSlot: row.slot, unitCostCents, ...(row.overrides ? { filamentOverrides: row.overrides } : {}),
+    partSlot: row.slot, unitCostCents, realCostCents: result === 'ok' && row.reason !== 'test' ? unitCostCents : null, ...(row.overrides ? { filamentOverrides: row.overrides } : {}),
   });
   const grams = Object.entries(part.grams).filter(([, g]) => g > 0);
   await insertPrintRunFilaments(tx, ctx, grams.map(([filamentId, g]) => ({ id: deps.ids.next(), printRunId: id, filamentId, grams: Math.round(g * 10) / 10 })));
@@ -168,10 +168,12 @@ export async function logPlate(deps: Deps, ctx: Ctx, input: PlateInput) {
   return transaction(deps.db, async (tx) => {
     if (!(await getPrinter(tx, ctx, input.printerId))) throw notFound('printer');
     if (input.photoFileId && !(await getFile(tx, ctx, input.photoFileId))) throw notFound('file');
-    const c = await loadCostingContext(tx, ctx);
-    for (const g of input.real?.grams ?? []) if (!c.filaments.has(g.filamentId)) throw notFound('filament');
-    for (const s of input.spools ?? []) if (!c.filaments.has(s.filamentId)) throw notFound('filament');
-    const rows = await resolveRows(deps, tx, ctx, input, c);
+    const c0 = await loadCostingContext(tx, ctx);
+    for (const g of input.real?.grams ?? []) if (!c0.filaments.has(g.filamentId)) throw notFound('filament');
+    for (const s of input.spools ?? []) if (!c0.filaments.has(s.filamentId)) throw notFound('filament');
+    const rows = await resolveRows(deps, tx, ctx, input, c0);
+    // The supplies of the pieces too: a complete piece (or one joined from parts) enters Existencias with them (ronda 12 §2).
+    const c = await loadCostingContext(tx, ctx, supplyIdsOf(rows.map((r) => r.p)));
     const realGrams = input.real?.grams?.length ? Object.fromEntries(input.real.grams.map((g) => [g.filamentId, g.grams])) : null;
     const split = splitPlate(rows.map((r) => r.split), { minutes: input.real?.minutes ?? null, grams: realGrams });
     const all: Record<string, number> = {};

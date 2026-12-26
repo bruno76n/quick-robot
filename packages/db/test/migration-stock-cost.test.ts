@@ -42,6 +42,8 @@ async function seedOld(old: Connection) {
     await old.db.execute(sql`insert into product (id, workspace_id, name, hours, mode, tracks_stock, price_cents) values (${pid}, ${WS}, ${p.nombre}, ${p.horas ?? 1}, 'value', true, 12000)`);
     await old.db.execute(sql`insert into stock_movement (id, workspace_id, product_id, "on", kind, qty) values (${id()}, ${WS}, ${pid}, '2026-11-01', 'print', 5)`);
     if (i > 1) continue;
+    // A ronda 10 plate row that kept its unit cost (without supplies): migration 0018 leaves its real cost empty.
+    await old.db.execute(sql`insert into print_run (id, workspace_id, "on", product_id, qty, result, hours, reason, unit_cost_cents) values (${id()}, ${WS}, '2026-11-02', ${pid}, 3, 'ok', 1.5, 'stock', 512.5)`);
     await old.db.execute(sql`insert into stock_movement (id, workspace_id, product_id, "on", kind, qty, fil_key) values (${id()}, ${WS}, ${pid}, '2026-11-02', 'print', 3, ${`0:${id()}`})`);
     await old.db.execute(sql`insert into stock_movement (id, workspace_id, product_id, "on", kind, qty, ref_id) values (${id()}, ${WS}, ${pid}, '2026-11-03', 'sale', -2, ${sale})`);
     await old.db.execute(sql`insert into stock_movement (id, workspace_id, product_id, "on", kind, qty, note) values (${id()}, ${WS}, ${pid}, '2026-11-04', 'adjustment', -1, 'Conteo')`);
@@ -49,12 +51,13 @@ async function seedOld(old: Connection) {
   }
 }
 
-describe('migration 0017 · cost of Existencias', () => {
+describe('migrations 0017 and 0018 · cost of Existencias', () => {
   let c: Connection;
   const snapshot = async (conn: Connection) => JSON.stringify([
     await rows(conn, sql`select id, name, hours::text, price_cents, tracks_stock from product order by id`),
     await rows(conn, sql`select id, product_id, fil_key, "on", kind, qty, note, ref_id, created_at from stock_movement order by id`),
     await rows(conn, sql`select product_id, fil_key, sum(qty)::int as physical from stock_movement group by product_id, fil_key order by product_id, fil_key`),
+    await rows(conn, sql`select id, product_id, qty, unit_cost_cents::text from print_run order by id`),
   ]);
   let before: string;
 
@@ -78,6 +81,11 @@ describe('migration 0017 · cost of Existencias', () => {
   it('no movement has a cost and no shelf a fixed one: everything reads at the piece cost, as before', async () => {
     expect(await rows(c, sql`select count(*)::int as n from stock_movement where unit_cost_cents is not null`)).toEqual([{ n: 0 }]);
     expect(await rows(c, sql`select count(*)::int as n from stock_opening`)).toEqual([{ n: 0 }]);
+  });
+
+  it('0018: prints from before keep their unit cost and have no real cost, so «Última placa» ignores them; a negative one is refused', async () => {
+    expect(await rows(c, sql`select count(*)::int as n, count(real_cost_cents)::int as real from print_run`)).toEqual([{ n: 2, real: 0 }]);
+    await expect(c.db.execute(sql`update print_run set real_cost_cents = -1`)).rejects.toThrow();
   });
 
   it('afterwards takes a costed movement and one fixed cost per shelf, never a negative one', async () => {

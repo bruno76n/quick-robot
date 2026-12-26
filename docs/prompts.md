@@ -382,3 +382,17 @@ pieza (logPlate no cambia). Sin rediseño: Productos queda idéntico. Una transa
 decide con lo más simple y se anota en decisiones.md.
 ```
 
+## 15. Ronda 12 · Costo real de existencias
+
+La ronda 12 (lo que entra a Existencias guarda su costo real y sale al costo promedio; la pieza muestra «Costo real»; «Usar lo de la última placa» en el pedido) se trabajó en siete fases, 0 y A–F, con el ciclo medir → construir → medir (`mejoras/ronda-12.md §8`, herramientas en `mejoras/medidas-ronda12/`). Las maquetas están en `reference/ronda-12/`. Terminada: `mejoras/informe-ronda12-f.md`. El prompt:
+
+```
+Sigue la ronda 12, costo real de existencias (docs/mejoras/ronda-12.md). Lee completos CLAUDE.md, docs/mejoras/ronda-12.md,
+reference/ronda-12/README.md, docs/mejoras/ronda-5.md §1 y §2, ronda-10.md, ronda-11.md y sus informes, docs/04, 05, 06, 12 y 13. Haz
+las fases 0, A, B, C, D, E y F de corrido, midiendo antes y después de cada una (pnpm measure:r12 <fase> <antes|despues>), sin pedir
+aprobación entre una y otra. La regla cambia a propósito: lo que entra a Existencias guarda su costo real y sale al costo promedio; el
+promedio inicial es el costo con que hoy se vende, así que con los datos que existen ningún número cambia hasta registrar una placa
+nueva. Casos R1–R7 en core primero. Las salidas no cambian el promedio; lo impreso para un pedido no lo toca. Sin pasos nuevos ni
+rediseño. Una transacción por operación; la migración solo agrega columnas, con copia antes. Datos reales intocables. Lo de §11 se
+decide con lo más simple y se anota en decisiones.md.
+```
