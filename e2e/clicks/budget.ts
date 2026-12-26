@@ -27,6 +27,10 @@ export const BUDGET = {
   newOrderNewCustomer: { today: 5, fieldsClicked: 1 },
   acceptOrder: { today: 1, fieldsClicked: 0 },
   startProduction: { today: 2, fieldsClicked: 0 },
+  // Ronda 12 §4: an order of 50 of a piece with a plate (more than Existencias has) (pick it, the quantity, then its slicer numbers). Typed: «Poner los del laminador»
+  // and the hours, minutes and grams; «Usar lo de la última placa»: one tap and nothing typed.
+  orderBatchTyped: { today: 2, fieldsClicked: 4 },
+  orderBatchFromLast: { today: 2, fieldsClicked: 1 },
   markReady: { today: 1, fieldsClicked: 0 },
   orderPayment: { today: 3, fieldsClicked: 0 },
   deliverAndCharge: { today: 2, fieldsClicked: 0 },

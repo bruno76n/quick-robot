@@ -56,3 +56,7 @@
   .sup { grid-template-columns: minmax(0, 1fr) auto auto; }
   .sup-n { grid-column: 1 / -1; }
 }
+
+/* Ronda 12 §4: «Usar lo de la última placa» (reference/ronda-12/costo.css › .sg). */
+.lote-sg { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-top: 8px; border: 1px solid var(--line); border-radius: var(--r-in); background: var(--bg); }
+.lote-sg .btn { margin-left: auto; flex: none; }

@@ -27,7 +27,7 @@ import { calc, lineQty, lineShelfUse, linesOptionsProblem, optionsBody, splitSet
 import { optionShelfNames, pickCountText, toOptionGroup } from './options-view';
 import { LineOptions, type OptionInfo } from './LineOptions';
 import { groupWithArticle, toPrinterCost } from '../products/costing';
-import { draftFromServer, toInput } from './batch';
+import { draftFromServer, lastPlateHint, toInput } from './batch';
 import { OrderSupplies, suppliesCost, type SupplyRow } from './OrderSupplies';
 import { LineView, Pick, Summary } from './Parts';
 import { swapGrams, useDensityOf } from '../filament/swap';
@@ -131,7 +131,7 @@ function Builder({ search, edit }: { search: Search; edit: OrderForEdit | null }
     // Ronda 10: one piece printed with other filaments; luz, máquina, extras, insumos and reserve are the piece's (§2.4).
     const costWith = (fs: readonly { filamentId: string; grams: number }[]) => costProduct({ hours: p.hours, extras: input.extras, printer: input.printer, filaments: fs.map((f) => ({ grams: f.grams, costPerGram: filOf(f.filamentId)?.costPerGram ?? 0 })), supplies: input.supplies }, printerCosts, costSettings).total;
     if (!B.order) return { ...base, costWith };
-    return { ...base, cost: own.total, batchCost: (b: { n: number; minutes: number; grams: Record<string, number> }) => batch(b).total, view: { piece: own, batch }, costWith };
+    return { ...base, cost: own.total, batchCost: (b: { n: number; minutes: number; grams: Record<string, number> }) => batch(b).total, view: { piece: own, batch }, costWith, last: lastPlateHint(detail.lastPrint, detail.filaments) };
   };
   const defs: Defs = {
     pieces: new Map(products.map((p) => [p.id, pieceDef(p)])),

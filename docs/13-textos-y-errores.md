@@ -1128,3 +1128,15 @@ En `es.ts › screens.calculator` y `screens.products`:
 | `calculator.withReal` | con el costo real ({cost}) | Bajo la ganancia de la pieza cuando usa el costo real |
 | `calculator.aboveFloorReal` | Arriba del precio mínimo: {floor} (margen {minPct} sobre el costo real) | El aviso del precio con el costo real |
 | `products.withReal` · `products.realCostLabel` | con el costo real · Costo real | Bajo el costo en la lista de Productos y en el panel de variantes · etiqueta del costo en la ficha |
+
+## 9.25 Textos de la ronda 12 · «Usar lo de la última placa» (`mejoras/ronda-12.md §4 y §7`, fase E)
+
+En `es.ts › screens.builder.batch`:
+
+| Clave | Texto | Dónde |
+|---|---|---|
+| `batch.useLast` · `batch.use` | Usar lo de la última placa · Usar | Bajo el lote de un artículo de pedido (armar y poner en producción) cuando la pieza tiene placa |
+| `batch.lastMeta` | {date} · {count} {count\|pieza\|piezas} · {time} · {grams} → {each} | Lo que dio la última placa |
+| `batch.lastMetaParts` | De la última placa de cada parte → {each} | Una pieza impresa por partes |
+| `batch.lastEach` | {time} y {grams} c/u | Lo de cada pieza |
+| `batch.fromLast` | De la última placa | Columna y etiqueta del lote lleno con «Usar» |

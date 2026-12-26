@@ -125,6 +125,8 @@ export const es = {
         hoursAria: 'Horas del laminador', minutesAria: 'Minutos del laminador', gramsAria: 'Gramos de {name} del laminador',
         zeroTime: 'El tiempo debe ser mayor que cero: mientras tanto se calcula con el de la pieza.', tag: '{time} y {grams} del laminador',
         material: '{piece}: tiempo y gramos del laminador.', perPiece: '{time} · {grams}', set: 'Impresión de {name}',
+        useLast: 'Usar lo de la última placa', use: 'Usar', fromLast: 'De la última placa', lastEach: '{time} y {grams} c/u',
+        lastMeta: '{date} · {count} {count|pieza|piezas} · {time} · {grams} → {each}', lastMetaParts: 'De la última placa de cada parte → {each}',
       },
       supplies: {
         title: 'Insumos del pedido', intro: 'Lo que se gasta en todo el pedido y no en una pieza: cola, empaque, etiquetas. El costo se suma entero al pedido y se descuenta de Insumos.',

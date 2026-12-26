@@ -24,7 +24,7 @@ import { usePieceFilaments, useStartSpools } from './StartSpools';
 import { useStartFilaments } from './StartFilaments';
 import { useFilaments } from '../filament/api';
 import { BatchBox } from '../builder/BatchBox';
-import { activeBatch, draftFromServer, toInput, type BatchDraft } from '../builder/batch';
+import { activeBatch, draftFromServer, lastPlateHint, toInput, type BatchDraft } from '../builder/batch';
 import { tbc, warningText } from './parts';
 
 const L = es.screens.order;
@@ -182,7 +182,7 @@ function ProductionForm({ o, printers, reassign, onClose }: { o: OrderDetail; pr
               {reassign ? null : swap.render(o.items.find((x) => x.id === it.id)!)}
               {/* The pieces of an option (ronda 11) have no slicer numbers of their own: the server refuses them (BATCH_INVALID). */}
               {reassign || it.optionOf ? null : Object.entries(itemToPrint(lineData(it))).map(([pid, n]) => (
-                <BatchBox key={pid} piece={{ hours: hoursOf(pid), filaments: printedWith(it, pid) }} printN={n} draft={draftOf(it, pid)} filaments={filamentList} purgePct={mat.purge} failurePct={failurePct}
+                <BatchBox key={pid} piece={{ hours: hoursOf(pid), filaments: printedWith(it, pid), last: lastPlateHint(filamentsOf.lastPrint(pid), printedWith(it, pid)) }} printN={n} draft={draftOf(it, pid)} filaments={filamentList} purgePct={mat.purge} failurePct={failurePct}
                   onChange={(d) => setEdits({ ...edits, [it.id]: { ...(edits[it.id] ?? {}), [pid]: d } })} />
               ))}
               {spools.render(it)}

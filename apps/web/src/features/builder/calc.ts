@@ -1,7 +1,7 @@
 // The builder's live preview (mockup bAlloc, bCalc, bShare). Money in pesos; the server recalculates on save.
 import { blendedPieceCost, chosenOptions, effectiveFilaments, filKeyOf, floorPrice, optionProductUse, optionSupplyUse, optionsProblem, picksOf, pickCountOf, stockKey, type CostBreakdown, type FilamentOverride, type OptionGroup, type OptionPick, type OptionProblem } from '@app/core';
 import { parseNumber } from '../../lib/input';
-import { activeBatch, type ActiveBatch, type BatchDraft } from './batch';
+import { activeBatch, type ActiveBatch, type BatchDraft, type LastPlateHint } from './batch';
 
 export interface Line {
   kind: 'piece' | 'set'; id: string; qty: string; unit: string; man?: Record<string, number>; /** Slicer batches by piece (ronda-5). */ batches?: Record<string, BatchDraft>;
@@ -15,7 +15,8 @@ export interface PieceDef { id: string; name: string; list: number; cost: number
   /** Breakdown of one piece with its own data and with a batch, for the «Impresión» box. */ view?: { piece: CostBreakdown; batch: (b: ActiveBatch) => CostBreakdown };
   /** Ronda 10: cost of ONE piece printed with these filaments (core `costProduct`); only once the piece's details are known. */ costWith?: (filaments: readonly { filamentId: string; grams: number }[]) => number;
   /** Ronda 10 §3.2: its «Opciones al vender» (once its details are known); then `cost` is the piece's WITHOUT options, and each line adds what it chose. */ groups?: OptionGroup[];
-  /** Ronda 12 §2: by shelf (`filKey`), the average cost of one piece in Existencias and how many there are; what leaves the shelf costs it. */ shelf?: Readonly<Record<string, { avg: number; physical: number }>> }
+  /** Ronda 12 §2: by shelf (`filKey`), the average cost of one piece in Existencias and how many there are; what leaves the shelf costs it. */ shelf?: Readonly<Record<string, { avg: number; physical: number }>>;
+  /** Ronda 12 §4: its last plate, for «Usar lo de la última placa» in an order. */ last?: LastPlateHint | undefined }
 export interface SetDef { id: string; name: string; list: number; cost: number; parts: readonly { productId: string; qty: number }[] }
 /** `free` takes a shelf (core `stockKey`: the piece's id is its own filament). `overridesOf`: the slots a piece line changed, with grams of one piece. */
 export interface Defs { pieces: Map<string, PieceDef>; sets: Map<string, SetDef>; free: (key: string) => number; overridesOf?: (l: Line) => FilamentOverride[] }

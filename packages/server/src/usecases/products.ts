@@ -15,7 +15,7 @@ import { notFound } from '../http';
 import { collectionDetailView, collectionListView, loadCostingContext, materialOf, productDetailView, productListView, supplyIdsOf, type CostingContext, type ProductExtras } from '../views/costing';
 import { checkOptionProducts, costingFor, optionShelvesOf } from './product-options';
 import { loadStockCosts } from '../views/stock-cost';
-import { realCostsOf, type RealCost } from '../views/real-cost';
+import { realCostsOf, withLastPrint, type RealCost } from '../views/real-cost';
 
 /** Stock and order checks live in phase 3; they plug in here (decision 2.3). */
 export interface ProductHooks {
@@ -117,7 +117,7 @@ export async function productDetail(deps: Deps, ex: Executor, ctx: Ctx, id: stri
   if (!p) throw notFound('product');
   const c = await costingFor(ex, ctx, [p]);
   const optionSupplies = p.optionGroups.length ? await supplyStocks(ex, ctx, p.optionGroups.flatMap((g) => g.options.flatMap((o) => (o.supplyId ? [o.supplyId] : [])))) : new Map();
-  return productDetailView(p, c, await (await extrasFor(deps, ex, ctx, [p], c))(p), optionSupplies, await optionShelvesOf(ex, ctx, p, c, productHooks.shelfFree));
+  return withLastPrint(ex, ctx, p, productDetailView(p, c, await (await extrasFor(deps, ex, ctx, [p], c))(p), optionSupplies, await optionShelvesOf(ex, ctx, p, c, productHooks.shelfFree)));
 }
 
 async function checkRefs(tx: Executor, ctx: Ctx, input: SaveProductInput, id?: string) {

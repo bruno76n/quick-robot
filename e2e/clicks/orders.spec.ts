@@ -4,7 +4,7 @@
 // not part of the count).
 import { expect, test, type Page } from '../support/test';
 import { startServer, type LocalServer } from '../support/server';
-import { createOrder, seed } from '../support/order-helpers';
+import { api, createOrder, seed } from '../support/order-helpers';
 import { BUDGET } from './budget';
 import { countedPage } from './counted';
 
@@ -95,4 +95,42 @@ test('terminó este trabajo (Producción, first job of the queue)', async ({ pag
   await page.getByTestId('queue-finish').first().click();
   await expect(status(page)).toHaveText(/terminó|Trabajo terminado/);
   await c.expectBudget(BUDGET.finishJob);
+});
+
+// Ronda 12 §4 (case R7): the slicer box of an order of 50 of a piece whose last plate is known, typed and with «Usar lo de la última placa».
+test.describe('lote de un pedido (ronda 12)', () => {
+  const PIECE = 'Llavero con nombre';
+  test.beforeAll(async ({ request }) => {
+    const products = (await api<{ items: { id: string; name: string; variants: unknown[] }[] }>(request, server.url, 'GET', '/products?pageSize=200')).items;
+    const piece = (await api<{ id: string; printerId: string | null; filaments: { filamentId: string }[] }>(request, server.url, 'GET', `/products/${products.find((p) => p.name === PIECE)!.id}`));
+    const printer = piece.printerId ?? (await api<{ items: { id: string }[] }>(request, server.url, 'GET', '/printers')).items[0]!.id;
+    await api(request, server.url, 'POST', '/print-plates', { on: '2026-10-30', printerId: printer, rows: [{ productId: piece.id, qty: 20, reason: 'stock' }], real: { minutes: 120, grams: [{ filamentId: piece.filaments[0]!.filamentId, grams: 100 }] } });
+  });
+  const openBox = async (page: Page) => {
+    await page.getByTestId('pick-piece').filter({ hasText: PIECE }).first().click();
+    return page.getByTestId('builder-line').first();
+  };
+  test('escrito a mano', async ({ page }) => {
+    const c = await countedPage(page);
+    await c.start(`${server.url}/armar?modo=pedido`);
+    const line = await openBox(page);
+    await c.fill(line.locator('[data-b=cant]'), '50');
+    const box = line.getByTestId('batch-box');
+    await box.getByTestId('batch-put').click();
+    await c.fill(box.getByTestId('batch-h'), '1');
+    await c.fill(box.getByTestId('batch-m'), '24');
+    await c.fill(box.getByTestId('batch-g').first(), '70');
+    await expect(box.getByTestId('batch-cost')).toBeVisible();
+    await c.expectBudget(BUDGET.orderBatchTyped);
+  });
+  test('con «Usar lo de la última placa»', async ({ page }) => {
+    const c = await countedPage(page);
+    await c.start(`${server.url}/armar?modo=pedido`);
+    const line = await openBox(page);
+    await c.fill(line.locator('[data-b=cant]'), '50');
+    const box = line.getByTestId('batch-box');
+    await box.getByTestId('batch-use-last').click();
+    await expect(box.getByTestId('batch-cost')).toBeVisible();
+    await c.expectBudget(BUDGET.orderBatchFromLast);
+  });
 });

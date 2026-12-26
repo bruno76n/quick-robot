@@ -190,7 +190,7 @@ Estados: `no iniciada` · `en curso` · `igual a la maqueta de la ronda 7` · `t
 | Datos y operaciones | B | terminada | [`mejoras/informe-ronda12-b.md`](mejoras/informe-ronda12-b.md): migración 0017 (`unit_cost_cents`, `stock_opening`), cada movimiento con su costo en su transacción (`writeStock`), vender de Existencias al promedio, devolver al costo con que salió, promedio y valor en la API y Reportes; con los datos que existen todo igual; «placa nueva» $7.33 → $5.88 (R2); 1466 unidades |
 | Existencias y ventas | C | terminada | [`mejoras/informe-ronda12-c.md`](mejoras/informe-ronda12-c.md): «Costo promedio $X c/u · valor $Y» en la lista y el cajón, movimientos con Costo c/u · Hay · Promedio, el armador vende al promedio («promedio de las {n} en existencias»), opción que es producto al promedio; R1, R2, R5 en e2e; 1474 unidades, 379 e2e |
 | La pieza, Productos e Inicio | D | terminada | [`mejoras/informe-ronda12-d.md`](mejoras/informe-ronda12-d.md): bloque «Costo real · de lo que ya imprimiste» en la pieza, ganancia, margen y mínimo con el costo de referencia (R6), Productos «con el costo real», Inicio con el piso real; con lo de antes la pieza queda idéntica; 1483 unidades, 381 e2e |
-| Pedido | E | pendiente | |
+| Pedido | E | terminada | [`mejoras/informe-ronda12-e.md`](mejoras/informe-ronda12-e.md): «Usar lo de la última placa» en el lote del pedido y al poner en producción (R7: 3 h y 200 g, costo por pieza de la placa); piezas por partes; 2 toques + 1 campo en vez de 2 + 4; 1490 unidades, 385 e2e |
 | Cierre | F | pendiente | |
 
 ## Correcciones tras el uso real
