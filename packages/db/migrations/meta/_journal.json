@@ -134,6 +134,13 @@
       "when": 1798244054379,
       "tag": "0018_print_run_real_cost",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798251127176,
+      "tag": "0019_line_item_stock_costs",
+      "breakpoints": true
     }
   ]
 }

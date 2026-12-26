@@ -254,7 +254,7 @@ export async function deleteLineItems(ex: Executor, ctx: Ctx, parentKind: Parent
   return ex.delete(lineItem).where(and(inWorkspace(lineItem.workspaceId, ctx), eq(lineItem.parentKind, parentKind), eq(lineItem.parentId, parentId)));
 }
 
-export async function updateLineItem(ex: Executor, ctx: Ctx, id: string, patch: Partial<Pick<LineItemRow, 'printerId' | 'fromStock' | 'printBatches' | 'costCents' | 'parts' | 'filamentOverrides'>>) {
+export async function updateLineItem(ex: Executor, ctx: Ctx, id: string, patch: Partial<Pick<LineItemRow, 'printerId' | 'fromStock' | 'printBatches' | 'costCents' | 'parts' | 'filamentOverrides' | 'stockCosts'>>) {
   const [r] = await ex.update(lineItem).set({ ...patch, updatedAt: new Date() }).where(and(inWorkspace(lineItem.workspaceId, ctx), eq(lineItem.id, id))).returning();
   return r;
 }

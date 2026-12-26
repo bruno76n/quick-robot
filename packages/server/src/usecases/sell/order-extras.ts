@@ -10,6 +10,7 @@ import { displayNames, loadCostingContext, supplyIdsOf } from '../../views/costi
 import { withAverages } from '../../views/stock-cost';
 import { notFound } from '../../http';
 import { assertOwnFilaments, batchRows, costItem, lineItemData, moveOptionSupplies, optionsCostCents, partsOfRow, pruneRow } from './common';
+import { stockCostsOf } from './stock-at-delivery';
 
 export const MAX_ORDER_SUPPLY_QTY = 100_000;
 
@@ -89,7 +90,7 @@ export async function applyStartBatches(tx: Executor, ctx: Ctx, items: readonly 
       const parts = current.kind === 'set' ? partsOfRow(current, byId, c) : [];
       const { cost, partCosts } = costItem(byId, c, { kind: current.kind as 'piece' | 'set', productId: current.productId, qty: current.qty, extrasCents: current.extrasCents, fromStock: current.fromStock, printBatches: batches, filamentOverrides: current.filamentOverrides, plate: true }, current.kind === 'piece' ? [] : parts);
       current = (await updateLineItem(tx, ctx, row.id, {
-        printBatches: batches.length ? batches : null, costCents: cost * 100 + optionsCostCents(current),
+        printBatches: batches.length ? batches : null, costCents: cost * 100 + optionsCostCents(current), stockCosts: stockCostsOf(current, byId, c),
         ...(current.parts ? { parts: current.parts.map((p, i) => ({ ...p, costCents: partCosts[i]! * 100 })) } : {}),
       }))!;
     }

@@ -94,3 +94,13 @@ export function batchFromLastPlate(last: { qty: number; minutes: number; grams: 
 export function assembledPieceCost(partCosts: readonly number[], extrasAndSupplies: number, failurePct: number): number {
   return (partCosts.reduce((a, c) => a + c, 0) + extrasAndSupplies) / (1 - failurePct / 100);
 }
+
+/**
+ * docs/04 › Costo de las existencias, caso R8 (ronda 12 adjustment): what the unit cost of an order item moves by when it is delivered.
+ * Its pieces from Existencias were costed at `was` and leave at today's average `now`; what it printed does not move. Same unit as the costs.
+ */
+export function deliveryCostDelta(fromStock: readonly { n: number; was: number; now: number }[], qty: number): number {
+  if (!(qty > 0)) return 0;
+  return fromStock.reduce((a, s) => a + (s.n > 0 ? s.n * (s.now - s.was) : 0), 0) / qty;
+}
+

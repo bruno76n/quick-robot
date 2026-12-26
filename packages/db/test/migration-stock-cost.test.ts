@@ -51,7 +51,7 @@ async function seedOld(old: Connection) {
   }
 }
 
-describe('migrations 0017 and 0018 · cost of Existencias', () => {
+describe('migrations 0017, 0018 and 0019 · cost of Existencias', () => {
   let c: Connection;
   const snapshot = async (conn: Connection) => JSON.stringify([
     await rows(conn, sql`select id, name, hours::text, price_cents, tracks_stock from product order by id`),
@@ -86,6 +86,11 @@ describe('migrations 0017 and 0018 · cost of Existencias', () => {
   it('0018: prints from before keep their unit cost and have no real cost, so «Última placa» ignores them; a negative one is refused', async () => {
     expect(await rows(c, sql`select count(*)::int as n, count(real_cost_cents)::int as real from print_run`)).toEqual([{ n: 2, real: 0 }]);
     await expect(c.db.execute(sql`update print_run set real_cost_cents = -1`)).rejects.toThrow();
+  });
+
+  it('0019: order items keep no cost of their pieces from Existencias (they deliver as before)', async () => {
+    expect(await rows(c, sql`select count(*)::int as n from information_schema.columns where table_name = 'line_item' and column_name = 'stock_costs'`)).toEqual([{ n: 1 }]);
+    expect(await rows(c, sql`select count(stock_costs)::int as n from line_item`)).toEqual([{ n: 0 }]);
   });
 
   it('afterwards takes a costed movement and one fixed cost per shelf, never a negative one', async () => {

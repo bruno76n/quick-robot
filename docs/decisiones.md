@@ -931,6 +931,15 @@ Pedido por la persona: una prueba (`packages/server/test/usecases/ronda12-ajuste
 
 Queda a la vista, sin cambiar: el artículo del pedido (y la venta que nace al entregar) conserva el costo con que se armó ($6.51), mientras la salida de Existencias se registra a $4.86. En ese caso la ganancia de la venta usa $1.65 más de lo que bajó el valor de Existencias. Cambiarlo a «al entregarse» (lo que decía `ronda-12.md`) haría que la venta tome el mismo costo que la salida; es una decisión de la persona.
 
+## 2026-12-26 · Ronda 12 · Ajuste · Costo del pedido al entregarse
+
+Decisión de la persona (tras ver el descuadre de $1.65 de arriba): **las piezas que un pedido toma de Existencias cuestan el promedio con que salen al entregarse**, como decía `ronda-12.md`.
+
+- Cada artículo de pedido guarda, al calcular su costo, el costo de una pieza de cada repisa que toma de Existencias (`line_item.stock_costs`, migración 0019, solo agrega). Se escribe en los cinco lugares que calculan el costo de un artículo de pedido (armarlo o editarlo, sus opciones de producto, recortar el lote, poner el lote, cambiar el filamento al poner en producción).
+- Al entregar, dentro de la misma transacción y antes de que salgan las piezas, el costo por unidad del artículo se mueve en `piezas de Existencias × (promedio de hoy − el guardado) ÷ cantidad`, en el pedido y en la venta que nace. Las piezas de una opción de producto mueven el artículo que la eligió. Lo impreso no cambia.
+- Mientras está pendiente, el pedido muestra el costo con que se armó (un estimado). Los pedidos de antes, sin `stock_costs`, se entregan como siempre: con los datos que existen no cambia ningún número.
+- Pruebas: `packages/server/test/usecases/ronda12-ajuste.test.ts` (caso R8 en `04`, el artículo mixto de Existencias e impreso, la entrega que falla a la mitad, exportar e importar).
+
 ## 2026-12-26 · Ronda 12 · Ajuste · Atajo «Precio mínimo · una sola»
 
 Pedido por la persona: cuando la pieza usa el costo real, el atajo de precio mínimo dice **«Precio mínimo · una sola»** (`calculator.floorSingle`), porque sigue calculado con el costo de una sola y el aviso de abajo usa el real. Sin costo real (pieza nunca impresa o datos de antes) dice «Precio mínimo», como siempre, y la pantalla queda igual. Sugerir el precio con el costo real queda para otra ronda.

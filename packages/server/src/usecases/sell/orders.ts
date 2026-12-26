@@ -15,6 +15,7 @@ import {
 import type { Deps } from '../../deps';
 import { asPrinted, displayNames, loadCostingContext, supplyIdsOf } from '../../views/costing';
 import { withAverages, writeStock } from '../../views/stock-cost';
+import { deliveryCostDeltas, stockCostsOf } from './stock-at-delivery';
 import { notFound } from '../../http';
 import { originalCosts, spentByItem } from '../corrections/views';
 import { spentWithoutRuns, suggestedCancelLoss } from './cancellation';
@@ -333,7 +334,7 @@ async function applyStartFilaments(tx: Executor, ctx: Ctx, orderId: string, item
     const next = overridesOf(p, a.filamentOverrides, c, `assignments[${assignments.indexOf(a)}].filamentOverrides`);
     if (JSON.stringify(next) === JSON.stringify(row.filamentOverrides ?? null)) continue;
     const { cost } = costItem(byId, c, { kind: 'piece', productId: p.id, qty: row.qty, extrasCents: row.extrasCents, fromStock: row.fromStock, printBatches: null, filamentOverrides: next, plate: true }, []);
-    out[k] = (await updateLineItem(tx, ctx, row.id, { filamentOverrides: next, printBatches: null, costCents: cost * 100 + optionsCostCents(row) }))!;
+    out[k] = (await updateLineItem(tx, ctx, row.id, { filamentOverrides: next, printBatches: null, costCents: cost * 100 + optionsCostCents(row), stockCosts: stockCostsOf({ ...row, filamentOverrides: next }, byId, c) }))!;
     moved = true;
   }
   if (!moved) return { items: out, warnings: [] as Warning[] };
@@ -394,11 +395,28 @@ export async function markOrderReady(deps: Deps, ctx: Ctx, id: string) {
   return orderDetail(deps, deps.db, ctx, id);
 }
 
+/**
+ * Ronda 12 adjustment: the pieces an order takes from Existencias cost the average they leave with today, in the order and in its sale
+ * (before, the one of the day the order was costed). Inside the delivery's transaction, before the pieces leave.
+ */
+async function costAtDelivery(tx: Executor, ctx: Ctx, items: readonly LineItemRow[]): Promise<LineItemRow[]> {
+  if (!items.some((it) => it.stockCosts)) return [...items];
+  const products = await listProducts(tx, ctx, { withDeleted: true });
+  const deltas = deliveryCostDeltas(items, new Map(products.map((p) => [p.id, p])), await withAverages(tx, ctx, await loadCostingContext(tx, ctx, supplyIdsOf(products)), products));
+  const out: LineItemRow[] = [];
+  for (const it of items) {
+    const d = deltas.get(it.id);
+    out.push(d ? (await updateLineItem(tx, ctx, it.id, { costCents: Math.max(0, it.costCents + d) }))! : it);
+  }
+  return out;
+}
+
 /** Delivery: final payment, the sale is created with a copy of the items, reserved pieces leave stock. */
 export async function deliverOrder(deps: Deps, ctx: Ctx, id: string, input: DeliverInput) {
   const saleId = await transaction(deps.db, async (tx) => {
-    const { o, items, payments, supplies, failures } = await load(tx, ctx, id);
-    assertState(o, 'deliver', items);
+    const { o, items: costed, payments, supplies, failures } = await load(tx, ctx, id);
+    assertState(o, 'deliver', costed);
+    const items = await costAtDelivery(tx, ctx, costed);
     const d = orderData(o, items, payments, 0, supplies, failures);
     const owed = cents(orderOwed(d));
     const collect = input.collectCents ?? owed;
