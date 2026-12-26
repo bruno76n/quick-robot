@@ -880,3 +880,47 @@ Una revisión independiente del código de la ronda encontró:
 - **Las placas de antes cambiaban la ganancia de la pieza sin placa nueva** (fase D leía `print_run.unit_cost_cents`, que las placas de la ronda 10 ya tenían, sin insumos). **Arreglado** con una columna que solo agrega (migración 0018, `print_run.real_cost_cents`), escrita desde ahora en placas e impresiones buenas que no son de prueba; «Última placa» solo lee esa. Con los datos que existen, ningún número cambia hasta registrar una placa nueva (lo pide `ronda-12.md §1`). Se valida al importar como `lossCents`. Marcado para revisión: lo más simple que respeta la regla de oro.
 - **Una impresión de prueba no es «Última placa»** (no entra a Existencias): queda fuera.
 - **No se cambió:** el atajo «Precio mínimo» de la pieza sigue con el costo de una sola mientras el aviso usa el real (fase D: sugerir el precio con el costo real está fuera de la ronda; queda para que la persona lo vea). El orden de dos renglones de la misma pieza en una placa: los ids son UUIDv7 monótonos, así que el último registrado es el último.
+
+## 2026-12-26 · Mantenimiento · `pnpm audit`
+
+Decisión de la persona: **se aceptan como excepción los avisos de herramientas de desarrollo** siempre que lo que va dentro de la app salga limpio.
+
+- **`pnpm audit --prod` sale limpio** (paso 2a de `pnpm security`, sin umbral: cualquier aviso falla). Para eso se subieron `hono` 4.13.13 → **4.13.26** y `@hono/node-server` 1.19.17 → **2.1.11** (`packages/server`, `apps/desktop`, raíz). Corrigen los 8 avisos que tenían (GHSA-rmxm-3fg6-px4f, GHSA-jpvv-r467-5p4w, GHSA-4m76-xfj5-7975, GHSA-h7mg-cq63-vhpq, GHSA-46wx-v44x-9hh2, GHSA-4h7h-rv7c-7m2v, GHSA-3gg2-335m-rxc6, GHSA-fchq-xxfc-3c5m); son las más viejas que los corrigen y llevan al menos dos semanas publicadas. La serie 1.x de `@hono/node-server` no tiene arreglo para GHSA-rmxm; la 2 pide Node ≥ 22.12, que trae Electron 42.
+- **Los otros 39 hallazgos del audit (33 avisos distintos)** son de herramientas de desarrollo que no van en la app (`cross-env`, `drizzle-kit`, `electron-builder`, `jsdom`, `eslint-plugin-react-hooks`, `vite` del servidor de desarrollo). Se ignoran por ID en `pnpm-workspace.yaml › auditConfig.ignoreGhsas`, y el paso 2b corre `pnpm audit` completo **sin umbral**: un aviso nuevo, de cualquier nivel y en cualquier paquete, hace fallar `pnpm security`. `tools/test/audit-exceptions.test.ts` exige que esta tabla y la lista del archivo tengan los mismos IDs. Los 47 que reportaba antes eran estos 39 más los 8 de `hono`.
+- Para quitar una excepción: actualizar la herramienta, borrar el ID de las dos listas y correr `pnpm security`.
+
+| Aviso | Nivel | Paquete | Llega por |
+|---|---|---|---|
+| GHSA-ghv9-86vm-4v8m | critical | `cross-spawn` | cross-env (.) |
+| GHSA-m6qr-m48x-3xhh | high | `cross-spawn` | cross-env (.) |
+| GHSA-w3gc-668g-rf8f | high | `cross-spawn` | cross-env (.) |
+| GHSA-67mh-4wv8-2f99 | moderate | `esbuild` | drizzle-kit (packages/db) |
+| GHSA-c859-jr93-m5j4 | moderate | `minimatch` | electron-builder (apps/desktop) |
+| GHSA-g3hv-75wg-m249 | moderate | `minimatch` | electron-builder (apps/desktop) |
+| GHSA-wp8c-jm64-5g84 | high | `parse5` | jsdom (apps/web) |
+| GHSA-rfgr-cjwv-66j6 | moderate | `semver` | electron-builder (apps/desktop), eslint-plugin-react-hooks (.) |
+| GHSA-25mm-r35j-6hgm | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-343g-5v7x-x325 | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-3wwj-8j6r-q339 | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-4pf9-5fpx-xmr6 | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-5qxq-cgm8-6j7r | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-6wwr-g865-f46r | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-72fp-85cc-g945 | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-7c32-79xj-j3jp | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-9239-v992-p74f | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-98v3-7xjr-fg83 | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-9hmx-4f52-v64x | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-ffhw-4r4q-5cwv | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-gvrf-jx37-rjv5 | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-hqgx-p3r3-2cfg | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-jmj2-9c5q-vw73 | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-mhqm-9wj8-w7r4 | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-mpg7-vg3p-wc3m | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-p96f-8xj2-g85p | moderate | `tar` | electron-builder (apps/desktop) |
+| GHSA-ph3c-p786-j4rp | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-qv2w-fc3h-pm27 | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-rgjp-p5j7-w36x | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-wpwg-r92p-fjjh | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-xm6h-2993-3ch9 | high | `tar` | electron-builder (apps/desktop) |
+| GHSA-p4f5-76q4-ffq7 | critical | `vite` | vite (.) |
+| GHSA-37g9-w4hg-h9qr | high | `ws` | jsdom (apps/web) |
