@@ -871,3 +871,12 @@ Se hizo el recorrido con la versión 0.11.0 sobre una **copia** de los datos de 
 - **Dónde:** dentro del cuadro «Impresión de N piezas» de siempre (ronda 5), con el aspecto de la maqueta (`.sg`): cerrado, bajo «Poner los del laminador»; abierto, arriba de la tabla mientras no se haya usado. **Usar** llena y abre el lote para corregirlo; la columna y la etiqueta dicen «De la última placa» (el borrador lo recuerda con `fromLast`, que no se manda al servidor). La maqueta lo pinta en un diálogo con su propia tabla «Con la pieza · De la última placa»: se reutiliza la tabla del cuadro, que ya compara con la pieza.
 - **En el armador** el cuadro solo aparece sin «Cambiar filamento» (como desde la ronda 10); al poner en producción, también con filamento cambiado.
 - **Menos clics** (medido en `e2e/clicks/orders.spec.ts`): pedido de 50 de una pieza con placa, escribir el lote = 2 toques + 4 campos (cantidad, horas, minutos, gramos); con «Usar» = 2 toques + 1 campo (la cantidad).
+
+## 2026-12-25 · Ronda 12 · Fase F · Revisión
+
+Una revisión independiente del código de la ronda encontró:
+
+- **Las placas costeaban las piezas sin sus insumos** (desde la ronda 10: `logPlate` cargaba el contexto de costos sin los insumos, y `logPrintRun` en la fase B igual). Desde la fase B ese costo es con el que una pieza entra a Existencias, así que el promedio bajaba de más con la primera placa. **Arreglado:** las dos operaciones cargan los insumos de sus piezas; la pérdida de una impresión fallida (ronda 6) no los usa y no cambia.
+- **Las placas de antes cambiaban la ganancia de la pieza sin placa nueva** (fase D leía `print_run.unit_cost_cents`, que las placas de la ronda 10 ya tenían, sin insumos). **Arreglado** con una columna que solo agrega (migración 0018, `print_run.real_cost_cents`), escrita desde ahora en placas e impresiones buenas que no son de prueba; «Última placa» solo lee esa. Con los datos que existen, ningún número cambia hasta registrar una placa nueva (lo pide `ronda-12.md §1`). Se valida al importar como `lossCents`. Marcado para revisión: lo más simple que respeta la regla de oro.
+- **Una impresión de prueba no es «Última placa»** (no entra a Existencias): queda fuera.
+- **No se cambió:** el atajo «Precio mínimo» de la pieza sigue con el costo de una sola mientras el aviso usa el real (fase D: sugerir el precio con el costo real está fuera de la ronda; queda para que la persona lo vea). El orden de dos renglones de la misma pieza en una placa: los ids son UUIDv7 monótonos, así que el último registrado es el último.

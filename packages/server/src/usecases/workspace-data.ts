@@ -174,6 +174,8 @@ function normalizeRonda6(tables: Record<string, Record<string, unknown>[]>) {
   for (const [i, r] of (tables.print_run ?? []).entries()) {
     const v = r.lossCents;
     if (v !== undefined && v !== null && !(isInt(v) && (v as number) >= 0)) throw invalid(`value:print_run.lossCents#${i}`);
+    // Ronda 12: the real cost of a piece of the print (numeric, ≥ 0); a backup from before has none.
+    for (const k of ['unitCostCents', 'realCostCents'] as const) { const x = r[k]; if (x !== undefined && x !== null && !(typeof x === 'number' && Number.isFinite(x) && x >= 0)) throw invalid(`value:print_run.${k}#${i}`); }
     if (r.orderId !== undefined && r.orderId !== null && !orders.has(r.orderId)) throw invalid(`print-run-order#${i}`);
   }
   for (const column of ['failureReserveCents', 'failureCostCents']) {

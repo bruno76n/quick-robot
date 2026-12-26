@@ -1,0 +1,151 @@
+{
+  "product-save-options": [
+    {
+      "method": "PUT",
+      "path": "/products/<id1>",
+      "body": {
+        "batchSize": 1,
+        "extrasCents": 0,
+        "filaments": [
+          {
+            "filamentId": "<id2>",
+            "grams": 9
+          }
+        ],
+        "hours": 0.52,
+        "marginPct": null,
+        "mode": "value",
+        "name": "Llavero con correa de medida",
+        "note": "",
+        "optionGroups": [
+          {
+            "id": "<id3>",
+            "name": "Correa",
+            "options": [
+              {
+                "costCents": null,
+                "id": "<id4>",
+                "name": "Negra",
+                "priceDeltaCents": 0,
+                "supplyId": "<id5>"
+              },
+              {
+                "costCents": null,
+                "id": "<id6>",
+                "name": "De piel",
+                "priceDeltaCents": 2000,
+                "supplyId": "<id7>"
+              }
+            ],
+            "required": true
+          },
+          {
+            "id": "<id8>",
+            "name": "Grabado",
+            "options": [
+              {
+                "costCents": 150,
+                "id": "<id9>",
+                "name": "Nombre",
+                "priceDeltaCents": 3000,
+                "supplyId": null
+              }
+            ],
+            "required": false
+          }
+        ],
+        "photoFileId": null,
+        "prepMinutes": 6,
+        "priceCents": 12000,
+        "printerId": null,
+        "spec": null,
+        "supplies": [],
+        "tags": [],
+        "tracksStock": true
+      }
+    }
+  ],
+  "sale-options": [
+    {
+      "method": "POST",
+      "path": "/sales",
+      "body": {
+        "channelId": "<id1>",
+        "customerId": null,
+        "items": [
+          {
+            "kind": "piece",
+            "options": [
+              "<id2>",
+              "<id3>"
+            ],
+            "priceCents": 17000,
+            "productId": "<id4>",
+            "qty": 2
+          }
+        ],
+        "on": "2026-11-01",
+        "paidNowCents": 34000
+      }
+    }
+  ],
+  "order-create-options": [
+    {
+      "method": "POST",
+      "path": "/orders",
+      "body": {
+        "accepted": false,
+        "channelId": "<id1>",
+        "createdOn": "2026-11-01",
+        "customerId": "<id2>",
+        "depositCents": 0,
+        "dueOn": "2026-11-08",
+        "items": [
+          {
+            "fromStock": {
+              "<id3>": 3
+            },
+            "kind": "piece",
+            "options": [
+              "<id4>"
+            ],
+            "priceCents": 12000,
+            "printBatches": [],
+            "productId": "<id3>",
+            "qty": 3
+          }
+        ],
+        "supplies": []
+      }
+    }
+  ],
+  "order-accept-options": [
+    {
+      "method": "POST",
+      "path": "/orders/<id1>/accept",
+      "body": null
+    }
+  ],
+  "plate-two-rows": [
+    {
+      "method": "POST",
+      "path": "/print-plates",
+      "body": {
+        "on": "2026-11-01",
+        "printerId": "<id1>",
+        "rows": [
+          {
+            "productId": "<id2>",
+            "qty": 4,
+            "reason": "stock"
+          },
+          {
+            "productId": "<id3>",
+            "qty": 2,
+            "reason": "stock"
+          }
+        ]
+      }
+    }
+  ]
+}

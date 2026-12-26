@@ -247,9 +247,15 @@ export const printRun = pgTable('print_run', {
   partSlot: integer('part_slot'),
   /** Unit cost of a piece (or part) from the plate's split, cents; null on prints of one row. */
   unitCostCents: numericNumber('unit_cost_cents', { precision: 14, scale: 4 }),
+  /**
+   * Ronda 12 §3–§4: the real cost of one good piece (or part) of this print, with everything the piece adds (supplies included), written
+   * since ronda 12 — «Última placa» reads only these, so prints from before change nothing. Null on failures, tests and older prints.
+   */
+  realCostCents: numericNumber('real_cost_cents', { precision: 14, scale: 4 }),
   ...timestamps,
 }, (t) => [
   unique('print_run_ws_id').on(t.workspaceId, t.id),
+  check('print_run_real_cost', sql`${t.realCostCents} is null or ${t.realCostCents} >= 0`),
   index('print_run_ws_plate').on(t.workspaceId, t.plateId),
   foreignKey({ name: 'print_run_plate_fk', columns: [t.workspaceId, t.plateId], foreignColumns: [printPlate.workspaceId, printPlate.id] }),
   check('print_run_part_slot', sql`${t.partSlot} is null or ${t.partSlot} >= 0`),

@@ -80,3 +80,17 @@ describe('Productos and Inicio use the reference cost', () => {
     expect(ids2).not.toContain(ids.sold);
   });
 });
+
+describe('a plate\'s real cost counts the piece\'s supplies (review of phase F)', () => {
+  it('the same piece with a $2.00 ring enters Existencias and «Última placa» at least $2.00 dearer, as one alone does', async () => {
+    const ring = (await call('POST', '/supplies', { name: 'Argolla r12d', unit: 'pza', costCents: 200, minimum: 0, note: '', initialStock: 100 })).data.id as string;
+    const bare = (await call('POST', '/products', piece('Sin argolla r12d', 3000))).data;
+    const ringed = (await call('POST', '/products', { ...piece('Con argolla r12d', 3000), supplies: [{ supplyId: ring, qty: 1 }] })).data;
+    for (const id of [bare.id, ringed.id]) await call('POST', '/print-plates', { on: '2026-12-22', printerId: printer, rows: [{ productId: id, qty: 10, reason: 'stock' }], real: { minutes: 100, grams: [{ filamentId: fil, grams: 100 }] } });
+    const avg = async (id: string) => (await call('GET', `/stock/${id}`)).data.avgCostCents as number;
+    const single = ringed.costCents - bare.costCents;
+    expect(single).toBeGreaterThanOrEqual(200);
+    expect(await avg(ringed.id) - await avg(bare.id)).toBe(single);
+    expect((await call('GET', `/products/${ringed.id}`)).data.realCost.lastPlate.costCents - (await call('GET', `/products/${bare.id}`)).data.realCost.lastPlate.costCents).toBe(single);
+  });
+});

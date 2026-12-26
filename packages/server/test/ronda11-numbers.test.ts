@@ -171,9 +171,9 @@ describe('numbers of ronda 10\'s options: the piece, sales, orders, Existencias,
     // after a plate whose real cost is not the piece's, so they sell at the shelf's average; the restored copy (data from before) does not:
     // only those keys may differ (informe-ronda12-b.md).
     // The cost of each shelf (ronda 12's new fields of Existencias) differs for the same reason.
-    // So does the piece's real cost and the reference cost (phase D): pieces in Existencias at an average that is not the piece's.
+    // So do the piece's real cost, the reference cost (phase D) and the last plate (phase E): the copy's prints are from before ronda 12.
     const r12Cost = (path: string) => (path.startsWith('$.stock') && /\.(avgCostCents|valueCents|unitCostCents|avgCents)$/.test(path))
-      || (path.startsWith('$.pieces.') && /\.(refCostCents|refSource|realCost(\..*)?)$/.test(path));
+      || (path.startsWith('$.pieces.') && /\.(refCostCents|refSource|realCost(\..*)?|lastPrint(\..*)?)$/.test(path));
     if (out.restored) expect(diffJson(out.built, out.restored).filter((d) => !R12_CHANGED.some((p) => d.path.startsWith(p.replace('$.built', '$'))) && !r12Cost(d.path))).toEqual([]);
     if (writeBase) return;
 
