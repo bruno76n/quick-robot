@@ -4,7 +4,10 @@ import { existsSync } from 'node:fs';
 
 const steps = [
   ['1. lint (boundaries + security rules)', 'pnpm', ['lint']],
-  ['2. pnpm audit (high/critical)', 'pnpm', ['audit', '--audit-level', 'high']],
+  // What ships in the app must be clean at any level; dev tools may only carry the advisories listed in pnpm-workspace.yaml
+  // (auditConfig.ignoreGhsas, docs/decisiones.md › 2026-12-26 · pnpm audit), so any new one fails.
+  ['2a. pnpm audit --prod (clean)', 'pnpm', ['audit', '--prod']],
+  ['2b. pnpm audit (only the listed dev exceptions)', 'pnpm', ['audit']],
   ['3. secret scan', 'node', ['scripts/scan-secrets.mjs']],
   ['4-6. security tests (headers, access matrix, injection, import, failure midway) + negative lint',
     'pnpm', ['exec', 'vitest', 'run', 'tools/test', ...(existsSync('packages/server/test/security') ? ['packages/server/test/security'] : [])]],

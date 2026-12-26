@@ -36,7 +36,8 @@ export function PieceResult({ d, c, parent, channels, real, method, price, onPri
     : pr < refFloor ? ['warn', t('screens.calculator.belowFloor', { floor: moneyTotal(refFloor) })]
     : ['good', t(useReal ? 'screens.calculator.aboveFloorReal' : 'screens.calculator.aboveFloor', { floor: money(refFloor), minPct: c.settings.minMarginPct })];
   const mg = Math.min(95, marginOf(d, c));
-  const refs: [string, number, string][] = [[L.floor, Math.ceil(floor), t('screens.calculator.costPlus', { pct: c.settings.minMarginPct })], [L.formula, Math.ceil(suggestedPrice(tot, mg)), t('screens.calculator.marginOf', { pct: mg })], ['×3', nicePrice(tot * 3), ''], ['×5', nicePrice(tot * 5), ''], ['×10', nicePrice(tot * 10), '']];
+  // With a real cost the status uses its floor; this shortcut stays at one alone's (suggesting from the real cost is another ronda).
+  const refs: [string, number, string][] = [[useReal ? L.floorSingle : L.floor, Math.ceil(floor), t('screens.calculator.costPlus', { pct: c.settings.minMarginPct })], [L.formula, Math.ceil(suggestedPrice(tot, mg)), t('screens.calculator.marginOf', { pct: mg })], ['×3', nicePrice(tot * 3), ''], ['×5', nicePrice(tot * 5), ''], ['×10', nicePrice(tot * 10), '']];
   // Ronda 10 §3.1: the cost stays without options; below it, what they add, and profit, margin and times as a range.
   const groups = draftGroups(d, c);
   const ends = pr > 0 ? optionEnds(groups, pr, ref) : null;

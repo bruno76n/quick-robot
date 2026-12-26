@@ -1127,6 +1127,7 @@ En `es.ts › screens.calculator` y `screens.products`:
 | `calculator.realHint` | La ganancia y los avisos usan el costo de existencias. Si no hay, el de la última placa; si nunca se ha impreso, el de una sola. | Bajo los renglones |
 | `calculator.withReal` | con el costo real ({cost}) | Bajo la ganancia de la pieza cuando usa el costo real |
 | `calculator.aboveFloorReal` | Arriba del precio mínimo: {floor} (margen {minPct} sobre el costo real) | El aviso del precio con el costo real |
+| `calculator.floorSingle` | Precio mínimo · una sola | El atajo de precio mínimo cuando la pieza usa el costo real (ajuste: el atajo sigue con el costo de una sola) |
 | `products.withReal` · `products.realCostLabel` | con el costo real · Costo real | Bajo el costo en la lista de Productos y en el panel de variantes · etiqueta del costo en la ficha |
 
 ## 9.25 Textos de la ronda 12 · «Usar lo de la última placa» (`mejoras/ronda-12.md §4 y §7`, fase E)

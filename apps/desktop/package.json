@@ -1,6 +1,6 @@
 {
   "name": "@app/desktop",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "type": "module",
   "description": "Electron shell for personal use on a Mac: starts the same server on 127.0.0.1 and opens a window. No screens, no rules.",
@@ -18,7 +18,7 @@
   "devDependencies": {
     "@app/db": "workspace:*",
     "@app/server": "workspace:*",
-    "@hono/node-server": "1.19.17",
+    "@hono/node-server": "2.1.11",
     "electron": "42.11.18",
     "electron-builder": "26.17.0",
     "esbuild": "0.28.2"
