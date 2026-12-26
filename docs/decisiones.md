@@ -924,3 +924,13 @@ Decisión de la persona: **se aceptan como excepción los avisos de herramientas
 | GHSA-xm6h-2993-3ch9 | high | `tar` | electron-builder (apps/desktop) |
 | GHSA-p4f5-76q4-ffq7 | critical | `vite` | vite (.) |
 | GHSA-37g9-w4hg-h9qr | high | `ws` | jsdom (apps/web) |
+
+## 2026-12-26 · Ronda 12 · Ajuste · Costo del pedido al armarlo
+
+Pedido por la persona: una prueba (`packages/server/test/usecases/ronda12-ajuste.test.ts`) arma un pedido con 1 pieza de Existencias (conteo de 5 a $6.51), registra una placa de 20 a otro costo (el promedio baja a $4.86) y entrega. **Existencias sigue valiendo piezas × promedio en cada paso** (24 × $4.86 = $116.72): la pieza sale al promedio del día en que se entrega y no lo mueve. Por la regla que puso la persona, **se queda «al armarse»**.
+
+Queda a la vista, sin cambiar: el artículo del pedido (y la venta que nace al entregar) conserva el costo con que se armó ($6.51), mientras la salida de Existencias se registra a $4.86. En ese caso la ganancia de la venta usa $1.65 más de lo que bajó el valor de Existencias. Cambiarlo a «al entregarse» (lo que decía `ronda-12.md`) haría que la venta tome el mismo costo que la salida; es una decisión de la persona.
+
+## 2026-12-26 · Ronda 12 · Ajuste · Atajo «Precio mínimo · una sola»
+
+Pedido por la persona: cuando la pieza usa el costo real, el atajo de precio mínimo dice **«Precio mínimo · una sola»** (`calculator.floorSingle`), porque sigue calculado con el costo de una sola y el aviso de abajo usa el real. Sin costo real (pieza nunca impresa o datos de antes) dice «Precio mínimo», como siempre, y la pantalla queda igual. Sugerir el precio con el costo real queda para otra ronda.

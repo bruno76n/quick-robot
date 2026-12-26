@@ -499,7 +499,7 @@ export const es = {
       realPlate: 'Última placa', realPlateSub: '{date} · {count} {count|pieza|piezas} · {grams} y {time} c/u', realSingle: 'Una sola', realSingleSub: 'lo de arriba, si se imprime sola',
       realHint: 'La ganancia y los avisos usan el costo de existencias. Si no hay, el de la última placa; si nunca se ha impreso, el de una sola.',
       breakdown: 'Desglose del costo', byChannel: 'Ganancia por canal', colChannel: 'Canal', colCommission: 'Comisión',
-      floor: 'Precio mínimo', formula: 'Fórmula', costPlus: 'costo + {pct}', marginOf: 'margen {pct}',
+      floor: 'Precio mínimo', floorSingle: 'Precio mínimo · una sola', formula: 'Fórmula', costPlus: 'costo + {pct}', marginOf: 'margen {pct}',
       vsParent: 'Contra {name}:', costSame: 'el costo es igual.', costUp: 'el costo sube {amount}.', costDown: 'el costo baja {amount}.', priceSame: 'El precio es el mismo.', priceChanges: 'El precio cambia a {price}.',
       technical: 'Material técnico: normalmente conviene fijar el precio con costo + margen.', useFormula: 'Usar costo + margen', totalCost: 'Costo total',
       shortcuts: 'Atajos para llenar el precio', shortcutsHint: 'Atajos de precio. El precio se puede escribir libremente arriba.',

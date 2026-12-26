@@ -48,6 +48,8 @@ test('R6: the piece shows «Costo real» and its profit, margin and floor with t
   await expect(page.locator('.pz-k .g dd')).toContainText(money(3000 - avg));
   await expect(page.locator('.pz-k > div').nth(1).locator('dd')).toHaveText(`${(Math.round(((3000 - avg) / 3000) * 1000) / 10).toFixed(1)}%`);
   await expect(page.locator('.pz-st')).toContainText('sobre el costo real');
+  // The «Precio mínimo» shortcut stays at one alone's cost and says so (ronda 12 adjustment).
+  await expect(page.locator('.refs .ref').first().locator('small')).toHaveText(/^Precio mínimo · una sola · costo \+ /);
   await page.screenshot({ path: test.info().outputPath('r12-pieza.png'), fullPage: true });
 });
 
@@ -57,6 +59,7 @@ test('a piece never printed shows the page as before; Productos says «con el co
   await expect(page.locator('.pz-st')).toBeVisible();
   await expect(page.getByTestId('real-cost')).toHaveCount(0);
   await expect(page.getByTestId('with-real')).toHaveCount(0);
+  await expect(page.locator('.refs .ref').first().locator('small')).toHaveText(/^Precio mínimo · costo \+ /);
   await page.goto(`${server.url}/productos`);
   const lista = page.getByRole('button', { name: 'Lista' });
   if (await lista.count()) await lista.first().click();
