@@ -7,7 +7,7 @@ import { costWithBatch } from '../src/batches';
 import { costProduct, type CostSettings, type PrinterCost } from '../src/costs';
 import { round2 } from '../src/money';
 import { floorPrice, profitAt } from '../src/pricing';
-import { assembledPieceCost, batchFromLastPlate, entryAverage, referenceCost, returnCost, stockCost, type StockCostMove } from '../src/stock-cost';
+import { assembledPieceCost, batchFromLastPlate, deliveryCostDelta, entryAverage, referenceCost, returnCost, stockCost, type StockCostMove } from '../src/stock-cost';
 
 const SINGLE = 34; // the 4-colour keychain printed alone
 const plate20: StockCostMove = { qty: 20, unitCost: 5 };
@@ -150,5 +150,24 @@ describe('pieces joined from parts enter with the sum of their parts', () => {
   it('parts (material, power and machine) plus what the piece adds once, with the failures reserve', () => {
     // 2 parts at $1.20 and $0.90, a $3.00 ring, 5 % failures: (1.20 + 0.90 + 3.00) ÷ 0.95
     expect(assembledPieceCost([1.2, 0.9], 3, 5)).toBeCloseTo(5.1 / 0.95, 10);
+  });
+});
+
+describe('R8 · an order delivered after a plate at another cost (ronda 12 adjustment)', () => {
+  it('its piece from Existencias moves from $6.51 to the $4.86 it leaves with; Existencias plus the sale is what was spent', () => {
+    expect(deliveryCostDelta([{ n: 1, was: 6.51, now: 4.86 }], 1)).toBeCloseTo(-1.65, 10);
+    expect(6.51 + deliveryCostDelta([{ n: 1, was: 6.51, now: 4.86 }], 1)).toBeCloseTo(4.86, 10);
+    // 5 × $6.51 counted + 20 at $4.4515 = $121.58 spent; 24 left at $4.86 (25 × $4.86 = $121.58 minus the one delivered) + the sale at $4.86.
+    const spent = 5 * 6.51 + 20 * 4.4515;
+    const avg = spent / 25;
+    expect(24 * avg + (6.51 + deliveryCostDelta([{ n: 1, was: 6.51, now: avg }], 1))).toBeCloseTo(spent, 10);
+  });
+
+  it('only the pieces from Existencias move; the printed ones keep their cost; nothing to move without quantity', () => {
+    // 4 pieces, 2 from Existencias costed at $5.00 and leaving at $6.00: the unit cost goes up $0.50.
+    expect(deliveryCostDelta([{ n: 2, was: 5, now: 6 }], 4)).toBeCloseTo(0.5, 10);
+    expect(deliveryCostDelta([{ n: 0, was: 5, now: 6 }], 4)).toBe(0);
+    expect(deliveryCostDelta([{ n: 2, was: 5, now: 6 }], 0)).toBe(0);
+    expect(deliveryCostDelta([], 3)).toBe(0);
   });
 });

@@ -13,6 +13,7 @@ import { asPrinted, batchCostOf, type CostingContext, costOf, costOfN, displayNa
 import { withAverages } from '../../views/stock-cost';
 import { notFound } from '../../http';
 import { assertOptions, frozenOptions, optionsCostCents, optionsDeltaCents } from './options';
+import { stockCostsOf } from './stock-at-delivery';
 
 export { moveOptionSupplies, optionsCostCents } from './options';
 
@@ -203,7 +204,7 @@ export async function buildItems(ex: Executor, ctx: Ctx, inputs: readonly LineIt
   // Options: a sale takes their supplies and products now, so it checks there are enough; an order does not (ronda 10 §3.2, ronda 11 §2).
   await assertOptions(ex, ctx, inputs, byId, c, opts.keepFromStock ? null : await optionFree(ex, ctx, inputs, byId, products));
   const items = await Promise.all(inputs.map(async (it, position): Promise<NewItem> => {
-    const base = { id: nextId(), position, qty: it.qty, priceCents: it.priceCents, printerId: null, printBatches: null as PrintBatchRow[] | null, filamentOverrides: null as FilamentOverride[] | null, options: null as FrozenOption[] | null, optionOf: null as string | null };
+    const base = { id: nextId(), position, qty: it.qty, priceCents: it.priceCents, printerId: null, printBatches: null as PrintBatchRow[] | null, filamentOverrides: null as FilamentOverride[] | null, options: null as FrozenOption[] | null, optionOf: null as string | null, stockCosts: null as Record<string, number> | null };
     // Batches: sent ones are checked against what is printed; absent ones are kept if the item is the same and its `n` did not change.
     const withBatches = (row: NewItem, parts: readonly CostedPart[]): NewItem => {
       if (!opts.keepFromStock) return row; // sales never carry batches
@@ -224,7 +225,7 @@ export async function buildItems(ex: Executor, ctx: Ctx, inputs: readonly LineIt
       }
       const { cost, partCosts } = costItem(byId, c, { kind: row.kind as 'piece' | 'set', productId: row.productId, qty: row.qty, extrasCents: row.extrasCents, fromStock: row.fromStock, printBatches: batches, filamentOverrides: row.filamentOverrides, plate: opts.keepFromStock }, parts);
       return {
-        ...row, printBatches: batches.length ? batches : null, costCents: cost * 100 + optionsCostCents(row),
+        ...row, printBatches: batches.length ? batches : null, costCents: cost * 100 + optionsCostCents(row), stockCosts: stockCostsOf(row, byId, c),
         parts: row.parts ? row.parts.map((p, i) => ({ ...p, costCents: partCosts[i]! * 100 })) : null,
       };
     };
@@ -273,7 +274,7 @@ function optionItems(items: readonly NewItem[], byId: ReadonlyMap<string, Produc
       out.push({
         id: nextId(), position: items.length + out.length, qty: u.qty, priceCents: 0, printerId: null, printBatches: null, filamentOverrides: overrides?.length ? overrides : null, options: null,
         optionOf: it.id, kind: 'piece', productId: p.id, collectionId: null, name: names.get(p.id) ?? p.name, listCents: 0, costCents: 0, extrasCents: 0, parts: null,
-        fromStock: { [p.id]: u.qty },
+        fromStock: { [p.id]: u.qty }, stockCosts: stockCostsOf({ kind: 'piece', fromStock: { [p.id]: u.qty }, filamentOverrides: overrides?.length ? overrides : null }, byId, c),
       });
     }
   }
@@ -302,7 +303,7 @@ export function pruneRow(row: LineItemRow, byId: ReadonlyMap<string, ProductFull
   if (batches.length === row.printBatches.length) return null;
   const { cost, partCosts } = costItem(byId, c, { kind: row.kind as 'piece' | 'set', productId: row.productId, qty: row.qty, extrasCents: row.extrasCents, fromStock: row.fromStock, printBatches: batches, filamentOverrides: row.filamentOverrides, plate: true }, setParts);
   return {
-    patch: { printBatches: batches.length ? batches : null, costCents: cost * 100 + optionsCostCents(row), ...(row.parts ? { parts: row.parts.map((p, i) => ({ ...p, costCents: partCosts[i]! * 100 })) } : {}) },
+    patch: { printBatches: batches.length ? batches : null, costCents: cost * 100 + optionsCostCents(row), stockCosts: stockCostsOf(row, byId, c), ...(row.parts ? { parts: row.parts.map((p, i) => ({ ...p, costCents: partCosts[i]! * 100 })) } : {}) },
     warnings: discarded.map((d) => discardedWarning(d, byId, names)),
   };
 }

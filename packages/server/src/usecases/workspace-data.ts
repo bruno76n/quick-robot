@@ -172,8 +172,7 @@ function normalizeRonda5(tables: Record<string, Record<string, unknown>[]>) {
 function normalizeRonda6(tables: Record<string, Record<string, unknown>[]>) {
   const orders = new Set((tables.order ?? []).map((r) => r.id));
   for (const [i, r] of (tables.print_run ?? []).entries()) {
-    const v = r.lossCents;
-    if (v !== undefined && v !== null && !(isInt(v) && (v as number) >= 0)) throw invalid(`value:print_run.lossCents#${i}`);
+    if (r.lossCents != null && !(isInt(r.lossCents) && (r.lossCents as number) >= 0)) throw invalid(`value:print_run.lossCents#${i}`);
     // Ronda 12: the real cost of a piece of the print (numeric, ≥ 0); a backup from before has none.
     for (const k of ['unitCostCents', 'realCostCents'] as const) { const x = r[k]; if (x !== undefined && x !== null && !(typeof x === 'number' && Number.isFinite(x) && x >= 0)) throw invalid(`value:print_run.${k}#${i}`); }
     if (r.orderId !== undefined && r.orderId !== null && !orders.has(r.orderId)) throw invalid(`print-run-order#${i}`);
@@ -252,6 +251,8 @@ function normalizeRonda10(tables: Record<string, Record<string, unknown>[]>) {
       if (!overridesRows.safeParse(r.filamentOverrides).success) throw invalid(`value:${table}.filamentOverrides#${i}`);
     }
   }
+  // Ronda 12 adjustment: the cost of a piece of each shelf an order item takes from Existencias (shelf → cents ≥ 0); none before.
+  for (const [i, r] of (tables.line_item ?? []).entries()) if (r.stockCosts != null && !stockCostsRow.safeParse(r.stockCosts).success) throw invalid(`value:line_item.stockCosts#${i}`);
   for (const [i, r] of (tables.stock_movement ?? []).entries()) {
     if (r.filKey === undefined) r.filKey = '';
     else if (!filKeySchema.safeParse(r.filKey).success) throw invalid(`value:stock_movement.filKey#${i}`);
@@ -260,6 +261,7 @@ function normalizeRonda10(tables: Record<string, Record<string, unknown>[]>) {
 
 /** A shelf key («piece/slot:filament,…») or a combination of filaments («slot:filament,…»): its ids are remapped like any other. */
 const COMPOUND = /^(?:[0-9a-f-]{36}\/)?\d{1,2}:[0-9a-f-]{36}(?:,\d{1,2}:[0-9a-f-]{36})*$/i;
+const stockCostsRow = z.record(z.string().refine((k) => /^[0-9a-f-]{36}$/i.test(k) || COMPOUND.test(k)), z.number().finite().min(0));
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 
 export interface ImportResult { format: 'workspace' | 'mockup-v7'; counts: Record<string, number>; differences: string[]; notes: string[]; backupId: string | null }

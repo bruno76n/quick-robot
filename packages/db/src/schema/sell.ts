@@ -177,6 +177,11 @@ export const lineItem = pgTable('line_item', {
    * in that item) so the pieces are reserved from Existencias and what is missing is printed, like any item. Null = an item of its own.
    */
   optionOf: uuid('option_of'),
+  /**
+   * Orders only (ronda 12 adjustment): the cost of one piece (cents, fractional) of each shelf («piece» or «piece/filaments») the item takes
+   * from Existencias, as it was costed. Delivering moves the sale's cost to the average those pieces leave with that day. Null = none.
+   */
+  stockCosts: jsonb('stock_costs').$type<Record<string, number> | null>(),
   ...timestamps,
 }, (t) => [
   unique('line_item_ws_id').on(t.workspaceId, t.id),
