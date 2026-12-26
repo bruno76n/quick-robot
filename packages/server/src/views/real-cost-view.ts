@@ -3,7 +3,11 @@
 import { toCents, type ReferenceSource } from '@app/core';
 
 /** The last good print (a plate or one alone) a piece or one of its parts entered with its real cost, and what each piece took. */
-export interface LastPlate { runId: string; on: string; qty: number; minutes: number; grams: Record<string, number>; cost: number; partSlot: number | null; filKey: string }
+export interface LastPlate {
+  runId: string; on: string; qty: number; minutes: number; grams: Record<string, number>; cost: number; partSlot: number | null; filKey: string;
+  /** The slots it printed in another filament (ronda 10), to read its grams slot by slot. */
+  overrides: readonly { slot: number; filamentId: string }[];
+}
 export interface RealCost {
   /** Pieces in Existencias (its own filament) and their average; null without pieces. */
   stock: { pieces: number; avg: number } | null;

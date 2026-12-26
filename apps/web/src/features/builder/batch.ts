@@ -1,9 +1,10 @@
 // The slicer's time and grams for the plate of a piece printed in an order (docs/04 §2, ronda-5 §2). Drafts keep what
 // the person typed; `core` does the money. The server recalculates and saves its own numbers.
-import { roundBatchGrams } from '@app/core';
+import { batchFromLastPlate, roundBatchGrams } from '@app/core';
 import { parseNumber } from '../../lib/input';
 
-export interface BatchDraft { n: number; h: string; m: string; grams: Record<string, string> }
+/** `fromLast`: filled with «Usar lo de la última placa» (ronda 12 §4); the person may still fix it. */
+export interface BatchDraft { n: number; h: string; m: string; grams: Record<string, string>; fromLast?: true }
 export interface ActiveBatch { n: number; minutes: number; grams: Record<string, number> }
 
 export const draftMinutes = (b: Pick<BatchDraft, 'h' | 'm'>) => Math.max(0, Math.round(parseNumber(b.h) * 60 + parseNumber(b.m)));
@@ -34,4 +35,21 @@ export function timeText(minutes: number): string {
   const m = Math.round(Math.max(0, minutes));
   if (m < 60) return `${m} min`;
   return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
+}
+
+/** The last plate of a piece as the batch box reads it (ronda 12 §4): its pieces, minutes and grams by the filaments the box shows. */
+export interface LastPlateHint { on: string; qty: number; minutes: number; grams: Record<string, number>; parts: boolean }
+
+/** The server's last plate (grams by the piece's slots) on the filaments the item prints with, slot by slot (`undefined` without one). */
+export function lastPlateHint(last: { on: string; qty: number; minutes: number; grams: readonly number[]; parts: boolean } | undefined, slots: readonly { filamentId: string }[]): LastPlateHint | undefined {
+  if (!last || last.grams.length !== slots.length || last.minutes <= 0) return undefined;
+  const grams: Record<string, number> = {};
+  slots.forEach((f, i) => { grams[f.filamentId] = Math.round(((grams[f.filamentId] ?? 0) + last.grams[i]!) * 10) / 10; });
+  return { on: last.on, qty: last.qty, minutes: last.minutes, grams, parts: last.parts };
+}
+
+/** «Usar»: the batch of `n` pieces with what the last plate gave each one (core › batchFromLastPlate, case R7); it can be fixed after. */
+export function draftFromLastPlate(h: LastPlateHint, n: number): BatchDraft {
+  const b = batchFromLastPlate(h, n);
+  return { n, h: String(Math.floor(b.minutes / 60)), m: String(b.minutes % 60), grams: Object.fromEntries(Object.entries(b.grams).map(([id, g]) => [id, String(roundBatchGrams(g))])), fromLast: true };
 }

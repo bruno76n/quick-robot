@@ -1,7 +1,7 @@
 // «Empezar con el rollo» of Poner en producción (ronda-4 §4–§5, reference/ronda-4/produccion-pedido.html): per item and
 // filament, the spool it starts with, and the split that results (which spool ends, which one continues). Previewed with
 // core › startSpoolPicks + planSpoolUse, the same rule the server applies (docs/04 §1, case 1.5c).
-import type { FilamentListItem } from '@app/contract';
+import type { FilamentListItem, ProductDetail } from '@app/contract';
 import { itemMaterial, planSpoolUse, startSpoolPicks, suggestedSpool, type LineItemData, type SpoolPlan } from '@app/core';
 import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -105,11 +105,13 @@ function Split({ f, plan, shared }: { f: FilamentListItem; plan: SpoolPlan; shar
 
 /** The filaments of every piece an order prints (product details, cached like the calculator's). */
 /** The filaments of each piece of the items; `loading` is true until every piece has been read (before that nothing is known to be needed). */
-export function usePieceFilaments(items: readonly OrderItem[]): FilamentsOf & { loading: boolean } {
+export function usePieceFilaments(items: readonly OrderItem[]): FilamentsOf & { loading: boolean; lastPrint: (pid: string) => ProductDetail['lastPrint'] } {
   const ids = [...new Set(items.flatMap((it) => [...(it.productId ? [it.productId] : []), ...it.parts.map((p) => p.productId)]))];
   const qs = useQueries({ queries: ids.map((id) => ({ queryKey: [...keys.products, 'detail', id], queryFn: async () => (await api.products.get(id)).data })) });
   const map = new Map(qs.flatMap((q) => (q.data ? [[q.data.id, q.data.filaments] as const] : [])));
-  return Object.assign((pid: string) => map.get(pid) ?? [], { loading: qs.some((q) => q.isLoading) });
+  // Ronda 12 §4: each piece's last plate, for «Usar lo de la última placa» when putting it in production.
+  const last = new Map(qs.flatMap((q) => (q.data?.lastPrint ? [[q.data.id, q.data.lastPrint] as const] : [])));
+  return Object.assign((pid: string) => map.get(pid) ?? [], { loading: qs.some((q) => q.isLoading), lastPrint: (pid: string) => last.get(pid) });
 }
 
 /** State of «Empezar con el rollo» in a dialog: the plan, the picks and what each assignment sends. */

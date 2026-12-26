@@ -863,3 +863,11 @@ Se hizo el recorrido con la versión 0.11.0 sobre una **copia** de los datos de 
 - **Inicio:** la atención «precio por debajo del piso» de una pieza compara con el piso de su costo de referencia; su `costCents` es ese costo. La de colecciones sigue igual.
 - **La maqueta** agrega una línea en Impresión («Así cuesta si la imprimes sola. En placa de 20…»): no se puso; el bloque ya lo dice y esa línea pediría la última placa también en el formulario.
 - **El servidor** sigue devolviendo `costCents`, `floorCents` y `profitByChannel` de una sola en la pieza (los usan el armador, la cotización y el pedido, que siguen con la pieza, §3); lo nuevo va en `realCost` y `refCostCents`.
+
+## 2026-12-25 · Ronda 12 · Fase E · «Usar lo de la última placa»
+
+- **Qué placa:** la misma «última placa» de la fase D (la última impresión buena con costo real de la pieza completa; de su filamento, si no de cualquiera). Sus gramos se leen **por ranura** de la pieza (un filamento que usan dos ranuras se reparte como pesan en la pieza) y se ponen en los filamentos con que el artículo se imprime, ranura por ranura: así sirve también cuando al poner en producción se cambió el filamento.
+- **Piezas por partes (§4):** si la pieza nunca salió completa pero cada parte tiene su última impresión, se suma lo de cada parte por pieza («De la última placa de cada parte»); si falta una parte, no se ofrece. Si hay una completa, se usa la completa.
+- **Dónde:** dentro del cuadro «Impresión de N piezas» de siempre (ronda 5), con el aspecto de la maqueta (`.sg`): cerrado, bajo «Poner los del laminador»; abierto, arriba de la tabla mientras no se haya usado. **Usar** llena y abre el lote para corregirlo; la columna y la etiqueta dicen «De la última placa» (el borrador lo recuerda con `fromLast`, que no se manda al servidor). La maqueta lo pinta en un diálogo con su propia tabla «Con la pieza · De la última placa»: se reutiliza la tabla del cuadro, que ya compara con la pieza.
+- **En el armador** el cuadro solo aparece sin «Cambiar filamento» (como desde la ronda 10); al poner en producción, también con filamento cambiado.
+- **Menos clics** (medido en `e2e/clicks/orders.spec.ts`): pedido de 50 de una pieza con placa, escribir el lote = 2 toques + 4 campos (cantidad, horas, minutos, gramos); con «Usar» = 2 toques + 1 campo (la cantidad).

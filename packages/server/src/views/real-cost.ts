@@ -28,7 +28,7 @@ export async function lastPlatesOf(ex: Executor, ctx: Ctx, productIds: readonly 
   }
   return new Map([...chosen].map(([id, r]) => [id, {
     runId: r.id, on: r.on, qty: r.qty, minutes: Math.round(Number(r.hours) * 60), grams: grams.get(r.id) ?? {}, cost: r.unitCostCents / 100,
-    partSlot: r.partSlot, filKey: filKeyOf(r.filamentOverrides ?? null),
+    partSlot: r.partSlot, filKey: filKeyOf(r.filamentOverrides ?? null), overrides: (r.filamentOverrides ?? []).map((o) => ({ slot: o.slot, filamentId: o.filamentId })),
   }]));
 }
 
@@ -46,4 +46,43 @@ export async function realCostsOf(ex: Executor, ctx: Ctx, products: readonly Pro
     const reference = Math.abs(ref.cost - single) < 0.005 ? { cost: single, source: ref.source } : ref;
     return [p.id, { stock, lastPlate, single, reference }];
   }));
+}
+
+/** What the last plate gave, to fill an order's batch (ronda 12 §4): its pieces, minutes and grams of each of the piece's slots. */
+export interface LastPrint { on: string; qty: number; minutes: number; grams: number[]; parts: boolean }
+
+/** A print's grams by the piece's slots: each filament's grams shared among the slots that used it, as the piece's grams weigh them. */
+function slotGrams(p: ProductFull, lp: LastPlate, slots: readonly number[]): number[] {
+  const fid = (s: number) => lp.overrides.find((o) => o.slot === s)?.filamentId ?? p.filaments[s]?.filamentId ?? '';
+  return p.filaments.map((f, s) => {
+    if (!slots.includes(s)) return 0;
+    const same = slots.filter((x) => fid(x) === fid(s));
+    const total = same.reduce((a, x) => a + (p.filaments[x]?.grams ?? 0), 0);
+    const share = total > 0 ? f.grams / total : 1 / same.length;
+    return Math.round((lp.grams[fid(s)] ?? 0) * share * 10) / 10;
+  });
+}
+
+/**
+ * The last plate of a piece for «Usar lo de la última placa» (ronda 12 §4, case R7): the last complete print; without one, a piece printed
+ * in parts (ronda 10) uses the last print of each part, per piece (`qty` 1); if a part never printed, there is none.
+ */
+export async function lastPrintOf(ex: Executor, ctx: Ctx, p: ProductFull): Promise<LastPrint | null> {
+  const whole = (await lastPlatesOf(ex, ctx, [p.id])).get(p.id);
+  const all = p.filaments.map((_, s) => s);
+  if (whole) return { on: whole.on, qty: whole.qty, minutes: whole.minutes, grams: slotGrams(p, whole, all), parts: false };
+  if (p.filaments.length < 2) return null;
+  const parts = await Promise.all(all.map(async (s) => (await lastPlatesOf(ex, ctx, [p.id], { part: s })).get(p.id)));
+  if (parts.some((x) => !x)) return null;
+  const each = parts as LastPlate[];
+  return {
+    on: each.map((x) => x.on).sort().at(-1)!, qty: 1, minutes: Math.round(each.reduce((a, x) => a + x.minutes / Math.max(1, x.qty), 0)),
+    grams: all.map((s) => Math.round((slotGrams(p, each[s]!, [s])[s]! / Math.max(1, each[s]!.qty)) * 10) / 10), parts: true,
+  };
+}
+
+/** The piece page with its last plate, when it has one (ronda 12 §4: «Usar lo de la última placa» in an order and in production). */
+export async function withLastPrint<T extends object>(ex: Executor, ctx: Ctx, p: ProductFull, view: T): Promise<T & { lastPrint?: LastPrint }> {
+  const last = await lastPrintOf(ex, ctx, p);
+  return last ? { ...view, lastPrint: last } : view;
 }

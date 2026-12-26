@@ -7,15 +7,19 @@ import { Icon } from '../../components/Icon';
 import { Pill, Swatch } from '../../components/Pill';
 import { es } from '../../i18n/es';
 import { t } from '../../i18n/t';
-import { grams, money2d, number1, pct } from '../../lib/format';
+import { date, grams, money2d, number1, pct } from '../../lib/format';
 import type { CostBreakdown } from '@app/core';
-import { activeBatch, draftFromPiece, timeText, type ActiveBatch, type BatchDraft } from './batch';
+import { activeBatch, draftFromLastPlate, draftFromPiece, timeText, type ActiveBatch, type BatchDraft, type LastPlateHint } from './batch';
 
 
 const B = es.screens.builder.batch;
 
 /** What the box needs of a piece; `view` (cost breakdown) is optional: without it the box shows only time and grams. */
-export interface BatchPiece { hours: number; filaments?: readonly { filamentId: string; grams: number }[]; view?: { piece: CostBreakdown; batch: (b: ActiveBatch) => CostBreakdown } }
+export interface BatchPiece {
+  hours: number; filaments?: readonly { filamentId: string; grams: number }[]; view?: { piece: CostBreakdown; batch: (b: ActiveBatch) => CostBreakdown };
+  /** Ronda 12 §4: the piece's last plate, for «Usar lo de la última placa». */
+  last?: LastPlateHint | undefined;
+}
 export interface BatchBoxProps {
   piece: BatchPiece; printN: number; draft: BatchDraft | undefined; filaments: readonly FilamentListItem[]; purgePct: number; failurePct: number;
   onChange: (d: BatchDraft | null) => void;
@@ -33,11 +37,13 @@ export function BatchBox({ piece, printN, draft, filaments, purgePct, failurePct
   const title = t('screens.builder.batch.title', { count: printN });
   const act = activeBatch(draft, printN, ids);
   const zero = Boolean(draft) && draft!.n === printN && !act;
+  const useLast = piece.last ? <LastPlate last={piece.last} onUse={() => { onChange(draftFromLastPlate(piece.last!, printN)); setOpen(true); }} /> : null;
   if (!draft) {
     return (
       <div className="lote" data-testid="batch-box">
         <div className="lote-c"><Icon name="clock" size={18} /><span className="lote-ct"><b>{title} · <span className="num">{ownSum}</span></b><small className="meta">{B.pieceOnly}</small></span>
           <button type="button" className="btn" data-testid="batch-put" onClick={() => { onChange(draftFromPiece(piece.hours, fils, printN)); setOpen(true); }}>{B.put}</button></div>
+        {useLast}
       </div>
     );
   }
@@ -61,10 +67,11 @@ export function BatchBox({ piece, printN, draft, filaments, purgePct, failurePct
   const rows: [string, readonly [string, string]][] = !view ? [] : [[B.filament, f('M')], [B.power, f('L')], [B.machine, f('Q')], [B.extras, f('E')], [t('screens.builder.batch.failures', { pct: pct(failurePct) }), f('F')]];
   return (
     <div className="lote open" data-testid="batch-box">
-      <div className="lote-xh"><b>{title}</b><Pill tone="info">{B.fromSlicer}</Pill></div>
+      <div className="lote-xh"><b>{title}</b><Pill tone="info">{draft.fromLast ? B.fromLast : B.fromSlicer}</Pill></div>
+      {draft.fromLast ? null : useLast}
       <div className="lote-tw">
         <table className="lote-t">
-          <thead><tr><th><span className="sr">{B.concept}</span></th><th>{B.withPiece}</th><th>{B.fromSlicer}</th></tr></thead>
+          <thead><tr><th><span className="sr">{B.concept}</span></th><th>{B.withPiece}</th><th>{draft.fromLast ? B.fromLast : B.fromSlicer}</th></tr></thead>
           <tbody>
             <tr className="grp"><th colSpan={3}>{printN === 1 ? B.onePiece : t('screens.builder.batch.allPieces', { count: printN })}</th></tr>
             <tr>
@@ -96,6 +103,20 @@ export function BatchBox({ piece, printN, draft, filaments, purgePct, failurePct
       <div className="lote-f"><small className="meta">{t('screens.builder.batch.purgeNote', { pct: pct(purgePct) })}</small>
         <span>{act ? <button type="button" className="link" onClick={() => setOpen(false)}>{es.common.close}</button> : null}{' '}
           <button type="button" className="link" data-testid="batch-reset" onClick={() => { onChange(null); setOpen(false); }}>{B.usePiece}</button></span></div>
+    </div>
+  );
+}
+
+/** «Usar lo de la última placa · 12 dic · 20 piezas · 3 h · 200 g → 9 min y 10 g c/u» (reference/ronda-12/pedido-lote.html). */
+function LastPlate({ last, onUse }: { last: LastPlateHint; onUse: () => void }) {
+  const g = Object.values(last.grams).reduce((a, b) => a + b, 0);
+  const q = Math.max(1, last.qty);
+  const each = t('screens.builder.batch.lastEach', { time: timeText(Math.round(last.minutes / q)), grams: `${number1(Math.round((g / q) * 10) / 10)} g` });
+  const meta = last.parts ? t('screens.builder.batch.lastMetaParts', { each }) : t('screens.builder.batch.lastMeta', { date: date(last.on), count: last.qty, time: timeText(last.minutes), grams: `${number1(g)} g`, each });
+  return (
+    <div className="lote-sg" data-testid="batch-last">
+      <span className="lote-ct"><b>{B.useLast}</b><small className="meta">{meta}</small></span>
+      <button type="button" className="btn primary" data-testid="batch-use-last" onClick={onUse}>{B.use}</button>
     </div>
   );
 }

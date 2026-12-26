@@ -110,6 +110,8 @@ export const productDetail = productListItem.extend({
   /** Only in the answer of saving a piece whose supplies changed (ronda 7 §2.5). */
   recipeImpact: recipeImpact.optional(),
   realCost: realCostView.optional(),
+  /** Ronda 12 §4: the last plate, for «Usar lo de la última placa» (totals of its `qty` pieces; `grams` by the piece's slots). */
+  lastPrint: z.object({ on: z.string(), qty: z.number().int(), minutes: z.number(), grams: z.array(z.number()), parts: z.boolean() }).optional(),
 });
 
 // Families (docs/12 §5): a page counts families; each family is its original plus its live variants.
